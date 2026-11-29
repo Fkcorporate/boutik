@@ -186,7 +186,7 @@ function tariff(s) {
   const p = promoValid(s.plan.promo), off = p ? (p.per === 'once' ? p.off : p.off * months) : 0;
   return { cycle, months, list, base, promo: p ? p.code : '', off: Math.min(off, base), due: Math.max(0, base - off), currency: CFG.currency };
 }
-const publicCfg = () => ({ vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: TRIAL_DAYS, playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
+const publicCfg = () => ({ langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: TRIAL_DAYS, playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
   promo: (CFG.promos || []).some(p => promoValid(p.code)), hardware: (CFG.hardware || []).filter(h => h.active).map(({ id, name, price, desc, img }) => ({ id, name, price, desc, img })) });
 
 /* ---------- utilitaires HTTP ---------- */
@@ -211,13 +211,32 @@ function limited(key, max, windowMs) {
 }
 function origin(req) { const proto = (req.headers['x-forwarded-proto'] || 'http').split(',')[0]; return proto + '://' + req.headers.host; }
 
-/* ---------- sessions admin ---------- */
+/* ---------- comptes de la console et sessions ----------
+   Compte principal « admin » : mot de passe ADMIN_PASSWORD (Render). Autres comptes créés dans la console, chacun avec un rôle. */
 const sessions = new Map();
-function adminOk(req) {
-  const t = (req.headers.authorization || '').replace(/^Bearer /, '');
-  const s = t && sessions.get(t); if (!s || s < Date.now()) { if (t) sessions.delete(t); return false; }
-  return true;
+const ADM_F = path.join(DATA, '_admins.json'), AUD_F = path.join(DATA, '_audit.json');
+let ADMINS = fs.existsSync(ADM_F) ? JSON.parse(fs.readFileSync(ADM_F, 'utf8')) : [];
+let AUDIT = fs.existsSync(AUD_F) ? JSON.parse(fs.readFileSync(AUD_F, 'utf8')) : [];
+const saveAdmins = () => fs.writeFileSync(ADM_F, JSON.stringify(ADMINS));
+const ROLES = {
+  super: { label: 'Super admin', can: ['*'] },
+  commercial: { label: 'Commercial', can: ['shops', 'money', 'extend', 'plan', 'info'] },
+  support: { label: 'Support', can: ['shops', 'rekey', 'info', 'deletions'] },
+  lecture: { label: 'Lecture seule', can: ['shops', 'money'] },
+};
+const can = (who, perm) => !!who && (ROLES[who.role] || { can: [] }).can.some(c => c === '*' || c === perm);
+const hashPw = (pw, salt) => crypto.scryptSync(String(pw), salt, 32).toString('hex');
+function audit(who, action, target, detail) {
+  AUDIT.unshift({ date: nowIso(), who: who ? who.name : '—', login: who ? who.login : '', role: who ? who.role : '', action, target: target || '', detail: String(detail || '').slice(0, 300) });
+  AUDIT = AUDIT.slice(0, 3000); try { fs.writeFileSync(AUD_F, JSON.stringify(AUDIT)); } catch (e) {}
 }
+function adminWho(req) {
+  const t = (req.headers.authorization || '').replace(/^Bearer /, '');
+  const s = t && sessions.get(t); if (!s || s.exp < Date.now()) { if (t) sessions.delete(t); return null; }
+  if (s.uid !== 'root') { const a = ADMINS.find(x => x.id === s.uid); if (!a || !a.active) { sessions.delete(t); return null; } s.role = a.role; s.name = a.name; }
+  return s;
+}
+const publicUser = a => ({ id: a.id, login: a.login, name: a.name, role: a.role, active: a.active, created: a.created, last: a.last || '' });
 
 /* ---------- statistiques d'une boutique ---------- */
 function stats(s) {
@@ -389,19 +408,69 @@ http.createServer(async (req, res) => {
     if (p.startsWith('/api/admin/')) {
       if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 10) return json(res, 503, { error: 'Console désactivée : définissez ADMIN_PASSWORD (10 caractères minimum) sur le serveur.' });
       if (req.method === 'POST' && p === '/api/admin/login') {
-        if (limited('login:' + ip, 6, 15 * 6e4)) return json(res, 429, { error: 'Trop d\'essais. Attendez 15 minutes.' });
-        const b = await readBody(req, 1e4);
-        if (!same(b.password || '', ADMIN_PASSWORD)) { await new Promise(r => setTimeout(r, 600)); return json(res, 401, { error: 'Mot de passe incorrect' }); }
-        const t = crypto.randomBytes(24).toString('hex'); sessions.set(t, Date.now() + 12 * 36e5);
-        return json(res, 200, { token: t });
+        const b = await readBody(req, 1e4), login = String(b.login || '').trim().toLowerCase();
+        // 6 essais par identifiant et 30 par adresse IP, sur 15 minutes : une équipe dans le même bureau peut se connecter
+        if (limited('login:' + ip + ':' + (login || 'admin'), 6, 15 * 6e4) || limited('loginip:' + ip, 30, 15 * 6e4)) return json(res, 429, { error: 'Trop d\'essais. Attendez 15 minutes.' });
+        let who = null;
+        if ((!login || login === 'admin') && same(b.password || '', ADMIN_PASSWORD)) who = { uid: 'root', login: 'admin', name: 'Super admin', role: 'super' };
+        else if (login) { const a = ADMINS.find(x => x.login === login && x.active); if (a && same(hashPw(b.password || '', a.salt), a.hash)) { who = { uid: a.id, login: a.login, name: a.name, role: a.role }; a.last = nowIso(); saveAdmins(); } }
+        if (!who) { await new Promise(r => setTimeout(r, 600)); audit({ name: login || 'admin', login, role: '' }, 'Connexion refusée', '', 'IP ' + ip); return json(res, 401, { error: 'Identifiant ou mot de passe incorrect' }); }
+        const t = crypto.randomBytes(24).toString('hex'); sessions.set(t, Object.assign({ exp: Date.now() + 12 * 36e5 }, who)); audit(who, 'Connexion', '', 'IP ' + ip);
+        return json(res, 200, { token: t, me: { name: who.name, login: who.login, role: who.role, roleLabel: ROLES[who.role].label, can: ROLES[who.role].can } });
       }
-      if (!adminOk(req)) return json(res, 401, { error: 'Session expirée' });
+      const who = adminWho(req);
+      if (!who) return json(res, 401, { error: 'Session expirée' });
+      const deny = () => json(res, 403, { error: 'Votre rôle ne permet pas cette action' });
       if (req.method === 'POST' && p === '/api/admin/logout') { sessions.delete((req.headers.authorization || '').replace(/^Bearer /, '')); return json(res, 200, { ok: true }); }
+      if (req.method === 'GET' && p === '/api/admin/me') return json(res, 200, { name: who.name, login: who.login, role: who.role, roleLabel: ROLES[who.role].label, can: ROLES[who.role].can });
       if (req.method === 'GET' && p === '/api/admin/shops') {
-        const list = allShopIds().map(id => shopSummary(id, getShop(id)));
-        return json(res, 200, { shops: list, config: CFG, trialDays: TRIAL_DAYS, graceDays: GRACE_DAYS, support: SUPPORT, deletions: DELS.slice(0, 100) });
+        if (!can(who, 'shops')) return deny();
+        const list = allShopIds().map(id => { const x = shopSummary(id, getShop(id)); if (!can(who, 'money')) { x.pays = []; } return x; });
+        const conf = can(who, 'config') ? CFG : Object.assign({}, CFG, { promos: (CFG.promos || []).map(({ code, active, off, per, until }) => ({ code, active, off, per, until })) });
+        return json(res, 200, { shops: list, config: conf, trialDays: TRIAL_DAYS, graceDays: GRACE_DAYS, support: SUPPORT, deletions: can(who, 'deletions') ? DELS.slice(0, 100) : [] });
+      }
+      // Équipe : comptes de la console (super admin seulement)
+      if (p === '/api/admin/users' && req.method === 'GET') { if (!can(who, 'users')) return deny(); return json(res, 200, { users: ADMINS.map(publicUser), roles: Object.fromEntries(Object.entries(ROLES).map(([k, r]) => [k, r.label])) }); }
+      if (p === '/api/admin/users' && req.method === 'POST') {
+        if (!can(who, 'users')) return deny();
+        const b = await readBody(req, 1e4), login = String(b.login || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40), role = ROLES[b.role] ? b.role : 'lecture';
+        let a = b.id && ADMINS.find(x => x.id === b.id);
+        if (!a) {
+          if (!login || login === 'admin') return json(res, 400, { error: 'Identifiant invalide (lettres, chiffres, point ou tiret ; « admin » est réservé)' });
+          if (ADMINS.some(x => x.login === login)) return json(res, 400, { error: 'Cet identifiant existe déjà' });
+          if (String(b.password || '').length < 10) return json(res, 400, { error: 'Mot de passe : 10 caractères minimum' });
+          a = { id: crypto.randomBytes(6).toString('hex'), login, created: nowIso(), active: true }; ADMINS.push(a);
+        }
+        a.name = String(b.name || a.name || login).trim().slice(0, 60); a.role = role; if ('active' in b) a.active = !!b.active;
+        if (b.password) { if (String(b.password).length < 10) return json(res, 400, { error: 'Mot de passe : 10 caractères minimum' }); a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(b.password, a.salt); }
+        if (!a.active || b.password) for (const [t, x] of sessions) if (x.uid === a.id) sessions.delete(t);
+        saveAdmins(); audit(who, b.id ? (a.active ? 'Compte modifié' : 'Compte désactivé') : 'Compte créé', a.name, `${a.login} · ${ROLES[a.role].label}${b.password && b.id ? ' · nouveau mot de passe' : ''}`);
+        return json(res, 200, { users: ADMINS.map(publicUser) });
+      }
+      if (p === '/api/admin/users/delete' && req.method === 'POST') {
+        if (!can(who, 'users')) return deny();
+        const b = await readBody(req, 1e4), a = ADMINS.find(x => x.id === b.id); if (!a) return json(res, 404, { error: 'Compte introuvable' });
+        ADMINS = ADMINS.filter(x => x.id !== a.id); for (const [t, x] of sessions) if (x.uid === a.id) sessions.delete(t); saveAdmins(); audit(who, 'Compte supprimé', a.name, a.login);
+        return json(res, 200, { users: ADMINS.map(publicUser) });
+      }
+      if (p === '/api/admin/password' && req.method === 'POST') {
+        if (who.uid === 'root') return json(res, 400, { error: 'Le mot de passe principal se change dans Render (ADMIN_PASSWORD)' });
+        const b = await readBody(req, 1e4), a = ADMINS.find(x => x.id === who.uid);
+        if (!a || !same(hashPw(b.old || '', a.salt), a.hash)) return json(res, 400, { error: 'Mot de passe actuel incorrect' });
+        if (String(b.password || '').length < 10) return json(res, 400, { error: 'Nouveau mot de passe : 10 caractères minimum' });
+        a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(b.password, a.salt); saveAdmins(); audit(who, 'Mot de passe changé', a.name, '');
+        return json(res, 200, { ok: true });
+      }
+      if (p === '/api/admin/audit' && req.method === 'GET') { if (!can(who, 'audit')) return deny(); return json(res, 200, { audit: AUDIT.slice(0, 500) }); }
+      if (req.method === 'POST' && p === '/api/admin/langs') {
+        if (!can(who, 'config')) return deny();
+        const b = await readBody(req, 1e5), l = String(b.lang || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 5); if (!l) return json(res, 400, { error: 'Langue manquante' });
+        const t = {}; Object.entries(b.t || {}).slice(0, 300).forEach(([k, v]) => { k = String(k).slice(0, 120); v = String(v || '').trim().slice(0, 160); if (k && v) t[k] = v; });
+        CFG.langs = Object.assign({}, CFG.langs || {}, { [l]: t }); saveCfg(); audit(who, 'Traductions modifiées', l, Object.keys(t).length + ' phrase(s)');
+        return json(res, 200, { langs: CFG.langs });
       }
       if (req.method === 'POST' && p === '/api/admin/config') {
+        if (!can(who, 'config')) return deny();
         const b = await readBody(req, 2e5); CFG.price = Math.max(0, +b.price || 0); CFG.currency = String(b.currency || 'FCFA').slice(0, 8);
         CFG.priceList = Math.max(CFG.price, +b.priceList || 0); CFG.priceYear = Math.max(0, +b.priceYear || CFG.price * 10);
         if (Array.isArray(b.promos)) { const old = new Map((CFG.promos || []).map(x => [x.code, x])); const seen = new Set();
@@ -410,15 +479,20 @@ http.createServer(async (req, res) => {
         if (Array.isArray(b.hardware)) CFG.hardware = b.hardware.slice(0, 50).map((h, i) => ({ id: String(h.id || 'h' + i).replace(/[^\w-]/g, '').slice(0, 20) || 'h' + i, name: String(h.name || '').slice(0, 80), price: Math.max(0, +h.price || 0), desc: String(h.desc || '').slice(0, 300), img: /^https:\/\//.test(h.img || '') ? String(h.img).slice(0, 300) : '', active: h.active !== false })).filter(h => h.name);
         const url = x => { x = String(x || '').trim().slice(0, 300); return /^https:\/\//.test(x) ? x : ''; };
         CFG.playUrl = url(b.playUrl); CFG.appStoreUrl = url(b.appStoreUrl); CFG.whatsapp = String(b.whatsapp || '').replace(/[^\d+]/g, '').slice(0, 20); CFG.email = String(b.email || '').slice(0, 120); CFG.editor = String(b.editor || '').slice(0, 120); saveCfg();
+        audit(who, 'Réglages modifiés', '', `prix ${CFG.price} / an ${CFG.priceYear} · ${(CFG.promos || []).length} codes promo · ${(CFG.hardware || []).length} articles`);
         return json(res, 200, { config: CFG });
       }
-      if (req.method === 'POST' && p === '/api/admin/deletion-done') { const b = await readBody(req, 1e4); const x = DELS.find(d => d.id === b.id); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } return json(res, 200, { deletions: DELS.slice(0, 100) }); }
+      if (req.method === 'POST' && p === '/api/admin/deletion-done') { if (!can(who, 'deletions')) return deny(); const b = await readBody(req, 1e4); audit(who, 'Demande de suppression traitée', '', b.id); const x = DELS.find(d => d.id === b.id); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } return json(res, 200, { deletions: DELS.slice(0, 100) }); }
       const dm = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/delete$/);
-      if (req.method === 'POST' && dm) { const b = await readBody(req, 1e4); if (b.confirm !== 'SUPPRIMER') return json(res, 400, { error: 'Confirmation manquante' }); if (!deleteShop(dm[1], 'console fournisseur')) return json(res, 404, { error: 'Boutique introuvable' }); if (b.request) { const x = DELS.find(d => d.id === b.request); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } } return json(res, 200, { ok: true, deletions: DELS.slice(0, 100) }); }
+      if (req.method === 'POST' && dm) { if (!can(who, 'delete')) return deny(); const nm = (getShop(dm[1]) || {}).name || dm[1]; audit(who, 'Boutique supprimée', nm, dm[1]); const b = await readBody(req, 1e4); if (b.confirm !== 'SUPPRIMER') return json(res, 400, { error: 'Confirmation manquante' }); if (!deleteShop(dm[1], 'console fournisseur')) return json(res, 404, { error: 'Boutique introuvable' }); if (b.request) { const x = DELS.find(d => d.id === b.request); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } } return json(res, 200, { ok: true, deletions: DELS.slice(0, 100) }); }
       const m = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/(extend|suspend|rekey|info|unpay|plan)$/);
       if (req.method === 'POST' && m) {
+        const need = { extend: 'extend', plan: 'plan', info: 'info', rekey: 'rekey', suspend: 'suspend', unpay: 'unpay' }[m[2]];
+        if (!can(who, need)) return deny();
         const s = getShop(m[1]); if (!s) return json(res, 404, { error: 'Boutique introuvable' });
-        const b = await readBody(req, 1e5);
+        const b = await readBody(req, 1e5), nm = stats(s).shopName;
+        audit(who, { extend: b.trial ? 'Essai prolongé' : 'Paiement enregistré', plan: 'Formule modifiée', info: 'Fiche client modifiée', rekey: 'Nouveau code de connexion', suspend: b.on ? 'Boutique suspendue' : 'Boutique réactivée', unpay: 'Paiement supprimé' }[m[2]], nm,
+          m[2] === 'extend' ? `${b.months ? b.months + ' mois' : ''}${b.days ? b.days + ' j' : ''}${b.trial ? '' : ' · ' + (+b.amount || 0) + ' ' + CFG.currency + (b.method ? ' · ' + b.method : '')}` : m[2] === 'plan' ? `${b.cycle === 'an' ? 'annuel' : 'mensuel'}${b.promo ? ' · ' + b.promo : ''}` : '');
         if (m[2] === 'extend') {
           const months = Math.min(36, Math.max(0, +b.months || 0)), days = Math.min(1100, Math.max(0, +b.days || 0));
           if (!months && !days) return json(res, 400, { error: 'Durée manquante' });

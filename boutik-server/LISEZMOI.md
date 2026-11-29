@@ -148,3 +148,19 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 - **À la vente** : sortie automatique du lot qui périme le plus tôt, ou du lot dont on scanne l'étiquette (`P0007-L2`).
 - **Fiche produit** : reste par lot, et étiquette du lot à imprimer.
 - **Annulations et retours** : la marchandise retourne dans son lot d'origine.
+
+## Équipe de la console (plusieurs personnes)
+
+- **Compte principal** : identifiant `admin` + mot de passe `ADMIN_PASSWORD` (Render). C'est le vôtre. Il a tous les droits, ne peut pas être supprimé, et son mot de passe se change dans Render.
+- **Autres comptes** : console → **Équipe** → *Ajouter une personne*. Indiquez le nom, l'identifiant, le rôle et un mot de passe de 10 caractères minimum (bouton « Créer » pour en générer un). Transmettez l'adresse `/admin`, l'identifiant et le mot de passe à la personne. Elle pourra ensuite changer son mot de passe (« Mon mot de passe »).
+
+| Rôle | Peut |
+|---|---|
+| Super admin | Tout : tarifs, codes promo, matériel, suspensions, suppressions, équipe, journal |
+| Commercial | Voir les boutiques et l'argent encaissé, enregistrer les paiements, relancer, changer la formule et le code promo, modifier la fiche client |
+| Support | Voir les boutiques (sans les paiements), modifier la fiche client, créer un nouveau code de connexion, traiter les demandes de suppression |
+| Lecture seule | Consulter, sans rien modifier |
+
+- **Couper un accès** : Équipe → *Modifier* → décocher « Compte actif ». La personne est déconnectée tout de suite.
+- **Journal** : chaque connexion (et chaque essai refusé), chaque paiement, changement de formule, nouveau code, réglage et compte modifié, avec qui et quand.
+- Les comptes sont dans `DATA_DIR/_admins.json` (mots de passe chiffrés) et le journal dans `_audit.json`. Ils sont inclus dans vos sauvegardes du dossier de données.

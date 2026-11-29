@@ -183,24 +183,30 @@ const nf = n => Math.round(n || 0).toLocaleString('fr-FR').replace(/[  ]/g, '
 const fd = iso => iso ? new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 const ago = iso => { if (!iso) return '—'; const m = (Date.now() - new Date(iso)) / 6e4; return m < 2 ? 'à l\'instant' : m < 60 ? Math.round(m) + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' j'; };
 let TOKEN = null; try { TOKEN = sessionStorage.getItem('bk_admin'); } catch (e) {}
-let D = null, filter = 'tous', q = '';
+let D = null, filter = 'tous', q = '', ME = null; try { ME = JSON.parse(sessionStorage.getItem('bk_me') || 'null'); } catch (e) {}
+const TK = [["Vendre", "menu : écran de vente"], ["Stock", "menu : marchandise en stock"], ["Mes ventes", "menu de la vendeuse"], ["Ma caisse", "menu : son argent de la journée"], ["Scanner les articles", ""], ["Chercher un produit", ""], ["Tout", "filtre : tous les produits"], ["Encaisser", "bouton : faire payer le client"], ["Total à payer", ""], ["Espèces", ""], ["Mobile Money", ""], ["Crédit", "le client paiera plus tard"], ["Valider", "confirmer"], ["Vider", "vider le panier"], ["Le client donne", ""], ["Monnaie à rendre", ""], ["Il manque", "le client n'a pas donné assez"], ["Vente enregistrée", ""], ["Vente suivante", ""], ["Rendre", "monnaie à rendre"], ["Ouvrir ma caisse", ""], ["Fermer ma caisse", ""], ["Fond de caisse", "argent mis dans le tiroir le matin"], ["Commencer mon poste", ""], ["Total compté", ""], ["Valider et fermer", ""], ["Caisse fermée", ""], ["Terminer", ""], ["Négocier un prix", ""], ["Remise", ""], ["Client grossiste", ""], ["Qui travaille ?", ""], ["Entrez votre code", ""], ["Rupture", "plus de stock"], ["Pour combien ?", "vendre « pour 500 francs »"], ["Ajouter", ""], ["Opérateur", "Orange, MTN, Moov, Wave"], ["N° de transaction", ""], ["Nom du client", ""], ["Bonjour", ""], ["Ouvrez votre caisse pour commencer à vendre", ""], ["Crédit client", ""], ["Dépense", "argent sorti de la caisse"], ["Prévenir le patron sur WhatsApp", ""], ["Comptez tout l'argent du tiroir (le fond de départ compris).", ""], ["Annuler", ""], ["Plus", "menu : autres options"], ["Accueil", "menu : page d'accueil"], ["Caisse", "menu : écran de vente"], ["Contrôle", "menu du patron : vérifications"]];
+const CAN = k => !!ME && (ME.can || []).some(c => c === '*' || c === k);
+// Retire ce que le rôle connecté n'a pas le droit de faire (le serveur refuse de toute façon)
+function applyPerms(root) { root && root.querySelectorAll('[data-perm]').forEach(e => { if (!e.dataset.perm.split(' ').some(CAN)) e.remove(); }); }
+const ROLE_INFO = { super: ['Super admin', 'Tout : tarifs, codes promo, matériel, suppressions, équipe et journal'], commercial: ['Commercial', 'Voit les boutiques et l\'argent encaissé, enregistre les paiements, relance, change la formule et le code promo'], support: ['Support', 'Voit les boutiques (sans les paiements), aide les clients, crée un nouveau code de connexion, traite les demandes de suppression'], lecture: ['Lecture seule', 'Consulte les boutiques et les chiffres, sans rien modifier'] };
 function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2400); }
 async function api(path, body, method) {
   const r = await fetch('/api/admin/' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (TOKEN || '') }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && path !== 'login') { TOKEN = null; try { sessionStorage.removeItem('bk_admin'); } catch (e) {} loginView(j.error); throw new Error('auth'); }
+  if (r.status === 401 && path !== 'login') { TOKEN = null; ME = null; try { sessionStorage.removeItem('bk_admin'); sessionStorage.removeItem('bk_me'); } catch (e) {} loginView(j.error); throw new Error('auth'); }
   if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status);
   return j;
 }
 function loginView(msg) {
   $('app').innerHTML = `<div class="login"><div class="card"><div class="logo" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-    <h1 style="margin:0 0 4px">Console éditeur</h1><div class="mut">Accès réservé à l'administrateur de Boutik.</div>
-    <form id="lf"><label class="f">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" autofocus>
+    <h1 style="margin:0 0 4px">Console éditeur</h1><div class="mut">Accès réservé à l'équipe Boutik.</div>
+    <form id="lf"><label class="f">Identifiant</label><input id="lg" autocomplete="username" autocapitalize="none" value="admin" placeholder="admin ou votre identifiant">
+    <label class="f">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" autofocus>
     <div id="lerr" class="mut" style="color:var(--bad);margin-top:8px">${esc(msg || '')}</div>
     <button class="btn acc" style="width:100%;margin-top:12px">Se connecter</button></form></div></div>`;
-  $('lf').onsubmit = async e => { e.preventDefault(); try { const j = await api('login', { password: $('pw').value }); TOKEN = j.token; try { sessionStorage.setItem('bk_admin', TOKEN); } catch (x) {} load(); } catch (x) { if (x.message !== 'auth') $('lerr').textContent = x.message; } };
+  $('lf').onsubmit = async e => { e.preventDefault(); try { const j = await api('login', { login: $('lg').value, password: $('pw').value }); TOKEN = j.token; ME = j.me; try { sessionStorage.setItem('bk_admin', TOKEN); sessionStorage.setItem('bk_me', JSON.stringify(ME)); } catch (x) {} load(); } catch (x) { if (x.message !== 'auth') $('lerr').textContent = x.message; } };
 }
-async function load() { try { D = await api('shops'); main(); } catch (e) { if (e.message !== 'auth') { if (/désactivée/.test(e.message)) return loginView(e.message); toast(e.message); } } }
+async function load() { try { if (!ME) { ME = await api('me'); try { sessionStorage.setItem('bk_me', JSON.stringify(ME)); } catch (x) {} } D = await api('shops'); main(); } catch (e) { if (e.message !== 'auth') { if (/désactivée/.test(e.message)) return loginView(e.message); toast(e.message); } } }
 const monthStart = () => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d.toISOString(); };
 function statusPill(sh) { const s = sh.sub; const c = s.status === 'suspendu' || s.status === 'expiré' ? 'bad' : s.status === 'délai de grâce' || s.daysLeft <= 7 ? 'warn' : s.status === 'essai' ? 'acc' : 'ok'; return `<span class="pill ${c}">${s.status}${s.daysLeft >= 0 && s.status !== 'suspendu' ? ' · ' + s.daysLeft + ' j' : ''}</span>`; }
 function pass(sh) {
@@ -212,35 +218,37 @@ function pass(sh) {
   const t = q.toLowerCase(); if (t && !(sh.stats.shopName + ' ' + sh.stats.owner + ' ' + (sh.info.client || '') + ' ' + (sh.info.phone || '') + ' ' + (sh.info.city || '') + ' ' + sh.id).toLowerCase().includes(t)) return false;
   return true;
 }
-function main() {
+function main() { mainRaw(); applyPerms($('app')); }
+function mainRaw() {
   const L = D.shops, ms = monthStart(), cur = D.config.currency;
   const rev = L.flatMap(s => s.pays), revM = rev.filter(p => p.date >= ms).reduce((a, p) => a + p.amount, 0), revT = rev.reduce((a, p) => a + p.amount, 0);
   const act = L.filter(s => s.lastSeen && Date.now() - new Date(s.lastSeen) < 7 * 864e5).length;
   const soon = L.filter(s => s.sub.daysLeft >= 0 && s.sub.daysLeft <= 7 && !s.sub.blocked).length, blk = L.filter(s => s.sub.blocked).length;
   const list = L.filter(pass).sort((a, b) => (b.lastSeen || '').localeCompare(a.lastSeen || ''));
   $('app').innerHTML = `<header><div class="wrap"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/></svg></div><b>Boutik <small>· console éditeur</small></b>
-    <button class="btn soft sm" onclick="BK.settings()">Réglages</button><button class="btn soft sm" onclick="BK.logout()">Déconnexion</button></div></header>
+    <span class="mut hide-m" style="margin-left:auto;color:rgba(255,255,255,.7)">${esc(ME.name)} · ${esc(ME.roleLabel)}</span>
+    <button class="btn soft sm" data-perm="users" onclick="BK.team()">Équipe</button><button class="btn soft sm" data-perm="audit" onclick="BK.audit()">Journal</button><button class="btn soft sm" data-perm="config" onclick="BK.langs()">Langues</button><button class="btn soft sm" data-perm="config" onclick="BK.settings()">Réglages</button>${ME.login !== 'admin' ? '<button class="btn soft sm" onclick="BK.myPw()">Mon mot de passe</button>' : ''}<button class="btn soft sm" onclick="BK.logout()">Déconnexion</button></div></header>
     <div class="wrap"><h1>Vos boutiques clientes</h1>
     <div class="kpis">
-      <div class="kpi dark"><div class="k">Revenus ce mois</div><div class="v">${nf(revM)} ${esc(cur)}</div></div>
-      <div class="kpi"><div class="k">Revenus total</div><div class="v">${nf(revT)}</div></div>
+      <div class="kpi dark" data-perm="money"><div class="k">Revenus ce mois</div><div class="v">${nf(revM)} ${esc(cur)}</div></div>
+      <div class="kpi" data-perm="money"><div class="k">Revenus total</div><div class="v">${nf(revT)}</div></div>
       <div class="kpi"><div class="k">Boutiques</div><div class="v">${L.length}</div></div>
       <div class="kpi"><div class="k">Actives (7 jours)</div><div class="v">${act}</div></div>
       <div class="kpi" style="${soon ? 'background:var(--warnl)' : ''}"><div class="k">Expirent sous 7 j</div><div class="v">${soon}</div></div>
       <div class="kpi" style="${blk ? 'background:var(--badl)' : ''}"><div class="k">Bloquées</div><div class="v">${blk}</div></div>
     </div>
     <div class="row" style="margin:18px 0 10px">${[['tous', 'Toutes'], ['actives', 'Actives'], ['essai', 'En essai'], ['bientot', 'Expirent bientôt'], ['bloquees', 'Bloquées / en retard']].map(([k, l]) => `<button class="chip ${filter === k ? 'on' : ''}" onclick="BK.f('${k}')">${l}</button>`).join('')}
-      <input id="q" class="grow" style="min-width:200px;max-width:340px;margin-left:auto" placeholder="Chercher : boutique, client, ville, téléphone" value="${esc(q)}"><button class="btn soft sm" onclick="BK.csv()">Export Excel</button></div>
+      <input id="q" class="grow" style="min-width:200px;max-width:340px;margin-left:auto" placeholder="Chercher : boutique, client, ville, téléphone" value="${esc(q)}"><button class="btn soft sm" data-perm="money" onclick="BK.csv()">Export Excel</button></div>
     <div class="card" style="padding:6px 10px;overflow-x:auto">${list.length ? `<table><tr><th>Boutique</th><th class="hide-m">Client</th><th>Abonnement</th><th class="hide-m">Dernière activité</th><th class="n hide-m">Ventes 30 j</th><th class="n hide-m">Tél.</th></tr>
       ${list.map(s => `<tr class="tap" onclick="BK.open('${s.id}')"><td><b>${esc(s.stats.shopName)}</b><div class="mut">${esc(s.info.city || s.stats.contact || '')}</div></td><td class="hide-m">${esc(s.info.client || s.stats.owner)}<div class="mut">${esc(s.info.phone || s.stats.ownerPhone || '')}</div></td>
         <td>${statusPill(s)}<div class="mut">jusqu'au ${fd(s.sub.until)}</div></td><td class="hide-m">${ago(s.lastSeen)}</td><td class="n hide-m">${s.stats.sales30}<div class="mut">${nf(s.stats.ca30)} ${esc(s.stats.currency)}</div></td><td class="n hide-m">${s.stats.devices}</td></tr>`).join('')}</table>`
       : `<div class="mut" style="text-align:center;padding:30px">${L.length ? 'Aucune boutique pour ce filtre' : 'Aucune boutique pour l\'instant. Elles apparaissent ici dès qu\'un commerçant met sa boutique en ligne.'}</div>`}</div>
-    ${(D.deletions || []).filter(d => !d.done).length ? `<h3 style="margin-top:22px">Demandes de suppression de compte</h3><div class="card" style="padding:6px 12px;background:var(--warnl)"><table>${D.deletions.filter(d => !d.done).map(d => `<tr><td><b>${esc(d.name)}</b><div class="mut">${esc(d.contact || '')}${d.note ? ' · ' + esc(d.note) : ''}</div></td><td class="mut">${fd(d.date)}</td><td class="n"><button class="btn soft sm" onclick="BK.delDone('${d.id}')">Traitée</button></td></tr>`).join('')}</table>
+    ${(D.deletions || []).filter(d => !d.done).length ? `<h3 style="margin-top:22px">Demandes de suppression de compte</h3><div class="card" style="padding:6px 12px;background:var(--warnl)"><table>${D.deletions.filter(d => !d.done).map(d => `<tr><td><b>${esc(d.name)}</b><div class="mut">${esc(d.contact || '')}${d.note ? ' · ' + esc(d.note) : ''}</div></td><td class="mut">${fd(d.date)}</td><td class="n"><button class="btn soft sm" data-perm="deletions" onclick="BK.delDone('${d.id}')">Traitée</button></td></tr>`).join('')}</table>
       <div class="mut" style="padding:8px 0">Vérifiez que la personne est bien le propriétaire, ouvrez la boutique et utilisez « Supprimer la boutique », puis marquez la demande traitée. Délai à respecter : 30 jours au plus.</div></div>` : ''}
     <div class="mut">Essai gratuit : ${D.trialDays} jours · délai de grâce après expiration : ${D.graceDays} jours · contact affiché aux clients : ${esc(D.support || 'non défini (SUPPORT_CONTACT)')}</div></div>`;
   const qi = $('q'); qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; main(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
 }
-function drawer(html) { closeD(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.innerHTML = `<div class="drawer">${html}</div>`; o.onclick = e => { if (e.target === o) closeD(); }; document.body.appendChild(o); }
+function drawer(html) { closeD(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.innerHTML = `<div class="drawer">${html}</div>`; applyPerms(o); o.onclick = e => { if (e.target === o) closeD(); }; document.body.appendChild(o); }
 function closeD() { $('ov')?.remove(); }
 function shop(id) { return D.shops.find(s => s.id === id); }
 function open(id) {
@@ -253,29 +261,29 @@ function open(id) {
   drawer(`<div class="row"><h1 class="grow" style="margin:0">${esc(st.shopName)}</h1><button class="btn soft sm" onclick="BK.close()">Fermer</button></div>
     <div class="mut" style="margin:4px 0 14px">Créée le ${fd(s.created)} · dernière activité ${ago(s.lastSeen)} · n° ${s.id}</div>
     <div class="card"><div class="row"><div class="grow"><div class="mut">Abonnement</div><div style="font-size:20px;font-weight:800">${statusPill(s)} <span style="font-size:15px">jusqu'au ${fd(s.sub.until)}</span></div></div>
-      <button class="btn sm ${s.plan.suspended ? 'ok' : 'soft'}" onclick="BK.suspend('${id}',${!s.plan.suspended})">${s.plan.suspended ? 'Réactiver' : 'Suspendre'}</button></div>
-      <h3 style="margin-top:16px">Formule</h3>
+      <button data-perm="suspend" class="btn sm ${s.plan.suspended ? 'ok' : 'soft'}" onclick="BK.suspend('${id}',${!s.plan.suspended})">${s.plan.suspended ? 'Réactiver' : 'Suspendre'}</button></div>
+      <div data-perm="plan"><h3 style="margin-top:16px">Formule</h3>
       <div class="g2"><div><label class="f" style="margin-top:0">Facturation</label><select id="pcy"><option value="mois" ${t.cycle === 'mois' ? 'selected' : ''}>Mensuelle (${nf(D.config.price)} ${esc(cur)} / mois)</option><option value="an" ${t.cycle === 'an' ? 'selected' : ''}>Annuelle (${nf(D.config.priceYear)} ${esc(cur)} / an)</option></select></div>
         <div><label class="f" style="margin-top:0">Code promo</label><select id="ppr"><option value="">Aucun</option>${promos.map(x => `<option ${x.code === t.promo ? 'selected' : ''}>${esc(x.code)}</option>`).join('')}</select></div></div>
       <div class="row" style="margin-top:10px"><div class="grow mut">À payer : <b style="color:var(--ink)">${nf(t.due)} ${esc(cur)} ${per}</b>${t.off ? ` · remise ${nf(t.off)}` : ''}${t.list > t.due ? ` · prix catalogue <s>${nf(t.list)}</s>` : ''}</div><button class="btn soft sm" onclick="BK.plan('${id}')">Appliquer</button></div>
-      <h3 style="margin-top:16px">Enregistrer un paiement</h3>
+      </div><div data-perm="extend"><h3 style="margin-top:16px">Enregistrer un paiement</h3>
       <div class="g4">${(t.cycle === 'an' ? [12, 24] : [1, 3, 6, 12]).map(m => `<button class="btn ${m === t.months ? 'acc' : 'soft'} sm mo" data-m="${m}" onclick="BK.pickM(${m})">${m === 12 && t.cycle === 'an' ? '1 an' : m === 24 ? '2 ans' : m + ' mois'}</button>`).join('')}</div>
       <div class="g2"><div><label class="f">Montant reçu (${esc(cur)})</label><input id="pa" inputmode="numeric" value="${t.due}"></div><div><label class="f">Moyen</label><select id="pm"><option>Mobile Money</option><option>Espèces</option><option>Virement</option><option>Autre</option></select></div></div>
       <label class="f">Note</label><input id="pn" placeholder="Ex : réf. Wave, payé par le gérant">
       <button class="btn ok" style="width:100%;margin-top:12px" onclick="BK.extend('${id}')">Valider : +<span id="pmo">${t.months}</span> mois</button>
       <div class="row" style="margin-top:10px"><input id="td" inputmode="numeric" placeholder="Jours offerts" style="max-width:140px"><button class="btn soft sm" onclick="BK.trial('${id}')">Offrir des jours d'essai</button></div>
-      ${phone ? `<a class="btn soft sm" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(remind)}">Relancer sur WhatsApp</a>` : ''}</div>
+      ${phone ? `<a class="btn soft sm" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(remind)}">Relancer sur WhatsApp</a>` : ''}</div></div>
     <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><div class="k">Ventes 30 j</div><div class="v">${st.sales30}</div></div><div class="kpi"><div class="k">Chiffre 30 j</div><div class="v">${nf(st.ca30)}</div></div><div class="kpi"><div class="k">Téléphones</div><div class="v">${st.devices}</div></div>
       <div class="kpi"><div class="k">Produits</div><div class="v">${st.products}</div></div><div class="kpi"><div class="k">Vendeurs</div><div class="v">${st.employees}</div></div><div class="kpi"><div class="k">Dernière vente</div><div class="v" style="font-size:16px">${ago(st.lastSale)}</div></div></div>
     <h3>Fiche client</h3><div class="card">
       <div class="g2"><div><label class="f" style="margin-top:0">Nom du client</label><input id="ic" value="${esc(s.info.client || st.owner)}"></div><div><label class="f" style="margin-top:0">Téléphone / WhatsApp</label><input id="ip" value="${esc(s.info.phone || st.ownerPhone)}"></div></div>
       <label class="f">Ville / quartier</label><input id="iv" value="${esc(s.info.city || '')}"><label class="f">Notes</label><textarea id="in" rows="3">${esc(s.info.note || '')}</textarea>
-      <button class="btn" style="margin-top:10px" onclick="BK.info('${id}')">Enregistrer la fiche</button></div>
-    <h3>Paiements reçus</h3><div class="card" style="padding:6px 12px">${s.pays.length ? `<table>${s.pays.map(p => `<tr><td>${fd(p.date)}<div class="mut">${esc(p.method)}${p.note ? ' · ' + esc(p.note) : ''}</div></td><td>${p.months ? p.months + ' mois' : ''}${p.days ? p.days + ' j' : ''}<div class="mut">${p.cycle === 'an' ? 'annuel' : ''}${p.promo ? ' · ' + esc(p.promo) : ''}</div></td><td class="n"><b>${nf(p.amount)}</b></td><td class="n"><button class="btn soft sm" onclick="BK.unpay('${id}','${p.id}')">✕</button></td></tr>`).join('')}</table>` : '<div class="mut" style="padding:14px">Aucun paiement</div>'}</div>
+      <button class="btn" data-perm="info" style="margin-top:10px" onclick="BK.info('${id}')">Enregistrer la fiche</button></div>
+    <h3 data-perm="money">Paiements reçus</h3><div data-perm="money" class="card" style="padding:6px 12px">${s.pays.length ? `<table>${s.pays.map(p => `<tr><td>${fd(p.date)}<div class="mut">${esc(p.method)}${p.note ? ' · ' + esc(p.note) : ''}</div></td><td>${p.months ? p.months + ' mois' : ''}${p.days ? p.days + ' j' : ''}<div class="mut">${p.cycle === 'an' ? 'annuel' : ''}${p.promo ? ' · ' + esc(p.promo) : ''}</div></td><td class="n"><b>${nf(p.amount)}</b></td><td class="n"><button class="btn soft sm" data-perm="unpay" onclick="BK.unpay('${id}','${p.id}')">✕</button></td></tr>`).join('')}</table>` : '<div class="mut" style="padding:14px">Aucun paiement</div>'}</div>
     <h3>Téléphones connectés</h3><div class="card" style="padding:6px 12px">${Object.keys(s.devicesList).length ? `<table>${Object.entries(s.devicesList).map(([d, x]) => `<tr><td><b>${esc(d.slice(0, 8))}</b><div class="mut">${esc(x.ua)}</div></td><td class="n">${ago(x.seen)}</td></tr>`).join('')}</table>` : '<div class="mut" style="padding:14px">Aucun</div>'}</div>
-    <h3>Sécurité</h3><div class="card"><div class="mut">Si le client a perdu un téléphone ou si son code de jumelage a circulé : créez un nouveau code. Tous les téléphones sont déconnectés et doivent rejoindre la boutique avec le nouveau code. Rien n'est perdu.</div>
+    <h3 data-perm="rekey">Sécurité</h3><div data-perm="rekey" class="card"><div class="mut">Si le client a perdu un téléphone ou si son code de jumelage a circulé : créez un nouveau code. Tous les téléphones sont déconnectés et doivent rejoindre la boutique avec le nouveau code. Rien n'est perdu.</div>
       <button class="btn bad" style="margin-top:12px" onclick="BK.rekey('${id}')">Créer un nouveau code de jumelage</button><div id="newcode"></div></div>
-    <h3>Suppression</h3><div class="card"><div class="mut">Efface définitivement la boutique et toutes ses données du serveur (à la demande du client). L'historique de ses paiements disparaît aussi de cette console : exportez-le avant si besoin.</div>
+    <h3 data-perm="delete">Suppression</h3><div data-perm="delete" class="card"><div class="mut">Efface définitivement la boutique et toutes ses données du serveur (à la demande du client). L'historique de ses paiements disparaît aussi de cette console : exportez-le avant si besoin.</div>
       <button class="btn bad" style="margin-top:12px" onclick="BK.delShop('${id}')">Supprimer la boutique</button></div>`);
 }
 let pickedM = 1, CUR = null, ED = null;
@@ -329,7 +337,78 @@ const BK = window.BK = {
   async delDone(rid) { try { const j = await api('deletion-done', { id: rid }); D.deletions = j.deletions; main(); } catch (e) { if (e.message !== 'auth') toast(e.message); } },
   async delShop(id) { let t = ''; try { t = window.prompt('Tapez SUPPRIMER pour effacer définitivement cette boutique') || ''; } catch (e) {} if (t.trim().toUpperCase() !== 'SUPPRIMER') return toast('Annulé');
     try { const j = await api(`shop/${id}/delete`, { confirm: 'SUPPRIMER' }); D.shops = D.shops.filter(s => s.id !== id); D.deletions = j.deletions; closeD(); main(); toast('Boutique supprimée'); } catch (e) { if (e.message !== 'auth') toast(e.message); } },
-  async logout() { try { await api('logout', {}); } catch (e) {} TOKEN = null; try { sessionStorage.removeItem('bk_admin'); } catch (e) {} loginView(); },
+  async team() {
+    let j; try { j = await api('users'); } catch (e) { if (e.message !== 'auth') toast(e.message); return; }
+    const U = j.users, roleSel = (v, id) => `<select ${id ? `id="${id}"` : ''}>${Object.entries(ROLE_INFO).map(([k, [l]]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+    drawer(`<div class="row"><h1 class="grow" style="margin:0">Équipe</h1><button class="btn soft sm" onclick="BK.close()">Fermer</button></div>
+      <div class="mut" style="margin:6px 0 14px">Chaque personne a son identifiant et son mot de passe. Toutes ses actions sont notées dans le journal. Le compte principal « admin » (mot de passe sur Render) reste le vôtre.</div>
+      <div class="card" style="padding:6px 12px">${U.length ? `<table><tr><th>Personne</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr>${U.map(u => `<tr><td><b>${esc(u.name)}</b><div class="mut">${esc(u.login)}${u.active ? '' : ' · <span style="color:var(--bad)">désactivé</span>'}</div></td><td>${esc(ROLE_INFO[u.role][0])}</td><td class="mut">${u.last ? ago(u.last) : 'jamais'}</td><td class="n" style="white-space:nowrap"><button class="btn soft sm" onclick="BK.editUser('${u.id}')">Modifier</button></td></tr>`).join('')}</table>` : '<div class="mut" style="padding:10px 0">Personne pour l\'instant.</div>'}</div>
+      <h3>Ajouter une personne</h3><div class="card">
+        <div class="g2"><div><label class="f" style="margin-top:0">Nom</label><input id="un" placeholder="Ex : Awa Koné"></div><div><label class="f" style="margin-top:0">Identifiant</label><input id="ul" autocapitalize="none" placeholder="Ex : awa"></div></div>
+        <div class="g2"><div><label class="f">Rôle</label>${roleSel('commercial', 'ur')}</div><div><label class="f">Mot de passe (10 caractères min.)</label><div class="row"><input id="up" class="grow"><button class="btn soft sm" onclick="$('up').value=BK.genPw()">Créer</button></div></div></div>
+        <div class="mut" style="margin-top:10px">${Object.values(ROLE_INFO).map(([l, d]) => `<b>${l}</b> : ${d}.`).join('<br>')}</div>
+        <button class="btn acc" style="width:100%;margin-top:12px" onclick="BK.saveUser()">Créer le compte</button></div>`);
+    BK._users = U;
+  },
+  genPw() { const c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', a = crypto.getRandomValues(new Uint8Array(12)); return Array.from(a, x => c[x % c.length]).join(''); },
+  async saveUser(id) {
+    const body = id ? { id, name: $('en').value, role: $('er').value, active: $('ea').checked, password: $('ep').value || undefined } : { name: $('un').value, login: $('ul').value, role: $('ur').value, password: $('up').value };
+    try { await api('users', body); toast(id ? 'Compte modifié' : 'Compte créé : transmettez l\'identifiant et le mot de passe à la personne'); if (!id) { const pw = body.password, lg = body.login; await BK.team(); const card = document.createElement('div'); card.className = 'card'; card.style.background = 'var(--okl)'; card.innerHTML = `<b>À transmettre (une seule fois)</b><div class="mut" style="margin-top:6px">Adresse : ${esc(location.origin)}/admin<br>Identifiant : <b>${esc(lg.toLowerCase())}</b><br>Mot de passe : <b>${esc(pw)}</b></div>`; document.querySelector('#ov .drawer').insertBefore(card, document.querySelector('#ov .drawer').children[2]); } else BK.team(); }
+    catch (e) { if (e.message !== 'auth') toast(e.message); }
+  },
+  editUser(id) {
+    const u = BK._users.find(x => x.id === id);
+    drawer(`<div class="row"><h1 class="grow" style="margin:0">${esc(u.name)}</h1><button class="btn soft sm" onclick="BK.team()">Retour</button></div>
+      <div class="mut" style="margin:6px 0 14px">Identifiant : ${esc(u.login)} · créé le ${fd(u.created)}</div>
+      <div class="card"><label class="f" style="margin-top:0">Nom</label><input id="en" value="${esc(u.name)}">
+        <label class="f">Rôle</label><select id="er">${Object.entries(ROLE_INFO).map(([k, [l]]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <label class="f">Nouveau mot de passe (laisser vide pour ne pas changer)</label><div class="row"><input id="ep" class="grow"><button class="btn soft sm" onclick="$('ep').value=BK.genPw()">Créer</button></div>
+        <label class="row" style="margin-top:14px;gap:8px"><input type="checkbox" id="ea" ${u.active ? 'checked' : ''}> Compte actif (décochez pour couper l'accès tout de suite)</label>
+        <button class="btn acc" style="width:100%;margin-top:12px" onclick="BK.saveUser('${u.id}')">Enregistrer</button></div>
+      <div class="card"><div class="mut">Supprimer le compte efface l'accès. Ses actions passées restent dans le journal.</div><button class="btn bad" style="margin-top:10px" onclick="BK.delUser('${u.id}')">Supprimer le compte</button></div>`);
+  },
+  async delUser(id) { if (!confirmIn('Supprimer ce compte ?')) return; try { await api('users/delete', { id }); toast('Compte supprimé'); BK.team(); } catch (e) { if (e.message !== 'auth') toast(e.message); } },
+  async audit() {
+    let j; try { j = await api('audit'); } catch (e) { if (e.message !== 'auth') toast(e.message); return; }
+    BK._aud = j.audit; const draw = () => { const t = ($('aq').value || '').toLowerCase(), L = BK._aud.filter(a => !t || (a.who + ' ' + a.action + ' ' + a.target + ' ' + a.detail).toLowerCase().includes(t));
+      $('al').innerHTML = L.length ? `<table>${L.slice(0, 300).map(a => `<tr><td class="mut" style="white-space:nowrap">${new Date(a.date).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td><b>${esc(a.who)}</b><div class="mut">${esc(ROLE_INFO[a.role] ? ROLE_INFO[a.role][0] : '')}</div></td><td><b>${esc(a.action)}</b>${a.target ? ' · ' + esc(a.target) : ''}<div class="mut">${esc(a.detail)}</div></td></tr>`).join('')}</table>` : '<div class="mut" style="padding:10px 0">Rien.</div>'; };
+    drawer(`<div class="row"><h1 class="grow" style="margin:0">Journal</h1><button class="btn soft sm" onclick="BK.close()">Fermer</button></div>
+      <div class="mut" style="margin:6px 0 12px">Qui a fait quoi dans la console : connexions, paiements, formules, codes, réglages, comptes.</div>
+      <input id="aq" placeholder="Chercher : personne, boutique, action"><div class="card" id="al" style="padding:6px 12px;margin-top:10px"></div>`);
+    $('aq').oninput = draw; draw();
+  },
+  myPw() {
+    drawer(`<div class="row"><h1 class="grow" style="margin:0">Mon mot de passe</h1><button class="btn soft sm" onclick="BK.close()">Fermer</button></div>
+      <div class="card" style="margin-top:14px"><label class="f" style="margin-top:0">Mot de passe actuel</label><input id="mo" type="password" autocomplete="current-password">
+      <label class="f">Nouveau mot de passe (10 caractères min.)</label><input id="mn" type="password" autocomplete="new-password">
+      <button class="btn acc" style="width:100%;margin-top:12px" onclick="BK.savePw()">Changer</button></div>`);
+  },
+  async savePw() { try { await api('password', { old: $('mo').value, password: $('mn').value }); toast('Mot de passe changé'); closeD(); } catch (e) { if (e.message !== 'auth') toast(e.message); } },
+  // Traductions communes à toutes les boutiques (baoulé, bété…) : remplissez-les avec un traducteur, elles arrivent dans toutes les applis
+  langs(l) {
+    l = l || BK._ll || 'bci'; BK._ll = l; const cur = (D.config.langs || {})[l] || {}, NAMES = { bci: 'Baoulé', bet: 'Bété', dyu: 'Dioula', ar: 'Arabe', sw: 'Kiswahili', ha: 'Hausa', wo: 'Wolof', bm: 'Bambara', ln: 'Lingala', en: 'Anglais' };
+    drawer(`<div class="row"><h1 class="grow" style="margin:0">Langues</h1><button class="btn soft sm" onclick="BK.close()">Fermer</button></div>
+      <div class="mut" style="margin:6px 0 12px">Les phrases saisies ici remplacent celles de l'appli pour <b>toutes vos boutiques</b>, dès leur prochaine connexion. Une boutique peut encore corriger chez elle (Traductions).</div>
+      <div class="row"><select id="lsel" style="max-width:220px" onchange="BK.langs(this.value)">${Object.entries(NAMES).map(([k, n]) => `<option value="${k}" ${k === l ? 'selected' : ''}>${n}</option>`).join('')}</select><span class="mut">${Object.keys(cur).length} / ${TK.length} phrases traduites</span></div>
+      <div class="card" style="margin-top:12px"><b>Travailler avec un traducteur</b><div class="mut" style="margin:4px 0 10px">1. Copiez la fiche et envoyez-la sur WhatsApp. 2. Il répond en gardant les numéros (« 12. … »). 3. Collez sa réponse ici : chaque phrase se place toute seule.</div>
+        <div class="g2"><button class="btn soft" onclick="BK.copyFiche()">Copier la fiche</button><button class="btn soft" onclick="$('paste').style.display='block'">Coller les réponses</button></div>
+        <div id="paste" style="display:none;margin-top:10px"><textarea id="pastet" rows="6" placeholder="1. …&#10;2. …"></textarea><button class="btn acc" style="width:100%;margin-top:8px" onclick="BK.pasteFiche()">Placer les réponses</button></div></div>
+      <div class="card" style="padding:4px 14px">${TK.map(([k, c], i) => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="mut" style="margin-bottom:4px"><b style="color:var(--ink)">${i + 1}. ${esc(k)}</b>${c ? ' · ' + esc(c) : ''}</div><input class="lx" data-i="${i}" value="${esc(cur[k] || '')}" placeholder="Traduction"></div>`).join('')}</div>
+      <button class="btn acc" style="width:100%;margin-top:12px" onclick="BK.saveLangs()">Enregistrer pour toutes les boutiques</button>`);
+  },
+  copyFiche() {
+    const n = $('lsel').selectedOptions[0].textContent, txt = `Traduction de l'appli Boutik en ${n}.\nRépondez en gardant les numéros. Phrases courtes, comme on parle en boutique. Laissez vide si on dit le mot français.\n\n` + TK.map(([k, c], i) => `${i + 1}. ${k}${c ? ' (' + c + ')' : ''} =`).join('\n');
+    navigator.clipboard.writeText(txt).then(() => toast('Fiche copiée : collez-la dans WhatsApp'), () => { $('paste').style.display = 'block'; $('pastet').value = txt; toast('Copiez le texte affiché'); });
+  },
+  pasteFiche() {
+    let n = 0; $('pastet').value.split(/\n/).forEach(line => { const m = line.match(/^\s*(\d{1,3})\s*[.)\-:]\s*(.*)$/); if (!m) return; let val = m[2]; const i = +m[1] - 1; if (!TK[i]) return; if (val.includes('=')) val = val.slice(val.lastIndexOf('=') + 1); else { const k = TK[i][0]; if (val.toLowerCase().startsWith(k.toLowerCase())) val = val.slice(k.length).replace(/^\s*(\([^)]*\))?\s*[:\-–>]+/, ''); } val = val.trim(); const inp = document.querySelector(`.lx[data-i="${i}"]`); if (inp && val) { inp.value = val; n++; } });
+    toast(n + ' phrase(s) placée(s) : vérifiez puis enregistrez');
+  },
+  async saveLangs() {
+    const t = {}; document.querySelectorAll('.lx').forEach(i => { if (i.value.trim()) t[TK[+i.dataset.i][0]] = i.value.trim(); });
+    try { const j = await api('langs', { lang: BK._ll, t }); D.config.langs = j.langs; toast('Traductions enregistrées pour toutes les boutiques'); } catch (e) { if (e.message !== 'auth') toast(e.message); }
+  },
+  async logout() { try { await api('logout', {}); } catch (e) {} TOKEN = null; ME = null; try { sessionStorage.removeItem('bk_admin'); sessionStorage.removeItem('bk_me'); } catch (e) {} loginView(); },
   csv() { const rows = [['Boutique', 'Client', 'Téléphone', 'Ville', 'Statut', 'Expire le', 'Dernière activité', 'Ventes 30j', 'CA 30j', 'Payé total', 'Créée le', 'N°']]; D.shops.forEach(s => rows.push([s.stats.shopName, s.info.client || s.stats.owner, s.info.phone || s.stats.ownerPhone, s.info.city || '', s.sub.status, fd(s.sub.until), s.lastSeen ? new Date(s.lastSeen).toLocaleString('fr-FR') : '', s.stats.sales30, s.stats.ca30, s.pays.reduce((a, p) => a + p.amount, 0), fd(s.created), s.id]));
     const t = '﻿' + rows.map(r => r.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'boutik-clients.csv'; a.click(); }
 };
