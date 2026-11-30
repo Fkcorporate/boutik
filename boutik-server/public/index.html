@@ -244,6 +244,9 @@ html.nuit .sheet .grab{background:#2a2e37}
 html.nuit .ov{background:rgba(0,0,0,.6)}
 html.nuit details.card summary{color:var(--ink)}
 html.nuit .ib[onclick="openAssistant()"]{background:linear-gradient(135deg,#e9cf94,#c49a4e)!important;color:#1a1408!important}
+/* Passage jour / nuit en douceur */
+html.th-anim body,html.th-anim .card,html.th-anim .kpi,html.th-anim .pc,html.th-anim .top,html.th-anim nav.bot,html.th-anim .hero,html.th-anim .btn,html.th-anim input,html.th-anim .chip,html.th-anim .sheet{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+html.nuit .sw input:checked+span{background:linear-gradient(135deg,#e9cf94,#c49a4e)}
 /* Photos produit */
 .pslots{display:flex;gap:10px;flex-wrap:wrap}
 .pslot{position:relative;width:84px;height:84px;border-radius:16px;background:var(--line) center/cover;flex:none;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
@@ -682,7 +685,7 @@ async function logout() {
 var VIEWS = {};
 function pendingCount() { return db.shifts.filter(s => s.status === 'fermé').length + db.sales.filter(s => s.cancelReq && !s.cancelled).length + db.counts.filter(c => c.status === 'attente').length; }
 const THEME_K = 'boutik_theme';
-let THEME = (() => { try { return localStorage.getItem(THEME_K) || 'clair'; } catch (e) { return 'clair'; } })();
+let THEME = (() => { try { const t = localStorage.getItem(THEME_K); if (t === 'auto') return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'nuit' : 'clair'; return t === 'nuit' ? 'nuit' : 'clair'; } catch (e) { return 'clair'; } })();
 const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
 function applyTheme() {
   const night = THEME === 'nuit' || (THEME === 'auto' && darkMQ && darkMQ.matches);
@@ -690,8 +693,14 @@ function applyTheme() {
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = night ? '#0a0b0e' : '#f5f2ec';
   try { window.BoutikNative && window.BoutikNative.statusBar && window.BoutikNative.statusBar(night); } catch (e) {}
 }
-function setTheme(t) { THEME = t; try { localStorage.setItem(THEME_K, t); } catch (e) {} applyTheme(); render(); }
-if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', () => { if (THEME === 'auto') applyTheme(); });
+function setTheme(t) {
+  THEME = t === 'nuit' ? 'nuit' : 'clair'; try { localStorage.setItem(THEME_K, THEME); } catch (e) {}
+  const h = document.documentElement; h.classList.add('th-anim'); applyTheme(); clearTimeout(setTheme.t); setTheme.t = setTimeout(() => h.classList.remove('th-anim'), 450);
+  document.querySelectorAll('.nightsw').forEach(x => x.checked = THEME === 'nuit');
+}
+const isNight = () => document.documentElement.classList.contains('nuit');
+const nightSwitch = () => `<label class="it" style="cursor:pointer"><div class="ico">${ic('moon')}</div><div class="grow"><b>Mode nuit</b><div class="mut">Fond noir et or, reposant le soir</div></div><span class="sw"><input type="checkbox" class="nightsw" ${isNight() ? 'checked' : ''} onchange="setTheme(this.checked ? 'nuit' : 'clair')"><span></span></span></label>`;
+
 applyTheme();
 let LAYOUT = (() => { try { return localStorage.getItem('boutik_layout') || 'auto'; } catch (e) { return 'auto'; } })();
 const isWide = () => window.innerWidth >= 1000;
@@ -1878,7 +1887,7 @@ function computeAlerts() {
   return out;
 }
 const alertCount = () => { try { return isOwner() ? computeAlerts().filter(a => a.lvl !== 'info').length : 0; } catch (e) { return 0; } };
-VIEWS.theme = function () { setTheme(THEME === 'nuit' ? 'clair' : 'nuit'); view = 'plus'; render(); toast(THEME === 'nuit' ? 'Mode nuit' : 'Mode jour'); };
+VIEWS.theme = function () { view = 'plus'; VIEWS.plus(); };
 VIEWS.alertes = function () {
   if (!isOwner()) return go('vendre');
   const A = computeAlerts(), c = alertCfg(), groups = [...new Set(A.map(a => a.grp))], col = { bad: 'bad', warn: 'warn', info: '' };
@@ -2126,8 +2135,8 @@ function u8b64(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += 
 /* ================= PLUS ================= */
 VIEWS.plus = function () {
   if (!isOwner()) return go('vendre');
-  const items = [['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['theme', 'moon', 'Mode nuit', 'Jour, nuit ou automatique'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
-  main().innerHTML = `<h1>Plus</h1><div class="card list" style="padding:4px 16px">${items.filter(Boolean).map(([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`).join('')}</div>`;
+  const items = [['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
+  main().innerHTML = `<h1>Plus</h1><div class="card list" style="padding:4px 16px;margin-bottom:12px">${nightSwitch()}</div><div class="card list" style="padding:4px 16px">${items.filter(Boolean).map(([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`).join('')}</div>`;
 };
 
 /* Crédits */
@@ -2257,7 +2266,7 @@ VIEWS.reglages = function () {
       <label class="f">Nouveau code secret (vide = inchangé)</label><input id="gp" inputmode="numeric" maxlength="4">
       <button class="btn full" style="margin-top:14px" onclick="saveSettings()">Enregistrer</button></div>
     <h3>Sécurité</h3>${bioCard()}
-    <h3>Apparence (ce téléphone)</h3><div class="card"><div class="seg">${[['clair', 'Jour'], ['nuit', 'Nuit'], ['auto', 'Automatique']].map(([k, l]) => `<button class="${THEME === k ? 'on' : ''}" onclick="setTheme('${k}')">${l}</button>`).join('')}</div><div class="mut" style="margin-top:8px">Nuit : fond noir et or, idéal le soir. Automatique : suit le réglage du téléphone.</div></div>
+    <h3>Apparence (ce téléphone)</h3><div class="card list" style="padding:4px 16px">${nightSwitch()}</div>
     <h3>Moyens de paiement</h3>${payCard()}
     ${F('waveQR') && F('momo') ? `<h3>Paiement Wave</h3>${waveCard()}` : ''}
     <h3>Suivi à distance</h3>${onlineCard()}${SYNC.cfg ? `<h3>Mon abonnement Boutik</h3>${subCard()}` : ''}
