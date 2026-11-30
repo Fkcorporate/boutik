@@ -143,6 +143,15 @@ function eventsFor(s, c, r, ex) {
   return out;
 }
 // Vérifications programmées : caisse pas fermée à l'heure, et résumé du matin (ruptures, péremptions)
+// Crédits clients en retard (même règle que l'appli : les paiements règlent les échéances les plus anciennes)
+function creditLate(s, day) {
+  const sales = Object.values(s.recs.sales || {}).map(x => x.r).filter(x => x.pay === 'credit' && !x.cancelled), pays = Object.values(s.recs.payments || {}).map(x => x.r);
+  const add30 = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 30); return x.toISOString().slice(0, 10); };
+  const by = {}; sales.forEach(x => (by[x.client] = by[x.client] || []).push(...((x.plan && x.plan.length) ? x.plan : [{ d: add30(x.date), a: x.total - (x.acompte || 0) }])));
+  let n = 0, amt = 0;
+  for (const c in by) { let pool = pays.filter(p => p.client === c && !p.acompte).reduce((a, p) => a + (+p.amount || 0), 0), late = 0; by[c].sort((a, b) => a.d < b.d ? -1 : 1).forEach(e => { const paid = Math.min(pool, e.a); pool -= paid; if (paid < e.a && e.d < day) late += e.a - paid; }); if (late > 0) { n++; amt += late; } }
+  return { n, amt };
+}
 async function timedChecks() {
   for (const id of allShopIds()) {
     const s = getShop(id); if (!s || !(s.push || []).length || subState(s).blocked) continue;
@@ -157,7 +166,8 @@ async function timedChecks() {
       const prods = Object.values(s.recs.products || {}).map(x => x.r).filter(p => p.active !== false);
       const out = prods.filter(p => p.stock <= 0).length, low = prods.filter(p => p.stock > 0 && p.min > 0 && p.stock <= p.min).length;
       const t0 = new Date(day + 'T00:00:00Z').getTime(), exp = (st.features || {}).peremption ? prods.filter(p => p.exp && p.stock > 0 && (new Date(p.exp + 'T00:00:00Z').getTime() - t0) / 864e5 <= 30).length : 0;
-      const parts = [out && `${out} en rupture`, low && `${low} en stock bas`, exp && `${exp} à vendre vite (péremption)`].filter(Boolean);
+      const cred = (cfg.credits !== false && (st.features || {}).credit !== false) ? creditLate(s, day) : { n: 0, amt: 0 };
+      const parts = [out && `${out} en rupture`, low && `${low} en stock bas`, exp && `${exp} à vendre vite (péremption)`, cred.n && `${cred.n} client(s) en retard de paiement (${cred.amt.toLocaleString('fr-FR')})`].filter(Boolean);
       if (parts.length) await notifyShop(id, s, { title: `Bonjour ${st.ownerName || ''} : point du matin`.replace(' :', ' :').trim(), body: parts.join(' · ') + '.', tag: 'matin-' + day });
     }
   }

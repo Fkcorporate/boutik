@@ -726,10 +726,21 @@ const attrProfile = cat => { const c = norm(cat || ''); return ATTR_PROFILES.fin
 function attrFields(cat, vals, skip) {
   const pr = attrProfile(cat);
   return `<div class="card" style="margin:12px 0 0;padding:12px 14px"><div class="row"><b class="grow">Fiche ${esc(pr.label.toLowerCase())}</b><span class="pill">facultatif</span></div>
-    <div class="g2">${pr.fields.filter(([k]) => !(skip || []).includes(k)).map(([k, l, o]) => `<div><label class="f">${l}</label>${Array.isArray(o) ? `<input data-attr="${k}" list="al_${k}" value="${esc((vals || {})[k] || '')}" placeholder="Choisir ou écrire"><datalist id="al_${k}">${o.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : `<input data-attr="${k}" value="${esc((vals || {})[k] || '')}" placeholder="${esc(o)}">`}</div>`).join('')}</div></div>`;
+    <div class="g2">${pr.fields.filter(([k]) => !(skip || []).includes(k)).map(([k, l, o]) => `<div><label class="f">${l}</label>${Array.isArray(o) ? (() => { const cur = (vals || {})[k] || '', L = cur && !o.includes(cur) ? [...o, cur] : o; return `<select data-attr="${k}" onchange="if(this.value==='__new'){const i=document.createElement('input');i.dataset.attr='${k}';i.placeholder='Écrivez';this.replaceWith(i);i.focus();}"><option value="">—</option>${L.map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}<option value="__new">＋ Autre…</option></select>`; })() : `<input data-attr="${k}" value="${esc((vals || {})[k] || '')}" placeholder="${esc(o)}">`}</div>`).join('')}</div></div>`;
 }
 function readAttrs() { const a = {}; document.querySelectorAll('[data-attr]').forEach(i => { const x = i.value.trim(); if (x) a[i.dataset.attr] = x; }); return Object.keys(a).length ? a : null; }
-function attrRefresh(inputId, boxId, skip) { const b = document.getElementById(boxId); if (!b) return; const cur = readAttrs() || {}; b.innerHTML = attrFields(v(inputId), cur, skip); const dl = document.getElementById(inputId === 'pc' ? 'subl' : 'subm'); if (dl) dl.outerHTML = subList(v(inputId), dl.id); }
+// Liste déroulante avec « Nouvelle… » : la valeur reste dans le champ caché (id), lu comme avant par v(id)
+function pickHTML(id, val, mine, ideas, newLbl, onch) {
+  const all = [...new Set([...mine, ...ideas])], known = !val || all.includes(val);
+  const opt = x => `<option value="${esc(x)}" ${x === val ? 'selected' : ''}>${esc(x)}</option>`;
+  const ideasLeft = ideas.filter(x => !mine.includes(x));
+  return `<select id="${id}S" onchange="pickSel('${id}',this)"><option value="" ${!val ? 'selected' : ''}>${id.includes('sub') ? 'Aucune' : 'Choisir…'}</option>${mine.length ? `<optgroup label="Déjà utilisées">${mine.map(opt).join('')}</optgroup>` : ''}${ideasLeft.length ? `<optgroup label="Suggestions">${ideasLeft.map(opt).join('')}</optgroup>` : ''}${!known ? opt(val) : ''}<option value="__new">＋ ${newLbl}</option></select>
+    <input id="${id}" value="${esc(val || '')}" hidden placeholder="Écrivez le nom" style="margin-top:8px" oninput="${onch || ''}" onchange="${onch || ''}">`;
+}
+function pickSel(id, sel) { const i = document.getElementById(id); if (sel.value === '__new') { i.hidden = false; i.value = ''; i.focus(); } else { i.hidden = true; i.value = sel.value; } if (i.oninput) i.oninput(); }
+const catMine = () => [...new Set(db.products.filter(x => x.active).map(x => x.cat).filter(Boolean))].sort();
+const subPick = (id, cat, val) => pickHTML(id, val, [...new Set(db.products.filter(x => x.cat === cat && x.sub).map(x => x.sub))].sort(), SUB_IDEAS[attrProfile(cat).id] || [], 'Nouvelle sous-catégorie…');
+function attrRefresh(inputId, boxId, skip) { const b = document.getElementById(boxId); if (!b) return; const cur = readAttrs() || {}; b.innerHTML = attrFields(v(inputId), cur, skip); const sid = inputId === 'pc' ? 'psub' : 'msub', sb = document.getElementById(sid + 'Box'); if (sb) sb.innerHTML = subPick(sid, v(inputId), v(sid)); }
 const attrText = p => p && p.attrs ? Object.entries(p.attrs).filter(([k]) => k !== 'serie' && k !== 'details').map(([, x]) => x).join(' · ') : '';
 const attrSearch = p => ((p && p.attrs ? Object.values(p.attrs).join(' ') : '') + ' ' + (p && p.sub || '') + ' ' + (p && p.cat || '')).toLowerCase();
 // Ventes et marge par rayon (catégorie), avant remises globales
@@ -1007,7 +1018,16 @@ function setPay(k) {
     <label class="f">${T('N° de transaction')}${F('momoRef') ? '' : ' (facultatif)'}</label><input id="momoRef" placeholder="Ex : MP2411…">`; }
   if (k === 'autre') x.innerHTML = `${pmButtons('autre')}<label class="f">Référence (facultatif)</label><input id="momoRef" placeholder="N° de chèque, de virement, du ticket carte…">`;
   if (k === 'mixte') { if (MIX.length < 2 || MIX.reduce((a, p) => a + (+p.amount || 0), 0) > t.total) { const m0 = payMethods('momo')[0] || payMethods()[0]; MIX = [{ amount: 0, k: 'cash' }, { amount: t.total, k: m0 ? m0.cat + ':' + m0.name : 'cash' }]; } x.innerHTML = mixHtml(); }
-  if (k === 'credit') x.innerHTML = `<label class="f">${T('Nom du client')}</label><input id="cliName" list="clients" placeholder="Obligatoire"><datalist id="clients">${clientNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist><label class="f">Téléphone du client</label><input id="cliTel" inputmode="tel" placeholder="Pour le rappel WhatsApp">`;
+  if (k === 'credit') x.innerHTML = `<label class="f">${T('Nom du client')}</label><input id="cliName" list="clients" placeholder="Obligatoire"><datalist id="clients">${clientNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist><label class="f">Téléphone du client</label><input id="cliTel" inputmode="tel" placeholder="Obligatoire · pour les rappels WhatsApp">
+    <div class="card" style="margin:12px 0 0;padding:12px 14px"><b>Acompte payé maintenant</b> <span class="mut">(facultatif)</span><div class="mut">Le client paie une partie aujourd'hui, le reste plus tard.</div>
+    <div class="g2" style="margin-top:8px"><input id="acAmt" inputmode="numeric" placeholder="Montant" oninput="acInfo()"><div class="seg" id="acSeg"><button type="button" class="on" data-k="cash" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Espèces</button><button type="button" data-k="momo" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Mobile Money</button></div></div>
+    <div class="mut" id="acInfo" style="margin-top:6px"></div></div>
+    <div class="card" style="margin:10px 0 0;padding:12px 14px"><b>Le reste se paie</b>
+    <div class="seg" id="plN" style="margin-top:8px">${[1, 2, 3, 4, 6].map(n => `<button type="button" class="${n === 1 ? 'on' : ''}" data-n="${n}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this));planPrev()">${n === 1 ? 'En 1 fois' : n + ' fois'}</button>`).join('')}</div>
+    <div class="seg" id="plF" style="margin-top:8px" hidden>${[['s', 'Chaque semaine'], ['q', 'Toutes les 2 sem.'], ['m', 'Chaque mois']].map(([k, l]) => `<button type="button" class="${k === 'm' ? 'on' : ''}" data-f="${k}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this));planPrev(true)">${l}</button>`).join('')}</div>
+    <label class="f" id="plDl">À payer au plus tard le</label><input id="plD" type="date" value="${addDays(today(), 30)}" onchange="planPrev()">
+    <div id="plPrev" class="mut" style="margin-top:8px"></div></div>`;
+  if (k === 'credit') setTimeout(() => { const n = document.getElementById('cliName'); if (n) n.addEventListener('change', () => { const t = cliPhone(n.value), e = document.getElementById('cliTel'); if (t && e && !e.value) e.value = t; }); }, 0);
 }
 const waveOn = () => F('waveQR') && F('momo') && db.settings.wave && (db.settings.wave.code || db.settings.wave.img);
 function waveVisual(size) {
@@ -1097,13 +1117,17 @@ function checkout() {
   if (payMode === 'mixte') { const tot = MIX.reduce((a, p) => a + (+p.amount || 0), 0); if (tot !== sale.total) return toast(tot < sale.total ? 'Il manque ' + money(sale.total - tot) : 'Trop perçu : ' + money(tot - sale.total));
     sale.parts = MIX.filter(p => +p.amount > 0).map(p => { const [c, ...n] = p.k.split(':'); return c === 'cash' ? { pay: 'cash', amount: +p.amount } : { pay: c, op: n.join(':'), amount: +p.amount }; }); sale.ref = v('momoRef'); MIX = []; }
   if (payMode === 'momo') { sale.op = v('pmSel'); sale.ref = v('momoRef'); if (F('momoRef') && !sale.ref) return toast('Saisissez le n° de transaction Mobile Money'); }
-  if (payMode === 'credit') { sale.client = v('cliName'); sale.tel = v('cliTel'); if (!sale.client) return toast('Indiquez le nom du client'); }
+  let acompte = 0, acM = 'cash';
+  if (payMode === 'credit') { sale.client = v('cliName').trim(); sale.tel = v('cliTel').trim() || cliPhone(sale.client); if (!sale.client) return toast('Indiquez le nom du client'); if (String(sale.tel).replace(/\D/g, '').length < 8) return toast('Indiquez le téléphone du client');
+    acompte = Math.round(+v('acAmt') || 0); acM = document.querySelector('#acSeg .on')?.dataset.k || 'cash'; if (acompte < 0 || acompte >= sale.total) return toast(acompte >= sale.total ? "L'acompte couvre tout : choisissez plutôt Espèces ou Mobile Money" : 'Acompte invalide');
+    const pr = planRead(); if (!pr.d || pr.d < today()) return toast('Choisissez une date à venir'); sale.plan = planBuild(sale.total - acompte, pr.n, pr.f, pr.d); }
   if (payMode === 'cash') sale.given = +v('given') || 0;
   sale.items.forEach(i => { const p = prod(i.pid), q = i.qty * (i.mult || 1); if (!p) return; p.stock -= q;
     if (q >= 0) { const al = moveOut(p, q, 'vente', 'Vente n°' + sale.no, i.lotPref); if (al) i.lots = al; else delete i.lots; }
     else { moveBack(p, -q, 'retour', 'Retour vente n°' + (cart.ret ? cart.ret.no : sale.no), i.lots); delete i.lots; } delete i.lotPref; });
   if (cart.ret) { const o = db.sales.find(x => x.id === cart.ret.sid); sale.retOf = cart.ret.no; if (o) { o.retQ = o.retQ || {}; cart.ret.lines.forEach(l => o.retQ[l.k] = (o.retQ[l.k] || 0) + l.q); o.returned = true; } }
   db.sales.unshift(sale);
+  if (acompte > 0) { db.payments.unshift({ id: uid(), date: now(), client: sale.client, amount: acompte, method: acM, user: me.id, sale: sale.id, acompte: true }); sale.acompte = acompte; }
   log(sale.retOf ? 'Retour / échange' : 'Vente', sale.retOf ? `n°${sale.no} sur la vente n°${sale.retOf} — ${sale.total < 0 ? 'remboursé ' + money(-sale.total) : 'payé ' + money(sale.total)} (${PAY[sale.pay]})` : `n°${sale.no} — ${money(sale.total)} (${PAY[sale.pay]})`);
   save(); cart = newCart(); closeModal(); if (view === 'vendre') VIEWS.vendre();
   showReceipt(sale, true);
@@ -1114,7 +1138,7 @@ function receiptText(s) {
   let t = `*${db.settings.shopName}*\n${db.settings.contact || ''}${db.settings.ncc ? '\nNCC : ' + db.settings.ncc : ''}\nReçu n°${s.no} — ${fmtDate(s.date)}\n\n`;
   s.items.forEach(i => t += `${qtyTxt(i)} x ${i.name} : ${nf(i.qty * i.price)}\n`);
   if (s.discount) t += `Remise : -${nf(s.discount)}\n`;
-  return t + `\n*TOTAL : ${money(s.total)}*\nPaiement : ${payLabel(s)}\nVendeur : ${userName(s.user)}${db.settings.receiptNote ? '\n' + db.settings.receiptNote : ''}\nMerci de votre visite !`;
+  return t + `\n*TOTAL : ${money(s.total)}*${s.pay === 'credit' ? `\nAcompte payé : ${money(s.acompte || 0)}\n*Reste à payer : ${money(s.total - (s.acompte || 0))}*${(s.plan || []).map((x, i, L) => `\n${L.length > 1 ? 'Échéance ' + (i + 1) + ' : ' : 'À payer avant le '}${fmtD(x.d)}${L.length > 1 ? ' — ' + money(x.a) : ''}`).join('')}` : ''}\nPaiement : ${payLabel(s)}\nVendeur : ${userName(s.user)}${db.settings.receiptNote ? '\n' + db.settings.receiptNote : ''}\nMerci de votre visite !`;
 }
 function showReceipt(s, fresh) {
   const fl = saleFlags(s);
@@ -1126,6 +1150,7 @@ function showReceipt(s, fresh) {
       ${s.items.map(i => `<div class="row" style="padding:5px 0"><div class="grow">${qtyTxt(i)} × ${esc(i.name)}${!fresh && i.manuel && s.user !== 'owner' ? ` <span class="pill warn">sans scan</span>` : ''}</div><div class="num">${nf(i.qty * i.price)}</div></div>`).join('')}
       ${s.discount ? `<div class="row" style="padding:5px 0"><div class="grow">Remise</div><div>-${nf(s.discount)}</div></div>` : ''}
       <div class="row" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:10px"><b class="grow">Total</b><b class="num">${money(s.total)}</b></div>
+      ${s.pay === 'credit' ? `<div class="row" style="padding-top:6px"><span class="grow">Acompte payé</span><span class="num">${money(s.acompte || 0)}</span></div><div class="row"><b class="grow" style="color:var(--acc)">Reste à payer</b><b class="num" style="color:var(--acc)">${money(s.total - (s.acompte || 0))}</b></div>${(s.plan || []).length ? `<div class="mut" style="margin-top:6px">${s.plan.length > 1 ? 'Échéances' : 'À payer avant le'} : ${s.plan.map(x => `${fmtD(x.d)}${s.plan.length > 1 ? ' · ' + nf(x.a) : ''}`).join(' — ')}</div>` : ''}` : ''}
       ${s.retOf ? `<div style="color:#7c3aed;font-weight:700;margin-top:6px">Retour / échange sur la vente n°${s.retOf}${s.total < 0 ? ' · remboursé ' + money(-s.total) : ''}</div>` : ''}
       ${s.returned ? `<div style="color:#7c3aed;font-weight:700;margin-top:6px">Des articles de cette vente ont été rendus</div>` : ''}
       <div class="mut" style="margin-top:6px">${esc(payLabel(s))}${s.ref ? ' · réf ' + esc(s.ref) : ''}${s.client ? ' · ' + esc(s.client) : ''}</div>
@@ -1471,8 +1496,8 @@ function editProduct(id) {
   modal(p ? esc(p.name) : 'Nouveau produit', `
     <label class="f">Nom</label><input id="pn" value="${esc(p?.name)}" placeholder="Ex : Perruque Bob lisse, Riz brisé">
     <div ${F('photos') ? '' : 'hidden'}><label class="f">Photos (jusqu'à 3 · touchez une photo pour la mettre en principale ou l'agrandir)</label><div class="pslots" id="pslots">${picSlots()}</div></div>
-    <label class="f">Catégorie</label><input id="pc" list="catl" value="${esc(p?.cat || '')}" placeholder="Ex : Perruques, Chaussures, Alimentation" onchange="attrRefresh('pc','pattrs')" oninput="attrRefresh('pc','pattrs')"><datalist id="catl">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
-    <label class="f">Sous-catégorie (facultatif)</label><input id="psub" list="subl" value="${esc(p?.sub || '')}" placeholder="Ex : Lace frontal, Baskets, Robes">${subList(p?.cat || '', 'subl')}
+    <label class="f">Catégorie</label>${pickHTML('pc', p?.cat || '', catMine(), CAT_IDEAS, 'Nouvelle catégorie…', "attrRefresh('pc','pattrs')")}
+    <label class="f">Sous-catégorie (facultatif)</label><div id="psubBox">${subPick('psub', p?.cat || '', p?.sub || '')}</div>
     <div id="pattrs">${attrFields(p?.cat || '', p?.attrs)}</div>
     <div ${F('carton') ? '' : 'hidden'}><label class="f">Se vend à</label><div class="seg" id="punit">${Object.keys(UNITS).map(u => `<button type="button" class="${(p?.unit || 'pièce') === u ? 'on' : ''}" data-u="${u}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${u === 'pièce' ? 'la pièce' : u === 'kg' ? 'au kilo' : u === 'litre' ? 'au litre' : u === 'mètre' ? 'au mètre' : u === 'tas' ? 'au tas' : 'au sachet'}</button>`).join('')}</div></div>
     <div class="g2"><div><label class="f">Prix d'achat (par unité)</label><input id="pco" inputmode="decimal" value="${p ? p.cost : ''}"></div><div><label class="f">Prix de vente (par unité)</label><input id="ppr" inputmode="numeric" value="${p ? p.price : ''}"></div></div>
@@ -1504,8 +1529,8 @@ function editModel(mid) {
   modal(mid ? esc(f.mName) : 'Nouveau modèle', `
     <div class="card row" style="margin-bottom:6px"><div class="ico acc">${ic('tag')}</div><div class="grow mut">Un modèle (ex. « Jean slim ») décliné en tailles et couleurs. Chaque variante a son stock et ses étiquettes : la vendeuse scanne, Boutik sait que c'est le bleu en 40.</div></div>
     <label class="f">Nom du modèle</label><input id="mn" value="${esc(f?.mName || '')}" placeholder="Ex : Jean slim, Basket Air, Pagne wax">
-    <label class="f">Catégorie</label><input id="mc" list="catm" value="${esc(f?.cat || '')}" placeholder="Ex : Vêtements, Chaussures, Perruques" onchange="attrRefresh('mc','mattrs',['taille','pointure','couleur','longueur'])" oninput="attrRefresh('mc','mattrs',['taille','pointure','couleur','longueur'])"><datalist id="catm">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
-    <label class="f">Sous-catégorie (facultatif)</label><input id="msub" list="subm" value="${esc(f?.sub || '')}" placeholder="Ex : Robes, Baskets, Lace frontal">${subList(f?.cat || 'Vêtements', 'subm')}
+    <label class="f">Catégorie</label>${pickHTML('mc', f?.cat || '', catMine(), CAT_IDEAS, 'Nouvelle catégorie…', "attrRefresh('mc','mattrs',['taille','pointure','couleur','longueur'])")}
+    <label class="f">Sous-catégorie (facultatif)</label><div id="msubBox">${subPick('msub', f?.cat || 'Vêtements', f?.sub || '')}</div>
     <div id="mattrs">${attrFields(f?.cat || 'Vêtements', f?.attrs, ['taille', 'pointure', 'couleur', 'longueur'])}</div>
     <div class="g2"><div><label class="f">Prix d'achat</label><input id="mco" inputmode="decimal" value="${f ? f.cost : ''}"></div><div><label class="f">Prix de vente</label><input id="mpr" inputmode="numeric" value="${f ? f.price : ''}"></div></div>
     <label class="f">Tailles (séparées par des virgules)</label><input id="ms" value="${esc(ui.mdl.sizes.join(', '))}" placeholder="Ex : S, M, L, XL">
@@ -1829,7 +1854,7 @@ function delPm(i) { const c = payCfg(); c.custom.splice(i, 1); savePay(c); }
 function methodRows(sales) { const b = byMethod(sales), e = Object.entries(b).sort((x, y) => y[1] - x[1]); return e.length ? e.map(([k, v]) => `<div class="it"><span class="pmdot" style="background:${k === 'Espèces' ? '#16a34a' : k === 'Crédit' ? '#f59e0b' : pmColor(k).bg}"></span><div class="grow"><b>${esc(k)}</b></div><b class="num">${money(v)}</b></div>`).join('') : '<div class="mut" style="padding:10px 0">Aucune vente.</div>'; }
 
 /* ================= CENTRE D'ALERTES ================= */
-const ALERT_DEF = { stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', dormant: true, dormantJours: 30, matin: true };
+const ALERT_DEF = { credits: true, stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', dormant: true, dormantJours: 30, matin: true };
 const alertCfg = () => Object.assign({}, ALERT_DEF, db.settings.alerts || {});
 const hmOf = d => { const x = new Date(d); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
 function computeAlerts() {
@@ -1848,6 +1873,7 @@ function computeAlerts() {
   if (c.ecart) db.shifts.filter(s => s.end && s.end >= d7 && s.diff < 0 && -s.diff >= (+c.ecartSeuil || 0)).forEach(s => add('bad', 'Caisses', `Caisse de ${userName(s.user)} : manque ${money(-s.diff)}`, `Fermée le ${fmtDate(s.end)}`, `go('controle')`));
   if (c.fermeture && hmOf(now()) >= c.heureFermeture) db.shifts.filter(s => s.status === 'ouvert').forEach(s => add('warn', 'Caisses', `Caisse de ${userName(s.user)} pas fermée`, `Ouverte depuis ${fmtDate(s.start)} ; fermeture prévue à ${c.heureFermeture}`, `go('controle')`));
   if (F('momo') && F('momoCheck')) { const n = momoPending().length; if (n) add('warn', 'Ventes', `${n} paiement(s) Mobile Money à vérifier`, 'Comparez avec vos SMS', `go('momo')`); }
+  if (F('credit') && c.credits !== false) clientBalances().filter(x => x.bal > 0).forEach((x, k) => { const p = x.plan; if (p.late > 0) add('bad', 'Crédits', `${x.n} : ${money(p.late)} en retard`, `${p.lateDays > 0 ? 'Depuis ' + p.lateDays + ' jour(s)' : "Échéance aujourd'hui"} · ${p.lastRel ? 'relancé le ' + fmtDate(p.lastRel) : 'jamais relancé'}`, `go('credits')`); else if (p.next && p.next.d <= addDays(today(), 2)) add('info', 'Crédits', `${x.n} : échéance le ${fmtD(p.next.d)}`, `${money(p.next.a - p.next.paid)} à recevoir · pensez à un petit rappel`, `go('credits')`); });
   const sb = SYNC.cfg && SYNC.cfg.sub; if (sb && (sb.blocked || sb.daysLeft <= 7)) add(sb.blocked ? 'bad' : 'warn', 'Abonnement', sb.blocked ? 'Synchronisation arrêtée' : `Abonnement : plus que ${sb.daysLeft} jour(s)`, 'Paramètres → Mon abonnement', `go('reglages')`);
   return out;
 }
@@ -1867,6 +1893,7 @@ VIEWS.alertes = function () {
       ${sw('stockBas', 'Stock bas et ruptures', 'Seuil réglé dans chaque produit')}
       ${sw('surstock', 'Surstock', 'Quand un produit dépasse son stock maximum (réglé dans chaque produit)')}
       ${sw('perte', 'Vente à perte', 'Un article vendu moins cher que son prix d\'achat')}
+      ${F('credit') ? sw('credits', 'Crédits clients en retard', 'Une échéance dépassée, et un rappel 2 jours avant chaque échéance') : ''}
       ${sw('remise', 'Grosse remise', 'À partir de :', inp('remiseSeuil', 'number', 120) + ' ' + esc(cur()))}
       ${sw('ecart', 'Manque dans une caisse', 'À partir de :', inp('ecartSeuil', 'number', 120) + ' ' + esc(cur()))}
       ${sw('fermeture', 'Caisse pas fermée à l\'heure', 'Heure limite :', inp('heureFermeture', 'time'))}
@@ -2104,15 +2131,63 @@ VIEWS.plus = function () {
 };
 
 /* Crédits */
+// Échéancier des ventes à crédit
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+const addMonths = (d, n) => { const x = new Date(d + 'T12:00:00'), day = x.getDate(); x.setDate(1); x.setMonth(x.getMonth() + n); x.setDate(Math.min(day, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return x.toISOString().slice(0, 10); };
+const fmtD = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+function planBuild(rest, n, f, first) {
+  if (!(rest > 0)) return [];
+  n = Math.max(1, Math.min(12, n | 0)); const a = n === 1 ? rest : Math.floor(rest / n / (rest / n >= 1000 ? 100 : 5)) * (rest / n >= 1000 ? 100 : 5);
+  return [...Array(n)].map((_, i) => ({ d: f === 'm' ? addMonths(first, i) : addDays(first, i * (f === 'q' ? 14 : 7)), a: i === n - 1 ? rest - a * (n - 1) : a }));
+}
+function planRead() { const n = +(document.querySelector('#plN .on')?.dataset.n || 1), f = document.querySelector('#plF .on')?.dataset.f || 'm'; return { n, f, d: v('plD') || addDays(today(), 30) }; }
+function planPrev(freqChanged) {
+  const { n, f } = planRead(), fs = document.getElementById('plF'), dl = document.getElementById('plDl'), di = document.getElementById('plD'); if (!fs) return;
+  fs.hidden = n === 1; dl.textContent = n === 1 ? 'À payer au plus tard le' : 'Première échéance le';
+  if (freqChanged) di.value = f === 'm' ? addMonths(today(), 1) : addDays(today(), f === 'q' ? 14 : 7);
+  const rest = cartTotal().total - (+v('acAmt') || 0), pl = planBuild(rest, n, f, di.value);
+  document.getElementById('plPrev').innerHTML = n > 1 && pl.length ? pl.map((x, i) => `${i + 1}. ${fmtD(x.d)} : <b>${money(x.a)}</b>`).join('<br>') : '';
+}
+// Situation d'un client : échéances payées, à venir, en retard (les paiements règlent les échéances les plus anciennes d'abord)
+function creditPlan(n) {
+  const t = today(), sales = db.sales.filter(s => s.pay === 'credit' && !s.cancelled && s.client === n).sort((a, b) => a.date < b.date ? -1 : 1);
+  const E = []; sales.forEach(s => (s.plan && s.plan.length ? s.plan : [{ d: addDays(dayOf(s.date), 30), a: s.total - (s.acompte || 0) }]).forEach((x, i, L) => E.push({ ...x, no: s.no, k: L.length > 1 ? `${i + 1}/${L.length}` : '' })));
+  E.sort((a, b) => a.d < b.d ? -1 : 1);
+  let pool = db.payments.filter(p => p.client === n && !p.acompte).reduce((a, p) => a + p.amount, 0);
+  E.forEach(e => { e.paid = Math.min(pool, e.a); pool -= e.paid; e.st = e.paid >= e.a ? 'ok' : e.d < t ? 'late' : 'next'; });
+  const late = E.filter(e => e.st === 'late'), next = E.find(e => e.st === 'next');
+  const relances = db.log.filter(l => l.action === 'Relance crédit' && String(l.detail || '').startsWith(n + ' ')).map(l => l.date);
+  return { E, late: late.reduce((a, e) => a + e.a - e.paid, 0), lateDays: late.length ? Math.round((Date.parse(t) - Date.parse(late[0].d)) / 864e5) : 0, next, lastRel: relances[0] || '' };
+}
+function relanceMsg(c) {
+  const shop = db.settings.shopName, p = c.plan;
+  if (p.late > 0) return `Bonjour ${c.n}, ici ${shop}. Sauf erreur de notre part, ${money(p.late)} ${p.lateDays > 0 ? `sont en retard depuis le ${fmtD(p.E.find(e => e.st === 'late').d)}` : 'sont à régler'}. Il reste ${money(c.bal)} au total. Vous pouvez payer en boutique ou par Mobile Money. Merci beaucoup !`;
+  if (p.next) return `Bonjour ${c.n}, petit rappel de ${shop} : prochaine échéance le ${fmtD(p.next.d)}, ${money(p.next.a - p.next.paid)}. Il reste ${money(c.bal)} au total. Merci !`;
+  return `Bonjour ${c.n}, petit rappel de ${shop} : il reste ${money(c.bal)} à régler. Merci !`;
+}
+function relance(k, how) { const c = clientBalances()[k]; if (!c || !c.tel) return toast('Pas de numéro pour ce client'); log('Relance crédit', `${c.n} — ${money(c.plan.late || c.bal)} (${how === 'sms' ? 'SMS' : 'WhatsApp'})`); save(); const m = relanceMsg(c), t = c.tel.replace(/\D/g, ''); location.href = how === 'sms' ? `sms:${c.tel}${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(m)}` : waLink(t.length === 10 && t[0] === '0' ? '225' + t : t, m); }
+function cliPhone(n) { const s = db.sales.find(x => x.client === n && x.tel); return s ? s.tel : ''; }
+function acInfo() { const e = document.getElementById('acInfo'); if (!e) return; const a = +v('acAmt') || 0, t = cartTotal().total; e.textContent = a > 0 ? `Reste à payer : ${money(Math.max(0, t - a))}` : ''; planPrev(); }
 function clientNames() { return [...new Set([...db.sales.filter(s => s.pay === 'credit').map(s => s.client), ...db.payments.map(p => p.client)])].filter(Boolean).sort(); }
-function clientBalances() { return clientNames().map(n => { const due = db.sales.filter(s => s.pay === 'credit' && !s.cancelled && s.client === n).reduce((a, s) => a + s.total, 0), paid = db.payments.filter(p => p.client === n).reduce((a, p) => a + p.amount, 0); return { n, due, paid, bal: due - paid, tel: db.sales.find(s => s.client === n && s.tel)?.tel || '' }; }).sort((a, b) => b.bal - a.bal); }
+function clientBalances() { return clientNames().map(n => { const due = db.sales.filter(s => s.pay === 'credit' && !s.cancelled && s.client === n).reduce((a, s) => a + s.total, 0), paid = db.payments.filter(p => p.client === n).reduce((a, p) => a + p.amount, 0); return { n, due, paid, bal: due - paid, tel: db.sales.find(s => s.client === n && s.tel)?.tel || '', plan: creditPlan(n) }; }).sort((a, b) => (b.plan.late > 0) - (a.plan.late > 0) || b.bal - a.bal); }
 VIEWS.credits = function () {
-  const cl = clientBalances();
+  const cl = clientBalances(), open = cl.filter(c => c.bal > 0), late = open.filter(c => c.plan.late > 0);
   main().innerHTML = `<h1>Crédits clients</h1>
-    <div class="hero"><div class="lbl">Total à récupérer</div><div class="big num">${money(cl.reduce((a, c) => a + Math.max(0, c.bal), 0))}</div><div class="row2"><div>Clients<b>${cl.filter(c => c.bal > 0).length}</b></div></div></div>
-    <div class="card list" style="padding:4px 16px">${cl.length ? cl.map((c, k) => `<div class="it"><div class="av e">${esc(c.n[0].toUpperCase())}</div><div class="grow"><b>${esc(c.n)}</b><div class="mut">Acheté ${nf(c.due)} · payé ${nf(c.paid)}</div></div>
-      <div class="r"><b class="num" style="color:${c.bal > 0 ? 'var(--acc)' : 'var(--ok)'}">${nf(c.bal)}</b><div class="row" style="gap:6px;margin-top:6px;justify-content:flex-end">${c.bal > 0 ? `<button class="btn sm" onclick="repay(${k})">Encaisser</button>${c.tel ? `<a class="btn ghost sm" target="_blank" href="https://wa.me/${c.tel.replace(/\D/g, '')}?text=${encodeURIComponent(`Bonjour ${c.n}, petit rappel de ${db.settings.shopName} : il reste ${money(c.bal)} à régler. Merci !`)}">${ic('send', 's')}</a>` : ''}` : '<span class="pill ok">Soldé</span>'}</div></div></div>`).join('') : emptyBox('card', 'Aucun crédit. Choisissez « Crédit » au moment de payer.')}</div>`;
+    <div class="hero"><div class="lbl">Total à récupérer</div><div class="big num">${money(open.reduce((a, c) => a + c.bal, 0))}</div><div class="row2"><div>Clients<b>${open.length}</b></div><div>En retard<b class="num" style="color:${late.length ? '#ff8a80' : '#5ee39a'}">${nf(late.reduce((a, c) => a + c.plan.late, 0))}</b></div><div>Clients en retard<b>${late.length}</b></div></div></div>
+    <div class="card list" style="padding:4px 16px">${cl.length ? cl.map((c, k) => { const p = c.plan; return `<div class="it tap" onclick="clientSheet(${k})"><div class="av e">${esc(c.n[0].toUpperCase())}</div><div class="grow"><b>${esc(c.n)}</b>
+      <div class="mut">${c.bal <= 0 ? 'Tout est réglé' : p.late > 0 ? `<span style="color:var(--bad);font-weight:700">${money(p.late)} en retard${p.lateDays > 0 ? ' · ' + p.lateDays + ' j' : ''}</span>` : p.next ? `Prochaine échéance : ${fmtD(p.next.d)} · ${nf(p.next.a - p.next.paid)}` : ''}</div>
+      ${c.bal > 0 ? `<div class="mut" style="font-size:12px">${p.lastRel ? 'Relancé le ' + fmtDate(p.lastRel) : 'Jamais relancé'}</div>` : ''}</div>
+      <div class="r"><b class="num" style="color:${c.bal > 0 ? (p.late > 0 ? 'var(--bad)' : 'var(--acc)') : 'var(--ok)'}">${nf(c.bal)}</b>${c.bal > 0 && c.tel ? `<div style="margin-top:6px"><button class="btn ghost sm" onclick="event.stopPropagation();relance(${k},'wa')">${ic('send', 's')} Relancer</button></div>` : c.bal <= 0 ? '<div><span class="pill ok">Soldé</span></div>' : ''}</div></div>`; }).join('') : emptyBox('card', 'Aucun crédit. Choisissez « Crédit » au moment de payer.')}</div>`;
 };
+function clientSheet(k) {
+  const c = clientBalances()[k]; if (!c) return; const p = c.plan, pays = db.payments.filter(x => x.client === c.n), rel = db.log.filter(l => l.action === 'Relance crédit' && String(l.detail || '').startsWith(c.n + ' '));
+  const st = { ok: '<span class="pill ok">Payée</span>', late: '<span class="pill bad">En retard</span>', next: '<span class="pill">À venir</span>' };
+  modal(esc(c.n), `<div class="card row"><div class="grow"><div class="mut">Reste à payer</div><b style="font-size:24px" class="num">${money(c.bal)}</b>${c.tel ? `<div class="mut">${esc(c.tel)}</div>` : ''}</div>${p.late > 0 ? `<div class="r"><div class="mut">En retard</div><b class="num" style="color:var(--bad)">${money(p.late)}</b></div>` : ''}</div>
+    ${c.bal > 0 ? `<div class="g3" style="margin:4px 0 12px"><button class="btn" onclick="repay(${k})">Encaisser</button><button class="btn ghost" onclick="relance(${k},'wa')">WhatsApp</button><button class="btn ghost" onclick="relance(${k},'sms')">SMS</button></div>` : ''}
+    <h3>Échéancier</h3><div class="card list" style="padding:4px 16px">${p.E.map(e => `<div class="it"><div class="grow"><b>${fmtD(e.d)}</b><div class="mut">Vente n°${e.no}${e.k ? ' · échéance ' + e.k : ''}${e.paid > 0 && e.paid < e.a ? ' · déjà payé ' + nf(e.paid) : ''}</div></div><div class="r"><b class="num">${nf(e.a)}</b><div>${st[e.st]}</div></div></div>`).join('') || '<div class="it mut">Aucune échéance</div>'}</div>
+    <h3>Paiements reçus</h3><div class="card list" style="padding:4px 16px">${pays.map(x => `<div class="it"><div class="grow"><b>${fmtDate(x.date)}</b><div class="mut">${x.acompte ? 'Acompte · ' : ''}${x.method === 'momo' ? 'Mobile Money' : 'Espèces'} · ${esc(userName(x.user))}</div></div><b class="num">${nf(x.amount)}</b></div>`).join('') || '<div class="it mut">Aucun paiement pour l\'instant</div>'}</div>
+    <h3>Relances</h3><div class="card list" style="padding:4px 16px">${rel.map(l => `<div class="it"><div class="grow">${fmtDate(l.date)}</div><div class="mut">${esc(String(l.detail).slice(c.n.length + 3))}</div></div>`).join('') || '<div class="it mut">Aucune relance</div>'}</div>`);
+}
 function repay(k) {
   const c = clientBalances()[k];
   modal('Remboursement', `<div class="card row"><b class="grow">${esc(c.n)}</b><span class="mut">Reste</span><b>${money(c.bal)}</b></div>

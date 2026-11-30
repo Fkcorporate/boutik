@@ -33,3 +33,8 @@ if (fs.existsSync(pl)) {
   if (add) { const i = x.lastIndexOf('</dict>'); x = x.slice(0, i) + add + '\n' + x.slice(i); }
   fs.writeFileSync(pl, x); console.log('✔ iOS : descriptions d\'autorisations ajoutées');
 } else console.log('• iOS absent (sur Mac : « npx cap add ios --packagemanager CocoaPods »)');
+
+// Google ML Kit (scanner) demande iOS 15.5 minimum
+const pod = 'ios/App/Podfile', pbx = 'ios/App/App.xcodeproj/project.pbxproj';
+if (fs.existsSync(pod)) { let x = fs.readFileSync(pod, 'utf8'); const y = x.replace(/platform :ios, '1[0-5](\.[0-4])?'/, "platform :ios, '15.5'"); if (y !== x) { fs.writeFileSync(pod, y); console.log('✔ iOS : version minimale 15.5 (Podfile)'); } }
+if (fs.existsSync(pbx)) { let x = fs.readFileSync(pbx, 'utf8'); const y = x.replace(/IPHONEOS_DEPLOYMENT_TARGET = 1[0-5](\.[0-4])?;/g, 'IPHONEOS_DEPLOYMENT_TARGET = 15.5;'); if (y !== x) { fs.writeFileSync(pbx, y); console.log('✔ iOS : version minimale 15.5 (projet Xcode)'); } }

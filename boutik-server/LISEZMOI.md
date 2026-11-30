@@ -173,3 +173,4 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 - Jusqu'à 3 photos par article (vignette 240 px pour la caisse, grande image 900 px pour agrandir et partager), une photo par couleur pour les modèles à tailles et couleurs.
 - Les photos sont rangées dans IndexedDB sur le téléphone et sur le serveur dans DATA_DIR/photos/<boutique>/ (routes /api/photo/put et /api/photo/get). Elles sont effacées avec la boutique.
 - Sous-catégories facultatives par rayon (boutons à la caisse), ventes et marge par rayon à l'accueil et dans le dossier comptable (onglet « Par rayon »).
+- Crédits clients : acompte, paiement en 1 à 6 fois (semaine, 2 semaines, mois), échéancier par client, retards, relances WhatsApp/SMS journalisées, alerte dans l'appli et dans le point du matin (notification).
