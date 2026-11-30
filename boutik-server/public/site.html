@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boutik — Votre boutique sous contrôle</title>
 <meta name="description" content="Boutik : caisse, stock et contrôle des vendeurs pour les commerces. Étiquettes QR, scan, Mobile Money, hors connexion. Essai gratuit.">
-<meta name="theme-color" content="#0d0f12">
+<meta name="theme-color" content="#15120e">
 <link rel="icon" href="/icon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: confiant, direct, chaleureux — le commerçant qui veut dormir tranquille
    IDEA: le ticket de contrôle du soir — chaque vendeur, chaque franc, vérifié
    PICTURE: un téléphone qui montre le contrôle de caisse (manque repéré), étiquettes QR autour
-   COLOUR/TYPE: encre #0d0f12, blanc, orange marché #ff5b1f ; Plus Jakarta Sans
+   COLOUR/TYPE: encre #15120e, blanc, orange marché #e8572a ; Inter
    LAYOUT: bandeau noir, téléphone à droite, sections larges, tarif clair, questions */
-:root{color-scheme:light;--ink:#0d0f12;--ink2:#2a2f37;--mut:#6b7280;--bg:#f6f6f4;--card:#fff;--line:#e7e9ee;--acc:#ff5b1f;--accl:#fff1ea;--ok:#0f9d58;--okl:#e7f6ee;--bad:#e03131;--badl:#fdecec;--warn:#e08600;--warnl:#fff5e0}
+:root{color-scheme:light;--ink:#15120e;--ink2:#2a2f37;--mut:#857c70;--bg:#f5f2ec;--card:#fffdf9;--line:#ebe5da;--acc:#e8572a;--accl:#fbeee6;--ok:#0f9d58;--okl:#e7f6ee;--bad:#e03131;--badl:#fdecec;--warn:#e08600;--warnl:#fff5e0}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
 .w{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -49,7 +49,7 @@ h1 em{font-style:normal;color:var(--acc)}
 .trust span{display:inline-flex;align-items:center;gap:6px}
 /* téléphone */
 .phone{width:min(330px,82vw);margin:0 auto;background:#1a1d22;border-radius:44px;padding:12px;box-shadow:0 40px 80px rgba(0,0,0,.45),inset 0 0 0 2px #2c3038;position:relative;transform:rotate(2deg)}
-.scr{background:#f3f4f6;border-radius:34px;overflow:hidden;color:var(--ink);font-size:13px}
+.scr{background:#f5f2ec;border-radius:34px;overflow:hidden;color:var(--ink);font-size:13px}
 .scr .bar{display:flex;align-items:center;gap:8px;padding:16px 16px 10px}
 .av{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
 .av.e{background:#e9ecf2;color:var(--ink2)}
@@ -78,9 +78,9 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.025em;margin
 .step h3,.feat h3{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
 .step p,.feat p{margin:0;color:var(--mut);font-size:16px}
 .feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.vid{position:relative;margin:28px auto 0;max-width:1080px;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(16,24,40,.18);background:#0d0f12;aspect-ratio:16/9}
+.vid{position:relative;margin:28px auto 0;max-width:1080px;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(16,24,40,.18);background:#15120e;aspect-ratio:16/9}
 .vid video{width:100%;height:100%;display:block;object-fit:cover}
-.vsound{display:inline-flex;align-items:center;gap:10px;margin-top:18px;border:0;border-radius:30px;padding:13px 24px;font:inherit;font-weight:700;background:#0d0f12;color:#fff;cursor:pointer}.vsound:hover{background:#ff5b1f}
+.vsound{display:inline-flex;align-items:center;gap:10px;margin-top:18px;border:0;border-radius:30px;padding:13px 24px;font:inherit;font-weight:700;background:#15120e;color:#fff;cursor:pointer}.vsound:hover{background:#e8572a}
 .feat{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05)}
 .ico{width:46px;height:46px;border-radius:14px;background:var(--accl);color:var(--acc);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
@@ -411,7 +411,7 @@ const faq = [
   ['Et si j\'arrête de payer ?', 'Vos ventes restent sur votre téléphone, rien n\'est effacé. Seule la synchronisation avec les autres téléphones s\'arrête.']
 ];
 document.getElementById('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
-['q1', 'q2'].forEach((id, k) => { const m = QR.encode(k ? 'P0001-0007' : 'P0002-0012'), n = m.length; let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + 4},${y + 4}h1v1h-1z`; const s = document.getElementById(id); s.setAttribute('viewBox', `0 0 ${n + 8} ${n + 8}`); s.innerHTML = `<path d="${d}" fill="#0d0f12"/>`; });
+['q1', 'q2'].forEach((id, k) => { const m = QR.encode(k ? 'P0001-0007' : 'P0002-0012'), n = m.length; let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + 4},${y + 4}h1v1h-1z`; const s = document.getElementById(id); s.setAttribute('viewBox', `0 0 ${n + 8} ${n + 8}`); s.innerHTML = `<path d="${d}" fill="#15120e"/>`; });
 // Vidéo : lecture directe ; si la page est hébergée dans un cadre qui bloque les fichiers vidéo, on la charge en mémoire (blob).
 (() => {
   const v = document.getElementById('vd'), b = document.getElementById('vsnd'); let viaBlob = false, sound = false;

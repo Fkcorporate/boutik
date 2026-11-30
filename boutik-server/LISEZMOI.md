@@ -164,3 +164,7 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 - **Couper un accès** : Équipe → *Modifier* → décocher « Compte actif ». La personne est déconnectée tout de suite.
 - **Journal** : chaque connexion (et chaque essai refusé), chaque paiement, changement de formule, nouveau code, réglage et compte modifié, avec qui et quand.
 - Les comptes sont dans `DATA_DIR/_admins.json` (mots de passe chiffrés) et le journal dans `_audit.json`. Ils sont inclus dans vos sauvegardes du dossier de données.
+
+## Apparence
+- Thème « Ivoire signature » par défaut, « Onyx & Or » en mode nuit : Paramètres → Apparence (Jour / Nuit / Automatique), ou Plus → Mode nuit. Réglage propre à chaque téléphone.
+- Icône et écrans de démarrage : boutik-mobile/assets (splash.png clair, splash-dark.png nuit). Régénérer avec `npm run icons`.
