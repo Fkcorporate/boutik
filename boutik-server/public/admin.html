@@ -208,14 +208,14 @@ function loginView(msg) {
 }
 async function load() { try { if (!ME) { ME = await api('me'); try { sessionStorage.setItem('bk_me', JSON.stringify(ME)); } catch (x) {} } D = await api('shops'); main(); } catch (e) { if (e.message !== 'auth') { if (/désactivée/.test(e.message)) return loginView(e.message); toast(e.message); } } }
 const monthStart = () => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d.toISOString(); };
-function statusPill(sh) { const s = sh.sub; const c = s.status === 'suspendu' || s.status === 'expiré' ? 'bad' : s.status === 'délai de grâce' || s.daysLeft <= 7 ? 'warn' : s.status === 'essai' ? 'acc' : 'ok'; return `<span class="pill ${c}">${s.status}${s.daysLeft >= 0 && s.status !== 'suspendu' ? ' · ' + s.daysLeft + ' j' : ''}</span>`; }
+function statusPill(sh) { const s = sh.sub; if (s.free && s.status !== 'suspendu') return '<span class="pill ok">offert</span>'; const c = s.status === 'suspendu' || s.status === 'expiré' ? 'bad' : s.status === 'délai de grâce' || s.daysLeft <= 7 ? 'warn' : s.status === 'essai' ? 'acc' : 'ok'; return `<span class="pill ${c}">${s.status}${s.daysLeft >= 0 && s.status !== 'suspendu' ? ' · ' + s.daysLeft + ' j' : ''}</span>`; }
 function pass(sh) {
   const s = sh.sub, active = sh.lastSeen && Date.now() - new Date(sh.lastSeen) < 7 * 864e5;
   if (filter === 'actives' && !active) return false;
   if (filter === 'essai' && s.status !== 'essai') return false;
   if (filter === 'bientot' && !(s.daysLeft >= 0 && s.daysLeft <= 7 && !s.blocked)) return false;
   if (filter === 'bloquees' && !s.blocked && s.status !== 'délai de grâce') return false;
-  const t = q.toLowerCase(); if (t && !(sh.stats.shopName + ' ' + sh.stats.owner + ' ' + (sh.info.client || '') + ' ' + (sh.info.phone || '') + ' ' + (sh.info.city || '') + ' ' + sh.id).toLowerCase().includes(t)) return false;
+  const t = q.toLowerCase().trim().replace(/^btk-/, ''); if (t && !(sh.stats.shopName + ' ' + sh.stats.owner + ' ' + (sh.info.client || '') + ' ' + (sh.info.phone || '') + ' ' + (sh.info.city || '') + ' ' + sh.id).toLowerCase().includes(t)) return false;
   return true;
 }
 function main() { mainRaw(); applyPerms($('app')); }
@@ -261,12 +261,13 @@ function open(id) {
   drawer(`<div class="row"><h1 class="grow" style="margin:0">${esc(st.shopName)}</h1><button class="btn soft sm" onclick="BK.close()">Fermer</button></div>
     <div class="mut" style="margin:4px 0 14px">Créée le ${fd(s.created)} · dernière activité ${ago(s.lastSeen)} · n° ${s.id}</div>
     <div class="card"><div class="row"><div class="grow"><div class="mut">Abonnement</div><div style="font-size:20px;font-weight:800">${statusPill(s)} <span style="font-size:15px">jusqu'au ${fd(s.sub.until)}</span></div></div>
-      <button data-perm="suspend" class="btn sm ${s.plan.suspended ? 'ok' : 'soft'}" onclick="BK.suspend('${id}',${!s.plan.suspended})">${s.plan.suspended ? 'Réactiver' : 'Suspendre'}</button></div>
+      <div class="row" style="gap:6px"><button data-perm="extend" class="btn sm ${s.plan.free ? 'ok' : 'soft'}" onclick="BK.free('${id}',${!s.plan.free})">${s.plan.free ? 'Rendre payant' : 'Offrir'}</button><button data-perm="suspend" class="btn sm ${s.plan.suspended ? 'ok' : 'soft'}" onclick="BK.suspend('${id}',${!s.plan.suspended})">${s.plan.suspended ? 'Réactiver' : 'Suspendre'}</button></div></div>
+      ${s.plan.free ? '<div class="mut" style="margin-top:6px">Abonnement offert : jamais bloquée, aucun paiement demandé.</div>' : ''}
       <div data-perm="plan"><h3 style="margin-top:16px">Formule</h3>
       <div class="g2"><div><label class="f" style="margin-top:0">Facturation</label><select id="pcy"><option value="mois" ${t.cycle === 'mois' ? 'selected' : ''}>Mensuelle (${nf(D.config.price)} ${esc(cur)} / mois)</option><option value="an" ${t.cycle === 'an' ? 'selected' : ''}>Annuelle (${nf(D.config.priceYear)} ${esc(cur)} / an)</option></select></div>
         <div><label class="f" style="margin-top:0">Code promo</label><select id="ppr"><option value="">Aucun</option>${promos.map(x => `<option ${x.code === t.promo ? 'selected' : ''}>${esc(x.code)}</option>`).join('')}</select></div></div>
       <div class="row" style="margin-top:10px"><div class="grow mut">À payer : <b style="color:var(--ink)">${nf(t.due)} ${esc(cur)} ${per}</b>${t.off ? ` · remise ${nf(t.off)}` : ''}${t.list > t.due ? ` · prix catalogue <s>${nf(t.list)}</s>` : ''}</div><button class="btn soft sm" onclick="BK.plan('${id}')">Appliquer</button></div>
-      </div><div data-perm="extend"><h3 style="margin-top:16px">Enregistrer un paiement</h3>
+      </div><div data-perm="extend"><h3 style="margin-top:16px">Enregistrer un paiement</h3><div class="mut">Référence que le client indique en payant : <b>BTK-${String(id).slice(0, 6).toUpperCase()}</b></div>
       <div class="g4">${(t.cycle === 'an' ? [12, 24] : [1, 3, 6, 12]).map(m => `<button class="btn ${m === t.months ? 'acc' : 'soft'} sm mo" data-m="${m}" onclick="BK.pickM(${m})">${m === 12 && t.cycle === 'an' ? '1 an' : m === 24 ? '2 ans' : m + ' mois'}</button>`).join('')}</div>
       <div class="g2"><div><label class="f">Montant reçu (${esc(cur)})</label><input id="pa" inputmode="numeric" value="${t.due}"></div><div><label class="f">Moyen</label><select id="pm"><option>Mobile Money</option><option>Espèces</option><option>Virement</option><option>Autre</option></select></div></div>
       <label class="f">Note</label><input id="pn" placeholder="Ex : réf. Wave, payé par le gérant">
@@ -308,6 +309,7 @@ const BK = window.BK = {
   async act(id, what, body, msg) { try { const j = await api(`shop/${id}/${what}`, body); const i = D.shops.findIndex(s => s.id === id); D.shops[i] = j.shop; if (msg) toast(msg); return j; } catch (e) { if (e.message !== 'auth') toast(e.message); } },
   async extend(id) { const j = await BK.act(id, 'extend', { months: pickedM, amount: +$('pa').value || 0, method: $('pm').value, note: $('pn').value }, 'Paiement enregistré'); if (j) { main(); open(id); } },
   async trial(id) { const d = +$('td').value; if (!d) return toast('Nombre de jours ?'); const j = await BK.act(id, 'extend', { days: d, trial: true }, d + ' jours offerts'); if (j) { main(); open(id); } },
+  async free(id, on) { if (on && !confirmIn('Offrir l\'abonnement à cette boutique ? Elle ne sera plus jamais bloquée et ne verra plus de demande de paiement.')) return; const j = await BK.act(id, 'free', { on }, on ? 'Abonnement offert' : 'Abonnement payant rétabli'); if (j) { main(); open(id); } },
   async suspend(id, on) { if (on && !confirmIn('Suspendre cette boutique ? Ses téléphones continuent de vendre mais ne se synchronisent plus.')) return; const j = await BK.act(id, 'suspend', { on }, on ? 'Boutique suspendue' : 'Boutique réactivée'); if (j) { main(); open(id); } },
   async info(id) { const j = await BK.act(id, 'info', { client: $('ic').value, phone: $('ip').value, city: $('iv').value, note: $('in').value }, 'Fiche enregistrée'); if (j) main(), open(id); },
   async unpay(id, pid) { if (!confirmIn('Supprimer ce paiement de l\'historique ? (la date d\'expiration ne change pas)')) return; const j = await BK.act(id, 'unpay', { id: pid }, 'Paiement supprimé'); if (j) { main(); open(id); } },
@@ -327,13 +329,22 @@ const BK = window.BK = {
     ${ED.hw.map(HW_ROW).join('')}<button class="btn soft sm" onclick="BK.addHw()">+ Ajouter un article</button>
     <div class="card" style="margin-top:14px">
     <h3>Site public et stores</h3>
+    <h3 style="margin-top:18px">Abonnements</h3>
+    <label class="row" style="gap:10px;margin:8px 0;cursor:pointer"><input type="checkbox" id="cbil" ${D.billing !== false ? 'checked' : ''} style="width:20px;height:20px"><span class="grow"><b>Abonnement payant activé</b><div class="mut">Décoché : toutes les boutiques sont gratuites, aucune n'est bloquée et l'appli n'affiche plus de demande de paiement.</div></span></label>
+    <div class="g2"><div><label class="f">Essai gratuit à l'inscription (jours)</label><input id="ctd" type="number" min="0" max="365" value="${D.trialDays}"></div><div><label class="f">Délai de grâce après expiration (jours)</label><input id="cgd" type="number" min="0" max="90" value="${D.graceDays}"></div></div>
+    <div class="mut">L'essai s'applique aux nouvelles inscriptions. Pour une boutique précise : ouvrez-la et utilisez « Offrir des jours », « Offrir » ou « Enregistrer un paiement ».</div>
+    <h3 style="margin-top:18px">Où vos clients vous paient l'abonnement</h3>
+    <div class="mut">Affiché dans l'appli (Android et web) au moment de payer. Laissez vide ce que vous n'utilisez pas.</div>
+    <label class="f">Lien de paiement Wave Business</label><input id="ptw" value="${esc((D.config.payTo || {}).wave || '')}" placeholder="https://pay.wave.com/m/…">
+    <div class="g2"><div><label class="f">Orange Money (numéro)</label><input id="pto" value="${esc((D.config.payTo || {}).om || '')}" placeholder="07 00 00 00 00"></div><div><label class="f">MTN MoMo (numéro)</label><input id="ptm" value="${esc((D.config.payTo || {}).mtn || '')}"></div></div>
+    <div class="g2"><div><label class="f">Moov Money (numéro)</label><input id="ptv" value="${esc((D.config.payTo || {}).moov || '')}"></div><div><label class="f">Virement (banque, IBAN / RIB)</label><input id="ptb" value="${esc((D.config.payTo || {}).bank || '')}"></div></div>
     <label class="f">Lien Google Play (vide = « bientôt »)</label><input id="cpl" value="${esc(D.config.playUrl || '')}" placeholder="https://play.google.com/store/apps/details?id=…">
     <label class="f">Lien App Store (vide = « bientôt »)</label><input id="cas" value="${esc(D.config.appStoreUrl || '')}" placeholder="https://apps.apple.com/…">
     <div class="g2"><div><label class="f">WhatsApp commercial</label><input id="cwa" value="${esc(D.config.whatsapp || '')}" placeholder="2250700000000"></div><div><label class="f">E-mail de contact</label><input id="cem" value="${esc(D.config.email || '')}"></div></div>
     <label class="f">Éditeur (nom de la société, affiché sur le site et la politique de confidentialité)</label><input id="ced" value="${esc(D.config.editor || '')}">
     <button class="btn" style="margin-top:12px" onclick="BK.saveCfg()">Enregistrer</button></div>
-    <div class="card mut">Réglés sur Render (variables d'environnement) : essai gratuit <b>TRIAL_DAYS</b> = ${D.trialDays} j · délai de grâce <b>GRACE_DAYS</b> = ${D.graceDays} j · contact affiché aux clients <b>SUPPORT_CONTACT</b> = ${esc(D.support || '—')} · mot de passe <b>ADMIN_PASSWORD</b>.</div>`); if (keep && sc) $('ov').querySelector('.drawer').scrollTop = sc; },
-  async saveCfg() { readEd(); try { const j = await api('config', { priceList: +$('cl').value || 0, price: +$('cp').value || 0, priceYear: +$('cy').value || 0, promos: ED.promos, hardware: ED.hw, currency: $('cc').value, playUrl: $('cpl').value, appStoreUrl: $('cas').value, whatsapp: $('cwa').value, email: $('cem').value, editor: $('ced').value }); D.config = j.config; toast('Réglages enregistrés'); closeD(); main(); } catch (e) { if (e.message !== 'auth') toast(e.message); } },
+    <div class="card mut">Réglés sur Render (variables d'environnement) : contact affiché aux clients <b>SUPPORT_CONTACT</b> = ${esc(D.support || '—')} · mot de passe <b>ADMIN_PASSWORD</b>.</div>`); if (keep && sc) $('ov').querySelector('.drawer').scrollTop = sc; },
+  async saveCfg() { readEd(); try { const j = await api('config', { priceList: +$('cl').value || 0, price: +$('cp').value || 0, priceYear: +$('cy').value || 0, promos: ED.promos, hardware: ED.hw, currency: $('cc').value, billing: $('cbil').checked, trialDays: +$('ctd').value || 0, graceDays: $('cgd').value, payTo: { wave: $('ptw').value, om: $('pto').value, mtn: $('ptm').value, moov: $('ptv').value, bank: $('ptb').value }, playUrl: $('cpl').value, appStoreUrl: $('cas').value, whatsapp: $('cwa').value, email: $('cem').value, editor: $('ced').value }); D.config = j.config; if (j.trialDays !== undefined) { D.trialDays = j.trialDays; D.graceDays = j.graceDays; D.billing = j.billing; } toast('Réglages enregistrés'); closeD(); main(); } catch (e) { if (e.message !== 'auth') toast(e.message); } },
   async delDone(rid) { try { const j = await api('deletion-done', { id: rid }); D.deletions = j.deletions; main(); } catch (e) { if (e.message !== 'auth') toast(e.message); } },
   async delShop(id) { let t = ''; try { t = window.prompt('Tapez SUPPRIMER pour effacer définitivement cette boutique') || ''; } catch (e) {} if (t.trim().toUpperCase() !== 'SUPPRIMER') return toast('Annulé');
     try { const j = await api(`shop/${id}/delete`, { confirm: 'SUPPRIMER' }); D.shops = D.shops.filter(s => s.id !== id); D.deletions = j.deletions; closeD(); main(); toast('Boutique supprimée'); } catch (e) { if (e.message !== 'auth') toast(e.message); } },

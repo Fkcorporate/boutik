@@ -940,6 +940,17 @@ function closeScanner() {
   if (had && SCAN.onClose) { const f = SCAN.onClose; SCAN.onClose = null; f(); }
 }
 // Étiquette Boutik = "P0007-0012" (produit P0007, étiquette n°12, unique). Code-barres fabricant = champ barcode.
+// QR du ticket : BTKT|boutique|vente|contrôle (le contrôle empêche de fabriquer un faux ticket)
+const tkHash = s => { let h = 5381; const x = `${s.id}|${s.no}|${s.total}|${String(s.date).slice(0, 16)}`; for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) >>> 0; return h.toString(36).toUpperCase().slice(-5); };
+const tkCode = s => `BTKT|${String(SHOPS.active || 'main').slice(0, 8)}|${s.id}|${tkHash(s)}`;
+function ticketScanned(raw) {
+  const m = String(raw).match(/^BTKT\|([^|]*)\|([^|]+)\|([A-Z0-9]+)$/); if (!m) return false;
+  closeScanner(); beep();
+  const s = db.sales.find(x => x.id === m[2]);
+  if (!s) { modal('Ticket inconnu', `<div class="card row"><div class="ico bad">${ic('x')}</div><div class="grow"><b>Cette vente n'existe pas dans cette boutique.</b><div class="mut">Ticket d'une autre boutique, ou vente pas encore synchronisée sur ce téléphone.</div></div></div>`); return true; }
+  if (tkHash(s) !== m[3]) { log('Ticket douteux scanné', `n°${s.no}`); save(); modal('Ticket douteux', `<div class="card row" style="background:var(--badl)"><div class="ico bad">${ic('alert')}</div><div class="grow"><b>Le code ne correspond pas à la vente n°${s.no}.</b><div class="mut">Montant ou date modifiés : ne faites ni retour ni échange sans l'accord du propriétaire.</div></div></div>`); return true; }
+  showReceipt(s); return true;
+}
 function resolveCode(raw) {
   raw = String(raw).trim();
   const ml = raw.match(/^(P\d{4,})-L(\d+)$/i);
@@ -1022,6 +1033,8 @@ function scanToCart() {
         <button class="btn full xl" style="margin-top:10px" onclick="closeScanner();openCart()">Encaisser ${money(t.total)}</button>` : '<div class="mut" style="text-align:center;padding:10px">Les articles scannés s\'affichent ici.</div>'; },
     onCodes: (codes, manual) => {
       const t = Date.now(); let added = 0;
+      if (codes.some(c => /^BTKT\|/.test(c))) { ticketScanned(codes.find(c => /^BTKT\|/.test(c))); return; }
+      if (manual && /^[A-Z0-9]{5}$/i.test(codes[0]) && !resolveCode(codes[0])) { const sl = db.sales.find(x => x.total > 0 && tkHash(x) === String(codes[0]).toUpperCase()); if (sl) { closeScanner(); showReceipt(sl); return; } }
       codes.forEach(raw => {
         const r = resolveCode(raw);
         if (!r) { if (manual) toast('Code inconnu : ' + raw); return; }
@@ -1184,7 +1197,7 @@ function receiptText(s) {
   let t = `*${db.settings.shopName}*\n${db.settings.contact || ''}${db.settings.ncc ? '\nNCC : ' + db.settings.ncc : ''}\nReçu n°${s.no} — ${fmtDate(s.date)}\n\n`;
   s.items.forEach(i => t += `${qtyTxt(i)} x ${i.name} : ${nf(i.qty * i.price)}\n`);
   if (s.discount) t += `Remise : -${nf(s.discount)}\n`;
-  return t + `\n*TOTAL : ${money(s.total)}*${s.pay === 'credit' ? `\nAcompte payé : ${money(s.acompte || 0)}\n*Reste à payer : ${money(s.total - (s.acompte || 0))}*${(s.plan || []).map((x, i, L) => `\n${L.length > 1 ? 'Échéance ' + (i + 1) + ' : ' : 'À payer avant le '}${fmtD(x.d)}${L.length > 1 ? ' — ' + money(x.a) : ''}`).join('')}` : ''}\nPaiement : ${payLabel(s)}\nVendeur : ${userName(s.user)}${db.settings.receiptNote ? '\n' + db.settings.receiptNote : ''}\nMerci de votre visite !`;
+  return t + `\n*TOTAL : ${money(s.total)}*${s.pay === 'credit' ? `\nAcompte payé : ${money(s.acompte || 0)}\n*Reste à payer : ${money(s.total - (s.acompte || 0))}*${(s.plan || []).map((x, i, L) => `\n${L.length > 1 ? 'Échéance ' + (i + 1) + ' : ' : 'À payer avant le '}${fmtD(x.d)}${L.length > 1 ? ' — ' + money(x.a) : ''}`).join('')}` : ''}\nPaiement : ${payLabel(s)}\nVendeur : ${userName(s.user)}${s.total > 0 && !s.retOf ? `\nCode du ticket : ${tkHash(s)} (à présenter pour un retour)` : ''}${db.settings.receiptNote ? '\n' + db.settings.receiptNote : ''}\nMerci de votre visite !`;
 }
 function showReceipt(s, fresh) {
   const fl = saleFlags(s);
@@ -1204,6 +1217,7 @@ function showReceipt(s, fresh) {
       ${s.cancelled ? `<div style="color:var(--bad);font-weight:700;margin-top:8px">Annulée — ${esc(s.cancelReason || '')}</div>` : ''}
       ${s.cancelReq && !s.cancelled ? `<div style="color:var(--bad);font-weight:700;margin-top:8px">Annulation demandée : ${esc(s.cancelReq.reason)}</div>` : ''}
       ${s.flag ? `<div style="color:var(--bad);font-weight:700;margin-top:8px">Signalée : ${esc(s.flag)}</div>` : ''}
+      ${s.total > 0 && !s.retOf ? `<div style="display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)"><div style="background:#fff;padding:6px;border-radius:10px;flex:none">${QR.svg(tkCode(s), 2)}</div><div class="mut" style="font-size:12px">Ticket vérifiable · code ${tkHash(s)}<br>À scanner depuis la Caisse pour un retour ou un échange.${s.retQ && Object.keys(s.retQ).length ? '<br><b style="color:#7c3aed">Déjà utilisé pour un retour</b>' : ''}</div></div>` : ''}
     </div>
     <div class="g2">
       <button class="btn ghost" onclick="shareReceipt('${s.id}')">${ic('send', 's')} Envoyer le reçu</button>
@@ -2422,6 +2436,7 @@ const serverURL = () => (SYNC.cfg && SYNC.cfg.url) || defaultServer();
 async function pubCfg() { if (PUBC) return PUBC; const u = serverURL(); if (!u) return null; try { const r = await fetch(u + '/api/public'); if (r.ok) { PUBC = await r.json(); if (PUBC.langs && JSON.stringify(PUBC.langs) !== JSON.stringify(VLANG)) { VLANG = PUBC.langs; try { localStorage.setItem('boutik_vlang', JSON.stringify(VLANG)); } catch (e) {} if (me && curLang() !== 'fr' && document.querySelector('.top')) render(); } } } catch (e) {} return PUBC; }
 const IOS_APP = () => !!(NATIVE && NATIVE.platform === 'ios');
 function subCard() {
+  if ((SYNC.cfg.sub || {}).free) return `<div class="card row"><div class="ico" style="background:var(--okl);color:var(--ok)">${ic('check')}</div><div class="grow"><b>Abonnement offert</b><div class="mut">Aucun paiement à prévoir.</div></div></div>`;
   if (IOS_APP()) { const sb = SYNC.cfg.sub || {}; return `<div class="card"><b>Abonnement ${esc(sb.status || 'actif')}</b><div class="mut" style="margin-top:4px">${sb.until ? `Valable jusqu'au ${new Date(sb.until).toLocaleDateString('fr-FR')}. ` : ''}Votre compte Boutik se gère avec votre fournisseur.</div></div>`; }
   const sb = SYNC.cfg.sub || {}, t = sb.tarif, c = (PUBC || {}), cu = (t && t.currency) || cur();
   if (!PUBC) pubCfg().then(x => { if (x && view === 'reglages') VIEWS.reglages(); });
@@ -2433,6 +2448,12 @@ function subCard() {
       <div class="mut">${[t.list > t.due ? `au lieu de <s>${nf(t.list)} ${esc(cu)}</s>` : '', t.promo ? `code ${esc(t.promo)} : −${nf(t.off)} ${esc(cu)}` : '', t.cycle !== 'an' && c.priceYear ? `ou ${nf(c.priceYear)} ${esc(cu)} par an` : ''].filter(Boolean).join(' · ')}</div>
       <div class="mut" style="margin-top:4px">${sb.until ? `Valable jusqu'au ${new Date(sb.until).toLocaleDateString('fr-FR')}` : ''}</div>` : '<div class="mut">Synchronisez une fois pour voir votre tarif.</div>'}
     <label class="f">Code promo</label><div class="row"><input id="promo" class="grow" style="text-transform:uppercase" placeholder="Ex : BIENVENUE" value=""><button class="btn sm" onclick="applyPromo()">Appliquer</button></div>
+    ${(() => { const pt = c.payTo || {}, ref = 'BTK-' + String(SYNC.cfg.shop || '').slice(0, 6).toUpperCase(), L = [['Orange Money', pt.om], ['MTN MoMo', pt.mtn], ['Moov Money', pt.moov], ['Virement', pt.bank]].filter(x => x[1]);
+      if (!pt.wave && !L.length) return '';
+      return `<div class="card" style="margin-top:12px;padding:12px 14px"><b>Comment payer</b><div class="mut">Référence à indiquer : <b style="color:var(--ink)">${ref}</b>${t ? ` · montant : <b style="color:var(--ink)">${nf(t.due)} ${esc(cu)}</b>` : ''}</div>
+        ${pt.wave ? `<a class="btn acc" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="${esc(pt.wave)}">Payer avec Wave</a>` : ''}
+        ${L.map(([l, n]) => `<div class="row" style="margin-top:8px"><div class="grow"><div class="mut">${l}</div><b>${esc(n)}</b></div><button class="btn ghost sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(n).replace(/'/g, '')}').then(()=>toast('Copié'))">Copier</button></div>`).join('')}
+        <div class="mut" style="margin-top:8px">Après le paiement, envoyez la capture par WhatsApp : votre abonnement est prolongé dès vérification.</div></div>`; })()}
     ${wa ? `<div class="g2" style="margin-top:12px"><a class="btn acc" target="_blank" rel="noopener" href="${waLink(wa, msg(`Je veux payer mon abonnement${t ? ' : ' + nf(t.due) + ' ' + cu + ' / ' + per : ''}.`))}">Payer mon abonnement</a>${t && t.cycle !== 'an' ? `<a class="btn ghost" target="_blank" rel="noopener" href="${waLink(wa, msg('Je voudrais passer à l\'abonnement annuel.'))}">Passer à l'annuel</a>` : `<a class="btn ghost" target="_blank" rel="noopener" href="${waLink(wa, msg('Je voudrais revenir au paiement mensuel.'))}">Passer au mensuel</a>`}</div>` : (sb.support ? `<div class="mut" style="margin-top:10px">Pour payer : ${esc(sb.support)}</div>` : '')}</div>`;
 }
 async function applyPromo() {
@@ -2625,7 +2646,9 @@ function printReceipt(s) {
   if (s.discount) e.cols('Remise', '-' + nf(s.discount));
   e.line('-'.repeat(32)).bold(1).big(1).cols('TOTAL', nf(s.total), 16).big(0).bold(0).line(`Paiement : ${payLabel(s)}`);
   if (s.given > s.total) e.cols('Recu', nf(s.given)).cols('Rendu', nf(s.given - s.total));
-  e.line(`Vendeur : ${userName(s.user)}`).center().line('').line('Merci de votre visite !').feed(4);
+  e.line(`Vendeur : ${userName(s.user)}`).center().line('');
+  if (s.total > 0 && !s.retOf) e.qr(tkCode(s), 4).line(`Code ${tkHash(s)} - a presenter pour un retour`);
+  e.line('Merci de votre visite !').feed(4);
   btSend(e.bytes());
 }
 function printLabelsBT(list) { const e = escpos().init(); list.forEach(l => { e.center().qr(l.code, 6).bold(1).line(l.name.slice(0, 32)).bold(0); if (l.price) e.big(1).line(l.price).big(0); e.line(l.code).feed(2); }); btSend(e.bytes()).then(ok => ok && toast(list.length + ' étiquette(s) envoyée(s)')); }

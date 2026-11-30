@@ -16,7 +16,7 @@ Boutik est une caisse, un stock et un contrôle des vendeurs, dans une seule app
 4. **Variables d'environnement** (Settings → Environment) :
    - `ADMIN_PASSWORD` : votre mot de passe pour la console éditeur (**10 caractères minimum**). Sans lui, la console est désactivée.
    - `SUPPORT_CONTACT` : ce que voient vos clients quand leur abonnement expire, par exemple `Egalyx — WhatsApp +225 07 00 00 00 00`.
-   - `TRIAL_DAYS` : jours d'essai gratuit (défaut 30) · `GRACE_DAYS` : jours de tolérance après expiration (défaut 7).
+   - `TRIAL_DAYS` : jours d'essai gratuit (défaut 14) · `GRACE_DAYS` : jours de tolérance après expiration (défaut 7).
 5. **Important, pour ne pas perdre les données :** ajoutez un **Disk** (Settings → Disks), monté sur `/var/data`. Ajoutez ensuite la variable d'environnement `DATA_DIR=/var/data`.
    Sur l'offre gratuite de Render, il n'y a pas de disque : les données en ligne sont effacées à chaque redémarrage. Les téléphones gardent malgré tout leur copie et la renvoient.
 6. Adresses :
@@ -174,3 +174,7 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 - Les photos sont rangées dans IndexedDB sur le téléphone et sur le serveur dans DATA_DIR/photos/<boutique>/ (routes /api/photo/put et /api/photo/get). Elles sont effacées avec la boutique.
 - Sous-catégories facultatives par rayon (boutons à la caisse), ventes et marge par rayon à l'accueil et dans le dossier comptable (onglet « Par rayon »).
 - Crédits clients : acompte, paiement en 1 à 6 fois (semaine, 2 semaines, mois), échéancier par client, retards, relances WhatsApp/SMS journalisées, alerte dans l'appli et dans le point du matin (notification).
+
+## Encaisser les abonnements
+- Console → Réglages → « Où vos clients vous paient » : lien Wave Business, numéros Orange / MTN / Moov, virement. Affiché dans l'appli (Android, web) avec une référence BTK-xxxxxx et le montant. Après réception, Console → boutique → « Enregistrer un paiement ».
+- Console → Réglages → Abonnements : activer/désactiver l'abonnement payant pour tout le monde, durée de l'essai et du délai de grâce (prioritaires sur TRIAL_DAYS / GRACE_DAYS). Fiche boutique : « Offrir » (gratuit, jamais bloquée), « Suspendre », « Offrir des jours d'essai », « Enregistrer un paiement ».

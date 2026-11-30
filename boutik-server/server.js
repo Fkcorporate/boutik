@@ -1,15 +1,19 @@
 // Boutik — serveur de synchronisation + console super-admin (Node 18+, aucune dépendance)
 // Démarrage : node server.js
 // Variables : PORT, DATA_DIR, ADMIN_PASSWORD (obligatoire pour /admin, 10 caractères min.),
-//             TRIAL_DAYS (essai gratuit, défaut 30), GRACE_DAYS (délai après expiration, défaut 7),
+//             TRIAL_DAYS (essai gratuit, défaut 14), GRACE_DAYS (délai après expiration, défaut 7),
 //             SUPPORT_CONTACT (affiché aux commerçants, ex. "Egalyx — WhatsApp +225 07 00 00 00")
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PUB = path.join(__dirname, 'public');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
-const TRIAL_DAYS = +process.env.TRIAL_DAYS || 30;
+const TRIAL_DAYS = +process.env.TRIAL_DAYS || 14;
 const GRACE_DAYS = process.env.GRACE_DAYS !== undefined ? +process.env.GRACE_DAYS : 7;
+// Réglables dans la console (priorité sur les variables d'environnement)
+const trialDays = () => CFG.trialDays > 0 ? CFG.trialDays : TRIAL_DAYS;
+const graceDays = () => CFG.graceDays >= 0 && CFG.graceDays !== null && CFG.graceDays !== undefined ? CFG.graceDays : GRACE_DAYS;
+const billingOn = () => CFG.billing !== false;
 const SUPPORT = process.env.SUPPORT_CONTACT || '';
 // Assistant IA en ligne (facultatif) : sans clé, l'assistant de l'appli fonctionne seul, hors ligne.
 const AI_KEY = process.env.ANTHROPIC_API_KEY || '';
@@ -35,7 +39,7 @@ function getShop(id) {
   const s = JSON.parse(fs.readFileSync(f, 'utf8')); upgrade(s); shops.set(id, s); return s;
 }
 function upgrade(s) {
-  if (!s.plan) s.plan = { until: new Date(new Date(s.created || Date.now()).getTime() + TRIAL_DAYS * DAY).toISOString(), status: 'essai', suspended: false };
+  if (!s.plan) s.plan = { until: new Date(new Date(s.created || Date.now()).getTime() + trialDays() * DAY).toISOString(), status: 'essai', suspended: false };
   s.devices = s.devices || {}; s.pays = s.pays || []; s.info = s.info || {}; s.lastSeen = s.lastSeen || s.created;
 }
 // Suppression définitive d'une boutique (compte) et de toutes ses données sur le serveur
@@ -56,7 +60,7 @@ function persist() {
   dirty.clear();
 }
 const CFG_F = path.join(DATA, '_config.json');
-const CFG_DEF = { priceList: 25000, price: 20000, priceYear: 200000, currency: 'FCFA', playUrl: '', appStoreUrl: '', whatsapp: '', email: '', editor: '',
+const CFG_DEF = { payTo: { wave: '', om: '', mtn: '', moov: '', bank: '' }, priceList: 25000, price: 20000, priceYear: 200000, currency: 'FCFA', playUrl: '', appStoreUrl: '', whatsapp: '', email: '', editor: '',
   promos: [{ code: 'BIENVENUE', off: 5000, per: 'mois', active: true, until: '', max: 0, uses: 0, note: 'Remise de lancement' }],
   hardware: [
     { id: 'h1', name: 'Imprimante d\'étiquettes Bluetooth 58 mm', price: 0, desc: 'Imprime les étiquettes QR et les reçus depuis le téléphone. Sans encre (thermique).', active: true },
@@ -179,9 +183,10 @@ setInterval(() => timedChecks().catch(e => console.error('alertes', e.message)),
 /* ---------- abonnement ---------- */
 function subState(s) {
   const until = new Date(s.plan.until).getTime(), left = Math.ceil((until - Date.now()) / DAY);
-  const blocked = s.plan.suspended || Date.now() > until + GRACE_DAYS * DAY;
-  const status = s.plan.suspended ? 'suspendu' : left < 0 ? (blocked ? 'expiré' : 'délai de grâce') : s.plan.status;
-  return { until: s.plan.until, daysLeft: left, blocked, status, support: SUPPORT, tarif: tariff(s) };
+  const free = !!s.plan.free || !billingOn();
+  const blocked = !!s.plan.suspended || (!free && Date.now() > until + graceDays() * DAY);
+  const status = s.plan.suspended ? 'suspendu' : free ? 'offert' : left < 0 ? (blocked ? 'expiré' : 'délai de grâce') : s.plan.status;
+  return { until: s.plan.until, daysLeft: free ? 9999 : left, blocked, status, free, support: SUPPORT, tarif: free ? null : tariff(s) };
 }
 /* ---------- tarifs et codes promo ---------- */
 function promoValid(code) {
@@ -197,7 +202,7 @@ function tariff(s) {
   const p = promoValid(s.plan.promo), off = p ? (p.per === 'once' ? p.off : p.off * months) : 0;
   return { cycle, months, list, base, promo: p ? p.code : '', off: Math.min(off, base), due: Math.max(0, base - off), currency: CFG.currency };
 }
-const publicCfg = () => ({ langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: TRIAL_DAYS, playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
+const publicCfg = () => ({ payTo: CFG.payTo || {}, langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: trialDays(), playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
   promo: (CFG.promos || []).some(p => promoValid(p.code)), hardware: (CFG.hardware || []).filter(h => h.active).map(({ id, name, price, desc, img }) => ({ id, name, price, desc, img })) });
 
 /* ---------- utilitaires HTTP ---------- */
@@ -456,7 +461,7 @@ http.createServer(async (req, res) => {
         if (!can(who, 'shops')) return deny();
         const list = allShopIds().map(id => { const x = shopSummary(id, getShop(id)); if (!can(who, 'money')) { x.pays = []; } return x; });
         const conf = can(who, 'config') ? CFG : Object.assign({}, CFG, { promos: (CFG.promos || []).map(({ code, active, off, per, until }) => ({ code, active, off, per, until })) });
-        return json(res, 200, { shops: list, config: conf, trialDays: TRIAL_DAYS, graceDays: GRACE_DAYS, support: SUPPORT, deletions: can(who, 'deletions') ? DELS.slice(0, 100) : [] });
+        return json(res, 200, { shops: list, config: conf, trialDays: trialDays(), graceDays: graceDays(), billing: billingOn(), support: SUPPORT, deletions: can(who, 'deletions') ? DELS.slice(0, 100) : [] });
       }
       // Équipe : comptes de la console (super admin seulement)
       if (p === '/api/admin/users' && req.method === 'GET') { if (!can(who, 'users')) return deny(); return json(res, 200, { users: ADMINS.map(publicUser), roles: Object.fromEntries(Object.entries(ROLES).map(([k, r]) => [k, r.label])) }); }
@@ -507,20 +512,24 @@ http.createServer(async (req, res) => {
             .filter(x => x.code && !seen.has(x.code) && seen.add(x.code)); }
         if (Array.isArray(b.hardware)) CFG.hardware = b.hardware.slice(0, 50).map((h, i) => ({ id: String(h.id || 'h' + i).replace(/[^\w-]/g, '').slice(0, 20) || 'h' + i, name: String(h.name || '').slice(0, 80), price: Math.max(0, +h.price || 0), desc: String(h.desc || '').slice(0, 300), img: /^https:\/\//.test(h.img || '') ? String(h.img).slice(0, 300) : '', active: h.active !== false })).filter(h => h.name);
         const url = x => { x = String(x || '').trim().slice(0, 300); return /^https:\/\//.test(x) ? x : ''; };
+        if (b.payTo && typeof b.payTo === 'object') { const t = x => String(x || '').trim().slice(0, 200); CFG.payTo = { wave: url(b.payTo.wave), om: t(b.payTo.om), mtn: t(b.payTo.mtn), moov: t(b.payTo.moov), bank: t(b.payTo.bank) }; }
+        if (b.billing !== undefined) CFG.billing = !!b.billing;
+        if (b.trialDays !== undefined) CFG.trialDays = Math.min(365, Math.max(0, Math.round(+b.trialDays || 0)));
+        if (b.graceDays !== undefined && b.graceDays !== '') CFG.graceDays = Math.min(90, Math.max(0, Math.round(+b.graceDays || 0)));
         CFG.playUrl = url(b.playUrl); CFG.appStoreUrl = url(b.appStoreUrl); CFG.whatsapp = String(b.whatsapp || '').replace(/[^\d+]/g, '').slice(0, 20); CFG.email = String(b.email || '').slice(0, 120); CFG.editor = String(b.editor || '').slice(0, 120); saveCfg();
         audit(who, 'Réglages modifiés', '', `prix ${CFG.price} / an ${CFG.priceYear} · ${(CFG.promos || []).length} codes promo · ${(CFG.hardware || []).length} articles`);
-        return json(res, 200, { config: CFG });
+        return json(res, 200, { config: CFG, trialDays: trialDays(), graceDays: graceDays(), billing: billingOn() });
       }
       if (req.method === 'POST' && p === '/api/admin/deletion-done') { if (!can(who, 'deletions')) return deny(); const b = await readBody(req, 1e4); audit(who, 'Demande de suppression traitée', '', b.id); const x = DELS.find(d => d.id === b.id); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } return json(res, 200, { deletions: DELS.slice(0, 100) }); }
       const dm = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/delete$/);
       if (req.method === 'POST' && dm) { if (!can(who, 'delete')) return deny(); const nm = (getShop(dm[1]) || {}).name || dm[1]; audit(who, 'Boutique supprimée', nm, dm[1]); const b = await readBody(req, 1e4); if (b.confirm !== 'SUPPRIMER') return json(res, 400, { error: 'Confirmation manquante' }); if (!deleteShop(dm[1], 'console fournisseur')) return json(res, 404, { error: 'Boutique introuvable' }); if (b.request) { const x = DELS.find(d => d.id === b.request); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } } return json(res, 200, { ok: true, deletions: DELS.slice(0, 100) }); }
-      const m = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/(extend|suspend|rekey|info|unpay|plan)$/);
+      const m = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/(extend|suspend|rekey|info|unpay|plan|free)$/);
       if (req.method === 'POST' && m) {
-        const need = { extend: 'extend', plan: 'plan', info: 'info', rekey: 'rekey', suspend: 'suspend', unpay: 'unpay' }[m[2]];
+        const need = { extend: 'extend', plan: 'plan', info: 'info', rekey: 'rekey', suspend: 'suspend', unpay: 'unpay', free: 'extend' }[m[2]];
         if (!can(who, need)) return deny();
         const s = getShop(m[1]); if (!s) return json(res, 404, { error: 'Boutique introuvable' });
         const b = await readBody(req, 1e5), nm = stats(s).shopName;
-        audit(who, { extend: b.trial ? 'Essai prolongé' : 'Paiement enregistré', plan: 'Formule modifiée', info: 'Fiche client modifiée', rekey: 'Nouveau code de connexion', suspend: b.on ? 'Boutique suspendue' : 'Boutique réactivée', unpay: 'Paiement supprimé' }[m[2]], nm,
+        audit(who, { extend: b.trial ? 'Essai prolongé' : 'Paiement enregistré', plan: 'Formule modifiée', info: 'Fiche client modifiée', rekey: 'Nouveau code de connexion', suspend: b.on ? 'Boutique suspendue' : 'Boutique réactivée', free: b.on ? 'Abonnement offert' : 'Abonnement payant rétabli', unpay: 'Paiement supprimé' }[m[2]], nm,
           m[2] === 'extend' ? `${b.months ? b.months + ' mois' : ''}${b.days ? b.days + ' j' : ''}${b.trial ? '' : ' · ' + (+b.amount || 0) + ' ' + CFG.currency + (b.method ? ' · ' + b.method : '')}` : m[2] === 'plan' ? `${b.cycle === 'an' ? 'annuel' : 'mensuel'}${b.promo ? ' · ' + b.promo : ''}` : '');
         if (m[2] === 'extend') {
           const months = Math.min(36, Math.max(0, +b.months || 0)), days = Math.min(1100, Math.max(0, +b.days || 0));
@@ -534,6 +543,7 @@ http.createServer(async (req, res) => {
         if (m[2] === 'plan') { s.plan.cycle = b.cycle === 'an' ? 'an' : 'mois'; const c = String(b.promo || '').trim().toUpperCase(); if (c && !promoValid(c)) return json(res, 400, { error: 'Code promo invalide ou expiré' }); s.plan.promo = c; }
         if (m[2] === 'unpay') { s.pays = s.pays.filter(x => x.id !== b.id); }
         if (m[2] === 'suspend') s.plan.suspended = !!b.on;
+        if (m[2] === 'free') { s.plan.free = !!b.on; if (!b.on && new Date(s.plan.until).getTime() < Date.now()) s.plan.until = new Date(Date.now() + graceDays() * DAY).toISOString(); }
         if (m[2] === 'info') s.info = { client: String(b.client || '').slice(0, 80), phone: String(b.phone || '').slice(0, 40), city: String(b.city || '').slice(0, 60), note: String(b.note || '').slice(0, 1000) };
         let code = null;
         if (m[2] === 'rekey') { s.key = crypto.randomBytes(16).toString('hex'); s.devices = {}; code = `BOUTIK1|${origin(req)}|${m[1]}|${s.key}`; }

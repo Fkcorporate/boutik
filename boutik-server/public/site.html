@@ -131,7 +131,7 @@ footer a{color:#fff;text-decoration:none}
     <span class="eyebrow">Caisse · Stock · Contrôle des vendeurs · <b>même sans internet</b></span>
     <h1>Votre boutique sous contrôle, <em>même quand vous n'êtes pas là</em>.</h1>
     <p class="lead">Vos vendeurs scannent, encaissent et comptent leur caisse. Vous voyez chaque vente, chaque écart et chaque article manquant, depuis votre téléphone, où que vous soyez.</p>
-    <div class="ctas"><a class="btn acc" href="/app/" id="ctaTry">Essayer gratuitement 30 jours</a><a class="btn ghost" id="ctaWa" href="#questions" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg>Parler à un conseiller</a></div>
+    <div class="ctas"><a class="btn acc" href="/app/" id="ctaTry">Essayer gratuitement 14 jours</a><a class="btn ghost" id="ctaWa" href="#questions" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg>Parler à un conseiller</a></div>
     <div class="stores">
       <a class="store soon" id="sPlay" href="#" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span><small id="sPlayS">Bientôt sur</small><b>Google Play</b></span></a>
       <a class="store soon" id="sApple" href="#" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span><small id="sAppleS">Bientôt sur</small><b>App Store</b></span></a>
@@ -439,7 +439,7 @@ fetch('/api/public').then(r => r.ok ? r.json() : null).then(c => {
   const hw = c.hardware || [], wa0 = String(c.whatsapp || '').replace(/\D/g, '');
   if (hw.length) { document.getElementById('materiel').style.display = ''; document.getElementById('navHw').style.display = ''; const E = x => String(x || '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
     document.getElementById('hw').innerHTML = hw.map(h => `<div class="feat">${/^https:\/\//.test(h.img || '') ? `<img src="${E(h.img)}" alt="" style="width:100%;height:160px;object-fit:cover;border-radius:16px;margin-bottom:12px">` : ''}<h3>${E(h.name)}</h3><p>${E(h.desc)}</p><p style="font-weight:800;color:var(--ink)">${h.price ? nf(h.price) + ' ' + E(cu) : 'Prix sur demande'}</p>${wa0 ? `<a class="btn acc" target="_blank" rel="noopener" href="https://wa.me/${wa0}?text=${encodeURIComponent('Bonjour, je voudrais commander : ' + h.name)}">Commander</a>` : ''}</div>`).join(''); } document.getElementById('trial').textContent = c.trialDays || 30;
-  document.getElementById('ctaTry').textContent = `Essayer gratuitement ${c.trialDays || 30} jours`;
+  document.getElementById('ctaTry').textContent = `Essayer gratuitement ${c.trialDays || 14} jours`;
   const wa = String(c.whatsapp || '').replace(/\D/g, '');
   ['ctaWa', 'ctaWa2', 'ctaWa3'].forEach(id => { const a = document.getElementById(id); if (wa) a.href = `https://wa.me/${wa}?text=${encodeURIComponent('Bonjour, je voudrais en savoir plus sur Boutik pour ma boutique.')}`; else a.removeAttribute('target'); });
   const st = (id, url) => { const a = document.getElementById(id); if (/^https:\/\//.test(url || '')) { a.href = url; a.classList.remove('soon'); document.getElementById(id + 'S').textContent = 'Disponible sur'; } };
