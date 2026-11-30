@@ -247,6 +247,8 @@ html.nuit .ib[onclick="openAssistant()"]{background:linear-gradient(135deg,#e9cf
 /* Passage jour / nuit en douceur */
 html.th-anim body,html.th-anim .card,html.th-anim .kpi,html.th-anim .pc,html.th-anim .top,html.th-anim nav.bot,html.th-anim .hero,html.th-anim .btn,html.th-anim input,html.th-anim .chip,html.th-anim .sheet{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
 html.nuit .sw input:checked+span{background:linear-gradient(135deg,#e9cf94,#c49a4e)}
+/* Retour par glissement */
+.backhint{position:fixed;left:6px;top:50%;z-index:80;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
 /* Photos produit */
 .pslots{display:flex;gap:10px;flex-wrap:wrap}
 .pslot{position:relative;width:84px;height:84px;border-radius:16px;background:var(--line) center/cover;flex:none;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
@@ -562,7 +564,7 @@ function modal(title, html, onclose) {
   const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov';
   ov.innerHTML = `<div class="sheet"><div class="grab"></div><div class="hd"><h2>${title}</h2><button class="ib" onclick="closeModal()">${ic('x', 's')}</button></div><div id="sheetBody">${html}</div></div>`;
   ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
-  ov._onclose = onclose; document.body.appendChild(ov);
+  ov._onclose = onclose; document.body.appendChild(ov); backArm();
 }
 function closeModal() { const o = document.getElementById('ov'); if (o) { o.remove(); o._onclose && o._onclose(); } }
 function ask(msg, o = {}) {
@@ -777,7 +779,42 @@ function render() { setTimeout(countUp, 0);
   (VIEWS[view] || VIEWS.vendre)();
   window.scrollTo(0, 0);
 }
-function go(k) { view = k; render(); }
+// Navigation avec retour : glisser depuis le bord gauche, bouton retour d'Android ou du navigateur
+const NAV = [];
+const backArm = () => { try { if (!(history.state && history.state.bk)) history.pushState({ bk: 1 }, ''); } catch (e) {} };
+function go(k) { if (k !== view && me) { NAV.push(view); if (NAV.length > 30) NAV.shift(); backArm(); } view = k; render(); }
+function goBack() {
+  const pv = document.getElementById('picv'); if (pv) { pv.remove(); return true; }
+  const dl = document.getElementById('dlg'); if (dl) { dl.querySelector('#dlgNo')?.click(); return true; }
+  if (document.getElementById('scan')) { closeScanner(); return true; }
+  if (document.getElementById('ov')) { closeModal(); return true; }
+  if (me && NAV.length) { view = NAV.pop(); render(); return true; }
+  return false;
+}
+window.addEventListener('popstate', () => { goBack(); if (me && (NAV.length || document.getElementById('ov'))) backArm(); });
+(function swipeNav() {
+  let x0 = 0, y0 = 0, on = false, dx = 0, el = null, hint = null, sheet = null, dy = 0;
+  const reset = () => { if (el) { el.style.transition = 'transform .22s ease'; el.style.transform = ''; setTimeout(() => { if (el) el.style.transition = ''; }, 230); } if (hint) { hint.remove(); hint = null; } on = false; };
+  document.addEventListener('touchstart', e => {
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = dy = 0; on = false; sheet = null;
+    const sh = e.target.closest && e.target.closest('.sheet');
+    if (sh && (sh.scrollTop <= 0 || e.target.closest('.grab,.hd'))) { sheet = sh; return; }
+    if (x0 < 28 && (me || document.getElementById('ov')) && !document.getElementById('scan')) { on = true; el = document.getElementById('ov') ? document.querySelector('#ov .sheet') : main(); }
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    if (sheet) { dy = t.clientY - y0; if (dy > 0 && Math.abs(dy) > Math.abs(t.clientX - x0)) { sheet.style.transform = `translateY(${dy}px)`; sheet.style.transition = 'none'; } return; }
+    if (!on || !el) return; dx = t.clientX - x0;
+    if (Math.abs(t.clientY - y0) > 40 && dx < 30) { reset(); return; }
+    if (dx > 0) { el.style.transform = `translateX(${Math.min(dx, 160) * .6}px)`; el.style.transition = 'none';
+      if (!hint) { hint = document.createElement('div'); hint.className = 'backhint'; hint.innerHTML = ic('chev', 's'); document.body.appendChild(hint); }
+      hint.style.opacity = Math.min(1, dx / 90); hint.style.transform = `translateY(-50%) translateX(${Math.min(dx, 90) / 3}px) rotate(180deg)`; }
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (sheet) { const s = sheet; sheet = null; if (dy > 110) { s.style.transition = 'transform .2s ease'; s.style.transform = 'translateY(100%)'; setTimeout(closeModal, 180); } else { s.style.transition = 'transform .2s ease'; s.style.transform = ''; } return; }
+    if (!on) return; const ok = dx > 90; reset(); if (ok) { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} goBack(); }
+  }, { passive: true });
+})();
 const main = () => document.getElementById('main');
 const emptyBox = (i, t) => `<div class="empty">${ic(i)}<div>${t}</div></div>`;
 
