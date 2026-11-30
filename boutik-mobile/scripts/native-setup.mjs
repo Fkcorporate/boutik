@@ -24,7 +24,8 @@ const pl = 'ios/App/App/Info.plist';
 if (fs.existsSync(pl)) {
   let x = fs.readFileSync(pl, 'utf8');
   const keys = {
-    NSCameraUsageDescription: 'Boutik utilise la caméra pour scanner les étiquettes et codes-barres des produits.',
+    NSCameraUsageDescription: 'Boutik utilise la caméra pour scanner les étiquettes et codes-barres, et pour photographier vos produits.',
+    NSPhotoLibraryUsageDescription: 'Boutik vous permet de choisir dans vos photos l\'image d\'un produit.',
     NSBluetoothAlwaysUsageDescription: 'Boutik utilise le Bluetooth pour imprimer les reçus et les étiquettes.',
     NSFaceIDUsageDescription: 'Boutik utilise Face ID pour la connexion du propriétaire.'
   };

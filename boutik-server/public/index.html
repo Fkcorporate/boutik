@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f2ec">
 <title>Boutik — Caisse & Contrôle</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -244,6 +244,26 @@ html.nuit .sheet .grab{background:#2a2e37}
 html.nuit .ov{background:rgba(0,0,0,.6)}
 html.nuit details.card summary{color:var(--ink)}
 html.nuit .ib[onclick="openAssistant()"]{background:linear-gradient(135deg,#e9cf94,#c49a4e)!important;color:#1a1408!important}
+/* Photos produit */
+.pslots{display:flex;gap:10px;flex-wrap:wrap}
+.pslot{position:relative;width:84px;height:84px;border-radius:16px;background:var(--line) center/cover;flex:none;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.pslot.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);background:var(--card);border:1.5px dashed var(--line);box-shadow:none}
+.pslot.add small{font-size:11px;font-weight:600}
+.pslot .px{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-weight:800;line-height:1;cursor:pointer}
+.pslot .pmain{position:absolute;left:6px;bottom:6px;font-size:9.5px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;border-radius:8px}
+.cph{width:56px;height:56px;border-radius:14px}
+.subchips{margin-top:-4px}.subchips .chip{padding:7px 13px;font-size:13px;box-shadow:none;background:transparent;border:1px solid var(--line)}.subchips .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Encoche et barre d'état de l'iPhone */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+.top{padding-top:calc(12px + var(--sat))}
+.login{padding-top:calc(28px + var(--sat))}
+#scan .tb{padding-top:calc(16px + var(--sat))}
+.toast{top:calc(18px + var(--sat))}
+nav.bot{bottom:calc(12px + var(--sab))}
+.cartbar{bottom:calc(84px + var(--sab))}
+#app{padding-bottom:calc(92px + var(--sab))}
+.sheet{padding-bottom:calc(24px + var(--sab));max-height:calc(93vh - var(--sat))}
+html.desk.in .top{padding-top:16px}html.desk.in nav.bot{bottom:0}
 /* Finitions : animations discrètes */
 @keyframes draw{to{stroke-dashoffset:0}}
 .okmark{width:64px;height:64px;margin:4px auto 8px;display:block}
@@ -431,11 +451,11 @@ function saveShops() { try { localStorage.setItem(SHOPS_K, JSON.stringify(SHOPS)
 function touchShopList() { if (!db.settings) return; const e = SHOPS.list.find(x => x.sid === SHOPS.active); if (e) { if (e.name !== db.settings.shopName) { e.name = db.settings.shopName; saveShops(); } } else { SHOPS.list.push({ sid: SHOPS.active, name: db.settings.shopName }); saveShops(); } }
 let db = load(), me = null, view = 'home';
 let cart = newCart();
-let ui = { cat: 'Tout', q: '', period: 'jour', stockQ: '', stockFilter: 'tout', salesDay: null };
+let ui = { cat: 'Tout', sub: '', q: '', period: 'jour', stockQ: '', stockFilter: 'tout', salesDay: null };
 function newCart() { return { items: [], scanned: new Set(), discount: 0, auth: [] }; }
 function blank() { return { v: 3, settings: null, products: [], employees: [], sales: [], expenses: [], moves: [], payments: [], shifts: [], counts: [], log: [], suppliers: [], supplies: [], supPays: [], seq: { p: 0, s: 0 } }; }
 function load() { try { let d = JSON.parse(localStorage.getItem(kf(KEY))); if (!d && SHOPS.active === 'main') { const o = JSON.parse(localStorage.getItem('boutik_v2')); if (o && o.v === 2) d = o; } if (d && d.settings) return migrate(d); } catch (e) {} return blank(); }
-function migrate(d) { d.v = 3; d.products.forEach(p => { p.unit = p.unit || 'pièce'; if (p.pack === undefined) p.pack = null; p.wholesale = p.wholesale || 0; p.minPrice = p.minPrice || 0; p.photo = p.photo || ''; }); ['products', 'employees', 'sales', 'expenses', 'moves', 'payments', 'shifts', 'counts', 'log', 'suppliers', 'supplies', 'supPays'].forEach(c => d[c] = d[c] || []); d.settings.ownerPhone = d.settings.ownerPhone || ''; d.settings.features = d.settings.features || {}; d.settings.lang = d.settings.lang || 'fr'; d.settings.customT = d.settings.customT || {}; return d; }
+function migrate(d) { d.v = 3; d.products.forEach(p => { p.unit = p.unit || 'pièce'; if (p.pack === undefined) p.pack = null; p.wholesale = p.wholesale || 0; p.minPrice = p.minPrice || 0; }); ['products', 'employees', 'sales', 'expenses', 'moves', 'payments', 'shifts', 'counts', 'log', 'suppliers', 'supplies', 'supPays'].forEach(c => d[c] = d[c] || []); d.settings.ownerPhone = d.settings.ownerPhone || ''; d.settings.features = d.settings.features || {}; d.settings.lang = d.settings.lang || 'fr'; d.settings.customT = d.settings.customT || {}; return d; }
 function recomputeStock() { const m = {}; db.moves.forEach(x => m[x.pid] = (m[x.pid] || 0) + x.qty); db.products.forEach(p => p.stock = Math.round((m[p.id] || 0) * 1000) / 1000); }
 function sortAll() { ['sales', 'moves', 'payments', 'expenses', 'counts', 'log', 'supplies', 'supPays'].forEach(c => db[c].sort((a, b) => (b.date || '').localeCompare(a.date || ''))); db.shifts.sort((a, b) => (b.start || '').localeCompare(a.start || '')); }
 function saveLocal() { touchShopList(); try { localStorage.setItem(kf(KEY), JSON.stringify(db)); } catch (e) { toast('Mémoire du téléphone pleine : faites une sauvegarde'); } }
@@ -617,7 +637,7 @@ function seedDemo() {
   const riz = newProduct({ name: 'Riz brisé (vrac)', cat: 'Alimentation', cost: 420, price: 500, unit: 'kg', min: 10 }); riz.pack = { name: 'Sac 50 kg', qty: 50, price: 23500 }; riz.wholesale = 470; db.products.push(riz); move(riz.id, 150, 'entrée', 'Stock initial');
   db.employees.push({ id: uid(), name: 'Awa', pin: '1111', active: true });
 }
-function newProduct(o) { const n = Math.max(0, ...db.products.map(p => +p.code.slice(1) || 0)) + 1; return { id: uid(), code: 'P' + String(n).padStart(4, '0'), name: o.name, cat: o.cat || 'Divers', cost: +o.cost || 0, price: +o.price || 0, stock: +o.stock || 0, min: +o.min || 0, barcode: o.barcode || '', labelSeq: 0, active: true, unit: o.unit || 'pièce', pack: o.pack || null, wholesale: +o.wholesale || 0, minPrice: +o.minPrice || 0, photo: o.photo || '' }; }
+function newProduct(o) { const n = Math.max(0, ...db.products.map(p => +p.code.slice(1) || 0)) + 1; return { id: uid(), code: 'P' + String(n).padStart(4, '0'), name: o.name, cat: o.cat || 'Divers', cost: +o.cost || 0, price: +o.price || 0, stock: +o.stock || 0, min: +o.min || 0, barcode: o.barcode || '', labelSeq: 0, active: true, unit: o.unit || 'pièce', pack: o.pack || null, wholesale: +o.wholesale || 0, minPrice: +o.minPrice || 0, pics: o.pics || [], attrs: o.attrs || null, sub: o.sub || '', exp: o.exp || '', max: +o.max || 0 }; }
 
 let pinBuf = '', pinUser = null;
 function renderLogin() {
@@ -668,6 +688,7 @@ function applyTheme() {
   const night = THEME === 'nuit' || (THEME === 'auto' && darkMQ && darkMQ.matches);
   document.documentElement.classList.toggle('nuit', night);
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = night ? '#0a0b0e' : '#f5f2ec';
+  try { window.BoutikNative && window.BoutikNative.statusBar && window.BoutikNative.statusBar(night); } catch (e) {}
 }
 function setTheme(t) { THEME = t; try { localStorage.setItem(THEME_K, t); } catch (e) {} applyTheme(); render(); }
 if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', () => { if (THEME === 'auto') applyTheme(); });
@@ -686,6 +707,40 @@ function countUp() {
     requestAnimationFrame(step); setTimeout(() => { el.textContent = money(to); }, d + 120);
   });
 }
+// Fiche selon le type d'article : champs proposés d'après la catégorie
+const L = o => o;
+const ATTR_PROFILES = [
+  { id: 'perruque', test: /perruq|m[eè]che|tissage|closure|frontal|extension|postiche/, label: 'Perruque / mèches', fields: [['longueur', 'Longueur', 'Ex : 16 pouces'], ['texture', 'Texture', L(['Lisse', 'Ondulée', 'Bouclée', 'Crépue', 'Body wave', 'Deep wave'])], ['cheveux', 'Type de cheveux', L(['Naturels', 'Synthétiques', 'Mélangés'])], ['couleur', 'Couleur', 'Ex : Noir 1B, Blond 613'], ['densite', 'Densité', 'Ex : 180 %'], ['marque', 'Marque', '']] },
+  { id: 'chaussure', test: /chauss|basket|sandal|escarpin|botte|tong|mocassin/, label: 'Chaussures', fields: [['marque', 'Marque', ''], ['pointure', 'Pointure', 'Ex : 42'], ['couleur', 'Couleur', ''], ['matiere', 'Matière', L(['Cuir', 'Simili cuir', 'Toile', 'Synthétique', 'Daim'])], ['genre', 'Pour', L(['Femme', 'Homme', 'Enfant', 'Mixte'])]] },
+  { id: 'mode', test: /v[eê]tement|habit|robe|chemise|pantalon|jean|pagne|wax|tissu|sac|mode|lingerie|t-shirt|boubou/, label: 'Vêtement / tissu', fields: [['marque', 'Marque', ''], ['taille', 'Taille', 'Ex : M, 40'], ['couleur', 'Couleur', ''], ['matiere', 'Matière', L(['Coton', 'Wax', 'Bazin', 'Lin', 'Soie', 'Polyester', 'Jean', 'Cuir'])], ['genre', 'Pour', L(['Femme', 'Homme', 'Enfant', 'Mixte'])]] },
+  { id: 'tel', test: /t[eé]l[eé]phone|smartphone|tablette|ordinateur|[eé]lectrom[eé]nager|[eé]lectronique|t[eé]l[eé]vis|frigo|cong[eé]lateur|ventilateur|climatiseur/, label: 'Téléphone / appareil', fields: [['marque', 'Marque', 'Ex : Samsung, Tecno'], ['modele', 'Modèle', 'Ex : Galaxy A15'], ['memoire', 'Mémoire / capacité', 'Ex : 128 Go'], ['couleur', 'Couleur', ''], ['etat', 'État', L(['Neuf', 'Reconditionné', 'Occasion'])], ['garantie', 'Garantie', L(['Aucune', '3 mois', '6 mois', '12 mois', '24 mois'])], ['serie', 'N° de série / IMEI', 'Facultatif']] },
+  { id: 'soin', test: /cosm[eé]t|parfum|beaut[eé]|soin|cr[eè]me|maquill|pharma|hygi[eè]ne|b[eé]b[eé]/, label: 'Beauté / soin', fields: [['marque', 'Marque', ''], ['contenance', 'Contenance', 'Ex : 250 ml, 100 g'], ['usage', 'Pour', L(['Visage', 'Corps', 'Cheveux', 'Bébé', 'Tous'])]] },
+  { id: 'bijou', test: /bijou|montre|collier|bague|bracelet|boucle|accessoire|lunette/, label: 'Bijou / accessoire', fields: [['marque', 'Marque', ''], ['matiere', 'Matière', L(['Or', 'Argent', 'Plaqué or', 'Acier', 'Fantaisie', 'Perles'])], ['couleur', 'Couleur', '']] },
+  { id: 'alim', test: /aliment|boisson|[eé]picerie|conserve|c[eé]r[eé]ale|riz|huile|lait|eau|jus|vivrier/, label: 'Alimentation', fields: [['marque', 'Marque', ''], ['contenance', 'Poids / contenance', 'Ex : 1 L, 25 kg'], ['origine', 'Origine', 'Facultatif']] },
+  { id: 'autre', test: /./, label: 'Autre', fields: [['marque', 'Marque', ''], ['details', 'Détails', 'Facultatif']] },
+];
+const SUB_IDEAS = { perruque: ['Lace frontal', 'Closure', 'Full lace', 'Bob', 'Mèches', 'Tissages', 'Postiches', 'Accessoires cheveux'], chaussure: ['Baskets', 'Sandales', 'Escarpins', 'Mocassins', 'Tongs', 'Bottes', 'Chaussures enfant'], mode: ['Robes', 'Ensembles', 'Chemises', 'T-shirts', 'Pantalons', 'Jeans', 'Jupes', 'Pagnes', 'Sacs', 'Lingerie'], tel: ['Smartphones', 'Téléphones simples', 'Tablettes', 'Écouteurs', 'Chargeurs et câbles', 'Coques', 'Électroménager'], soin: ['Visage', 'Corps', 'Cheveux', 'Parfums', 'Maquillage', 'Bébé'], bijou: ['Colliers', 'Bracelets', 'Bagues', "Boucles d'oreilles", 'Montres', 'Lunettes'], alim: ['Épicerie', 'Boissons', 'Conserves', 'Produits frais', 'Céréales'], autre: [] };
+const subSuggest = cat => [...new Set([...db.products.filter(p => p.cat === cat && p.sub).map(p => p.sub), ...(SUB_IDEAS[attrProfile(cat).id] || [])])];
+const subList = (cat, id) => `<datalist id="${id}">${subSuggest(cat).map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+const attrProfile = cat => { const c = norm(cat || ''); return ATTR_PROFILES.find(x => x.test.test(c)) || ATTR_PROFILES[ATTR_PROFILES.length - 1]; };
+function attrFields(cat, vals, skip) {
+  const pr = attrProfile(cat);
+  return `<div class="card" style="margin:12px 0 0;padding:12px 14px"><div class="row"><b class="grow">Fiche ${esc(pr.label.toLowerCase())}</b><span class="pill">facultatif</span></div>
+    <div class="g2">${pr.fields.filter(([k]) => !(skip || []).includes(k)).map(([k, l, o]) => `<div><label class="f">${l}</label>${Array.isArray(o) ? `<input data-attr="${k}" list="al_${k}" value="${esc((vals || {})[k] || '')}" placeholder="Choisir ou écrire"><datalist id="al_${k}">${o.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : `<input data-attr="${k}" value="${esc((vals || {})[k] || '')}" placeholder="${esc(o)}">`}</div>`).join('')}</div></div>`;
+}
+function readAttrs() { const a = {}; document.querySelectorAll('[data-attr]').forEach(i => { const x = i.value.trim(); if (x) a[i.dataset.attr] = x; }); return Object.keys(a).length ? a : null; }
+function attrRefresh(inputId, boxId, skip) { const b = document.getElementById(boxId); if (!b) return; const cur = readAttrs() || {}; b.innerHTML = attrFields(v(inputId), cur, skip); const dl = document.getElementById(inputId === 'pc' ? 'subl' : 'subm'); if (dl) dl.outerHTML = subList(v(inputId), dl.id); }
+const attrText = p => p && p.attrs ? Object.entries(p.attrs).filter(([k]) => k !== 'serie' && k !== 'details').map(([, x]) => x).join(' · ') : '';
+const attrSearch = p => ((p && p.attrs ? Object.values(p.attrs).join(' ') : '') + ' ' + (p && p.sub || '') + ' ' + (p && p.cat || '')).toLowerCase();
+// Ventes et marge par rayon (catégorie), avant remises globales
+function byRayon(sales) {
+  const m = {};
+  sales.forEach(s => (s.items || []).forEach(i => { const pr = prod(i.pid), c = (pr && pr.cat) || 'Divers', x = m[c] || (m[c] = { ca: 0, mg: 0, n: 0 }); x.ca += i.qty * i.price; x.mg += i.qty * (i.price - (i.cost || 0)); x.n += i.qty; }));
+  return Object.entries(m).map(([c, x]) => ({ c, ...x })).sort((a, b) => b.ca - a.ca);
+}
+// Catégories : celles de la boutique d'abord, puis des suggestions pour tous les commerces
+const CAT_IDEAS = ['Vêtements femme', 'Vêtements homme', 'Vêtements enfant', 'Chaussures', 'Sacs', 'Perruques', 'Mèches et tissages', 'Cosmétiques', 'Parfums', 'Bijoux et montres', 'Accessoires', 'Pagnes et tissus', 'Téléphones', 'Accessoires téléphone', 'Électroménager', 'Quincaillerie', 'Papeterie', 'Pharmacie et parapharmacie', 'Alimentation', 'Boissons', 'Hygiène', 'Entretien', 'Bébé', 'Divers'];
+function catSuggest() { return [...new Set([...db.products.map(x => x.cat).filter(Boolean), ...CAT_IDEAS])]; }
 function render() { setTimeout(countUp, 0);
   setDir(); applyLayout(); _rz = isWide(); document.documentElement.classList.add('in');
   const pc = pendingCount();
@@ -726,8 +781,8 @@ async function openScanner(o) {
     try {
       await NATIVE.scan.start(codes => { if (!document.getElementById('scan')) return; SCAN.frame = codes; const m = document.getElementById('scanmsg'); if (m) m.innerHTML = countMsg(codes); if (codes.length) SCAN.onCodes(codes, false); });
       msg.textContent = 'Visez les étiquettes — plusieurs à la fois';
-    } catch (e) { document.documentElement.classList.remove('native-scan'); msg.textContent = /perm/i.test(String(e && e.message)) ? 'Autorisez la caméra dans les réglages du téléphone.' : 'Caméra indisponible.'; }
-    return;
+      return;
+    } catch (e) { document.documentElement.classList.remove('native-scan'); SCAN.native = false; if (/perm/i.test(String(e && e.message))) { msg.textContent = 'Autorisez la caméra dans les réglages du téléphone.'; return; } }
   }
   SCAN.js = false;
   if (!('BarcodeDetector' in window)) { try { await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'); SCAN.js = !!window.jsQR; } catch (e) {} if (!SCAN.js) msg.innerHTML = 'Lecture des codes indisponible : connectez-vous une fois à internet, ou utilisez Chrome sur Android.'; }
@@ -784,7 +839,7 @@ async function aiCount(img) {
   show(`<div class="row"><div class="ico acc">${ic('spark')}</div><div class="grow"><b>L'IA compte les articles…</b><div class="mut">Quelques secondes</div></div></div>`);
   try {
     const act = db.products.filter(p => p.active), refs = [];
-    for (const p of act.filter(p => p.photo && F('photos') !== false).slice(0, 12)) { try { refs.push({ code: p.code, name: p.name, image: await shrinkJpeg(p.photo, 256) }); } catch (e) {} }
+    for (const p of act.filter(p => picOf(p)).slice(0, 12)) { try { refs.push({ code: p.code, name: p.name, image: await shrinkJpeg(picOf(p), 256) }); } catch (e) {} }
     const j = await api('/api/count', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, image: img, products: act.map(p => ({ code: p.code, name: p.name })), refs });
     AIC = j.items.map(x => { const p = act.find(q => q.code === x.code) || act.find(q => norm(q.name) === norm(x.name)); return { pid: p ? p.id : '', name: x.name, count: x.count }; });
     show(`<div class="row"><div class="ico ok">${ic('spark')}</div><div class="grow"><b style="font-size:18px">${nf(j.total)} article(s) sur la photo</b><div class="mut">Estimation de l'IA${refs.length ? ` (aidée de ${refs.length} photo${refs.length > 1 ? 's' : ''} de vos produits)` : ''} : corrigez si besoin.</div></div></div>
@@ -847,23 +902,27 @@ VIEWS.vendre = function () {
   }
   const cats = ['Tout', ...new Set(db.products.filter(p => p.active).map(p => p.cat))];
   const q = ui.q.toLowerCase(), canManual = isOwner() || db.settings.manualAllowed;
-  let list = db.products.filter(p => p.active && (ui.cat === 'Tout' || p.cat === ui.cat) && (!q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)));
+  const subs = ui.cat === 'Tout' ? [] : [...new Set(db.products.filter(p => p.active && p.cat === ui.cat && p.sub).map(p => p.sub))];
+  if (!subs.includes(ui.sub)) ui.sub = '';
+  let list = db.products.filter(p => p.active && (ui.cat === 'Tout' || p.cat === ui.cat) && (!ui.sub || p.sub === ui.sub) && (!q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || attrSearch(p).includes(q)));
   if (F('variantes')) { const seen = new Set(); list = list.filter(p => { if (!p.model) return true; if (seen.has(p.model)) return false; seen.add(p.model); return true; }).map(p => p.model ? { ...p, _m: true, name: p.mName, stock: modelVars(p.model).reduce((a, x) => a + x.stock, 0) } : p); }
   const inCart = {}; cart.items.forEach(i => inCart[i.pid] = (inCart[i.pid] || 0) + (i.mode === 'pack' ? 1 : (isDec(prod(i.pid) || {}) ? 1 : i.qty)));
   main().innerHTML = `
     <button class="btn acc full xl" style="margin:6px 0 12px" onclick="scanToCart()">${ic('scan', 'l')} ${T('Scanner les articles')}</button>
     ${canManual ? `<div class="search">${ic('search', 's')}<input id="cq" placeholder="${T('Chercher un produit')}" value="${esc(ui.q)}"></div>
     <div class="chips">${cats.map(c => `<button class="chip ${c === ui.cat ? 'on' : ''}" data-c="${esc(c)}">${c === 'Tout' ? T('Tout') : esc(c)}</button>`).join('')}</div>
+    ${subs.length ? `<div class="chips subchips">${['', ...subs].map(x => `<button class="chip ${x === ui.sub ? 'on' : ''}" data-s="${esc(x)}">${x ? esc(x) : 'Tout le rayon'}</button>`).join('')}</div>` : ''}
     ${list.length ? `<div class="pgrid">${list.map(p => `<button class="pc ${p.stock <= 0 ? 'out' : ''}" onclick="${p._m ? `pickVariant('${p.model}')` : `tapProduct('${p.id}')`}">
        ${p._m ? (n => n ? `<span class="q">${n}</span>` : '')(modelVars(p.model).reduce((a, x) => a + (inCart[x.id] || 0), 0)) : inCart[p.id] ? `<span class="q">${inCart[p.id]}</span>` : ''}
-       <div class="ph" style="background-color:${hue(p.name)};${p.photo && F('photos') ? `background-image:url(${p.photo})` : ''}">${p.photo && F('photos') ? '' : esc(p.name[0].toUpperCase())}</div>
+       <div class="ph" style="background-color:${hue(p.name)};${picOf(p) ? `background-image:url(${picOf(p)})` : ''}">${picOf(p) ? '' : esc(p.name[0].toUpperCase())}</div>
        <div class="n">${esc(p.name)}</div>
        <div class="row"><span class="p grow">${money(p.price)}${UNITS[p.unit] ? `<span class="mut"> /${UNITS[p.unit]}</span>` : ''}</span><span class="mut">${p.stock <= 0 ? T('Rupture') : nq(p.stock)}</span></div></button>`).join('')}</div>`
       : emptyBox('box', isOwner() ? 'Aucun produit. Ajoutez-en dans Stock.' : 'Aucun produit')}`
       : `<div class="card row"><div class="ico warn">${ic('lock')}</div><div class="grow"><b>Vente par scan uniquement</b><div class="mut">Le propriétaire exige que chaque article soit scanné.</div></div></div>`}`;
   const inp = document.getElementById('cq');
   if (inp) inp.addEventListener('input', () => { ui.q = inp.value; const pos = inp.selectionStart; VIEWS.vendre(); const n = document.getElementById('cq'); n.focus(); n.setSelectionRange(pos, pos); });
-  document.querySelectorAll('.chip[data-c]').forEach(b => b.onclick = () => { ui.cat = b.dataset.c; VIEWS.vendre(); });
+  document.querySelectorAll('.chip[data-c]').forEach(b => b.onclick = () => { ui.cat = b.dataset.c; ui.sub = ''; VIEWS.vendre(); });
+  document.querySelectorAll('.chip[data-s]').forEach(b => b.onclick = () => { ui.sub = b.dataset.s; VIEWS.vendre(); });
   drawCartBar();
 };
 function tapProduct(pid) { const p = prod(pid); if (F('carton') && (p.pack || isDec(p))) return chooser(pid, 'manuel'); addToCart(pid, 1, 'manuel', 'u'); VIEWS.vendre(); }
@@ -1321,6 +1380,7 @@ VIEWS.home = function () {
     ${pc ? `<button class="card row" style="width:100%;border:0;cursor:pointer;text-align:left;background:var(--accl)" onclick="go('controle')"><div class="ico acc">${ic('shield')}</div><div class="grow"><b>${pc} élément${pc > 1 ? 's' : ''} à contrôler</b><div class="mut">Postes fermés, annulations, comptages</div></div>${ic('chev', 's')}</button>` : ''}
     <div class="g3"><div class="kpi"><div class="k">Espèces</div><div class="kv num">${nf(byPay.cash)}</div></div><div class="kpi"><div class="k">Mobile Money</div><div class="kv num">${nf(byPay.momo)}</div></div>${byPay.autre ? `<div class="kpi"><div class="k">Carte, virement…</div><div class="kv num">${nf(byPay.autre)}</div></div>` : ''}<div class="kpi"><div class="k">À crédit</div><div class="kv num">${nf(byPay.credit)}</div></div></div>
     ${Object.keys(byMethod(sales)).length > 1 ? `<details class="card" style="padding:12px 16px"><summary style="cursor:pointer;font-weight:700">Détail par moyen de paiement</summary><div class="list" style="margin-top:6px">${methodRows(sales)}</div></details>` : ''}
+    ${(() => { const r = byRayon(sales); if (r.length < 2) return ''; const mx = Math.max(1, ...r.map(x => x.ca)); return `<details class="card" style="padding:12px 16px"><summary style="cursor:pointer;font-weight:700">Ventes par rayon</summary><div class="list" style="margin-top:6px">${r.map(x => `<div class="it" style="display:block"><div class="row"><b class="grow">${esc(x.c)}</b><b class="num">${nf(x.ca)}</b></div><div style="height:6px;border-radius:4px;background:var(--line);margin:6px 0"><div style="height:100%;width:${Math.round(x.ca / mx * 100)}%;border-radius:4px;background:var(--acc)"></div></div><div class="mut">Marge ${nf(x.mg)} · ${x.ca ? Math.round(x.mg / x.ca * 100) : 0} % · ${nq(x.n)} article(s)</div></div>`).join('')}</div></details>`; })()}
     ${staff.length ? `<h3>Vos vendeurs · 30 derniers jours</h3><div class="card list" style="padding:4px 16px">${staff.map(e => { const r = empRisk(e.id), sh = openShift(e.id); return `<div class="it tap" onclick="empProfile('${e.id}')"><div class="av e">${esc(e.name[0].toUpperCase())}</div>
       <div class="grow"><b>${esc(e.name)}</b> ${sh ? '<span class="pill ok">En poste</span>' : ''}<div class="mut">${r.n} ventes · ${money(r.ca)}</div>
       <div style="margin-top:5px">${r.missing ? `<span class="pill bad">Manque ${nf(-r.missing)}</span> ` : '<span class="pill ok">Aucun manque</span> '}${r.canc ? `<span class="pill bad">${r.canc} annul.</span> ` : ''}${r.manualPct >= 30 ? `<span class="pill warn">${r.manualPct}% sans scan</span>` : ''}</div></div>${ic('chev', 's')}</div>`; }).join('')}</div>` : ''}
@@ -1372,7 +1432,7 @@ VIEWS.ventes = function () {
 /* ================= STOCK ================= */
 VIEWS.stock = function () {
   const q = ui.stockQ.toLowerCase();
-  let list = db.products.filter(p => p.active && (!q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)));
+  let list = db.products.filter(p => p.active && (!q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || attrSearch(p).includes(q)));
   if (ui.stockFilter === 'bas') list = list.filter(p => p.stock <= p.min);
   if (ui.stockFilter === 'exp') list = list.filter(p => expSoon(p));
   if (F('variantes') && ui.stockFilter !== 'bas') { const seen = new Set(); list = list.filter(p => { if (!p.model) return true; if (seen.has(p.model)) return false; seen.add(p.model); return true; }); }
@@ -1388,8 +1448,8 @@ VIEWS.stock = function () {
     <div class="search">${ic('search', 's')}<input id="sq" placeholder="Chercher" value="${esc(ui.stockQ)}"></div>
     <div class="chips"><button class="chip ${ui.stockFilter !== 'bas' ? 'on' : ''}" onclick="ui.stockFilter='tout';VIEWS.stock()">Tous</button><button class="chip ${ui.stockFilter === 'bas' ? 'on' : ''}" onclick="ui.stockFilter='bas';VIEWS.stock()">Stock bas · ${low}</button>${F('peremption') ? `<button class="chip ${ui.stockFilter === 'exp' ? 'on' : ''}" onclick="ui.stockFilter='exp';VIEWS.stock()">À vendre vite · ${act.filter(expSoon).length}</button>` : ''}</div>
     <div class="card list" style="padding:4px 16px">${list.length ? list.map(p => isVar(p) && ui.stockFilter !== 'bas' ? modelRow(p) : `<div class="it ${isOwner() ? 'tap' : ''}" ${isOwner() ? `onclick="editProduct('${p.id}')"` : ''}>
-        <div class="ico" style="background:${hue(p.name)} ${p.photo ? `url(${p.photo}) center/cover` : ''};color:#fff;font-weight:800">${p.photo ? '' : esc(p.name[0].toUpperCase())}</div>
-        <div class="grow"><b>${esc(p.name)}</b><div class="mut">${p.code} · ${money(p.price)}${UNITS[p.unit] ? '/' + UNITS[p.unit] : ''}${p.pack ? ' · ' + esc(p.pack.name) + ' ' + nf(p.pack.price) : ''}${isOwner() ? ' · achat ' + nq(p.cost) : ''}</div></div>
+        <div class="ico" style="background:${hue(p.name)} ${picOf(p) ? `url(${picOf(p)}) center/cover` : ''};color:#fff;font-weight:800">${picOf(p) ? '' : esc(p.name[0].toUpperCase())}</div>
+        <div class="grow"><b>${esc(p.name)}</b>${attrText(p) || p.sub ? `<div class="mut" style="color:var(--ink2)">${esc([p.sub, attrText(p)].filter(Boolean).join(' · '))}</div>` : ''}<div class="mut">${p.code} · ${money(p.price)}${UNITS[p.unit] ? '/' + UNITS[p.unit] : ''}${p.pack ? ' · ' + esc(p.pack.name) + ' ' + nf(p.pack.price) : ''}${isOwner() ? ' · achat ' + nq(p.cost) : ''}</div></div>
         <div class="r"><b style="font-size:18px" class="num">${nq(p.stock)}</b>${p.pack && p.stock >= p.pack.qty ? `<div class="mut">${Math.floor(p.stock / p.pack.qty)} ${esc(p.pack.name.toLowerCase())}</div>` : ''}<div>${p.stock <= 0 ? '<span class="pill bad">Rupture</span>' : p.stock <= p.min ? '<span class="pill warn">Bas</span>' : ''}${expPill(p)}</div></div></div>`).join('') : emptyBox('box', 'Aucun produit')}</div>`;
   const inp = document.getElementById('sq');
   inp.addEventListener('input', () => { ui.stockQ = inp.value; const pos = inp.selectionStart; VIEWS.stock(); const n = document.getElementById('sq'); n.focus(); n.setSelectionRange(pos, pos); });
@@ -1405,13 +1465,15 @@ function modelRow(p) {
     <div class="r"><b style="font-size:18px" class="num">${nq(tot)}</b><div>${out ? `<span class="pill ${out === vs.length ? 'bad' : 'warn'}">${out} en rupture</span>` : ''}</div></div></div>`;
 }
 function editProduct(id) {
-  const p = id ? prod(id) : null, cats = [...new Set(db.products.map(x => x.cat))];
-  window._photo = undefined;
+  const p = id ? prod(id) : null, cats = catSuggest();
+  window._photo = undefined; window._pics = [...(p?.pics || [])]; window._picNew = {};
   const pk = p?.pack;
   modal(p ? esc(p.name) : 'Nouveau produit', `
-    <div class="row" style="align-items:flex-end"><label class="phprev" id="pph" ${F('photos') ? '' : 'hidden'} style="${p?.photo ? `background-image:url(${p.photo})` : ''};cursor:pointer">${p?.photo ? '' : ic('plus')}<input type="file" accept="image/*" capture="environment" style="display:none" onchange="setPhoto(this)"></label>
-      <div class="grow"><label class="f">Nom</label><input id="pn" value="${esc(p?.name)}" placeholder="Ex : Riz brisé"></div></div>
-    <label class="f">Catégorie</label><input id="pc" list="catl" value="${esc(p?.cat || '')}" placeholder="Ex : Alimentation"><datalist id="catl">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <label class="f">Nom</label><input id="pn" value="${esc(p?.name)}" placeholder="Ex : Perruque Bob lisse, Riz brisé">
+    <div ${F('photos') ? '' : 'hidden'}><label class="f">Photos (jusqu'à 3 · touchez une photo pour la mettre en principale ou l'agrandir)</label><div class="pslots" id="pslots">${picSlots()}</div></div>
+    <label class="f">Catégorie</label><input id="pc" list="catl" value="${esc(p?.cat || '')}" placeholder="Ex : Perruques, Chaussures, Alimentation" onchange="attrRefresh('pc','pattrs')" oninput="attrRefresh('pc','pattrs')"><datalist id="catl">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <label class="f">Sous-catégorie (facultatif)</label><input id="psub" list="subl" value="${esc(p?.sub || '')}" placeholder="Ex : Lace frontal, Baskets, Robes">${subList(p?.cat || '', 'subl')}
+    <div id="pattrs">${attrFields(p?.cat || '', p?.attrs)}</div>
     <div ${F('carton') ? '' : 'hidden'}><label class="f">Se vend à</label><div class="seg" id="punit">${Object.keys(UNITS).map(u => `<button type="button" class="${(p?.unit || 'pièce') === u ? 'on' : ''}" data-u="${u}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${u === 'pièce' ? 'la pièce' : u === 'kg' ? 'au kilo' : u === 'litre' ? 'au litre' : u === 'mètre' ? 'au mètre' : u === 'tas' ? 'au tas' : 'au sachet'}</button>`).join('')}</div></div>
     <div class="g2"><div><label class="f">Prix d'achat (par unité)</label><input id="pco" inputmode="decimal" value="${p ? p.cost : ''}"></div><div><label class="f">Prix de vente (par unité)</label><input id="ppr" inputmode="numeric" value="${p ? p.price : ''}"></div></div>
     <div class="g2"><div><label class="f">${p ? 'Stock actuel' : 'Stock de départ'}</label><input id="pst" inputmode="decimal" value="${p ? nq(p.stock) : ''}" ${p ? 'disabled' : ''}></div><div><label class="f">Alerte stock bas</label><input id="pmi" inputmode="numeric" value="${p ? p.min : db.settings.lowDefault}"></div></div>
@@ -1436,12 +1498,15 @@ const modelVars = mid => db.products.filter(p => p.active && p.model === mid);
 const SIZE_SETS = [['Vêtements', 'XS, S, M, L, XL, XXL'], ['Pantalons', '36, 38, 40, 42, 44, 46'], ['Chaussures', '38, 39, 40, 41, 42, 43, 44, 45'], ['Enfants', '2 ans, 4 ans, 6 ans, 8 ans, 10 ans, 12 ans'], ['Taille unique', 'Unique']];
 const splitList = x => [...new Set(String(x || '').split(/[,;\n]/).map(t => t.trim()).filter(Boolean))].slice(0, 20);
 function editModel(mid) {
-  const vs = mid ? modelVars(mid) : [], f = vs[0], cats = [...new Set(db.products.map(x => x.cat))];
-  ui.mdl = { mid: mid || '', sizes: [...new Set(vs.map(p => p.size).filter(Boolean))], colors: [...new Set(vs.map(p => p.color).filter(Boolean))] };
+  const vs = mid ? modelVars(mid) : [], f = vs[0], cats = catSuggest();
+  ui.mdl = { mid: mid || '', sizes: [...new Set(vs.map(p => p.size).filter(Boolean))], colors: [...new Set(vs.map(p => p.color).filter(Boolean))], cpics: {} };
+  vs.forEach(p => { const k = p.color || ''; if (!ui.mdl.cpics[k] && (p.pics || [])[0]) ui.mdl.cpics[k] = p.pics[0]; }); window._picNew = {};
   modal(mid ? esc(f.mName) : 'Nouveau modèle', `
     <div class="card row" style="margin-bottom:6px"><div class="ico acc">${ic('tag')}</div><div class="grow mut">Un modèle (ex. « Jean slim ») décliné en tailles et couleurs. Chaque variante a son stock et ses étiquettes : la vendeuse scanne, Boutik sait que c'est le bleu en 40.</div></div>
     <label class="f">Nom du modèle</label><input id="mn" value="${esc(f?.mName || '')}" placeholder="Ex : Jean slim, Basket Air, Pagne wax">
-    <label class="f">Catégorie</label><input id="mc" list="catm" value="${esc(f?.cat || '')}" placeholder="Ex : Vêtements"><datalist id="catm">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <label class="f">Catégorie</label><input id="mc" list="catm" value="${esc(f?.cat || '')}" placeholder="Ex : Vêtements, Chaussures, Perruques" onchange="attrRefresh('mc','mattrs',['taille','pointure','couleur','longueur'])" oninput="attrRefresh('mc','mattrs',['taille','pointure','couleur','longueur'])"><datalist id="catm">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <label class="f">Sous-catégorie (facultatif)</label><input id="msub" list="subm" value="${esc(f?.sub || '')}" placeholder="Ex : Robes, Baskets, Lace frontal">${subList(f?.cat || 'Vêtements', 'subm')}
+    <div id="mattrs">${attrFields(f?.cat || 'Vêtements', f?.attrs, ['taille', 'pointure', 'couleur', 'longueur'])}</div>
     <div class="g2"><div><label class="f">Prix d'achat</label><input id="mco" inputmode="decimal" value="${f ? f.cost : ''}"></div><div><label class="f">Prix de vente</label><input id="mpr" inputmode="numeric" value="${f ? f.price : ''}"></div></div>
     <label class="f">Tailles (séparées par des virgules)</label><input id="ms" value="${esc(ui.mdl.sizes.join(', '))}" placeholder="Ex : S, M, L, XL">
     <div class="chips">${SIZE_SETS.map(([l, x]) => `<button class="chip" onclick="document.getElementById('ms').value='${x}';mdlGrid()">${l}</button>`).join('')}</div>
@@ -1455,10 +1520,11 @@ function mdlGrid() {
   const sizes = splitList(v('ms')), colors = splitList(v('mcl')), cs = colors.length ? colors : [''], mid = ui.mdl.mid;
   const ex = (c, z) => mid && db.products.find(p => p.active && p.model === mid && (p.color || '') === c && (p.size || '') === z);
   if (!sizes.length) { document.getElementById('mgrid').innerHTML = '<div class="mut" style="margin-top:10px">Indiquez au moins une taille.</div>'; return; }
-  document.getElementById('mgrid').innerHTML = `<div class="mut" style="margin:12px 0 6px">${mid ? 'Stock des nouvelles variantes (les existantes se corrigent par le recensement)' : 'Stock de départ de chaque variante'} · ${sizes.length * cs.length} variante(s)</div>
+  document.getElementById('mgrid').innerHTML = (F('photos') ? `<label class="f">${colors.length ? 'Une photo par couleur (reprise par toutes les tailles)' : 'Photo du modèle'}</label><div class="pslots">${cs.map(c => { const id = ui.mdl.cpics[c], t = id ? ((window._picNew[id] || {}).t || PH.t[id] || '') : ''; return `<div style="text-align:center">${t ? `<div class="pslot" style="background-image:url(${t})" onclick="picView('${id}','${esc(c)}',(window._picNew['${id}']||{}).b)"><button class="px" onclick="event.stopPropagation();delete ui.mdl.cpics['${esc(c)}'];mdlGrid()">×</button></div>` : `<label class="pslot add">${ic('plus')}<small>Photo</small><input type="file" accept="image/*" style="display:none" onchange="mdlPic(this,'${esc(c)}')"></label>`}<div class="mut" style="font-size:12px;margin-top:4px">${esc(c || 'Modèle')}</div></div>`; }).join('')}</div>` : '') + `<div class="mut" style="margin:12px 0 6px">${mid ? 'Stock des nouvelles variantes (les existantes se corrigent par le recensement)' : 'Stock de départ de chaque variante'} · ${sizes.length * cs.length} variante(s)</div>
     <div style="overflow-x:auto"><table class="t vgrid"><tr><th></th>${sizes.map(z => `<th class="n">${esc(z)}</th>`).join('')}</tr>
     ${cs.map((c, ci) => `<tr><td><b>${esc(c || 'Stock')}</b></td>${sizes.map((z, zi) => { const e = ex(c, z); return `<td class="n">${e ? `<span class="pill">${nq(e.stock)}</span>` : `<input class="mq" data-c="${ci}" data-z="${zi}" inputmode="numeric" placeholder="0" style="width:58px;min-height:40px;padding:6px;text-align:center">`}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
 }
+async function mdlPic(inp, c) { const f = inp.files && inp.files[0]; if (!f) return; try { const rec = await picFromFile(f), id = uid(); window._picNew[id] = rec; ui.mdl.cpics[c] = id; mdlGrid(); } catch (e) { toast('Photo illisible'); } }
 function saveModel() {
   const name = v('mn').trim(); if (!name) return toast('Le nom du modèle est obligatoire');
   const sizes = splitList(v('ms')), colors = splitList(v('mcl')), cs = colors.length ? colors : [''];
@@ -1466,12 +1532,13 @@ function saveModel() {
   if (!document.querySelector('.vgrid')) mdlGrid();
   const num = x => parseFloat(String(x).replace(',', '.')) || 0, cost = num(v('mco')), price = +v('mpr') || 0, cat = v('mc') || 'Vêtements';
   if (!price) return toast('Indiquez le prix de vente');
-  const mid = ui.mdl.mid || uid(); let made = 0;
-  modelVars(mid).forEach(p => { Object.assign(p, { mName: name, cat, cost, price }); p.name = `${name} — ${varLabel(p)}`; });
+  const mid = ui.mdl.mid || uid(); let made = 0; const attrs = readAttrs(), sub = v('msub'), cp = ui.mdl.cpics || {}, picsFor = c => cp[c] ? [cp[c]] : [];
+  picCommit(Object.values(cp));
+  modelVars(mid).forEach(p => { Object.assign(p, { mName: name, cat, sub, cost, price, attrs, pics: picsFor(p.color || '') }); p.name = `${name} — ${varLabel(p)}`; });
   cs.forEach((c, ci) => sizes.forEach((z, zi) => {
     if (db.products.some(p => p.active && p.model === mid && (p.color || '') === c && (p.size || '') === z)) return;
     const q = Math.max(0, num(document.querySelector(`.mq[data-c="${ci}"][data-z="${zi}"]`)?.value));
-    const p = newProduct({ name: `${name} — ${[c, z].filter(Boolean).join(' · ')}`, cat, cost, price, stock: q, min: 1 }); Object.assign(p, { model: mid, mName: name, color: c, size: z });
+    const p = newProduct({ name: `${name} — ${[c, z].filter(Boolean).join(' · ')}`, cat, cost, price, stock: q, min: 1 }); Object.assign(p, { model: mid, mName: name, color: c, size: z, attrs, sub, pics: picsFor(c) });
     db.products.push(p); if (q) move(p.id, q, 'entrée', 'Stock initial'); made++;
   }));
   log(ui.mdl.mid ? 'Modèle modifié' : 'Modèle créé', `${name} — ${made} nouvelle(s) variante(s)`); save(); closeModal(); render(); toast(made ? `${made} variante(s) créée(s)` : 'Modèle enregistré');
@@ -1497,6 +1564,70 @@ function lotLabel(pid, n) {
   if (NATIVE) return download(`lot-${code}.html`, `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${body}${body}</body></html>`, 'text/html');
   document.getElementById('printArea').innerHTML = body + body; closeModal(); setTimeout(() => { try { window.print(); } catch (e) {} }, 300);
 }
+/* ================= PHOTOS ================= */
+// Chaque photo existe en deux tailles : vignette (240 px) pour la caisse, grande (900 px) pour agrandir et partager.
+// Elles sont rangées dans IndexedDB (des centaines de Mo possibles) et envoyées au serveur à part des ventes.
+const PH = { t: {}, ready: null, busy: false };
+function phDB() { if (PH.ready) return PH.ready; PH.ready = new Promise(ok => { try { const r = indexedDB.open('boutik_photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('ph'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }); return PH.ready; }
+const phKey = id => (SHOPS.active || 'main') + ':' + id;
+async function phPut(id, rec) { const d = await phDB(); if (!d) return; await new Promise(ok => { try { const tx = d.transaction('ph', 'readwrite'); tx.objectStore('ph').put(rec, phKey(id)); tx.oncomplete = ok; tx.onerror = ok; } catch (e) { ok(); } }); }
+async function phGet(id) { const d = await phDB(); if (!d) return null; return new Promise(ok => { try { const q = d.transaction('ph').objectStore('ph').get(phKey(id)); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } }); }
+const allPicIds = () => { const ids = new Set(); db.products.forEach(p => (p.pics || []).forEach(i => ids.add(i))); return [...ids]; };
+const picOf = p => { if (!p || !F('photos')) return ''; const id = (p.pics || [])[0]; return (id && PH.t[id]) || ''; };
+// Anciennes photos (rangées dans la fiche produit) : déplacées vers IndexedDB
+function phMigrate() {
+  let n = 0;
+  db.products.forEach(p => { if (p.photo && /^data:image/.test(p.photo)) { const id = uid(); PH.t[id] = p.photo; phPut(id, { t: p.photo, b: p.photo, up: 0 }); p.pics = [id]; n++; } if ('photo' in p) delete p.photo; });
+  if (n) saveLocal();
+}
+async function phBoot() { PH.t = {}; phMigrate(); for (const id of allPicIds()) { if (PH.t[id]) continue; const r = await phGet(id); if (r && r.t) PH.t[id] = r.t; } softRender(); }
+function imgTo(src, max, q) { return new Promise((ok, ko) => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', q)); }; im.onerror = ko; im.src = src; }); }
+async function picFromFile(f) { const u = URL.createObjectURL(f); try { return { t: await imgTo(u, 240, .74), b: await imgTo(u, 900, .8), up: 0 }; } finally { URL.revokeObjectURL(u); } }
+// Envoi et réception avec le serveur (après chaque synchronisation)
+async function phSync() {
+  if (!SYNC.cfg || PH.busy || navigator.onLine === false) return; PH.busy = true;
+  try {
+    const ids = allPicIds(); let got = false;
+    for (const id of ids) { const r = await phGet(id); if (r && r.up === 0 && r.t) { try { await api('/api/photo/put', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, id, t: r.t, b: r.b || r.t }); r.up = 1; await phPut(id, r); } catch (e) { break; } } }
+    const miss = ids.filter(id => !PH.t[id]).slice(0, 40);
+    if (miss.length) { const j = await api('/api/photo/get', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, ids: miss }); for (const [id, t] of Object.entries(j.photos || {})) { PH.t[id] = t; await phPut(id, { t, b: null, up: 1 }); got = true; } }
+    if (got) softRender();
+  } catch (e) {} finally { PH.busy = false; }
+}
+async function phBig(id) {
+  const r = await phGet(id); if (r && r.b) return r.b;
+  if (SYNC.cfg) { try { const j = await api('/api/photo/get', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, ids: [id], big: 1 }); const b = (j.photos || {})[id]; if (b) { await phPut(id, { ...(r || {}), t: (r && r.t) || PH.t[id] || b, b, up: 1 }); return b; } } catch (e) {} }
+  return (r && r.t) || PH.t[id] || '';
+}
+const dataU8 = d => { const b = atob(String(d).split(',')[1] || ''), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+async function picShare(src, name) {
+  const u8 = dataU8(src), fn = (String(name || 'photo').normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'photo') + '.jpg';
+  if (NATIVE && NATIVE.shareFiles) { try { await NATIVE.shareFiles([{ name: fn, base64: u8b64(u8) }], name || ''); return; } catch (e) { if (/cancel/i.test(String(e && e.message))) return; } }
+  try { const f = new File([u8], fn, { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: name || '' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  download(fn, u8, 'image/jpeg');
+}
+// Visionneuse plein écran (au-dessus des fenêtres)
+async function picView(id, name, src) {
+  const w = document.createElement('div'); w.id = 'picv';
+  w.style.cssText = 'position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(16px + var(--sat)) 16px calc(16px + var(--sab))';
+  w.innerHTML = `<img style="max-width:100%;max-height:72vh;border-radius:18px;object-fit:contain" src="${src || PH.t[id] || ''}"><div style="color:#fff;font-weight:700;margin:14px 0 4px;text-align:center">${esc(name || '')}</div>
+    <div class="row" style="gap:10px;margin-top:10px"><button class="btn acc" id="picsh">${ic('send', 's')} Partager</button><button class="btn" style="background:#fff;color:#111" onclick="document.getElementById('picv').remove()">Fermer</button></div>`;
+  w.onclick = e => { if (e.target === w) w.remove(); }; document.body.appendChild(w);
+  const big = src || await phBig(id); const im = w.querySelector('img'); if (im && big) im.src = big;
+  w.querySelector('#picsh').onclick = () => picShare(big || im.src, name);
+}
+// Formulaire produit : jusqu'à 3 photos (la première sert de vignette)
+const PICMAX = 3;
+function picSlots() {
+  const L = window._pics || [];
+  return L.map((id, i) => `<div class="pslot" style="background-image:url(${(window._picNew[id] || {}).t || PH.t[id] || ''})" onclick="picOpen(${i})"><button class="px" onclick="event.stopPropagation();picDel(${i})">×</button>${i === 0 ? '<span class="pmain">Principale</span>' : ''}</div>`).join('')
+    + (L.length < PICMAX ? `<label class="pslot add">${ic('plus')}<small>${L.length ? 'Ajouter' : 'Photo'}</small><input type="file" accept="image/*" style="display:none" onchange="picAdd(this)"></label>` : '');
+}
+const picRedraw = () => { const b = document.getElementById('pslots'); if (b) b.innerHTML = picSlots(); };
+async function picAdd(inp) { const f = inp.files && inp.files[0]; if (!f) return; try { const rec = await picFromFile(f), id = uid(); window._picNew[id] = rec; window._pics = [...(window._pics || []), id].slice(0, PICMAX); picRedraw(); } catch (e) { toast('Photo illisible'); } }
+function picDel(i) { window._pics.splice(i, 1); picRedraw(); }
+function picOpen(i) { const id = window._pics[i], n = window._picNew[id]; if (i > 0) { window._pics.splice(i, 1); window._pics.unshift(id); picRedraw(); toast('Photo principale changée'); return; } picView(id, v('pn'), n && n.b); }
+async function picCommit(ids) { const L = (ids || window._pics || []).filter(id => window._picNew[id]); L.forEach(id => PH.t[id] = window._picNew[id].t); for (const id of L) await phPut(id, window._picNew[id]); }
 function setPhoto(inp) {
   const f = inp.files && inp.files[0]; if (!f) return;
   const img = new Image(); img.onload = () => { const s = 240, c = document.createElement('canvas'), k = Math.min(1, s / Math.max(img.width, img.height)); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); window._photo = c.toDataURL('image/jpeg', .72); const el = document.getElementById('pph'); el.style.backgroundImage = `url(${window._photo})`; el.querySelector('svg')?.remove(); URL.revokeObjectURL(img.src); };
@@ -1508,11 +1639,13 @@ function saveProduct(id) {
   const num = x => parseFloat(String(x).replace(',', '.')) || 0;
   const data = { name, cat: v('pc') || 'Divers', cost: num(v('pco')), price: +v('ppr') || 0, min: +v('pmi') || 0, barcode: v('pbc'), unit: document.querySelector('#punit .on')?.dataset.u || 'pièce', wholesale: +v('pgr') || 0, minPrice: +v('pmn') || 0,
     pack: num(v('pkq')) > 0 && +v('pkp') > 0 ? { name: v('pkn') || 'Carton', qty: num(v('pkq')), price: +v('pkp') } : null };
-  if (window._photo !== undefined) data.photo = window._photo;
+  data.pics = (window._pics || []).slice(0, PICMAX);
+  data.attrs = readAttrs(); data.sub = v('psub');
   if (document.getElementById('pex')) data.exp = v('pex');
   data.max = +v('pmax') || 0;
   if (data.minPrice && data.minPrice > data.price) return toast('Le prix minimum doit être inférieur au prix de vente');
   if (data.barcode && db.products.some(x => x.barcode === data.barcode && x.id !== id && x.active)) return toast('Ce code-barres est déjà utilisé');
+  picCommit();
   if (id) { const p = prod(id), old = p.price; Object.assign(p, data); log('Produit modifié', name + (old !== p.price ? ` — prix ${nf(old)} → ${nf(p.price)}` : '')); }
   else { const p = newProduct({ ...data, stock: num(v('pst')) }); db.products.push(p); if (p.stock) move(p.id, p.stock, 'entrée', 'Stock initial'); log('Produit créé', `${p.code} ${name}`); }
   save(); closeModal(); render(); toast('Produit enregistré');
@@ -1870,6 +2003,8 @@ function comptaXlsx(D) {
     rows: D.sales.slice().reverse().flatMap(s => s.items.map(i => [s.no, dt(s.date), i.name, i.qty, i.price, Math.round(i.qty * i.price), Math.round(i.qty * (i.cost || 0))])) });
   S.push({ name: 'Encaissements par jour', title: 'Encaissements par jour', sub, head: ['Date', 'Ventes', 'Espèces', 'Mobile Money', 'Carte, virement…', 'À crédit', 'Total ventes', 'Crédits remboursés'], widths: [12, 9, 14, 14, 15, 13, 14, 16],
     rows: Object.keys(D.days).sort().map(d => { const x = D.days[d]; return [dt(d + 'T12:00:00'), x.n, x.cash, x.momo, x.autre || 0, x.credit, x.ca, x.rep]; }), total: ['Total', D.sales.length, D.by.cash || 0, D.by.momo || 0, D.by.autre || 0, D.by.credit || 0, D.ca, D.repayT] });
+  { const r = byRayon(D.sales), t = r.reduce((a, x) => a + x.ca, 0); S.push({ name: 'Par rayon', title: 'Ventes et marge par rayon', sub, head: ['Rayon', 'Articles vendus', 'Ventes', 'Marge', 'Taux de marge'], widths: [28, 14, 16, 16, 12],
+    rows: r.map(x => [x.c, x.n, x.ca, x.mg, x.ca ? Math.round(x.mg / x.ca * 1000) / 10 + ' %' : '']), total: ['Total (avant remises)', r.reduce((a, x) => a + x.n, 0), t, r.reduce((a, x) => a + x.mg, 0), ''] }); }
   S.push({ name: 'Par moyen de paiement', title: 'Encaissements par moyen de paiement', sub, head: ['Moyen', 'Montant', 'Part'], widths: [28, 16, 10],
     rows: Object.entries(D.methods).sort((x, y) => y[1] - x[1]).map(([k, v]) => [k, v, D.ca ? Math.round(v / D.ca * 1000) / 10 + ' %' : '']), total: ['Total', D.ca, ''] });
   S.push({ name: 'Dépenses', title: 'Dépenses', sub, head: ['Date', 'Catégorie', 'Détail', 'Montant', 'Payé avec', 'Saisi par'], widths: [11, 20, 30, 13, 18, 14],
@@ -2106,7 +2241,7 @@ function subBanner(full) {
   const sb = SYNC.cfg && SYNC.cfg.sub; if (!sb) return '';
   const fd = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   if (sb.blocked) return `<div class="card row" style="background:var(--badl)"><div class="ico bad">${ic('lock')}</div><div class="grow"><b>Synchronisation arrêtée : abonnement ${esc(sb.status)}</b><div class="mut">Vos ventes restent enregistrées sur ce téléphone. ${sb.support ? 'Contact : ' + esc(sb.support) : 'Contactez votre fournisseur Boutik.'}</div></div></div>`;
-  if (sb.daysLeft <= 7) return `<div class="card row" style="background:var(--warnl)"><div class="ico warn">${ic('clock')}</div><div class="grow"><b>${sb.daysLeft < 0 ? 'Abonnement expiré' : 'Abonnement : plus que ' + sb.daysLeft + ' jour' + (sb.daysLeft > 1 ? 's' : '')}</b><div class="mut">${sb.daysLeft < 0 ? 'Réglez rapidement pour ne pas couper la synchronisation.' : 'Expire le ' + fd(sb.until) + '.'} ${sb.support ? esc(sb.support) : ''}</div></div></div>`;
+  if (sb.daysLeft <= 7) return `<div class="card row" style="background:var(--warnl)"><div class="ico warn">${ic('clock')}</div><div class="grow"><b>${sb.daysLeft < 0 ? 'Abonnement expiré' : 'Abonnement : plus que ' + sb.daysLeft + ' jour' + (sb.daysLeft > 1 ? 's' : '')}</b><div class="mut">${sb.daysLeft < 0 ? (IOS_APP() ? 'Contactez votre fournisseur Boutik.' : 'Réglez rapidement pour ne pas couper la synchronisation.') : 'Expire le ' + fd(sb.until) + '.'} ${sb.support ? esc(sb.support) : ''}</div></div></div>`;
   return full ? `<div class="mut" style="margin-top:8px">Abonnement ${esc(sb.status)} jusqu'au ${fd(sb.until)}</div>` : '';
 }
 async function syncNow() {
@@ -2128,7 +2263,7 @@ async function syncNow() {
     const wasBlocked = SYNC.cfg.sub && SYNC.cfg.sub.blocked; SYNC.cfg.sub = j.sub || SYNC.cfg.sub;
     SYNC.cfg.since = j.seq; SYNC.last = now(); saveSyncState(); if (wasBlocked) softRender();
     if (changed) { sortAll(); recomputeStock(); saveLocal(); softRender(); }
-    setSync('ok');
+    setSync('ok'); setTimeout(phSync, 300);
   } catch (e) { if (e.status === 402 && e.data && e.data.sub && SYNC.cfg === cfg0) { const was = SYNC.cfg.sub && SYNC.cfg.sub.blocked; SYNC.cfg.sub = e.data.sub; saveSyncState(); if (!was) softRender(); } setSync('err'); }
   finally { SYNC.busy = false; if (SYNC.again) { SYNC.again = false; scheduleSync(); } }
 }
@@ -2164,7 +2299,9 @@ function onlineCard() {
 let PUBC = null;
 const serverURL = () => (SYNC.cfg && SYNC.cfg.url) || defaultServer();
 async function pubCfg() { if (PUBC) return PUBC; const u = serverURL(); if (!u) return null; try { const r = await fetch(u + '/api/public'); if (r.ok) { PUBC = await r.json(); if (PUBC.langs && JSON.stringify(PUBC.langs) !== JSON.stringify(VLANG)) { VLANG = PUBC.langs; try { localStorage.setItem('boutik_vlang', JSON.stringify(VLANG)); } catch (e) {} if (me && curLang() !== 'fr' && document.querySelector('.top')) render(); } } } catch (e) {} return PUBC; }
+const IOS_APP = () => !!(NATIVE && NATIVE.platform === 'ios');
 function subCard() {
+  if (IOS_APP()) { const sb = SYNC.cfg.sub || {}; return `<div class="card"><b>Abonnement ${esc(sb.status || 'actif')}</b><div class="mut" style="margin-top:4px">${sb.until ? `Valable jusqu'au ${new Date(sb.until).toLocaleDateString('fr-FR')}. ` : ''}Votre compte Boutik se gère avec votre fournisseur.</div></div>`; }
   const sb = SYNC.cfg.sub || {}, t = sb.tarif, c = (PUBC || {}), cu = (t && t.currency) || cur();
   if (!PUBC) pubCfg().then(x => { if (x && view === 'reglages') VIEWS.reglages(); });
   const per = t && t.cycle === 'an' ? 'an' : 'mois';
@@ -2377,7 +2514,7 @@ function testPrint() { btSend(escpos().init().center().bold(1).line('Boutik').bo
 function switchShop(sid) {
   saveLocal(); saveSyncState();
   SHOPS.active = sid; saveShops();
-  db = load(); recomputeStock(); SYNC.cfg = jget(kf(SK)); SYNC.hashes = jget(kf(HK)) || {}; SYNC.state = 'off'; SYNC.last = null;
+  db = load(); recomputeStock(); setTimeout(phBoot, 0); SYNC.cfg = jget(kf(SK)); SYNC.hashes = jget(kf(HK)) || {}; SYNC.state = 'off'; SYNC.last = null;
   me = null; cart = newCart(); view = 'home'; closeModal(); start(); syncNow();
 }
 function addShop() { saveLocal(); saveSyncState(); const sid = uid(); SHOPS.active = sid; saveShops(); db = blank(); SYNC.cfg = null; SYNC.hashes = {}; me = null; renderSetup(); }
@@ -2501,7 +2638,7 @@ const HOWTO = [
   [/moyen(s)? de paiement|orange money|mtn|moov|djamo|carte bancaire|virement|cheque|paiement mixte|deux moyens/, 'Moyens de paiement', () => 'Dans ' + B('Paramètres → Moyens de paiement') + ', choisissez votre pays et cochez ce que vous acceptez (Wave, Orange Money, MTN, Moov, carte, virement…). À la caisse, la vendeuse touche le bon bouton ; ' + B('Mixte') + ' sert quand le client paie une partie en espèces et le reste autrement. Les totaux par moyen apparaissent dans la caisse du soir, le bilan WhatsApp et le dossier comptable.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
   [/wave|qr (de )?paiement|payer par qr/, 'Paiement Wave par QR', () => 'Activez ' + B('Paiement Wave par QR code') + ' dans Fonctions, puis ' + B('Paramètres → Paiement Wave') + ' : scannez l\'autocollant QR de votre compte Wave. À l\'encaissement, choisissez Mobile Money puis ' + B('Montrer le QR Wave') + ' : le client voit le QR et le montant.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
   [/acheter (une )?imprimante|\bcommander\b|materiel|rouleau|autocollant/, 'Acheter du matériel', () => 'Allez dans ' + B('Plus → Imprimantes et étiquettes') + ' : le matériel proposé par votre fournisseur s\'y affiche, avec un bouton pour commander sur WhatsApp.', () => isOwner() ? [act('Voir le matériel', () => go('materiel'))] : []],
-  [/code promo|promo|reduction abonnement|annuel|mensuel|tarif|prix (de )?boutik/, 'Tarif et code promo', () => 'Votre tarif et le champ ' + B('Code promo') + ' sont dans ' + B('Paramètres → Mon abonnement Boutik') + ' (boutique en ligne). Le paiement mensuel ou annuel se règle avec votre fournisseur, par le bouton WhatsApp.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
+  [/code promo|promo|reduction abonnement|annuel|mensuel|tarif|prix (de )?boutik/, 'Tarif et code promo', () => IOS_APP() ? 'Votre compte Boutik se gère avec votre fournisseur, en dehors de cette appli.' : 'Votre tarif et le champ ' + B('Code promo') + ' sont dans ' + B('Paramètres → Mon abonnement Boutik') + ' (boutique en ligne). Le paiement mensuel ou annuel se règle avec votre fournisseur, par le bouton WhatsApp.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
   [/ordinateur|version web|grand ecran|\bpc\b|version mobile/, 'Version ordinateur', () => 'Sur un ordinateur, Boutik s\'affiche en grand avec le menu à gauche. Le bouton ' + B('écran') + ' en haut permet de passer en version mobile et de revenir.', () => []],
   [/compter (avec )?(la )?(camera|photo)|combien .* camera|sans etiquette/, 'Compter avec la caméra', () => 'Ouvrez le scanner : il affiche en direct ' + B('combien d\'articles étiquetés sont dans l\'image') + ', par produit, et le total vu depuis l\'ouverture. Pour des articles sans étiquette, activez ' + B('Comptage par photo (IA)') + ' (boutique en ligne) et touchez « Compter (IA) ».', () => []],
   [/etiquet|qr code|code qr|imprim(er|e) (des |les )?code/, 'Imprimer des étiquettes', () => 'Allez dans ' + B('Stock → Étiquettes') + ', choisissez combien d\'étiquettes par produit (« Quantité = stock » remplit tout), puis ' + B('Imprimer') + ' ou ' + B('Télécharger') + '. Chaque étiquette a un code unique : elle ne peut pas être scannée deux fois.', () => [act('Ouvrir les étiquettes', () => { go('stock'); labelsPicker(); })]],
@@ -2676,8 +2813,10 @@ async function bootNative() {
     if (!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
     await loadScript('config.js').catch(() => {}); await loadScript('native.js');
     NATIVE = window.BoutikNative || null;
+    applyTheme();
   } catch (e) { NATIVE = null; }
 }
+setTimeout(phBoot, 0);
 bootNative().then(async () => {
   try { if (!NATIVE && 'serviceWorker' in navigator && /^https:$/.test(location.protocol) && defaultServer()) navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {}
   await bioInit();

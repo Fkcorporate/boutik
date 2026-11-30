@@ -97,7 +97,7 @@ npm run build && npx cap sync
 Sans cette étape, l'application fonctionne normalement, mais sans notifications quand elle est fermée. La version web installée (Android, et iPhone en version installée sur l'écran d'accueil) les reçoit déjà sans Firebase.
 
 1. Sur **console.firebase.google.com**, créez un projet « Boutik » (gratuit).
-2. **Android** : ajoutez une appli Android avec l'identifiant `com.boutik.caisse`. Téléchargez `google-services.json` et copiez-le dans `android/app/`.
+2. **Android** : ajoutez une appli Android avec l'identifiant `com.egalyx.boutik`. Téléchargez `google-services.json` et copiez-le dans `android/app/`.
 3. **iPhone** :
    - ajoutez une appli iOS avec le même identifiant, puis copiez `GoogleService-Info.plist` dans `ios/App/App/` avec Xcode ;
    - dans Xcode → *Signing & Capabilities*, ajoutez **Push Notifications** et **Background Modes → Remote notifications** ;

@@ -6,6 +6,7 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 
 const FORMATS = [BarcodeFormat.QrCode, BarcodeFormat.Ean13, BarcodeFormat.Ean8, BarcodeFormat.Code128, BarcodeFormat.UpcA, BarcodeFormat.UpcE, BarcodeFormat.Code39];
@@ -14,6 +15,9 @@ let scanListener = null;
 window.BoutikNative = {
   isNative: Capacitor.isNativePlatform(),
   platform: Capacitor.getPlatform(),
+
+  // Barre d'état (heure, batterie) : texte foncé sur le thème Jour, clair en mode nuit
+  statusBar(night) { return StatusBar.setStyle({ style: night ? Style.Dark : Style.Light }).catch(() => {}); },
 
   // Scan : Google ML Kit, plusieurs codes à la fois, caméra affichée derrière l'appli
   scan: {

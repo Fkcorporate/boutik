@@ -46,6 +46,7 @@ const saveDels = () => fs.writeFileSync(DEL_F, JSON.stringify(DELS));
 function deleteShop(id, why) {
   const s = getShop(id); if (!s) return false;
   shops.delete(id); dirty.delete(id); try { fs.unlinkSync(shopFile(id)); } catch (e) {}
+  try { fs.rmSync(path.join(DATA, 'photos', id.replace(/[^a-f0-9]/g, '')), { recursive: true, force: true }); } catch (e) {}
   DELS.unshift({ id: crypto.randomBytes(4).toString('hex'), date: nowIso(), shop: id, name: s.name || '', how: why, done: true }); DELS = DELS.slice(0, 500); saveDels();
   return true;
 }
@@ -331,6 +332,24 @@ http.createServer(async (req, res) => {
       if (!x || x.exp < Date.now()) return json(res, 404, { error: 'Code incorrect ou expiré' });
       PAIRS.delete(c); const s = getShop(x.shop); if (!s) return json(res, 404, { error: 'Boutique introuvable' });
       return json(res, 200, { shop: x.shop, key: s.key, name: s.name || '' });
+    }
+    /* Photos des produits : rangées sur disque, à part des ventes (vignette .t.jpg et grande image .b.jpg) */
+    if (req.method === 'POST' && (p === '/api/photo/put' || p === '/api/photo/get')) {
+      const b = await readBody(req, p.endsWith('put') ? 2e6 : 1e4), id = String(b.shop || ''), s = getShop(id);
+      if (!s || !same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
+      const dir = path.join(DATA, 'photos', id.replace(/[^a-f0-9]/g, '')), okId = x => /^[a-z0-9]{4,40}$/i.test(String(x || ''));
+      if (p.endsWith('put')) {
+        if (!okId(b.id)) return json(res, 400, { error: 'Photo invalide' });
+        const dec = (d, max) => { const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d || '')); if (!m) return null; const buf = Buffer.from(m[1], 'base64'); return buf.length && buf.length <= max && buf[0] === 0xff && buf[1] === 0xd8 ? buf : null; };
+        const t = dec(b.t, 120e3), big = dec(b.b, 900e3) || t; if (!t) return json(res, 400, { error: 'Photo invalide' });
+        fs.mkdirSync(dir, { recursive: true });
+        if (fs.readdirSync(dir).length >= 20000) return json(res, 413, { error: 'Trop de photos' });
+        fs.writeFileSync(path.join(dir, b.id + '.t.jpg'), t); fs.writeFileSync(path.join(dir, b.id + '.b.jpg'), big);
+        return json(res, 200, { ok: true });
+      }
+      const out = {}, suf = b.big ? '.b.jpg' : '.t.jpg';
+      for (const x of (Array.isArray(b.ids) ? b.ids : []).slice(0, b.big ? 1 : 60)) { if (!okId(x)) continue; try { out[x] = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(dir, x + suf)).toString('base64'); } catch (e) {} }
+      return json(res, 200, { photos: out });
     }
     if (req.method === 'POST' && p === '/api/delete') {
       if (limited('del:' + ip, 10, 36e5)) return json(res, 429, { error: 'Trop d\'essais, réessayez plus tard' });

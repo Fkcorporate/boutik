@@ -168,3 +168,8 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 ## Apparence
 - Thème « Ivoire signature » par défaut, « Onyx & Or » en mode nuit : Paramètres → Apparence (Jour / Nuit / Automatique), ou Plus → Mode nuit. Réglage propre à chaque téléphone.
 - Icône et écrans de démarrage : boutik-mobile/assets (splash.png clair, splash-dark.png nuit). Régénérer avec `npm run icons`.
+
+## Photos et rayons
+- Jusqu'à 3 photos par article (vignette 240 px pour la caisse, grande image 900 px pour agrandir et partager), une photo par couleur pour les modèles à tailles et couleurs.
+- Les photos sont rangées dans IndexedDB sur le téléphone et sur le serveur dans DATA_DIR/photos/<boutique>/ (routes /api/photo/put et /api/photo/get). Elles sont effacées avec la boutique.
+- Sous-catégories facultatives par rayon (boutons à la caisse), ventes et marge par rayon à l'accueil et dans le dossier comptable (onglet « Par rayon »).
