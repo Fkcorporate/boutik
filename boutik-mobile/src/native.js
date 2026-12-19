@@ -1,4 +1,4 @@
-// Boutik — pont entre l'appli et les fonctions natives du téléphone.
+// BoutikTak — pont entre l'appli et les fonctions natives du téléphone.
 // Compilé par « npm run build » vers www/native.js. L'appli l'utilise seulement quand elle tourne en application mobile.
 import { Capacitor } from '@capacitor/core';
 import { BarcodeScanner, BarcodeFormat, LensFacing } from '@capacitor-mlkit/barcode-scanning';
@@ -73,14 +73,14 @@ window.BoutikNative = {
     },
     async auth(reason) {
       try {
-        await BiometricAuth.authenticate({ reason, cancelTitle: 'Annuler', allowDeviceCredential: true, iosFallbackTitle: 'Utiliser le code', androidTitle: 'Boutik', androidSubtitle: reason });
+        await BiometricAuth.authenticate({ reason, cancelTitle: 'Annuler', allowDeviceCredential: true, iosFallbackTitle: 'Utiliser le code', androidTitle: 'BoutikTak', androidSubtitle: reason });
         return true;
       } catch (e) { return false; }
     }
   },
 
   // Exports (Excel, sauvegarde, étiquettes) : enregistrés puis partagés (WhatsApp, e-mail, Drive…)
-  // Notifications (Firebase Cloud Messaging, Android et iPhone) : renvoie le jeton à donner au serveur Boutik
+  // Notifications (Firebase Cloud Messaging, Android et iPhone) : renvoie le jeton à donner au serveur BoutikTak
   push: {
     async register() {
       const p = await FirebaseMessaging.requestPermissions();

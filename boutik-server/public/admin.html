@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Boutik — Console éditeur</title>
+<title>BoutikTak — Console éditeur</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5f2ec;--card:#fffdf9;--ink:#15120e;--mut:#857c70;--line:#ebe5da;--acc:#e8572a;--accl:#fbeee6;--ok:#0f9d58;--okl:#e7f6ee;--bad:#e03131;--badl:#fdecec;--warn:#e08600;--warnl:#fff5e0;--sh:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.06)}
@@ -199,7 +199,7 @@ async function api(path, body, method) {
 }
 function loginView(msg) {
   $('app').innerHTML = `<div class="login"><div class="card"><div class="logo" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-    <h1 style="margin:0 0 4px">Console éditeur</h1><div class="mut">Accès réservé à l'équipe Boutik.</div>
+    <h1 style="margin:0 0 4px">Console éditeur</h1><div class="mut">Accès réservé à l'équipe BoutikTak.</div>
     <form id="lf"><label class="f">Identifiant</label><input id="lg" autocomplete="username" autocapitalize="none" value="admin" placeholder="admin ou votre identifiant">
     <label class="f">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" autofocus>
     <div id="lerr" class="mut" style="color:var(--bad);margin-top:8px">${esc(msg || '')}</div>
@@ -225,7 +225,7 @@ function mainRaw() {
   const act = L.filter(s => s.lastSeen && Date.now() - new Date(s.lastSeen) < 7 * 864e5).length;
   const soon = L.filter(s => s.sub.daysLeft >= 0 && s.sub.daysLeft <= 7 && !s.sub.blocked).length, blk = L.filter(s => s.sub.blocked).length;
   const list = L.filter(pass).sort((a, b) => (b.lastSeen || '').localeCompare(a.lastSeen || ''));
-  $('app').innerHTML = `<header><div class="wrap"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/></svg></div><b>Boutik <small>· console éditeur</small></b>
+  $('app').innerHTML = `<header><div class="wrap"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/></svg></div><b>BoutikTak <small>· console éditeur</small></b>
     <span class="mut hide-m" style="margin-left:auto;color:rgba(255,255,255,.7)">${esc(ME.name)} · ${esc(ME.roleLabel)}</span>
     <button class="btn soft sm" data-perm="users" onclick="BK.team()">Équipe</button><button class="btn soft sm" data-perm="audit" onclick="BK.audit()">Journal</button><button class="btn soft sm" data-perm="config" onclick="BK.langs()">Langues</button><button class="btn soft sm" data-perm="config" onclick="BK.settings()">Réglages</button>${ME.login !== 'admin' ? '<button class="btn soft sm" onclick="BK.myPw()">Mon mot de passe</button>' : ''}<button class="btn soft sm" onclick="BK.logout()">Déconnexion</button></div></header>
     <div class="wrap"><h1>Vos boutiques clientes</h1>
@@ -254,7 +254,7 @@ function shop(id) { return D.shops.find(s => s.id === id); }
 function open(id) {
   const s = shop(id), st = s.stats, cur = D.config.currency, t = s.sub.tarif || { cycle: 'mois', months: 1, due: D.config.price, list: D.config.priceList, off: 0, promo: '' };
   const per = t.cycle === 'an' ? 'par an' : 'par mois';
-  const remind = `Bonjour ${st.owner || ''}, votre abonnement Boutik pour « ${st.shopName} » ${s.sub.daysLeft >= 0 ? 'expire le ' + fd(s.sub.until) : 'a expiré le ' + fd(s.sub.until)}. Pour continuer : ${nf(t.due)} ${cur} ${per}${t.promo ? ' (code ' + t.promo + ' compris)' : ''}. Merci !`;
+  const remind = `Bonjour ${st.owner || ''}, votre abonnement BoutikTak pour « ${st.shopName} » ${s.sub.daysLeft >= 0 ? 'expire le ' + fd(s.sub.until) : 'a expiré le ' + fd(s.sub.until)}. Pour continuer : ${nf(t.due)} ${cur} ${per}${t.promo ? ' (code ' + t.promo + ' compris)' : ''}. Merci !`;
   const promos = (D.config.promos || []).filter(x => x.active);
   CUR = { t, id }; pickedM = t.months;
   const phone = (s.info.phone || st.ownerPhone || '').replace(/\D/g, '');
@@ -408,7 +408,7 @@ const BK = window.BK = {
       <button class="btn acc" style="width:100%;margin-top:12px" onclick="BK.saveLangs()">Enregistrer pour toutes les boutiques</button>`);
   },
   copyFiche() {
-    const n = $('lsel').selectedOptions[0].textContent, txt = `Traduction de l'appli Boutik en ${n}.\nRépondez en gardant les numéros. Phrases courtes, comme on parle en boutique. Laissez vide si on dit le mot français.\n\n` + TK.map(([k, c], i) => `${i + 1}. ${k}${c ? ' (' + c + ')' : ''} =`).join('\n');
+    const n = $('lsel').selectedOptions[0].textContent, txt = `Traduction de l'appli BoutikTak en ${n}.\nRépondez en gardant les numéros. Phrases courtes, comme on parle en boutique. Laissez vide si on dit le mot français.\n\n` + TK.map(([k, c], i) => `${i + 1}. ${k}${c ? ' (' + c + ')' : ''} =`).join('\n');
     navigator.clipboard.writeText(txt).then(() => toast('Fiche copiée : collez-la dans WhatsApp'), () => { $('paste').style.display = 'block'; $('pastet').value = txt; toast('Copiez le texte affiché'); });
   },
   pasteFiche() {
@@ -421,7 +421,7 @@ const BK = window.BK = {
   },
   async logout() { try { await api('logout', {}); } catch (e) {} TOKEN = null; ME = null; try { sessionStorage.removeItem('bk_admin'); sessionStorage.removeItem('bk_me'); } catch (e) {} loginView(); },
   csv() { const rows = [['Boutique', 'Client', 'Téléphone', 'Ville', 'Statut', 'Expire le', 'Dernière activité', 'Ventes 30j', 'CA 30j', 'Payé total', 'Créée le', 'N°']]; D.shops.forEach(s => rows.push([s.stats.shopName, s.info.client || s.stats.owner, s.info.phone || s.stats.ownerPhone, s.info.city || '', s.sub.status, fd(s.sub.until), s.lastSeen ? new Date(s.lastSeen).toLocaleString('fr-FR') : '', s.stats.sales30, s.stats.ca30, s.pays.reduce((a, p) => a + p.amount, 0), fd(s.created), s.id]));
-    const t = '﻿' + rows.map(r => r.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'boutik-clients.csv'; a.click(); }
+    const t = '﻿' + rows.map(r => r.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'boutiktak-clients.csv'; a.click(); }
 };
 function confirmIn(t) { try { return window.confirm(t); } catch (e) { return true; } }
 TOKEN ? load() : loginView();

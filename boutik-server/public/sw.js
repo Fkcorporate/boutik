@@ -1,4 +1,4 @@
-// Boutik — fonctionne hors connexion : réseau d'abord, sinon la copie enregistrée
+// BoutikTak — fonctionne hors connexion : réseau d'abord, sinon la copie enregistrée
 const C = 'boutik-v30';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['/app/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/app/fonts/manrope-latin-wght-normal.woff2', '/app/fonts/instrument-serif-latin-400-normal.woff2']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
@@ -11,10 +11,10 @@ self.addEventListener('fetch', e => {
     .catch(() => caches.match(e.request).then(r => r || caches.match('/app/'))));
 });
 
-// Notifications envoyées par le serveur Boutik
+// Notifications envoyées par le serveur BoutikTak
 self.addEventListener('push', e => {
-  let m = {}; try { m = e.data ? e.data.json() : {}; } catch (x) { m = { title: 'Boutik', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(m.title || 'Boutik', { body: m.body || '', tag: m.tag || undefined, icon: '/icon-192.png', badge: '/icon-192.png', data: { url: m.url || '/app/#alertes' } }));
+  let m = {}; try { m = e.data ? e.data.json() : {}; } catch (x) { m = { title: 'BoutikTak', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(m.title || 'BoutikTak', { body: m.body || '', tag: m.tag || undefined, icon: '/icon-192.png', badge: '/icon-192.png', data: { url: m.url || '/app/#alertes' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const url = (e.notification.data && e.notification.data.url) || '/app/';

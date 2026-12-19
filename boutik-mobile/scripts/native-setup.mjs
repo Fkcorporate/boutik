@@ -1,4 +1,4 @@
-// Ajoute les autorisations nécessaires (caméra, Bluetooth, biométrie) aux projets Android et iOS.
+// Ajoute les autorisations nécessaires (caméra, Bluetooth, biométrie, position) aux projets Android et iOS.
 // À lancer une fois après « npx cap add android » / « npx cap add ios ».
 import fs from 'node:fs';
 
@@ -6,12 +6,15 @@ const am = 'android/app/src/main/AndroidManifest.xml';
 if (fs.existsSync(am)) {
   let x = fs.readFileSync(am, 'utf8');
   if (!x.includes('xmlns:tools')) x = x.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ');
+  // Position des vendeurs : la localisation n'est plus limitée au Bluetooth des anciens Android
+  x = x.replace('<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />', '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />');
   const perms = [
     '<uses-permission android:name="android.permission.CAMERA" />',
     '<uses-feature android:name="android.hardware.camera" android:required="false" />',
     '<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />',
     '<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />',
-    '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />',
+    '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+    '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
     '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />',
     '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
     '<uses-permission android:name="android.permission.USE_BIOMETRIC" />'
@@ -24,10 +27,11 @@ const pl = 'ios/App/App/Info.plist';
 if (fs.existsSync(pl)) {
   let x = fs.readFileSync(pl, 'utf8');
   const keys = {
-    NSCameraUsageDescription: 'Boutik utilise la caméra pour scanner les étiquettes et codes-barres, et pour photographier vos produits.',
-    NSPhotoLibraryUsageDescription: 'Boutik vous permet de choisir dans vos photos l\'image d\'un produit.',
-    NSBluetoothAlwaysUsageDescription: 'Boutik utilise le Bluetooth pour imprimer les reçus et les étiquettes.',
-    NSFaceIDUsageDescription: 'Boutik utilise Face ID pour la connexion du propriétaire.'
+    NSCameraUsageDescription: 'BoutikTak utilise la caméra pour scanner les étiquettes et codes-barres, et pour photographier vos produits.',
+    NSPhotoLibraryUsageDescription: 'BoutikTak vous permet de choisir dans vos photos l\'image d\'un produit.',
+    NSBluetoothAlwaysUsageDescription: 'BoutikTak utilise le Bluetooth pour imprimer les reçus et les étiquettes.',
+    NSFaceIDUsageDescription: 'BoutikTak utilise Face ID pour la connexion du propriétaire.',
+    NSLocationWhenInUseUsageDescription: 'Si le propriétaire l\'a activé, BoutikTak enregistre la position du téléphone à l\'ouverture de caisse, à chaque vente et à la fermeture, pour vérifier qu\'elles ont lieu à la boutique. Jamais en dehors du poste.'
   };
   const add = Object.entries(keys).filter(([k]) => !x.includes('<key>' + k + '</key>')).map(([k, v]) => `\t<key>${k}</key>\n\t<string>${v}</string>`).join('\n');
   if (add) { const i = x.lastIndexOf('</dict>'); x = x.slice(0, i) + add + '\n' + x.slice(i); }

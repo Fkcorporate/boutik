@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f1ea">
-<title>Boutik — Caisse & Contrôle</title>
+<title>BoutikTak — Caisse & Contrôle</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -148,7 +148,7 @@ html.native-scan,html.native-scan body{background:transparent!important}html.nat
 @media (max-width:420px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .big{font-size:30px}}
 html.desk.in #app{max-width:none;padding:0 0 30px 248px}
 html.desk.in nav.bot{top:0;bottom:0;left:0;right:auto;width:232px;border-radius:0;flex-direction:column;justify-content:flex-start;padding:88px 14px 14px;max-width:none;margin:0;gap:4px;box-shadow:none}
-html.desk.in nav.bot::before{content:"Boutik";position:absolute;top:28px;left:28px;color:#fff;font-weight:800;font-size:22px;letter-spacing:-.02em}
+html.desk.in nav.bot::before{content:"BoutikTak";position:absolute;top:28px;left:28px;color:#fff;font-weight:800;font-size:22px;letter-spacing:-.02em}
 html.desk.in nav.bot button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:14.5px;padding:12px 14px;border-radius:14px}
 html.desk.in nav.bot .dot{position:static;margin-left:auto}
 html.desk.in .top{padding:16px 32px}
@@ -589,6 +589,7 @@ if (typeof module !== 'undefined') module.exports = QR;
 
 /* ================= Icônes ================= */
 const IC = {
+  pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   camera: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
   speaker: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   trend: '<path d="m4 16 5-5 4 4 7-7M14 8h6v6"/>',
@@ -675,6 +676,8 @@ const FEATS = [
   ['photos', 'Vente', 'Photos des produits', 'Reconnaître les produits à l\'image', 1],
   ['facile', 'Vente', 'Mode facile', 'Grandes images, gros chiffres, billets à toucher et lecture à voix haute : pour les vendeurs qui lisent peu', 0],
   ['shifts', 'Contrôle', 'Ouverture et fermeture de caisse', 'Chaque vendeur compte son argent en fin de poste', 1],
+  ['objectifs', 'Contrôle', 'Objectifs de vente', 'Chiffre du jour, ventes par vendeur, produit à pousser, avec prime en option. Chaque vendeur voit sa progression en haut de sa caisse.', 0],
+  ['geo', 'Contrôle', 'Position des vendeurs', 'Enregistre où se trouve le téléphone à l\'ouverture de caisse, à chaque vente et à la fermeture, et signale ce qui se fait loin de la boutique. Le vendeur en est prévenu ; rien n\'est suivi en dehors du poste.', 0],
   ['blind', 'Contrôle', 'Comptage à l\'aveugle', 'Le vendeur ne voit pas combien il devrait avoir', 1],
   ['momoRef', 'Contrôle', 'N° de transaction Mobile Money obligatoire', 'Le vendeur doit saisir la référence du paiement', 0],
   ['momoCheck', 'Contrôle', 'Vérification Mobile Money', 'Comparer les ventes MoMo avec vos SMS de paiement', 1],
@@ -797,7 +800,7 @@ function start() { setTimeout(() => pubCfg(), 1500); if (location.hash === '#con
 function renderSetup() {
   document.getElementById('app').innerHTML = `<div class="login">
     <div class="av xl" style="background:var(--acc)">${ic('store', 'l')}</div>
-    ${SHOPS.list.length ? `<button class="btn soft sm" style="float:right" onclick="switchShop(SHOPS.list[0].sid)">Retour</button>` : ''}<h1>Bienvenue sur Boutik</h1><div style="opacity:.7">Votre caisse, votre stock et vos vendeurs sous contrôle. Tout reste sur cet appareil, même sans internet.</div>
+    ${SHOPS.list.length ? `<button class="btn soft sm" style="float:right" onclick="switchShop(SHOPS.list[0].sid)">Retour</button>` : ''}<h1>Bienvenue sur BoutikTak</h1><div style="opacity:.7">Votre caisse, votre stock et vos vendeurs sous contrôle. Tout reste sur cet appareil, même sans internet.</div>
     <div class="card" style="color:var(--ink);margin-top:22px">
       <label class="f">Nom de la boutique</label><input id="s_shop" placeholder="Ex : Alimentation Chez Awa">
       <label class="f">Votre prénom (propriétaire)</label><input id="s_owner" placeholder="Ex : Konan">
@@ -861,7 +864,7 @@ function pinKey(k) {
   if (!ok) { const p = document.getElementById('ppad'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); log('Code erroné', userName(pinUser), pinUser); save(); pinBuf = ''; setTimeout(drawPin, 200); return; }
   me = pinUser === 'owner' ? { id: 'owner', role: 'owner' } : { id: pinUser, role: 'emp' };
   log('Connexion'); save(); cart = newCart();
-  view = isOwner() ? 'home' : 'vendre'; render();
+  view = isOwner() ? 'home' : 'vendre'; { const hv = location.hash.slice(1); if (isOwner() && hv && VIEWS[hv] && hv !== 'connexion') { view = hv; try { history.replaceState(null, '', location.pathname); } catch (e) {} } } render(); if (!isOwner()) geoNotice(me.id);
 }
 async function logout() {
   if (cart.items.length && !(await ask('Le panier en cours sera perdu.', { ok: 'Quitter', danger: true }))) return;
@@ -897,7 +900,7 @@ function speakScreen() {
   if (view === 'vendre') { const tt = cartTotal(); t = cart.items.length ? `${T('Total à payer')} : ${nf(tt.total)} ${c}.` : 'Le panier est vide. Scannez ou touchez un produit.'; }
   else if (view === 'home') { const d = today(), ss = db.sales.filter(x => !x.cancelled && dayOf(x.date) === d); t = `Aujourd'hui : ${ss.length} ventes, ${nf(ss.reduce((a, x) => a + x.total, 0))} ${c}.`; const pc = pendingCount(); if (pc) t += ` ${pc} chose${pc > 1 ? 's' : ''} à contrôler.`; }
   else { const h = document.querySelector('#main h1'), b = document.querySelector('#main .hero .big'), lb = document.querySelector('#main .hero .lbl'); t = [h && h.textContent, lb && lb.textContent, b && b.textContent].filter(Boolean).join('. ').replace(/FCFA/g, c); }
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t || 'Boutik'); u.lang = vl; u.rate = .92; speechSynthesis.speak(u); } catch (e) {}
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t || 'BoutikTak'); u.lang = vl; u.rate = .92; speechSynthesis.speak(u); } catch (e) {}
 }
 applyTheme();
 let LAYOUT = (() => { try { return localStorage.getItem('boutik_layout') || 'auto'; } catch (e) { return 'auto'; } })();
@@ -1102,7 +1105,7 @@ async function aiCount(img) {
       ${AIC.length ? `<div class="list" style="margin-top:6px">${AIC.map((x, i) => `<div class="it"><div class="grow"><b>${esc(x.pid ? prod(x.pid).name : x.name)}</b>${x.pid ? '' : '<div class="mut" style="color:var(--warn)">Produit non reconnu : non compté</div>'}</div>${x.pid ? `<input class="aic" data-i="${i}" inputmode="numeric" value="${x.count}" style="width:72px;text-align:center;min-height:40px">` : `<span class="pill">× ${nf(x.count)}</span>`}</div>`).join('')}</div>` : ''}
       ${j.note ? `<div class="mut" style="margin-top:6px">${esc(j.note)}</div>` : ''}
       ${AIC.some(x => x.pid) ? `<button class="btn acc full" style="margin-top:10px" onclick="useAICount()">${SCAN.isCount && document.getElementById('scan') ? 'Ajouter au recensement' : 'Utiliser pour le recensement'}</button>` : ''}`);
-  } catch (e) { show(`<div class="mut">${e.status === 503 ? 'Le comptage par IA n\'est pas activé par votre fournisseur Boutik.' : e.status === 429 ? 'Limite du jour atteinte, réessayez demain.' : 'Comptage impossible : vérifiez la connexion.'}</div>`); }
+  } catch (e) { show(`<div class="mut">${e.status === 503 ? 'Le comptage par IA n\'est pas activé par votre fournisseur BoutikTak.' : e.status === 429 ? 'Limite du jour atteinte, réessayez demain.' : 'Comptage impossible : vérifiez la connexion.'}</div>`); }
 }
 let AIC = [];
 function shrinkJpeg(src, max) { return new Promise((ok, ko) => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .75)); }; im.onerror = ko; im.src = src; }); }
@@ -1138,7 +1141,7 @@ function closeScanner() {
   const had = document.getElementById('scan'); had?.remove();
   if (had && SCAN.onClose) { const f = SCAN.onClose; SCAN.onClose = null; f(); }
 }
-// Étiquette Boutik = "P0007-0012" (produit P0007, étiquette n°12, unique). Code-barres fabricant = champ barcode.
+// Étiquette BoutikTak = "P0007-0012" (produit P0007, étiquette n°12, unique). Code-barres fabricant = champ barcode.
 // QR du ticket : BTKT|boutique|vente|contrôle (le contrôle empêche de fabriquer un faux ticket)
 const tkHash = s => { let h = 5381; const x = `${s.id}|${s.no}|${s.total}|${String(s.date).slice(0, 16)}`; for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) >>> 0; return h.toString(36).toUpperCase().slice(-5); };
 const tkCode = s => `BTKT|${String(SHOPS.active || 'main').slice(0, 8)}|${s.id}|${tkHash(s)}`;
@@ -1162,9 +1165,10 @@ function resolveCode(raw) {
 /* ================= VENDRE ================= */
 VIEWS.vendre = function () {
   if (!isOwner() && F('shifts') && !openShift(me.id)) {
-    main().innerHTML = `<div class="hero" style="margin-top:10px"><div class="lbl">${T('Bonjour')} ${esc(userName(me.id))}</div><div class="big" style="font-size:26px">${T('Ouvrez votre caisse pour commencer à vendre')}</div>
-      <div style="opacity:.75;font-size:14px;margin-bottom:16px">Comptez l'argent déjà dans le tiroir (le fond de caisse). Toutes vos ventes seront rattachées à ce poste.</div>
-      <button class="btn acc full xl" onclick="openShiftSheet()">${ic('cash')} ${T('Ouvrir ma caisse')}</button></div>`;
+    const ac = alertCfg(), lt = ac.badge ? lateOf(now()) : 0;
+    main().innerHTML = `<div class="hero" style="margin-top:10px"><div class="lbl">${T('Bonjour')} ${esc(userName(me.id))}</div><div class="big" style="font-size:30px">${ac.badge ? 'Badgez votre arrivée' : T('Ouvrez votre caisse pour commencer à vendre')}</div>
+      <div style="opacity:.8;font-size:14px;margin-bottom:16px">${ac.badge && !isClosedDay() ? `Ouverture prévue à ${ac.heureOuverture}${lt ? ` · <b style="color:#ffb3a1">${fmtMin(lt)} de retard</b>` : ''}. ` : ''}Comptez l'argent déjà dans le tiroir (le fond de caisse). Toutes vos ventes seront rattachées à ce poste.</div>
+      <button class="btn acc full xl" onclick="openShiftSheet()">${ic(ac.badge ? 'clock' : 'cash')} ${ac.badge ? 'Badger et ouvrir ma caisse' : T('Ouvrir ma caisse')}</button></div>`;
     return;
   }
   const cats = ['Tout', ...new Set(db.products.filter(p => p.active).map(p => p.cat))];
@@ -1174,7 +1178,7 @@ VIEWS.vendre = function () {
   let list = db.products.filter(p => p.active && (ui.cat === 'Tout' || p.cat === ui.cat) && (!ui.sub || p.sub === ui.sub) && (!q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || attrSearch(p).includes(q)));
   if (F('variantes')) { const seen = new Set(); list = list.filter(p => { if (!p.model) return true; if (seen.has(p.model)) return false; seen.add(p.model); return true; }).map(p => p.model ? { ...p, _m: true, name: p.mName, stock: modelVars(p.model).reduce((a, x) => a + x.stock, 0) } : p); }
   const inCart = {}; cart.items.forEach(i => inCart[i.pid] = (inCart[i.pid] || 0) + (i.mode === 'pack' ? 1 : (isDec(prod(i.pid) || {}) ? 1 : i.qty)));
-  main().innerHTML = `
+  main().innerHTML = `${!isOwner() ? goalStrip(me.id) : ''}
     <button class="btn acc full xl" style="margin:6px 0 12px" onclick="scanToCart()">${ic('scan', 'l')} ${T('Scanner les articles')}</button>
     ${canManual ? `<div class="search">${ic('search', 's')}<input id="cq" placeholder="${T('Chercher un produit')}" value="${esc(ui.q)}"></div>
     <div class="chips">${cats.map(c => `<button class="chip ${c === ui.cat ? 'on' : ''}" data-c="${esc(c)}">${c === 'Tout' ? T('Tout') : esc(c)}</button>`).join('')}</div>
@@ -1370,13 +1374,14 @@ function saleFlags(s) {
   if (s.pay === 'credit') f.push(['acc', 'Crédit']);
   if (s.pay === 'mixte') f.push(['', 'Mixte']);
   if (hasMomo(s) && !s.ref) f.push(['warn', 'MoMo sans n°']);
+  if (geoFarSale(s)) f.push(['bad', 'Hors boutique · ' + fmtDist(geoFar(s.geo).d)]);
   if (hasMomo(s) && F('momoCheck') && !s.cancelled) { if (s.momoOk === false) f.push(['bad', 'MoMo non reçu']); else if (!s.momoOk) f.push(['', 'MoMo à vérifier']); else f.push(['ok', 'MoMo reçu']); }
   if (s.cancelled) f.push(['bad', 'Annulée']);
   else if (s.cancelReq) f.push(['bad', 'Annulation demandée']);
   if (s.flag) f.push(['bad', 'Signalée']);
   return f;
 }
-function checkout() {
+function checkout() { const _gs = !isOwner() && F('objectifs') ? goalSnap(me.id) : null;
   if (!cart.items.length) return;
   const t = cartTotal(), sh = openShift(me.id);
   if (cart.ret && payMode === 'credit' && t.total < 0) return toast('Remboursez en espèces ou par Mobile Money');
@@ -1398,7 +1403,7 @@ function checkout() {
   if (acompte > 0) { db.payments.unshift({ id: uid(), date: now(), client: sale.client, amount: acompte, method: acM, user: me.id, sale: sale.id, acompte: true }); sale.acompte = acompte; }
   log(sale.retOf ? 'Retour / échange' : 'Vente', sale.retOf ? `n°${sale.no} sur la vente n°${sale.retOf} — ${sale.total < 0 ? 'remboursé ' + money(-sale.total) : 'payé ' + money(sale.total)} (${PAY[sale.pay]})` : `n°${sale.no} — ${money(sale.total)} (${PAY[sale.pay]})`);
   save(); cart = newCart(); closeModal(); if (view === 'vendre') VIEWS.vendre();
-  showReceipt(sale, true);
+  showReceipt(sale, true); geoCapture(sale, 'geo'); if (_gs) goalCheer(_gs, me.id);
   if (sale.pay === 'cash' && sale.given > sale.total) say('Monnaie à rendre', sale.given - sale.total);
   if (F('printer') && db.settings.printerAuto && PRN.ch) printReceipt(sale);
 }
@@ -1519,8 +1524,48 @@ function openShiftSheet() {
 }
 function doOpenShift() {
   const f = +v('fund') || 0;
-  const s = { id: uid(), user: me.id, start: now(), fund: f, status: 'ouvert' };
-  db.shifts.unshift(s); log('Ouverture de caisse', `Fond ${money(f)}`); save(); closeModal(); view = 'vendre'; render(); toast('Bon travail ! Votre poste est ouvert');
+  const s = { id: uid(), user: me.id, start: now(), fund: f, status: 'ouvert' }; const lt = lateOf(s.start); if (lt) s.late = lt;
+  db.shifts.unshift(s); log('Ouverture de caisse', `Fond ${money(f)}`); save(); closeModal(); view = 'vendre'; render(); toast(alertCfg().badge ? `Arrivée badgée à ${hmOf(s.start)}. Bon travail !` : 'Bon travail ! Votre poste est ouvert'); geoCapture(s, 'geoOpen');
+}
+/* Position des vendeurs (fonction « geo ») : uniquement à l'ouverture de caisse, à chaque vente et à la fermeture.
+   Jamais de suivi en continu ni en dehors du poste ; le vendeur est prévenu à sa première connexion. */
+const geoOn = () => F('geo');
+function geoGet(ms = 8000) {
+  return new Promise(ok => {
+    let done = false; const fin = x => { if (!done) { done = true; ok(x); } };
+    if (!navigator.geolocation) return fin({ none: 'indisponible', t: now() });
+    setTimeout(() => fin({ none: 'délai dépassé', t: now() }), ms + 800);
+    try { navigator.geolocation.getCurrentPosition(p => fin({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy || 0), t: now() }), e => fin({ none: e && e.code === 1 ? 'refusée' : 'indisponible', t: now() }), { enableHighAccuracy: true, timeout: ms, maximumAge: 10000 }); } catch (e) { fin({ none: 'indisponible', t: now() }); }
+  });
+}
+function geoDist(a, b) { const R = 6371000, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng), h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+const geoShop = () => (db.settings.shopGeo && db.settings.shopGeo.lat != null) ? db.settings.shopGeo : null;
+function geoFar(g) { const sp = geoShop(); if (!g || g.lat == null || !sp) return null; const d = geoDist(sp, g); return { d, far: d > (sp.radius || 150) + Math.min(g.acc || 0, 300) }; }
+const fmtDist = d => d < 1000 ? Math.max(10, Math.round(d / 10) * 10) + ' m' : (d / 1000).toFixed(d < 10000 ? 1 : 0).replace('.', ',') + ' km';
+const mapLink = g => `https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}`;
+// Pastille de position, avec lien vers la carte
+function geoPill(g, label) {
+  if (!geoOn() || !g) return '';
+  if (g.lat == null) return `<span class="pill warn">${ic('pin', 's')} ${label} : position ${esc(g.none || 'inconnue')}</span>`;
+  const f = geoFar(g), txt = f ? (f.far ? `à ${fmtDist(f.d)} de la boutique` : 'à la boutique') : 'voir sur la carte';
+  return `<a class="pill ${f ? (f.far ? 'bad' : 'ok') : ''}" href="${mapLink(g)}" target="_blank" rel="noopener" style="text-decoration:none">${ic('pin', 's')} ${label} : ${txt}</a>`;
+}
+const geoFarSale = x => geoOn() && x.geo && (x.geo.lat == null ? false : !!(geoFar(x.geo) || {}).far);
+function geoCapture(obj, key) { if (!geoOn() || isOwner()) return; geoGet().then(g => { obj[key] = g; save(); if (view === 'controle' && isOwner()) VIEWS.controle(); }); }
+function geoNotice(id) {
+  const e = emp(id); if (!geoOn() || !e || e.geoAck) return;
+  modal('Position du téléphone', `<div class="card row"><div class="ico">${ic('pin')}</div><div class="grow"><b>Votre patron voit où le téléphone se trouve</b><div class="mut" style="margin-top:4px">Seulement quand vous ouvrez la caisse, quand vous faites une vente et quand vous fermez la caisse. Rien n'est enregistré en dehors de votre poste.</div></div></div>
+    <p class="mut">Le téléphone va vous demander l'autorisation d'utiliser la position : touchez « Autoriser ».</p>
+    <button class="btn acc full xl" onclick="emp('${id}').geoAck=now();save();closeModal();geoGet()">${ic('check')} J'ai compris</button>`);
+}
+// Réglage propriétaire : position et rayon de la boutique
+function geoSetShop() { toast('Recherche de la position…'); geoGet(12000).then(g => { if (!g || g.lat == null) return toast('Position introuvable : activez la localisation du téléphone'); db.settings.shopGeo = { lat: g.lat, lng: g.lng, acc: g.acc, radius: (db.settings.shopGeo || {}).radius || 150 }; log('Position de la boutique enregistrée', `précision ${g.acc} m`); save(); render(); toast('Position de la boutique enregistrée'); }); }
+function geoCard() {
+  if (!geoOn()) return '';
+  const sp = geoShop();
+  return `<h3>Position des vendeurs</h3><div class="card"><div class="row"><div class="ico ${sp ? 'ok' : 'warn'}">${ic('pin')}</div><div class="grow"><b>${sp ? 'Position de la boutique enregistrée' : 'Enregistrez la position de la boutique'}</b><div class="mut">${sp ? `Une vente faite à plus de ${fmtDist(sp.radius || 150)} sera signalée « hors boutique ».` : 'Faites-le depuis l\'intérieur de la boutique. Sans elle, vous verrez seulement les positions sur la carte.'}</div></div></div>
+    <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn ${sp ? 'ghost' : 'acc'} sm grow" onclick="geoSetShop()">${ic('pin', 's')} ${sp ? 'Mettre à jour ici' : 'Je suis à la boutique : enregistrer'}</button>
+    ${sp ? `<select style="width:auto;min-height:44px" onchange="db.settings.shopGeo.radius=+this.value;save();render()">${[100, 150, 300, 500].map(r => `<option value="${r}" ${(sp.radius || 150) === r ? 'selected' : ''}>Rayon ${r} m</option>`).join('')}</select><a class="btn ghost sm" href="${mapLink(sp)}" target="_blank" rel="noopener">Carte</a>` : ''}</div></div>`;
 }
 const DENOMS = { FCFA: [10000, 5000, 2000, 1000, 500, 250, 200, 100, 50, 25, 10, 5] };
 function shiftCalc(sh) {
@@ -1532,7 +1577,7 @@ function shiftCalc(sh) {
   const inR = d => d >= sh.start && d <= end && true;
   const rep = db.payments.filter(p => p.user === sh.user && p.method === 'cash' && inR(p.date)).reduce((a, p) => a + p.amount, 0);
   const exp = db.expenses.filter(e => !e.deleted && e.user === sh.user && e.method === 'cash' && inR(e.date)).reduce((a, e) => a + e.amount, 0);
-  const flags = { momoBad: ok.filter(s => hasMomo(s) && s.momoOk === false).length, manual: 0, disc: 0, price: 0, canc: sales.filter(s => s.cancelled).length, req: sales.filter(s => s.cancelReq && !s.cancelled).length, momoNoRef: ok.filter(s => hasMomo(s) && !s.ref).length, flagged: sales.filter(s => s.flag).length };
+  const flags = { momoBad: ok.filter(s => hasMomo(s) && s.momoOk === false).length, manual: 0, disc: 0, price: 0, canc: sales.filter(s => s.cancelled).length, req: sales.filter(s => s.cancelReq && !s.cancelled).length, momoNoRef: ok.filter(s => hasMomo(s) && !s.ref).length, flagged: sales.filter(s => s.flag).length, far: ok.filter(geoFarSale).length };
   ok.forEach(s => { flags.manual += s.items.filter(i => i.manuel > 0).length; if (s.discount) flags.disc++; if (s.items.some(i => i.price < i.basePrice && !i.nego)) flags.price++; });
   const items = ok.reduce((a, s) => a + s.items.length, 0);
   return { sales, ok, n: ok.length, ca: sum(() => true), cash, momo, autre, cred, methods, rep, exp, expected: sh.fund + cash + rep - exp, flags, items };
@@ -1550,25 +1595,26 @@ VIEWS.poste = function () {
     ${!F('blind') && c.n ? `<h3>Par moyen de paiement</h3><div class="card list" style="padding:4px 16px">${methodRows(c.ok)}</div>` : ''}
     <div class="card row"><div class="ico">${ic('shield')}</div><div class="grow mut">À la fin, vous compterez l'argent du tiroir. Le propriétaire compare avec les ventes enregistrées.</div></div>
     ${links}
-    <button class="btn full xl" onclick="closeShiftSheet()">${ic('lock')} ${T('Fermer ma caisse')}</button>${shiftHistory(mine)}`;
+    <button class="btn full xl" onclick="closeShiftSheet()">${ic(alertCfg().badge ? 'clock' : 'lock')} ${alertCfg().badge ? 'Badger ma sortie' : T('Fermer ma caisse')}</button>${shiftHistory(mine)}`;
 };
 function shiftHistory(list) { return list.length ? `<h3>Mes derniers postes</h3><div class="card list" style="padding:4px 16px">${list.map(s => `<div class="it"><div class="grow"><b>${fmtDay(dayOf(s.start))}</b><div class="mut">${fmtTime(s.start)} – ${fmtTime(s.end)}</div></div>${s.status === 'vérifié' ? '<span class="pill ok">Vérifié</span>' : '<span class="pill">En attente</span>'}</div>`).join('')}</div>` : ''; }
 function closeShiftSheet() {
   const den = DENOMS[cur()];
-  modal(T('Fermer ma caisse'), `<p class="mut" style="margin-top:0">${T('Comptez tout l\'argent du tiroir (le fond de départ compris).')}</p>
+  const bc = alertCfg(), ea = earlyOf(now());
+  modal(bc.badge ? 'Badger ma sortie' : T('Fermer ma caisse'), `${bc.badge ? `<div class="card row" style="${ea ? 'background:var(--warnl)' : ''}"><div class="ico ${ea ? 'warn' : 'ok'}">${ic('clock')}</div><div class="grow"><b>Sortie à ${hmOf(now())}</b><div class="mut">Fin prévue à ${bc.heureFin}${ea ? ` · ${fmtMin(ea)} avant l'heure` : ''}</div></div></div>` : ''}<p class="mut" style="margin-top:0">${T('Comptez tout l\'argent du tiroir (le fond de départ compris).')}</p>
     ${den ? `<div class="den">${den.map(d => `<div class="d"><b>${nf(d)}</b><span class="mut">×</span><input inputmode="numeric" data-d="${d}" placeholder="0" oninput="denTotal()"></div>`).join('')}</div>` : ''}
     <label class="f">${T('Total compté')}</label><input id="counted" inputmode="numeric" style="font-size:24px;font-weight:800" placeholder="0">
-    <button class="btn full xl" style="margin-top:16px" onclick="doCloseShift()">${ic('check')} ${T('Valider et fermer')}</button>`);
+    <button class="btn full xl" style="margin-top:16px" onclick="doCloseShift()">${ic('check')} ${bc.badge ? 'Badger ma sortie et fermer la caisse' : T('Valider et fermer')}</button>`);
 }
 function denTotal() { let t = 0; document.querySelectorAll('.den input').forEach(i => t += (+i.value || 0) * +i.dataset.d); document.getElementById('counted').value = t || ''; }
 async function doCloseShift() {
   const val = v('counted'); if (val === '') return toast('Indiquez le total compté');
   if (!(await ask(`Vous déclarez ${money(+val)} dans le tiroir.`, { ok: 'Confirmer', sub: 'Ce montant ne pourra plus être modifié.' }))) return;
-  const sh = openShift(me.id); sh.end = now(); sh.counted = +val;
+  const sh = openShift(me.id); sh.end = now(); sh.counted = +val; const ea = earlyOf(sh.end); if (ea) sh.early = ea;
   const c = shiftCalc(sh); sh.expected = c.expected; sh.diff = sh.counted - c.expected; sh.status = 'fermé';
-  log('Fermeture de caisse', `Déclaré ${money(sh.counted)}`); save(); closeModal(); syncNow();
+  log('Fermeture de caisse', `Déclaré ${money(sh.counted)}`); save(); closeModal(); syncNow(); geoCapture(sh, 'geoClose');
   const rep = `*${db.settings.shopName}* — caisse fermée\n${userName(me.id)} · ${fmtTime(sh.start)} → ${fmtTime(sh.end)}\nVentes : ${c.n} · ${money(c.ca)}\nMobile Money : ${money(c.momo)} · Crédit : ${money(c.cred)}\nEspèces déclarées : ${money(sh.counted)}\n${sh.diff === 0 ? 'Caisse juste ✅' : (sh.diff < 0 ? '⚠️ Manque ' : 'Surplus ') + money(Math.abs(sh.diff))}`;
-  document.getElementById('main').innerHTML = `<div style="text-align:center;padding:50px 10px"><div class="ico ok" style="margin:0 auto 14px;width:72px;height:72px;border-radius:50%">${ic('check', 'l')}</div><h1>${T('Caisse fermée')}</h1><p class="mut">Merci ${esc(userName(me.id))}. Remettez l'argent au propriétaire.</p>
+  document.getElementById('main').innerHTML = `<div style="text-align:center;padding:50px 10px"><div class="ico ok" style="margin:0 auto 14px;width:72px;height:72px;border-radius:50%">${ic('check', 'l')}</div><h1>${alertCfg().badge ? 'Sortie badgée à ' + hmOf(sh.end) : T('Caisse fermée')}</h1><p class="mut">Merci ${esc(userName(me.id))}. Remettez l'argent au propriétaire.</p>
     ${db.settings.ownerPhone ? `<a class="btn ok xl full" style="margin-bottom:10px" target="_blank" href="${waLink(db.settings.ownerPhone, rep)}">${ic('send')} ${T('Prévenir le patron sur WhatsApp')}</a>` : ''}<button class="btn xl full" onclick="logout()">${T('Terminer')}</button></div>`;
 }
 
@@ -1577,7 +1623,7 @@ function diffPill(d) { return d === 0 ? '<span class="pill ok">Caisse juste</spa
 function flagPills(f) {
   const p = [];
   if (f.manual) p.push(['warn', `${f.manual} saisi${f.manual > 1 ? 's' : ''} main`]); if (f.disc) p.push(['warn', `${f.disc} remise${f.disc > 1 ? 's' : ''}`]); if (f.price) p.push(['warn', `${f.price} prix modifié${f.price > 1 ? 's' : ''}`]);
-  if (f.canc) p.push(['bad', `${f.canc} annulée${f.canc > 1 ? 's' : ''}`]); if (f.req) p.push(['bad', `${f.req} demande${f.req > 1 ? 's' : ''}`]); if (f.momoNoRef) p.push(['warn', `${f.momoNoRef} MoMo sans n°`]); if (f.flagged) p.push(['bad', `${f.flagged} signalée${f.flagged > 1 ? 's' : ''}`]); if (f.momoBad) p.push(['bad', `${f.momoBad} MoMo non reçu`]);
+  if (f.canc) p.push(['bad', `${f.canc} annulée${f.canc > 1 ? 's' : ''}`]); if (f.req) p.push(['bad', `${f.req} demande${f.req > 1 ? 's' : ''}`]); if (f.momoNoRef) p.push(['warn', `${f.momoNoRef} MoMo sans n°`]); if (f.flagged) p.push(['bad', `${f.flagged} signalée${f.flagged > 1 ? 's' : ''}`]); if (f.momoBad) p.push(['bad', `${f.momoBad} MoMo non reçu`]); if (f.far) p.push(['bad', `${f.far} hors boutique`]);
   return p.map(([c, l]) => `<span class="pill ${c}">${l}</span>`).join(' ');
 }
 VIEWS.controle = function () {
@@ -1596,7 +1642,7 @@ VIEWS.controle = function () {
     ${toCheck.length ? `<h3>Postes à vérifier</h3>${toCheck.map(shiftCard).join('')}` : ''}
     ${F('momoCheck') && momoPending().length ? `<div class="card row tap" style="cursor:pointer" onclick="go('momo')"><div class="ico warn">${ic('phone')}</div><div class="grow"><b>${momoPending().length} paiement(s) Mobile Money à vérifier</b><div class="mut">Comparez avec vos SMS en un clic</div></div>${ic('chev', 's')}</div>` : ''}
     ${counts.length ? `<h3>Comptages de stock à valider</h3>${counts.map(c => `<div class="card row tap" onclick="reviewCount('${c.id}')" style="cursor:pointer"><div class="ico">${ic('box')}</div><div class="grow"><b>${esc(userName(c.user))}</b><div class="mut">${fmtDate(c.date)} · ${c.lines.length} produit(s)</div></div>${ic('chev', 's')}</div>`).join('')}` : ''}
-    ${open.length ? `<h3>En poste maintenant</h3>${open.map(s => { const c = shiftCalc(s); return `<div class="card row"><div class="av e">${esc(initial(s.user))}</div><div class="grow"><b>${esc(userName(s.user))}</b><div class="mut">Depuis ${fmtTime(s.start)} · ${c.n} vente(s) · ${money(c.ca)}</div><div style="margin-top:6px">${flagPills(c.flags)}</div></div><button class="btn soft sm" onclick="shiftDetail('${s.id}')">Suivre</button></div>`; }).join('')}` : ''}
+    ${open.length ? `<h3>En poste maintenant</h3>${open.map(s => { const c = shiftCalc(s); return `<div class="card row"><div class="av e">${esc(initial(s.user))}</div><div class="grow"><b>${esc(userName(s.user))}</b><div class="mut">Depuis ${fmtTime(s.start)} · ${c.n} vente(s) · ${money(c.ca)}</div><div style="margin-top:6px">${flagPills(c.flags)} ${geoOn() ? geoPill((c.sales.find(x => x.geo) || {}).geo || s.geoOpen, 'Dernière position') : ''}</div></div><button class="btn soft sm" onclick="shiftDetail('${s.id}')">Suivre</button></div>`; }).join('')}` : ''}
     ${done.length ? `<h3>Derniers postes vérifiés</h3><div class="card list" style="padding:4px 16px">${done.map(s => `<div class="it tap" onclick="shiftDetail('${s.id}')"><div class="av e">${esc(initial(s.user))}</div><div class="grow"><b>${esc(userName(s.user))}</b><div class="mut">${fmtDay(dayOf(s.start))}</div></div>${diffPill(s.diff)}</div>`).join('')}</div>` : ''}`;
 };
 function shiftCard(s) {
@@ -1605,12 +1651,14 @@ function shiftCard(s) {
     <div class="row"><div class="av e">${esc(initial(s.user))}</div><div class="grow"><b>${esc(userName(s.user))}</b><div class="mut">${fmtDay(dayOf(s.start))} · ${fmtTime(s.start)} – ${fmtTime(s.end)}</div></div>${diffPill(s.diff)}</div>
     <div class="g3" style="margin:14px 0 10px"><div><div class="mut">Ventes</div><b class="num">${c.n} · ${nf(c.ca)}</b></div><div><div class="mut">Espèces attendues</div><b class="num">${nf(s.expected)}</b></div><div><div class="mut">Déclaré</div><b class="num">${nf(s.counted)}</b></div></div>
     <div style="margin-bottom:12px">${flagPills(c.flags) || '<span class="pill ok">Aucune anomalie</span>'}</div>
+    ${geoOn() ? `<div class="row wrap" style="gap:6px;margin:-4px 0 12px">${geoPill(s.geoOpen, 'Ouverture')} ${geoPill(s.geoClose, 'Fermeture')}</div>` : ''}
     <div class="g2"><button class="btn soft" onclick="shiftDetail('${s.id}')">Détail</button><button class="btn ok" onclick="verifyShift('${s.id}')">${ic('check', 's')} Valider</button></div></div>`;
 }
 function shiftDetail(id) {
   const s = db.shifts.find(x => x.id === id), c = shiftCalc(s);
   modal(`Poste de ${esc(userName(s.user))}`, `
     <div class="mut" style="margin:-6px 0 12px">${fmtDay(dayOf(s.start))} · ${fmtTime(s.start)} – ${s.end ? fmtTime(s.end) : 'en cours'}</div>
+    ${geoOn() ? `<div class="row wrap" style="gap:6px;margin:-2px 0 12px">${geoPill(s.geoOpen, 'Ouverture')} ${geoPill(s.geoClose, 'Fermeture')} ${(n => n ? `<span class="pill bad">${n} vente${n > 1 ? 's' : ''} hors boutique</span>` : '')(c.sales.filter(geoFarSale).length)}</div>` : ''}
     <div class="card"><table class="t">
       <tr><td>Fond de caisse au départ</td><td class="n">${money(s.fund)}</td></tr>
       <tr><td>+ Ventes en espèces</td><td class="n">${money(c.cash)}</td></tr>
@@ -1669,6 +1717,7 @@ VIEWS.home = function () {
     <div class="hero"><div class="lbl">Chiffre d'affaires</div><div class="big num" data-count="${ca}">${money(ca)}</div>
       <div class="row2"><div>Marge<b class="num">${nf(ca - cost)}</b></div><div>Dépenses<b class="num">${nf(dep)}</b></div><div>Bénéfice net<b class="num" style="color:${ca - cost - dep >= 0 ? '#5ee39a' : '#ff8a80'}">${nf(ca - cost - dep)}</b></div><div>Ventes<b class="num">${sales.length}</b></div></div></div>
     ${subBanner()}
+    ${goalHome()}
     <a class="btn ok full" style="margin-bottom:12px" target="_blank" href="${waLink(db.settings.ownerPhone, dayReport())}">${ic('send', 's')} Bilan du jour sur WhatsApp</a>
     ${(n => n ? `<div class="card row tap" style="cursor:pointer" onclick="ui.stockFilter='exp';go('stock')"><div class="ico warn">${ic('clock')}</div><div class="grow"><b>${n} produit(s) à vendre vite</b><div class="mut">Date de péremption dans moins de ${EXP_DAYS} jours, ou dépassée</div></div>${ic('chev', 's')}</div>` : '')(db.products.filter(p => p.active && expSoon(p)).length)}
     ${pc ? `<button class="card row" style="width:100%;border:0;cursor:pointer;text-align:left;background:var(--accl)" onclick="go('controle')"><div class="ico acc">${ic('shield')}</div><div class="grow"><b>${pc} élément${pc > 1 ? 's' : ''} à contrôler</b><div class="mut">Postes fermés, annulations, comptages</div></div>${ic('chev', 's')}</button>` : ''}
@@ -1812,7 +1861,7 @@ function editModel(mid) {
   ui.mdl = { mid: mid || '', sizes: [...new Set(vs.map(p => p.size).filter(Boolean))], colors: [...new Set(vs.map(p => p.color).filter(Boolean))], cpics: {} };
   vs.forEach(p => { const k = p.color || ''; if (!ui.mdl.cpics[k] && (p.pics || [])[0]) ui.mdl.cpics[k] = p.pics[0]; }); window._picNew = {};
   modal(mid ? esc(f.mName) : 'Nouveau modèle', `
-    <div class="card row" style="margin-bottom:6px"><div class="ico acc">${ic('tag')}</div><div class="grow mut">Un modèle (ex. « Jean slim ») décliné en tailles et couleurs. Chaque variante a son stock et ses étiquettes : la vendeuse scanne, Boutik sait que c'est le bleu en 40.</div></div>
+    <div class="card row" style="margin-bottom:6px"><div class="ico acc">${ic('tag')}</div><div class="grow mut">Un modèle (ex. « Jean slim ») décliné en tailles et couleurs. Chaque variante a son stock et ses étiquettes : la vendeuse scanne, BoutikTak sait que c'est le bleu en 40.</div></div>
     <label class="f">Nom du modèle</label><input id="mn" value="${esc(f?.mName || '')}" placeholder="Ex : Jean slim, Basket Air, Pagne wax">
     <label class="f">Catégorie</label>${pickHTML('mc', f?.cat || '', catMine(), CAT_IDEAS, 'Nouvelle catégorie…', "attrRefresh('mc','mattrs',['taille','pointure','couleur','longueur'])")}
     <label class="f">Sous-catégorie (facultatif)</label><div id="msubBox">${subPick('msub', f?.cat || 'Vêtements', f?.sub || '')}</div>
@@ -2143,9 +2192,18 @@ function delPm(i) { const c = payCfg(); c.custom.splice(i, 1); savePay(c); }
 function methodRows(sales) { const b = byMethod(sales), e = Object.entries(b).sort((x, y) => y[1] - x[1]); return e.length ? e.map(([k, v]) => `<div class="it"><span class="pmdot" style="background:${k === 'Espèces' ? '#16a34a' : k === 'Crédit' ? '#f59e0b' : pmColor(k).bg}"></span><div class="grow"><b>${esc(k)}</b></div><b class="num">${money(v)}</b></div>`).join('') : '<div class="mut" style="padding:10px 0">Aucune vente.</div>'; }
 
 /* ================= CENTRE D'ALERTES ================= */
-const ALERT_DEF = { credits: true, stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', dormant: true, dormantJours: 30, matin: true };
+const ALERT_DEF = { credits: true, stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', dormant: true, dormantJours: 30, matin: true, badge: false, heureOuverture: '08:00', heureFin: '20:00', retardMin: 15, fermes: [0], badgeInfo: true };
 const alertCfg = () => Object.assign({}, ALERT_DEF, db.settings.alerts || {});
 const hmOf = d => { const x = new Date(d); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+/* Badge d'arrivée : heure d'ouverture prévue, retard, jours de fermeture */
+const hmMin = hm => { const [h, m] = String(hm || '00:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const minHm = n => String(Math.floor(((n % 1440) + 1440) % 1440 / 60)).padStart(2, '0') + ':' + String(((n % 60) + 60) % 60).padStart(2, '0');
+const JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const isClosedDay = d => (alertCfg().fermes || []).includes(new Date(d || now()).getDay());
+function lateOf(startIso) { const c = alertCfg(); if (!c.badge || isClosedDay(startIso)) return 0; const n = hmMin(hmOf(startIso)) - hmMin(c.heureOuverture); return n > (+c.retardMin || 0) ? n : 0; }
+function earlyOf(endIso) { const c = alertCfg(); if (!c.badge || isClosedDay(endIso)) return 0; const n = hmMin(c.heureFin) - hmMin(hmOf(endIso)); return n > (+c.retardMin || 0) ? n : 0; }
+const badgedToday = () => db.shifts.some(x => dayOf(x.start) === today());
+const fmtMin = n => n >= 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, '0')}` : `${n} min`;
 function computeAlerts() {
   const c = alertCfg(), out = [], d7 = new Date(Date.now() - 7 * 864e5).toISOString(), act = db.products.filter(p => p.active), add = (lvl, grp, title, detail, fn) => out.push({ lvl, grp, title, detail, fn });
   if (c.stockBas) { act.filter(p => p.stock <= 0).forEach(p => add('bad', 'Stock', `Rupture : ${p.name}`, 'Plus aucun article', `editProduct('${p.id}')`)); act.filter(p => p.stock > 0 && p.min > 0 && p.stock <= p.min).forEach(p => add('warn', 'Stock', `Stock bas : ${p.name}`, `Il en reste ${nq(p.stock)} (alerte à ${nq(p.min)})`, `editProduct('${p.id}')`)); }
@@ -2161,17 +2219,138 @@ function computeAlerts() {
   if (c.annulation) db.sales.filter(s => s.cancelReq && !s.cancelled).forEach(s => add('bad', 'Ventes', `Demande d'annulation (vente n°${s.no})`, `${userName(s.cancelReq.by)} : ${s.cancelReq.reason}`, `go('controle')`));
   if (c.ecart) db.shifts.filter(s => s.end && s.end >= d7 && s.diff < 0 && -s.diff >= (+c.ecartSeuil || 0)).forEach(s => add('bad', 'Caisses', `Caisse de ${userName(s.user)} : manque ${money(-s.diff)}`, `Fermée le ${fmtDate(s.end)}`, `go('controle')`));
   if (c.fermeture && hmOf(now()) >= c.heureFermeture) db.shifts.filter(s => s.status === 'ouvert').forEach(s => add('warn', 'Caisses', `Caisse de ${userName(s.user)} pas fermée`, `Ouverte depuis ${fmtDate(s.start)} ; fermeture prévue à ${c.heureFermeture}`, `go('controle')`));
+  if (c.badge && F('shifts') && !isClosedDay() && hmMin(hmOf(now())) >= hmMin(c.heureOuverture) + (+c.retardMin || 0) && !badgedToday()) add('bad', 'Caisses', `Personne n'a badgé aujourd'hui`, `Ouverture prévue à ${c.heureOuverture} ; aucune caisse ouverte`, `go('presences')`);
   if (F('momo') && F('momoCheck')) { const n = momoPending().length; if (n) add('warn', 'Ventes', `${n} paiement(s) Mobile Money à vérifier`, 'Comparez avec vos SMS', `go('momo')`); }
   if (F('credit') && c.credits !== false) clientBalances().filter(x => x.bal > 0).forEach((x, k) => { const p = x.plan; if (p.late > 0) add('bad', 'Crédits', `${x.n} : ${money(p.late)} en retard`, `${p.lateDays > 0 ? 'Depuis ' + p.lateDays + ' jour(s)' : "Échéance aujourd'hui"} · ${p.lastRel ? 'relancé le ' + fmtDate(p.lastRel) : 'jamais relancé'}`, `go('credits')`); else if (p.next && p.next.d <= addDays(today(), 2)) add('info', 'Crédits', `${x.n} : échéance le ${fmtD(p.next.d)}`, `${money(p.next.a - p.next.paid)} à recevoir · pensez à un petit rappel`, `go('credits')`); });
   const sb = SYNC.cfg && SYNC.cfg.sub; if (sb && (sb.blocked || sb.daysLeft <= 7)) add(sb.blocked ? 'bad' : 'warn', 'Abonnement', sb.blocked ? 'Synchronisation arrêtée' : `Abonnement : plus que ${sb.daysLeft} jour(s)`, 'Paramètres → Mon abonnement', `go('reglages')`);
   return out;
 }
 const alertCount = () => { try { return isOwner() ? computeAlerts().filter(a => a.lvl !== 'info').length : 0; } catch (e) { return 0; } };
+/* ================= Objectifs (fonction « objectifs », désactivée par défaut) =================
+   Types : ca (chiffre d'affaires), ventes (nombre de ventes), produit (quantité d'un produit), marge (patron seulement)
+   Pour : 'boutique' (toute la boutique), 'tous' (chaque vendeur), ou l'id d'un vendeur. Période : jour, semaine (lundi→dimanche), mois. */
+const GOAL_T = { ca: "Chiffre d'affaires", ventes: 'Nombre de ventes', produit: 'Produit à pousser', marge: 'Marge (patron seulement)' };
+const GOAL_P = { jour: "aujourd'hui", semaine: 'cette semaine', mois: 'ce mois' };
+const goals = () => F('objectifs') ? (db.settings.goals || []).filter(g => g.active !== false) : [];
+function goalRange(per, ref) {
+  const s = new Date(ref || Date.now()); s.setHours(0, 0, 0, 0);
+  if (per === 'semaine') s.setDate(s.getDate() - ((s.getDay() + 6) % 7));
+  if (per === 'mois') s.setDate(1);
+  const e = new Date(s); if (per === 'jour') e.setDate(e.getDate() + 1); else if (per === 'semaine') e.setDate(e.getDate() + 7); else e.setMonth(e.getMonth() + 1);
+  return [s.toISOString(), e.toISOString()];
+}
+function goalValue(g, user, ref) {
+  const [a, b] = goalRange(g.period, ref);
+  const ss = db.sales.filter(s => !s.cancelled && s.date >= a && s.date < b && (!user || s.user === user));
+  if (g.type === 'ventes') return ss.filter(s => s.total > 0).length;
+  if (g.type === 'ca') return ss.reduce((x, s) => x + s.total, 0);
+  if (g.type === 'marge') return ss.reduce((x, s) => x + s.items.reduce((y, i) => y + i.qty * (i.price - (i.cost || 0)), 0) - (s.discount || 0), 0);
+  if (g.type === 'produit') { const p = prod(g.pid); return ss.reduce((x, s) => x + s.items.filter(i => i.pid === g.pid && !i.ret).reduce((y, i) => y + (i.mode === 'pack' ? i.qty * ((p && p.pack && p.pack.qty) || 1) : i.qty), 0), 0); }
+  return 0;
+}
+// Lignes d'avancement : une par vendeur pour 'tous', sinon une seule
+function goalRows(g, onlyUser) {
+  const who = g.who === 'boutique' ? [null] : g.who === 'tous' ? db.employees.filter(e => e.active).map(e => e.id) : [g.who];
+  return who.filter(u => !onlyUser || u === onlyUser || (u === null && onlyUser === '*')).map(u => { const v = goalValue(g, u); return { u, v, pct: g.target > 0 ? Math.min(999, Math.round(v / g.target * 100)) : 0 }; });
+}
+const goalName = g => g.type === 'produit' ? `${esc((prod(g.pid) || {}).name || 'Produit supprimé')}` : GOAL_T[g.type];
+const goalFmt = (g, v) => g.type === 'ca' || g.type === 'marge' ? money(v) : g.type === 'produit' ? nq(v) + ' ' + (UNITS[(prod(g.pid) || {}).unit] || 'pièce') + (v > 1 && !UNITS[(prod(g.pid) || {}).unit] ? 's' : '') : nf(v) + ' vente' + (v > 1 ? 's' : '');
+function goalBar(g, r, small) {
+  const done = r.pct >= 100;
+  return `<div style="margin:${small ? '8px 0 2px' : '10px 0 4px'}"><div class="row" style="gap:8px"><span class="grow" style="font-weight:700;font-size:${small ? 13 : 14}px">${r.u === null ? (g.who === 'boutique' ? 'Boutique' : '') : esc(userName(r.u))}${small ? '' : ''}</span><span class="num" style="font-size:13px;font-weight:700">${goalFmt(g, r.v)} <span class="mut">/ ${goalFmt(g, g.target)}</span></span>${done ? `<span class="pill ok">${ic('check', 's')} Atteint</span>` : `<span class="pill">${r.pct} %</span>`}</div>
+    <div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px"><div style="height:100%;width:${Math.min(100, r.pct)}%;background:${done ? 'var(--ok)' : 'var(--acc)'};border-radius:4px"></div></div></div>`;
+}
+// Nombre de périodes réussies dans le mois en cours (pour l'historique et les primes)
+function goalHits(g, user) {
+  const m0 = new Date(); m0.setHours(0, 0, 0, 0); m0.setDate(1); const now0 = Date.now(); let hits = 0, total = 0;
+  if (g.created) { const c0 = new Date(goalRange(g.period, g.created)[0]); if (c0 > m0) m0.setTime(c0.getTime()); }
+  if (g.period === 'mois') { total = 1; hits = goalValue(g, user, m0) >= g.target ? 1 : 0; return { hits, total }; }
+  const d = new Date(m0); if (g.period === 'semaine') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  while (d.getTime() <= now0) { const [a] = goalRange(g.period, d); if (Date.parse(a) <= now0) { total++; if (goalValue(g, user, d) >= g.target) hits++; } d.setDate(d.getDate() + (g.period === 'semaine' ? 7 : 1)); }
+  return { hits, total };
+}
+// Objectifs visibles par un vendeur : les siens (« tous » ou son id), jamais la marge
+const myGoals = id => goals().filter(g => g.type !== 'marge' && (g.who === 'tous' || g.who === id));
+function goalStrip(id) {
+  const L = myGoals(id); if (!L.length) return '';
+  return `<div class="card" style="padding:12px 16px;margin:6px 0 12px"><div class="row"><div class="ico" style="width:36px;height:36px">${ic('trend', 's')}</div><b class="grow">Mes objectifs</b></div>${L.map(g => { const r = goalRows(g, id)[0]; return r ? `<div style="margin-top:8px"><div class="mut" style="font-size:12px;font-weight:700">${goalName(g)} · ${GOAL_P[g.period]}${g.prime ? ` · prime ${money(g.prime)}` : ''}</div>${goalBar(g, { ...r, u: null }, true)}</div>` : ''; }).join('')}</div>`;
+}
+// Après une vente : félicitations quand un objectif vient d'être atteint
+const goalSnap = id => myGoals(id).map(g => [g.id, (goalRows(g, id)[0] || {}).pct || 0]);
+function goalCheer(before, id) {
+  const b = Object.fromEntries(before || []);
+  myGoals(id).forEach(g => { const r = goalRows(g, id)[0]; if (r && r.pct >= 100 && (b[g.id] || 0) < 100) {
+    const msg = `Bravo ${userName(id)}, objectif atteint : ${GOAL_T[g.type] === GOAL_T.produit ? goalName(g) : GOAL_T[g.type].toLowerCase()} ${GOAL_P[g.period]} !`;
+    setTimeout(() => { toast(msg); if (F('facile') || F('voice')) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch (e) {} } }, 900); log('Objectif atteint', `${userName(id)} — ${goalName(g)} ${GOAL_P[g.period]}`); } });
+}
+// Accueil du patron : avancement de tous les objectifs
+function goalHome() {
+  const L = goals(); if (!L.length) return F('objectifs') ? `<button class="card row" style="width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit" onclick="go('objectifs')"><div class="ico">${ic('trend')}</div><div class="grow"><b>Fixez un objectif</b><div class="mut">Chiffre du jour, ventes d'une vendeuse, produit à écouler…</div></div>${ic('chev', 's')}</button>` : '';
+  return `<h3>Objectifs</h3><div class="card" style="padding:6px 16px 12px;cursor:pointer" onclick="go('objectifs')">${L.map(g => `<div style="margin-top:8px"><div class="mut" style="font-size:12px;font-weight:700">${goalName(g)} · ${GOAL_P[g.period]}</div>${goalRows(g).map(r => goalBar(g, r, true)).join('')}</div>`).join('')}</div>`;
+}
+VIEWS.objectifs = function () {
+  if (!isOwner()) return go('vendre');
+  const L = (db.settings.goals || []);
+  const primes = {}; L.filter(g => g.active !== false && g.prime > 0 && g.who !== 'boutique').forEach(g => goalRows(g).forEach(r => { const h = goalHits(g, r.u); if (h.hits) primes[r.u] = (primes[r.u] || 0) + h.hits * g.prime; }));
+  main().innerHTML = `<h1>Objectifs</h1>
+    ${F('objectifs') ? '' : `<div class="card row"><div class="ico warn">${ic('alert')}</div><div class="grow"><b>Fonction désactivée</b><div class="mut">Activez « Objectifs » dans Fonctions de l'appli.</div></div><button class="btn ghost sm" onclick="setFeat('objectifs',true);VIEWS.objectifs()">Activer</button></div>`}
+    <button class="btn acc full xl" onclick="editGoal()">${ic('plus')} Nouvel objectif</button>
+    ${Object.keys(primes).length ? `<h3>Primes gagnées ce mois</h3><div class="card list" style="padding:2px 16px">${Object.entries(primes).map(([u, a]) => `<div class="it"><div class="av e">${esc(initial(u))}</div><b class="grow">${esc(userName(u))}</b><b class="num">${money(a)}</b></div>`).join('')}</div>` : ''}
+    ${L.length ? L.map(g => { const h = g.who === 'tous' ? null : goalHits(g, g.who === 'boutique' ? null : g.who);
+      return `<div class="card" style="${g.active === false ? 'opacity:.55' : ''}"><div class="row"><div class="ico">${ic(g.type === 'produit' ? 'box' : g.type === 'ventes' ? 'receipt' : 'trend')}</div><div class="grow"><b>${goalName(g)}</b><div class="mut">${g.who === 'boutique' ? 'Toute la boutique' : g.who === 'tous' ? 'Chaque vendeur' : esc(userName(g.who))} · ${goalFmt(g, g.target)} ${GOAL_P[g.period]}${g.prime ? ` · prime ${money(g.prime)}` : ''}</div></div><button class="btn ghost sm" onclick="editGoal('${g.id}')">Modifier</button></div>
+        ${goalRows(g).map(r => goalBar(g, r)).join('')}
+        ${h && g.period !== 'mois' ? `<div class="mut" style="margin-top:8px">Atteint ${h.hits} fois sur ${h.total} ${g.period === 'jour' ? 'jour' : 'semaine'}${h.total > 1 ? 's' : ''} ce mois</div>` : ''}
+        ${g.who === 'tous' && g.period !== 'mois' ? `<div class="mut" style="margin-top:8px">Ce mois : ${goalRows(g).map(r => { const x = goalHits(g, r.u); return `${esc(userName(r.u))} ${x.hits}/${x.total}`; }).join(' · ')}</div>` : ''}</div>`; }).join('')
+      : `<div class="card" style="margin-top:12px"><b>Quelques idées</b><div class="mut" style="margin-top:6px;line-height:1.6">• 150 000 FCFA de ventes par jour pour la boutique<br>• 40 ventes par jour pour chaque vendeur<br>• 20 bouteilles d'huile cette semaine, avec une prime de 2 000 FCFA</div></div>`}
+    <div class="mut" style="margin-top:12px">Les vendeurs voient seulement leurs propres objectifs, en haut de leur caisse. Ils ne voient jamais la marge ni les chiffres des autres. Les ventes annulées ne comptent pas.</div>`;
+};
+function editGoal(id) {
+  const g = id ? (db.settings.goals || []).find(x => x.id === id) : { type: 'ca', who: 'boutique', period: 'jour', target: '', prime: '' };
+  const emps = db.employees.filter(e => e.active), prods = db.products.filter(p => p.active).sort((a, b) => a.name.localeCompare(b.name));
+  const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
+  modal(id ? 'Modifier l\'objectif' : 'Nouvel objectif', `
+    <label class="f">Objectif</label><select id="gt" onchange="document.getElementById('gpBox').hidden=this.value!=='produit';document.getElementById('gwBox').hidden=this.value==='marge'">${Object.entries(GOAL_T).map(([k, l]) => opt(k, l, g.type)).join('')}</select>
+    <div id="gpBox" ${g.type === 'produit' ? '' : 'hidden'}><label class="f">Produit</label><select id="gpid">${prods.map(p => opt(p.id, p.name, g.pid)).join('')}</select></div>
+    <div id="gwBox" ${g.type === 'marge' ? 'hidden' : ''}><label class="f">Pour qui</label><select id="gw">${opt('boutique', 'Toute la boutique', g.who)}${emps.length ? opt('tous', 'Chaque vendeur (chacun le sien)', g.who) : ''}${emps.map(e => opt(e.id, e.name, g.who)).join('')}</select></div>
+    <label class="f">Période</label><div class="seg" id="gper">${Object.entries({ jour: 'Par jour', semaine: 'Par semaine', mois: 'Par mois' }).map(([k, l]) => `<button type="button" class="${g.period === k ? 'on' : ''}" data-p="${k}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>
+    <label class="f">Cible</label><input id="gtar" class="num" inputmode="numeric" value="${esc(g.target)}" placeholder="Ex : 150000 (FCFA), 40 (ventes) ou 20 (pièces)" style="font-size:20px">
+    <label class="f">Prime si l'objectif est atteint (facultatif)</label><input id="gpr" class="num" inputmode="numeric" value="${esc(g.prime || '')}" placeholder="Ex : 2000 — par période réussie">
+    <div class="mut" style="margin-top:6px">La prime est seulement calculée par l'appli : c'est vous qui la versez.</div>
+    <button class="btn acc full xl" style="margin-top:18px" onclick="saveGoal('${id || ''}')">${ic('check')} Enregistrer</button>
+    ${id ? `<div class="g2" style="margin-top:10px"><button class="btn ghost sm" onclick="toggleGoal('${id}')">${g.active === false ? 'Réactiver' : 'Mettre en pause'}</button><button class="btn ghost sm" style="color:var(--bad)" onclick="delGoal('${id}')">${ic('trash', 's')} Supprimer</button></div>` : ''}`);
+}
+function saveGoal(id) {
+  const type = v('gt'), target = +String(v('gtar')).replace(/\s/g, '') || 0; if (target <= 0) return toast('Indiquez une cible');
+  const per = document.querySelector('#gper .on')?.dataset.p || 'jour', who = type === 'marge' ? 'boutique' : v('gw');
+  const o = { type, who, period: per, target, prime: who === 'boutique' ? 0 : (+v('gpr') || 0), pid: type === 'produit' ? v('gpid') : undefined };
+  if (type === 'produit' && !o.pid) return toast('Choisissez un produit');
+  db.settings.goals = db.settings.goals || [];
+  if (id) Object.assign(db.settings.goals.find(x => x.id === id), o); else db.settings.goals.push({ id: uid(), active: true, created: now(), ...o });
+  if (!F('objectifs')) { db.settings.features = db.settings.features || {}; db.settings.features.objectifs = true; }
+  log(id ? 'Objectif modifié' : 'Objectif créé', `${GOAL_T[type]} — ${target} ${GOAL_P[per]}`); save(); closeModal(); VIEWS.objectifs(); toast('Objectif enregistré');
+}
+function toggleGoal(id) { const g = db.settings.goals.find(x => x.id === id); g.active = g.active === false; save(); closeModal(); VIEWS.objectifs(); }
+async function delGoal(id) { if (!(await ask('Supprimer cet objectif ?', { ok: 'Supprimer', danger: true }))) return; db.settings.goals = db.settings.goals.filter(x => x.id !== id); log('Objectif supprimé', ''); save(); closeModal(); VIEWS.objectifs(); }
+
+// Présences : qui a badgé, à quelle heure, retard, départ, position
+VIEWS.presences = function () {
+  if (!isOwner()) return go('vendre');
+  const c = alertCfg(), days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d; });
+  const row = x => { const lt = x.late || 0, dur = x.end ? Math.round((Date.parse(x.end) - Date.parse(x.start)) / 6e4) : 0;
+    return `<div class="it tap" onclick="shiftDetail('${x.id}')"><div class="av e">${esc(initial(x.user))}</div><div class="grow"><b>${esc(userName(x.user))}</b><div class="mut">Arrivée ${hmOf(x.start)} · ${x.end ? `sortie ${hmOf(x.end)} · ${fmtMin(dur)} de travail` : 'en poste'}</div>
+      <div class="row wrap" style="gap:6px;margin-top:6px">${lt ? `<span class="pill bad">${fmtMin(lt)} de retard</span>` : c.badge ? '<span class="pill ok">Arrivée à l\'heure</span>' : ''} ${x.early ? `<span class="pill warn">Partie ${fmtMin(x.early)} plus tôt</span>` : ''} ${geoPill(x.geoOpen, 'Arrivée')} ${geoPill(x.geoClose, 'Sortie')}</div></div>${ic('chev', 's')}</div>`; };
+  main().innerHTML = `<h1>Présences</h1>
+    ${c.badge ? `<div class="card row"><div class="ico">${ic('clock')}</div><div class="grow"><b>Arrivée ${c.heureOuverture} · sortie ${c.heureFin}</b><div class="mut">Tolérance ${c.retardMin} min${(c.fermes || []).length ? ' · fermé le ' + c.fermes.map(i => JOURS[i]).join(', ') : ''}</div></div><button class="btn ghost sm" onclick="go('alertes')">Régler</button></div>`
+      : `<button class="card row" style="width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit" onclick="go('alertes')"><div class="ico warn">${ic('clock')}</div><div class="grow"><b>Activez le badge d'arrivée</b><div class="mut">Fixez l'heure d'ouverture : rappel aux vendeurs, alerte en cas de retard ou d'absence.</div></div>${ic('chev', 's')}</button>`}
+    ${days.map(d => { const k = dayOf(d.toISOString()), L = db.shifts.filter(x => dayOf(x.start) === k).sort((a, b) => a.start < b.start ? -1 : 1), closed = c.badge && (c.fermes || []).includes(d.getDay());
+      if (!L.length && (closed || !c.badge || k < (c.badgeSince || today()))) return '';
+      return `<h3>${fmtDay(k)}</h3><div class="card list" style="padding:2px 16px">${L.length ? L.map(row).join('') : `<div class="it"><div class="ico bad">${ic('alert')}</div><div class="grow"><b>Personne n'a badgé</b><div class="mut">${k === today() && hmMin(hmOf(now())) < hmMin(c.heureOuverture) + (+c.retardMin || 0) ? 'Pas encore l\'heure' : 'Aucune caisse ouverte ce jour-là'}</div></div></div>`}</div>`; }).join('') || emptyBox('clock', 'Aucun badge pour l\'instant')}`;
+};
 VIEWS.theme = function () { view = 'plus'; VIEWS.plus(); };
 VIEWS.alertes = function () {
   if (!isOwner()) return go('vendre');
   const A = computeAlerts(), c = alertCfg(), groups = [...new Set(A.map(a => a.grp))], col = { bad: 'bad', warn: 'warn', info: '' };
-  const sw = (k, t, d, extra) => `<label class="it" style="cursor:pointer;flex-wrap:wrap"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${c[k] ? 'checked' : ''} onchange="setAlert('${k}',this.checked)"><span></span></span>${extra ? `<div style="flex-basis:100%;display:${c[k] ? 'flex' : 'none'};gap:8px;align-items:center;margin-top:8px">${extra}</div>` : ''}</label>`;
+  const sw = (k, t, d, extra) => `<label class="it" style="cursor:pointer;flex-wrap:wrap"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${c[k] ? 'checked' : ''} onchange="setAlert('${k}',this.checked)"><span></span></span>${extra ? `<div style="flex-basis:100%;display:${c[k] ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">${extra}</div>` : ''}</label>`;
   const inp = (k, type, w) => `<input type="${type}" value="${esc(c[k])}" style="width:${w || 110}px;min-height:40px" ${type === 'number' ? 'inputmode="numeric"' : ''} onchange="setAlert('${k}',this.type==='number'?+this.value:this.value)">`;
   main().innerHTML = `<h1>Alertes</h1>
     ${A.length ? groups.map(g => `<h3>${g}</h3><div class="card list" style="padding:4px 16px">${A.filter(a => a.grp === g).map(a => `<div class="it tap" onclick="${a.fn}"><div class="ico ${col[a.lvl]}">${ic(a.lvl === 'bad' ? 'alert' : a.lvl === 'warn' ? 'clock' : 'eye')}</div><div class="grow"><b>${esc(a.title)}</b><div class="mut">${esc(a.detail)}</div></div>${ic('chev', 's')}</div>`).join('')}</div>`).join('')
@@ -2185,6 +2364,8 @@ VIEWS.alertes = function () {
       ${F('credit') ? sw('credits', 'Crédits clients en retard', 'Une échéance dépassée, et un rappel 2 jours avant chaque échéance') : ''}
       ${sw('remise', 'Grosse remise', 'À partir de :', inp('remiseSeuil', 'number', 120) + ' ' + esc(cur()))}
       ${sw('ecart', 'Manque dans une caisse', 'À partir de :', inp('ecartSeuil', 'number', 120) + ' ' + esc(cur()))}
+      ${F('shifts') ? sw('badge', 'Badge d\'arrivée', 'Badge à l\'arrivée et à la sortie : rappel à l\'heure d\'ouverture, alerte si personne n\'a badgé, retards et départs trop tôt', `Arrivée ${inp('heureOuverture', 'time')} Sortie ${inp('heureFin', 'time')} · tolérance ${inp('retardMin', 'number', 80)} min<div class="row wrap" style="gap:6px;flex-basis:100%;margin-top:6px"><span class="mut">Fermé le :</span>${JOURS.map((j, i) => `<button type="button" class="chip ${(c.fermes || []).includes(i) ? 'on' : ''}" style="padding:7px 12px" onclick="event.preventDefault();setAlert('fermes',(f=>f.includes(${i})?f.filter(x=>x!==${i}):[...f,${i}])(alertCfg().fermes||[]))">${j}</button>`).join('')}</div>`) : ''}
+      ${F('shifts') ? sw('badgeInfo', 'Prévenir quand un vendeur badge', 'Une notification à chaque arrivée et chaque sortie, avec le retard ou le départ anticipé') : ''}
       ${sw('fermeture', 'Caisse pas fermée à l\'heure', 'Heure limite :', inp('heureFermeture', 'time'))}
       ${sw('horaires', 'Vente hors horaires', 'Boutique ouverte de … à … :', inp('de', 'time') + ' – ' + inp('a', 'time'))}
       ${sw('annulation', 'Demandes d\'annulation', 'Un vendeur veut annuler une vente')}
@@ -2193,14 +2374,14 @@ VIEWS.alertes = function () {
       ${sw('matin', 'Point du matin', 'Chaque matin vers 8 h sur le téléphone : ruptures, stock bas, péremptions')}
     </div>`;
 };
-function setAlert(k, val) { db.settings.alerts = Object.assign(alertCfg(), { [k]: val }); log('Règle d\'alerte modifiée', k + ' = ' + val); save(); VIEWS.alertes(); }
+function setAlert(k, val) { db.settings.alerts = Object.assign(alertCfg(), { [k]: val }); if (k === 'badge' && val) db.settings.alerts.badgeSince = today(); log('Règle d\'alerte modifiée', k + ' = ' + val); save(); VIEWS.alertes(); }
 /* Notifications : Web Push (version web installée) ou Firebase (application des stores) */
 const PUSH_K = () => kf('boutik_push');
 function pushOn() { try { return localStorage.getItem(PUSH_K()) === '1'; } catch (e) { return false; } }
 function pushCard() {
   if (!SYNC.cfg) return `<div class="card row"><div class="ico">${ic('phone')}</div><div class="grow mut">Pour recevoir les alertes même appli fermée, mettez d'abord la boutique en ligne (Paramètres → Suivi à distance).</div></div>`;
   const native = NATIVE && NATIVE.push, web = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  if (!native && !web) return `<div class="card row"><div class="ico">${ic('phone')}</div><div class="grow mut">Ce navigateur ne reçoit pas de notifications. Sur iPhone : ouvrez Boutik dans Safari → Partager → « Sur l'écran d'accueil », puis ouvrez-le depuis l'icône.</div></div>`;
+  if (!native && !web) return `<div class="card row"><div class="ico">${ic('phone')}</div><div class="grow mut">Ce navigateur ne reçoit pas de notifications. Sur iPhone : ouvrez BoutikTak dans Safari → Partager → « Sur l'écran d'accueil », puis ouvrez-le depuis l'icône.</div></div>`;
   return pushOn() ? `<div class="card"><div class="row"><div class="ico ok">${ic('check')}</div><div class="grow"><b>Notifications activées</b><div class="mut">Les alertes de la boutique arrivent sur ce téléphone, même appli fermée.</div></div></div>
       <div class="g2" style="margin-top:12px"><button class="btn ghost" onclick="pushTest()">Envoyer un essai</button><button class="btn soft" onclick="pushOff()">Désactiver</button></div></div>`
     : `<div class="card"><div class="row"><div class="ico acc">${ic('phone')}</div><div class="grow"><b>Recevoir les alertes sur ce téléphone</b><div class="mut">Manque dans une caisse, vente à perte, rupture… vous êtes prévenu tout de suite, même quand l'appli est fermée.</div></div></div>
@@ -2369,7 +2550,7 @@ function comptaPdf(D) {
   section('Situation en fin de mois', [{ cells: [['Valeur du stock (prix d\'achat)'], [N(D.stockVal), R]] }, { cells: [['Crédits clients à recevoir'], [N(D.cli.reduce((t, x) => t + x.bal, 0)), R]] },
     { cells: [['Dettes envers les fournisseurs'], [N(D.sup.reduce((t, x) => t + x.bal, 0)), R]] }, { cells: [['Achats de marchandises du mois'], [N(D.achats), R]] },
     { cells: [['Écarts de caisse (' + D.shifts.length + ' caisse' + (D.shifts.length > 1 ? 's fermées)' : ' fermée)')], [N(D.ecarts), R]] }, { cells: [['Ventes annulées'], [String(D.canc.length), R]] }]);
-  txt(L, 40, `Montants en ${cur()}. Généré par Boutik le ${new Date().toLocaleDateString('fr-FR')}. Document de gestion, ne remplace pas les factures et reçus normalisés (FNE / RNE).`, 7.5, false, '0.42 0.45 0.5');
+  txt(L, 40, `Montants en ${cur()}. Généré par BoutikTak le ${new Date().toLocaleDateString('fr-FR')}. Document de gestion, ne remplace pas les factures et reçus normalisés (FNE / RNE).`, 7.5, false, '0.42 0.45 0.5');
   const content = ops.join('\n'), objs = [];
   objs.push('<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>', `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
@@ -2415,10 +2596,10 @@ function u8b64(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += 
 /* ================= PLUS ================= */
 VIEWS.plus = function () {
   if (!isOwner()) return go('vendre');
-  const items = [['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
-  const G = [['Argent', ['ventes', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'journal', 'alertes']], ['Boutique', ['boutiques', 'materiel', 'fonctions', 'reglages']]];
+  const items = [['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
+  const G = [['Argent', ['ventes', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['boutiques', 'materiel', 'fonctions', 'reglages']]];
   const byK = {}; items.filter(Boolean).forEach(x => byK[x[0]] = x);
-  const simple = new Set(['ventes', 'credits', 'depenses', 'equipe', 'alertes', 'reglages']), full = !!ui.plusAll;
+  const simple = new Set(['ventes', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages']), full = !!ui.plusAll;
   const row = ([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`;
   main().innerHTML = `<h1>Plus</h1>
     <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
@@ -2515,7 +2696,7 @@ VIEWS.equipe = function () {
   if (!isOwner()) return go('vendre');
   const s = db.settings;
   const sw = (k, t, d) => `<label class="it" style="cursor:pointer"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${s[k] ? 'checked' : ''} onchange="db.settings['${k}']=this.checked;log('Droit modifié','${t} : '+(this.checked?'oui':'non'));save()"><span></span></span></label>`;
-  main().innerHTML = `<h1>Équipe & droits</h1>
+  main().innerHTML = `<h1>Équipe & droits</h1>${geoCard()}${geoOn() ? '<h3>Vendeurs</h3>' : ''}
     <div class="card list" style="padding:4px 16px">${db.employees.map(e => `<div class="it wrap"><div class="av e">${esc(e.name[0].toUpperCase())}</div><div class="grow tap" onclick="empProfile('${e.id}')" style="cursor:pointer"><b>${esc(e.name)}</b> ${e.active ? '' : '<span class="pill">Désactivé</span>'}<div class="mut">Voir son suivi</div></div>
       <div class="row empctl" style="gap:8px;width:100%;padding-left:52px"><select class="grow" style="width:auto;min-height:44px;padding:6px 8px;font-size:14px" onchange="emp('${e.id}').lang=this.value;save()"><option value="">Langue boutique</option><option value="fr" ${e.lang === 'fr' ? 'selected' : ''}>Français</option>${Object.entries(LANGS).map(([k, x]) => `<option value="${k}" ${e.lang === k ? 'selected' : ''}>${x.name}</option>`).join('')}${s.customName ? `<option value="custom" ${e.lang === 'custom' ? 'selected' : ''}>${esc(s.customName)}</option>` : ''}</select><button class="btn ghost sm" onclick="resetPin('${e.id}')">Code</button><button class="btn sm ${e.active ? 'soft' : 'ok'}" onclick="toggleEmp('${e.id}')">${e.active ? 'Bloquer' : 'Activer'}</button></div></div>`).join('') || emptyBox('users', 'Aucun vendeur')}</div>
     <div class="card"><div class="g2"><div><label class="f" style="margin-top:0">Prénom</label><input id="en"></div><div><label class="f" style="margin-top:0">Code (4 chiffres)</label><input id="ep" inputmode="numeric" maxlength="4"></div></div><button class="btn full" style="margin-top:12px" onclick="addEmp()">${ic('plus', 's')} Ajouter un vendeur</button></div>
@@ -2556,7 +2737,7 @@ VIEWS.reglages = function () {
     <h3>Apparence (ce téléphone)</h3><div class="card list" style="padding:4px 16px">${nightSwitch()}</div>
     <h3>Moyens de paiement</h3>${payCard()}
     ${F('waveQR') && F('momo') ? `<h3>Paiement Wave</h3>${waveCard()}` : ''}
-    <h3>Suivi à distance</h3>${onlineCard()}${SYNC.cfg ? `<h3>Mon abonnement Boutik</h3>${subCard()}` : ''}
+    <h3>Suivi à distance</h3>${onlineCard()}${SYNC.cfg ? `<h3>Mon abonnement BoutikTak</h3>${subCard()}` : ''}
     ${F('printer') ? `<h3>Imprimante Bluetooth</h3><div class="card"><div class="row"><div class="ico ${PRN.ch ? 'ok' : ''}">${ic('print')}</div><div class="grow"><b>${PRN.ch ? 'Connectée : ' + esc(PRN.dev?.name || '') : 'Non connectée'}</b><div class="mut">Mini-imprimante de tickets 58 mm (Chrome sur Android)</div></div></div>
       <div class="g2" style="margin-top:12px"><button class="btn" onclick="connectPrinter()">Connecter</button><button class="btn ghost" onclick="testPrint()">Page de test</button></div>
       <button class="btn soft full" style="margin-top:8px" onclick="go('materiel')">${ic('print', 's')} Acheter une imprimante ou des étiquettes</button>
@@ -2566,7 +2747,7 @@ VIEWS.reglages = function () {
       <div class="g2"><button class="btn ghost" onclick="exportCSV()">${ic('down', 's')} Ventes Excel</button><button class="btn ghost" onclick="exportStockCSV()">${ic('down', 's')} Stock Excel</button><button class="btn" onclick="backup()">${ic('down', 's')} Sauvegarder</button><label class="btn ghost" style="cursor:pointer">Restaurer<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div></div>
     <button class="btn soft full" style="color:var(--bad);margin-top:8px" onclick="wipe()">${ic('trash', 's')} Effacer toutes les données</button>
     <h3>Compte</h3>
-    <div class="card"><b>Supprimer mon compte Boutik</b><div class="mut" style="margin:4px 0 12px">Efface définitivement la boutique${SYNC.cfg ? ' sur notre serveur (ventes, stock, vendeurs, réglages) et sur ce téléphone. Les autres téléphones de la boutique ne pourront plus se synchroniser' : ' et toutes ses données sur ce téléphone'}. Irréversible.</div>
+    <div class="card"><b>Supprimer mon compte BoutikTak</b><div class="mut" style="margin:4px 0 12px">Efface définitivement la boutique${SYNC.cfg ? ' sur notre serveur (ventes, stock, vendeurs, réglages) et sur ce téléphone. Les autres téléphones de la boutique ne pourront plus se synchroniser' : ' et toutes ses données sur ce téléphone'}. Irréversible.</div>
       <button class="btn full" style="background:var(--bad);color:#fff" onclick="deleteAccount()">${ic('trash', 's')} Supprimer mon compte</button>
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>`;
 };
@@ -2575,13 +2756,13 @@ const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
 function exportCSV() { const rows = [['N°', 'Date', 'Vendeur', 'Produit', 'Qté', 'Prix', 'Coût', 'Total ligne', 'Saisi main', 'Paiement', 'Réf MoMo', 'Client', 'Remise vente', 'Annulée', 'Vérifiée']]; db.sales.forEach(s => s.items.forEach(i => rows.push([s.no, new Date(s.date).toLocaleString('fr-FR'), userName(s.user), i.name, i.qty, i.price, i.cost, i.qty * i.price, i.manuel || 0, payLabel(s), s.ref || '', s.client || '', s.discount || 0, s.cancelled ? 'oui' : '', s.verified ? 'oui' : '']))); download(`ventes-${today()}.csv`, csv(rows), 'text/csv'); }
 function exportStockCSV() { const rows = [['Code', 'Produit', 'Catégorie', 'Stock', 'Prix achat', 'Prix vente', 'Valeur achat', 'Code-barres']]; db.products.filter(p => p.active).forEach(p => rows.push([p.code, p.name, p.cat, p.stock, p.cost, p.price, p.stock * p.cost, p.barcode])); download(`stock-${today()}.csv`, csv(rows), 'text/csv'); }
-function backup() { download(`boutik-sauvegarde-${today()}.json`, JSON.stringify(db), 'application/json'); log('Sauvegarde'); save(); }
+function backup() { download(`boutiktak-sauvegarde-${today()}.json`, JSON.stringify(db), 'application/json'); log('Sauvegarde'); save(); }
 function restore(f) { if (!f) return; const r = new FileReader(); r.onload = async () => { try { let d = JSON.parse(r.result); if (!(d.v >= 2) || !d.settings) throw 0; d = migrate(d); if (!(await ask('Remplacer toutes les données par cette sauvegarde ?', { ok: 'Remplacer', danger: true }))) return; db = d; recomputeStock(); save(); toast('Données restaurées'); renderLogin(); } catch (e) { toast('Fichier invalide'); } }; r.readAsText(f); }
 async function deleteAccount() {
   if (!isOwner()) return;
   const t = await ask('Supprimer définitivement le compte ?', { input: 1, ph: 'Tapez SUPPRIMER', ok: 'Supprimer', danger: true, sub: SYNC.cfg ? 'La boutique et toutes ses données seront effacées de notre serveur et de ce téléphone. Les paiements d\'abonnement restent dans notre comptabilité.' : 'Toutes les données de la boutique seront effacées de ce téléphone.' });
   if (String(t || '').trim().toUpperCase() !== 'SUPPRIMER') return;
-  if (!(await ownerAuth('Supprimer le compte Boutik'))) return;
+  if (!(await ownerAuth('Supprimer le compte BoutikTak'))) return;
   if (SYNC.cfg) {
     try { await api('/api/delete', { shop: SYNC.cfg.shop, key: SYNC.cfg.key }); }
     catch (e) { if (e.status !== 403) return toast(e.status === 429 ? 'Trop d\'essais, réessayez plus tard' : 'Pas de connexion : réessayez avec internet'); }
@@ -2611,8 +2792,8 @@ async function api(path, body, cfg = SYNC.cfg) {
 function subBanner(full) {
   const sb = SYNC.cfg && SYNC.cfg.sub; if (!sb) return '';
   const fd = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  if (sb.blocked) return `<div class="card row" style="background:var(--badl)"><div class="ico bad">${ic('lock')}</div><div class="grow"><b>Synchronisation arrêtée : abonnement ${esc(sb.status)}</b><div class="mut">Vos ventes restent enregistrées sur ce téléphone. ${sb.support ? 'Contact : ' + esc(sb.support) : 'Contactez votre fournisseur Boutik.'}</div></div></div>`;
-  if (sb.daysLeft <= 7) return `<div class="card row" style="background:var(--warnl)"><div class="ico warn">${ic('clock')}</div><div class="grow"><b>${sb.daysLeft < 0 ? 'Abonnement expiré' : 'Abonnement : plus que ' + sb.daysLeft + ' jour' + (sb.daysLeft > 1 ? 's' : '')}</b><div class="mut">${sb.daysLeft < 0 ? (IOS_APP() ? 'Contactez votre fournisseur Boutik.' : 'Réglez rapidement pour ne pas couper la synchronisation.') : 'Expire le ' + fd(sb.until) + '.'} ${sb.support ? esc(sb.support) : ''}</div></div></div>`;
+  if (sb.blocked) return `<div class="card row" style="background:var(--badl)"><div class="ico bad">${ic('lock')}</div><div class="grow"><b>Synchronisation arrêtée : abonnement ${esc(sb.status)}</b><div class="mut">Vos ventes restent enregistrées sur ce téléphone. ${sb.support ? 'Contact : ' + esc(sb.support) : 'Contactez votre fournisseur BoutikTak.'}</div></div></div>`;
+  if (sb.daysLeft <= 7) return `<div class="card row" style="background:var(--warnl)"><div class="ico warn">${ic('clock')}</div><div class="grow"><b>${sb.daysLeft < 0 ? 'Abonnement expiré' : 'Abonnement : plus que ' + sb.daysLeft + ' jour' + (sb.daysLeft > 1 ? 's' : '')}</b><div class="mut">${sb.daysLeft < 0 ? (IOS_APP() ? 'Contactez votre fournisseur BoutikTak.' : 'Réglez rapidement pour ne pas couper la synchronisation.') : 'Expire le ' + fd(sb.until) + '.'} ${sb.support ? esc(sb.support) : ''}</div></div></div>`;
   return full ? `<div class="mut" style="margin-top:8px">Abonnement ${esc(sb.status)} jusqu'au ${fd(sb.until)}</div>` : '';
 }
 async function syncNow() {
@@ -2673,7 +2854,7 @@ async function pubCfg() { if (PUBC) return PUBC; const u = serverURL(); if (!u) 
 const IOS_APP = () => !!(NATIVE && NATIVE.platform === 'ios');
 function subCard() {
   if ((SYNC.cfg.sub || {}).free) return `<div class="card row"><div class="ico" style="background:var(--okl);color:var(--ok)">${ic('check')}</div><div class="grow"><b>Abonnement offert</b><div class="mut">Aucun paiement à prévoir.</div></div></div>`;
-  if (IOS_APP()) { const sb = SYNC.cfg.sub || {}; return `<div class="card"><b>Abonnement ${esc(sb.status || 'actif')}</b><div class="mut" style="margin-top:4px">${sb.until ? `Valable jusqu'au ${new Date(sb.until).toLocaleDateString('fr-FR')}. ` : ''}Votre compte Boutik se gère avec votre fournisseur.</div></div>`; }
+  if (IOS_APP()) { const sb = SYNC.cfg.sub || {}; return `<div class="card"><b>Abonnement ${esc(sb.status || 'actif')}</b><div class="mut" style="margin-top:4px">${sb.until ? `Valable jusqu'au ${new Date(sb.until).toLocaleDateString('fr-FR')}. ` : ''}Votre compte BoutikTak se gère avec votre fournisseur.</div></div>`; }
   const sb = SYNC.cfg.sub || {}, t = sb.tarif, c = (PUBC || {}), cu = (t && t.currency) || cur();
   if (!PUBC) pubCfg().then(x => { if (x && view === 'reglages') VIEWS.reglages(); });
   const per = t && t.cycle === 'an' ? 'an' : 'mois';
@@ -2708,8 +2889,8 @@ VIEWS.materiel = function () {
         <div class="grow"><b style="font-size:16px">${esc(h.name)}</b><div class="mut" style="margin:2px 0 6px">${esc(h.desc || '')}</div><b class="num">${h.price ? nf(h.price) + ' ' + esc((c && c.currency) || cur()) : 'Prix sur demande'}</b></div></div>
         ${wa ? `<a class="btn acc full" style="margin-top:12px" target="_blank" rel="noopener" href="${order(h)}">Commander sur WhatsApp</a>` : ''}</div>`).join('')
       : `<div class="card"><b>Ce qu'il vous faut</b><div class="list" style="margin-top:6px"><div class="it"><div class="grow"><b>Imprimante d'étiquettes Bluetooth 58 mm</b><div class="mut">Thermique, compatible « ESC/POS ». Imprime aussi les reçus.</div></div></div><div class="it"><div class="grow"><b>Rouleaux d'étiquettes 40 × 30 mm</b><div class="mut">Autocollants thermiques, à coller sur chaque article.</div></div></div><div class="it"><div class="grow"><b>Rouleaux de tickets 58 mm</b><div class="mut">Pour les reçus clients.</div></div></div></div>
-        <div class="mut" style="margin-top:8px">${serverURL() ? 'Votre fournisseur Boutik n\'a pas encore mis de matériel en vente.' : 'Mettez votre boutique en ligne pour voir le matériel proposé par votre fournisseur Boutik.'}</div></div>`}
-    ${!wa && hw.length ? '<div class="mut">Contactez votre fournisseur Boutik pour commander.</div>' : ''}`;
+        <div class="mut" style="margin-top:8px">${serverURL() ? 'Votre fournisseur BoutikTak n\'a pas encore mis de matériel en vente.' : 'Mettez votre boutique en ligne pour voir le matériel proposé par votre fournisseur BoutikTak.'}</div></div>`}
+    ${!wa && hw.length ? '<div class="mut">Contactez votre fournisseur BoutikTak pour commander.</div>' : ''}`;
 };
 async function enableOnline() {
   let url = v('srv').replace(/\/+$/, ''); if (!url) return toast('Indiquez l\'adresse du serveur');
@@ -2723,12 +2904,12 @@ async function enableOnline() {
 }
 function showPair() {
   const code = pairCode(); setTimeout(loadPairCode, 50);
-  modal('Connecter un téléphone', `<p class="mut" style="margin-top:0">Sur l'autre téléphone, ouvrez Boutik, touchez <b style="color:var(--ink)">« Rejoindre ma boutique »</b> (sur ordinateur : « Se connecter » sur le site), puis tapez ce code.</p>
+  modal('Connecter un téléphone', `<p class="mut" style="margin-top:0">Sur l'autre téléphone, ouvrez BoutikTak, touchez <b style="color:var(--ink)">« Rejoindre ma boutique »</b> (sur ordinateur : « Se connecter » sur le site), puis tapez ce code.</p>
     <div class="card" style="text-align:center;padding:18px"><div class="mut">Code à taper sur l'autre téléphone ou l'ordinateur</div><div id="pcode" class="num" style="font-size:44px;font-weight:800;letter-spacing:.12em;margin:6px 0">· · ·</div><div class="mut" id="pttl">Valable 10 minutes</div></div>
     <div class="mut" style="text-align:center;margin:6px 0">ou scannez ce QR code</div>
     <div class="card" style="display:flex;justify-content:center;padding:20px">${QR.svg(code, 5)}</div>
     <div class="card row" style="background:var(--warnl)"><div class="ico warn">${ic('lock')}</div><div class="grow mut">Ce code donne accès à toute la boutique. Ne le montrez qu'à vos propres téléphones.</div></div>
-    <a class="btn ghost full" target="_blank" href="${waLink('', 'Code Boutik (à coller dans « Rejoindre ma boutique ») :\n' + code)}">${ic('send', 's')} Envoyer le code par WhatsApp</a>`);
+    <a class="btn ghost full" target="_blank" href="${waLink('', 'Code BoutikTak (à coller dans « Rejoindre ma boutique ») :\n' + code)}">${ic('send', 's')} Envoyer le code par WhatsApp</a>`);
 }
 async function leaveOnline() { if (!(await ask('Déconnecter cet appareil du suivi à distance ?', { ok: 'Déconnecter', danger: true, sub: 'Les données restent sur ce téléphone.' }))) return; SYNC.cfg = null; SYNC.hashes = {}; saveSyncState(); render(); }
 async function loadPairCode() {
@@ -2746,7 +2927,7 @@ async function joinByNumber() {
 function joinSheet() {
   modal('Rejoindre ma boutique', `<p class="mut" style="margin-top:0">Sur le téléphone du patron : Plus → Paramètres → « Connecter un autre téléphone ». Un code à 6 chiffres s'affiche.</p>
     <label class="f">Code à 6 chiffres</label><input id="jnum" inputmode="numeric" maxlength="7" placeholder="123 456" style="font-size:26px;letter-spacing:.15em;text-align:center">
-    ${serverURL() ? '' : '<label class="f">Adresse du serveur Boutik</label><input id="jsrv" inputmode="url" placeholder="https://…">'}
+    ${serverURL() ? '' : '<label class="f">Adresse du serveur BoutikTak</label><input id="jsrv" inputmode="url" placeholder="https://…">'}
     <button class="btn acc full xl" style="margin-top:12px" onclick="joinByNumber()">Rejoindre</button>
     <div class="mut" style="text-align:center;margin:14px 0 4px">ou</div>
     <button class="btn ghost full" onclick="closeModal();openScanner({title:'Scanner le code de la boutique',allowManual:false,panel:()=>'',onCodes:c=>{const x=c.find(z=>z.startsWith('BOUTIK1|'));if(x){closeScanner();joinShop(x);}}})">${ic('scan')} Scanner le code</button>
@@ -2828,7 +3009,7 @@ VIEWS.momo = function () {
   if (!isOwner()) return go('vendre');
   const list = momoPending();
   main().innerHTML = `<h1>Vérifier le Mobile Money</h1>
-    <div class="card"><b>Collez vos SMS de paiement</b><div class="mut" style="margin:4px 0 10px">Ouvrez vos SMS Orange Money / MTN / Moov / Wave, copiez ceux des paiements reçus et collez-les ici. Boutik retrouve les ventes par n° de transaction ou par montant.</div>
+    <div class="card"><b>Collez vos SMS de paiement</b><div class="mut" style="margin:4px 0 10px">Ouvrez vos SMS Orange Money / MTN / Moov / Wave, copiez ceux des paiements reçus et collez-les ici. BoutikTak retrouve les ventes par n° de transaction ou par montant.</div>
       <textarea id="sms" rows="5" placeholder="Vous avez recu 3100 FCFA de 0700000000. Ref: MP241124.1530.A12345…"></textarea>
       <button class="btn acc full" style="margin-top:10px" onclick="matchSms()">${ic('check', 's')} Comparer</button></div>
     <h3>À vérifier (${list.length})</h3>
@@ -2888,7 +3069,7 @@ function printReceipt(s) {
   btSend(e.bytes());
 }
 function printLabelsBT(list) { const e = escpos().init(); list.forEach(l => { e.center().qr(l.code, 6).bold(1).line(l.name.slice(0, 32)).bold(0); if (l.price) e.big(1).line(l.price).big(0); e.line(l.code).feed(2); }); btSend(e.bytes()).then(ok => ok && toast(list.length + ' étiquette(s) envoyée(s)')); }
-function testPrint() { btSend(escpos().init().center().bold(1).line('Boutik').bold(0).line('Imprimante OK').qr('P0001-0001', 5).feed(3).bytes()); }
+function testPrint() { btSend(escpos().init().center().bold(1).line('BoutikTak').bold(0).line('Imprimante OK').qr('P0001-0001', 5).feed(3).bytes()); }
 
 /* ================= PLUSIEURS BOUTIQUES ================= */
 function switchShop(sid) {
@@ -2933,7 +3114,7 @@ setInterval(() => { if (SHOPS.list.length > 1) refreshOtherShops(); }, 60000);
 
 /* ================= CONNEXION PAR VISAGE OU EMPREINTE (propriétaire) =================
    Le téléphone vérifie lui-même (Face ID, empreinte, visage Android ou code du téléphone).
-   Rien de biométrique n'est stocké par Boutik : seul l'identifiant de la clé, sur CET appareil. */
+   Rien de biométrique n'est stocké par BoutikTak : seul l'identifiant de la clé, sur CET appareil. */
 const BIO_K = () => kf('boutik_bio');
 let BIO_OK = false;
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -2955,7 +3136,7 @@ async function bioOn() {
   if (NATIVE && NATIVE.bio) { if (!(await NATIVE.bio.auth('Activer la connexion de ' + (db.settings.ownerName || 'propriétaire')))) return toast('Activation annulée'); localStorage.setItem(BIO_K(), JSON.stringify({ native: true, date: now() })); log('Connexion biométrique activée', 'sur ce téléphone'); save(); render(); return toast('Activé : vous entrerez avec votre visage ou votre empreinte'); }
   try {
     const c = await navigator.credentials.create({ publicKey: {
-      challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'Boutik' },
+      challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'BoutikTak' },
       user: { id: crypto.getRandomValues(new Uint8Array(16)), name: (db.settings.shopName + ' — ' + db.settings.ownerName).slice(0, 60), displayName: db.settings.ownerName || 'Propriétaire' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } });
@@ -3018,8 +3199,8 @@ const HOWTO = [
   [/moyen(s)? de paiement|orange money|mtn|moov|djamo|carte bancaire|virement|cheque|paiement mixte|deux moyens/, 'Moyens de paiement', () => 'Dans ' + B('Paramètres → Moyens de paiement') + ', choisissez votre pays et cochez ce que vous acceptez (Wave, Orange Money, MTN, Moov, carte, virement…). À la caisse, la vendeuse touche le bon bouton ; ' + B('Mixte') + ' sert quand le client paie une partie en espèces et le reste autrement. Les totaux par moyen apparaissent dans la caisse du soir, le bilan WhatsApp et le dossier comptable.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
   [/wave|qr (de )?paiement|payer par qr/, 'Paiement Wave par QR', () => 'Activez ' + B('Paiement Wave par QR code') + ' dans Fonctions, puis ' + B('Paramètres → Paiement Wave') + ' : scannez l\'autocollant QR de votre compte Wave. À l\'encaissement, choisissez Mobile Money puis ' + B('Montrer le QR Wave') + ' : le client voit le QR et le montant.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
   [/acheter (une )?imprimante|\bcommander\b|materiel|rouleau|autocollant/, 'Acheter du matériel', () => 'Allez dans ' + B('Plus → Imprimantes et étiquettes') + ' : le matériel proposé par votre fournisseur s\'y affiche, avec un bouton pour commander sur WhatsApp.', () => isOwner() ? [act('Voir le matériel', () => go('materiel'))] : []],
-  [/code promo|promo|reduction abonnement|annuel|mensuel|tarif|prix (de )?boutik/, 'Tarif et code promo', () => IOS_APP() ? 'Votre compte Boutik se gère avec votre fournisseur, en dehors de cette appli.' : 'Votre tarif et le champ ' + B('Code promo') + ' sont dans ' + B('Paramètres → Mon abonnement Boutik') + ' (boutique en ligne). Le paiement mensuel ou annuel se règle avec votre fournisseur, par le bouton WhatsApp.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
-  [/ordinateur|version web|grand ecran|\bpc\b|version mobile/, 'Version ordinateur', () => 'Sur un ordinateur, Boutik s\'affiche en grand avec le menu à gauche. Le bouton ' + B('écran') + ' en haut permet de passer en version mobile et de revenir.', () => []],
+  [/code promo|promo|reduction abonnement|annuel|mensuel|tarif|prix (de )?boutik/, 'Tarif et code promo', () => IOS_APP() ? 'Votre compte BoutikTak se gère avec votre fournisseur, en dehors de cette appli.' : 'Votre tarif et le champ ' + B('Code promo') + ' sont dans ' + B('Paramètres → Mon abonnement BoutikTak') + ' (boutique en ligne). Le paiement mensuel ou annuel se règle avec votre fournisseur, par le bouton WhatsApp.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
+  [/ordinateur|version web|grand ecran|\bpc\b|version mobile/, 'Version ordinateur', () => 'Sur un ordinateur, BoutikTak s\'affiche en grand avec le menu à gauche. Le bouton ' + B('écran') + ' en haut permet de passer en version mobile et de revenir.', () => []],
   [/compter (avec )?(la )?(camera|photo)|combien .* camera|sans etiquette/, 'Compter avec la caméra', () => 'Ouvrez le scanner : il affiche en direct ' + B('combien d\'articles étiquetés sont dans l\'image') + ', par produit, et le total vu depuis l\'ouverture. Pour des articles sans étiquette, activez ' + B('Comptage par photo (IA)') + ' (boutique en ligne) et touchez « Compter (IA) ».', () => []],
   [/etiquet|qr code|code qr|imprim(er|e) (des |les )?code/, 'Imprimer des étiquettes', () => 'Allez dans ' + B('Stock → Étiquettes') + ', choisissez combien d\'étiquettes par produit (« Quantité = stock » remplit tout), puis ' + B('Imprimer') + ' ou ' + B('Télécharger') + '. Chaque étiquette a un code unique : elle ne peut pas être scannée deux fois.', () => [act('Ouvrir les étiquettes', () => { go('stock'); labelsPicker(); })]],
   [/imprimante|bluetooth|ticket/, 'Imprimante Bluetooth', () => 'Activez ' + B('Imprimante Bluetooth') + ' dans Fonctions de l\'appli, puis ' + B('Paramètres → Imprimante → Connecter') + '. Faites une page de test. Ensuite un bouton « Imprimer le reçu » apparaît après chaque vente.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
@@ -3033,7 +3214,7 @@ const HOWTO = [
   [/remise|reduction|rabais/, 'Remise', () => 'Dans le panier, touchez ' + B('Remise') + ' et entrez le montant. Le code du patron est demandé : la remise apparaît ensuite dans le contrôle.', () => []],
   [/negoci|marchand|baisser.*prix|changer.*prix/, 'Négocier un prix', () => 'Dans le panier, touchez ' + B('Négocier un prix') + '. Le vendeur peut descendre jusqu\'au prix minimum fixé par le patron ; en dessous, il faut son code.', () => []],
   [/annul/, 'Annuler une vente', () => isOwner() ? 'Ouvrez la vente (Ventes ou Contrôle) et touchez ' + B('Annuler la vente') + ' : le stock est remis. Les demandes de vos vendeurs arrivent dans Contrôle.' : 'Ouvrez la vente dans ' + B('Mes ventes') + ' et touchez « Annuler… ». Le patron tape son code sur place ou reçoit une demande.', () => [act(isOwner() ? 'Contrôle' : 'Mes ventes', () => go(isOwner() ? 'controle' : 'ventes'))]],
-  [/recens|inventaire|compter.*stock/, 'Recenser le stock', () => 'Dans ' + B('Stock → Recenser') + ', filmez les rayons : chaque étiquette est comptée une fois. À la fin, Boutik compare avec le stock prévu et montre ce qui manque.', () => [act('Recenser', () => { go('stock'); startCount(); })]],
+  [/recens|inventaire|compter.*stock/, 'Recenser le stock', () => 'Dans ' + B('Stock → Recenser') + ', filmez les rayons : chaque étiquette est comptée une fois. À la fin, BoutikTak compare avec le stock prévu et montre ce qui manque.', () => [act('Recenser', () => { go('stock'); startCount(); })]],
   [/langue|dioula|wolof|bambara|hausa|lingala|swahili|anglais|traduc/, 'Langues', () => 'Dans ' + B('Fonctions de l\'appli → Langue') + ' pour toute la boutique, ou ' + B('Équipe & droits') + ' pour un vendeur. Chaque phrase peut être corrigée dans « Traductions ».', () => isOwner() ? [act('Fonctions', () => go('fonctions'))] : []],
   [/sauvegard|export|excel/, 'Sauvegarde', () => 'Dans ' + B('Paramètres') + ' : « Ventes Excel », « Stock Excel » et « Sauvegarder ». Faites une sauvegarde chaque semaine (WhatsApp, e-mail).', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
   [/visage|empreinte|face id|biometr/, 'Visage ou empreinte', () => 'Dans ' + B('Paramètres → Sécurité → Activer sur ce téléphone') + '. À faire seulement sur le téléphone du patron.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
@@ -3147,7 +3328,7 @@ function assistantSuggestions() {
     : [p ? `Prix de ${p.name}` : 'Prix d\'un produit', 'Comment fermer ma caisse ?', 'Comment vendre à crédit ?', 'Comment scanner ?', 'Mes ventes d\'aujourd\'hui'];
 }
 function openAssistant() {
-  if (!ASK.msgs.length) ASK.msgs.push({ me: false, html: `Bonjour ${esc(userName(me.id))} ! Je suis l'assistant Boutik. Posez votre question ou touchez une suggestion.` });
+  if (!ASK.msgs.length) ASK.msgs.push({ me: false, html: `Bonjour ${esc(userName(me.id))} ! Je suis l'assistant BoutikTak. Posez votre question ou touchez une suggestion.` });
   modal('Assistant', `<div id="askLog" style="display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:2px"></div>
     <div class="chips" id="askSug">${assistantSuggestions().map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <form id="askForm" class="row" style="gap:8px" onsubmit="event.preventDefault();askSend()"><input id="askIn" class="grow" placeholder="Votre question…" autocomplete="off">${(window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button type="button" class="btn soft sm" style="min-height:50px" onclick="askVoice()" title="Parler">${ic('mic')}</button>` : ''}<button class="btn sm" style="min-height:50px">${ic('send', 's')}</button></form>

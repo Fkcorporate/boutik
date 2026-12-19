@@ -1,4 +1,4 @@
-// Boutik — serveur de synchronisation + console super-admin (Node 18+, aucune dépendance)
+// BoutikTak — serveur de synchronisation + console super-admin (Node 18+, aucune dépendance)
 // Démarrage : node server.js
 // Variables : PORT, DATA_DIR, ADMIN_PASSWORD (obligatoire pour /admin, 10 caractères min.),
 //             TRIAL_DAYS (essai gratuit, défaut 14), GRACE_DAYS (délai après expiration, défaut 7),
@@ -20,7 +20,7 @@ const AI_KEY = process.env.ANTHROPIC_API_KEY || '';
 const AI_MODEL = process.env.AI_MODEL || 'claude-haiku-5-5';
 const AI_URL = process.env.AI_URL || 'https://api.anthropic.com/v1/messages';
 const AI_DAILY = +process.env.AI_DAILY_LIMIT || 60;
-const AI_SYSTEM = r => `Tu es l'assistant de Boutik, une application de caisse et de stock pour petits commerces en Afrique. Tu parles à ${r === 'vendeur' ? 'un vendeur de la boutique' : 'le propriétaire de la boutique'}.
+const AI_SYSTEM = r => `Tu es l'assistant de BoutikTak, une application de caisse et de stock pour petits commerces en Afrique. Tu parles à ${r === 'vendeur' ? 'un vendeur de la boutique' : 'le propriétaire de la boutique'}.
 Règles : réponds en français simple, en phrases courtes (6 lignes au plus), avec les montants dans la monnaie indiquée. Utilise uniquement les données fournies ; si l'information n'y est pas, dis-le simplement. N'invente aucun chiffre.
 ${r === 'vendeur' ? "Ne parle jamais de marges, de prix d'achat, de bénéfice, de l'argent attendu dans la caisse ni des autres vendeurs." : 'Tu peux donner des conseils de gestion concrets et prudents (stock, prix, crédit, contrôle des vendeurs). Pas de conseil juridique ou fiscal définitif.'}
 Pour une question sans rapport avec la boutique ou l'appli, réponds poliment que tu aides seulement pour la boutique.`;
@@ -122,13 +122,19 @@ async function notifyShop(id, s, msg, exceptDevice) {
   return subs.length - dead.length;
 }
 /* Règles d'alerte : réglées par le patron dans l'appli (settings.alerts), lues ici dans la copie synchronisée */
-const ALERT_DEF = { stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', matin: true };
+const ALERT_DEF = { stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', matin: true, badge: false, heureOuverture: '08:00', heureFin: '20:00', retardMin: 15, fermes: [0], badgeInfo: true };
 function shopPrefs(s) { const st = s.recs.settings && s.recs.settings.main && s.recs.settings.main.r || {}; return { cfg: Object.assign({}, ALERT_DEF, st.alerts || {}), st }; }
 const fmtM = (n, cur) => Math.round(n || 0).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' ' + (cur || 'FCFA');
 function localHM(st, d = new Date()) { const m = (d.getUTCHours() * 60 + d.getUTCMinutes() + (+st.tz || 0) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
 function localDay(st, d = new Date()) { return new Date(d.getTime() + (+st.tz || 0) * 6e4).toISOString().slice(0, 10); }
+// Badge d'arrivée : heures en minutes, jour de la semaine local (0 = dimanche)
+const hmMin = hm => { const [h, m] = String(hm || '00:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const minHm = n => String(Math.floor(((n % 1440) + 1440) % 1440 / 60)).padStart(2, '0') + ':' + String(((n % 60) + 60) % 60).padStart(2, '0');
+const localWeekday = (st, d = new Date()) => new Date(localDay(st, d) + 'T12:00:00Z').getUTCDay();
 function eventsFor(s, c, r, ex) {
   const { cfg, st } = shopPrefs(s), cur = st.currency, out = [], who = u => u === 'owner' ? (st.ownerName || 'Le patron') : ((s.recs.employees || {})[u] || { r: {} }).r.name || 'Un vendeur';
+  if (c === 'shifts' && !ex && r.status === 'ouvert' && cfg.badge && cfg.badgeInfo && r.user !== 'owner') { const hm = localHM(st, new Date(r.start)); out.push({ title: `${who(r.user)} a badgé à ${hm}`, body: r.late ? `En retard de ${r.late} min (ouverture prévue à ${cfg.heureOuverture}).` : `À l'heure. Caisse ouverte avec ${fmtM(r.fund, cur)}.`, tag: 'badge-' + r.id, url: '/app/#presences' }); }
+  if (c === 'shifts' && r.status === 'fermé' && !(ex && ex.r.status === 'fermé') && cfg.badge && cfg.badgeInfo && r.user !== 'owner' && r.end) { const hm = localHM(st, new Date(r.end)); out.push({ title: `${who(r.user)} a badgé sa sortie à ${hm}`, body: (r.early ? `Partie ${r.early} min avant l'heure (fin prévue à ${cfg.heureFin}). ` : '') + `Caisse : ${r.diff < 0 ? 'manque ' + fmtM(-r.diff, cur) : r.diff > 0 ? 'surplus ' + fmtM(r.diff, cur) : 'juste'}.`, tag: 'sortie-' + r.id, url: '/app/#presences' }); }
   if (c === 'shifts' && r.status === 'fermé' && !(ex && ex.r.status === 'fermé') && cfg.ecart && r.diff < 0 && -r.diff >= (+cfg.ecartSeuil || 0)) out.push({ title: `Caisse de ${who(r.user)} : manque ${fmtM(-r.diff, cur)}`, body: `Attendu ${fmtM(r.expected, cur)}, compté ${fmtM(r.counted, cur)}.`, tag: 'caisse-' + r.id });
   if (c === 'sales' && !ex && !r.cancelled) {
     const lose = (r.items || []).filter(i => i.qty > 0 && i.cost > 0 && i.price < i.cost);
@@ -164,6 +170,14 @@ async function timedChecks() {
       const open = Object.values(s.recs.shifts || {}).map(x => x.r).filter(x => x.status === 'ouvert');
       if (open.length) { ps.ferm = day; dirty.add(id); const names = open.map(x => x.user === 'owner' ? (st.ownerName || 'patron') : ((s.recs.employees || {})[x.user] || { r: {} }).r.name || 'vendeur');
         await notifyShop(id, s, { title: `Caisse pas fermée à ${cfg.heureFermeture}`, body: `Encore ouverte : ${names.join(', ')}.`, tag: 'ferm-' + day }); }
+    }
+    if (cfg.badge && (st.features || {}).shifts !== false && !(cfg.fermes || []).includes(localWeekday(st))) {
+      const now = hmMin(hm), t0 = hmMin(cfg.heureOuverture), lim = t0 + (+cfg.retardMin || 0);
+      const badged = Object.values(s.recs.shifts || {}).map(x => x.r).some(x => x.status === 'ouvert' || (x.start && localDay(st, new Date(x.start)) === day));
+      if (!badged && now >= t0 && now < t0 + 120 && ps.rappel !== day) { ps.rappel = day; dirty.add(id);
+        await notifyShop(id, s, { title: `Il est ${cfg.heureOuverture} : badgez votre arrivée`, body: `Ouvrez la caisse de ${st.shopName || 'la boutique'} pour commencer la journée.`, tag: 'rappel-' + day, url: '/app/' }); }
+      if (!badged && now >= lim && now < lim + 240 && ps.retard !== day) { ps.retard = day; dirty.add(id);
+        await notifyShop(id, s, { title: `${minHm(lim)} : personne n'a badgé`, body: `La caisse de ${st.shopName || 'la boutique'} n'est pas encore ouverte (ouverture prévue à ${cfg.heureOuverture}).`, tag: 'retard-' + day, url: '/app/#presences' }); }
     }
     if (cfg.matin && hm >= '08:00' && hm < '12:00' && ps.matin !== day) {
       ps.matin = day; dirty.add(id);
@@ -327,7 +341,7 @@ http.createServer(async (req, res) => {
       if (!s || !same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
       const dev = String(b.device || '').slice(0, 40); s.push = s.push || [];
       if (p.endsWith('/unsubscribe')) { s.push = s.push.filter(x => x.device !== dev); dirty.add(id); return json(res, 200, { ok: true }); }
-      if (p.endsWith('/test')) { const n = await notifyShop(id, s, { title: 'Boutik : notifications activées', body: 'Vous recevrez ici les alertes de votre boutique.', tag: 'test' }); return json(res, 200, { ok: true, sent: n }); }
+      if (p.endsWith('/test')) { const n = await notifyShop(id, s, { title: 'BoutikTak : notifications activées', body: 'Vous recevrez ici les alertes de votre boutique.', tag: 'test' }); return json(res, 200, { ok: true, sent: n }); }
       let sub;
       if (b.fcm) sub = { kind: 'fcm', token: String(b.fcm).slice(0, 400) };
       else if (b.sub && /^https:\/\//.test(b.sub.endpoint || '') && b.sub.keys && b.sub.keys.p256dh && b.sub.keys.auth) sub = { kind: 'web', endpoint: String(b.sub.endpoint).slice(0, 800), keys: { p256dh: String(b.sub.keys.p256dh).slice(0, 200), auth: String(b.sub.keys.auth).slice(0, 100) } };
@@ -578,4 +592,4 @@ http.createServer(async (req, res) => {
     }
     json(res, 404, { error: 'introuvable' });
   } catch (e) { json(res, 400, { error: 'Requête invalide' }); }
-}).listen(PORT, () => console.log('Boutik en ligne sur le port ' + PORT + (ADMIN_PASSWORD.length >= 10 ? ' · console /admin active' : ' · console /admin désactivée (ADMIN_PASSWORD manquant)')));
+}).listen(PORT, () => console.log('BoutikTak en ligne sur le port ' + PORT + (ADMIN_PASSWORD.length >= 10 ? ' · console /admin active' : ' · console /admin désactivée (ADMIN_PASSWORD manquant)')));

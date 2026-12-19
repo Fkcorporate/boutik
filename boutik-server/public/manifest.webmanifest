@@ -1,6 +1,6 @@
 {
-  "name": "Boutik — Caisse & Contrôle",
-  "short_name": "Boutik",
+  "name": "BoutikTak — Caisse & Contrôle",
+  "short_name": "BoutikTak",
   "description": "Caisse, stock et contrôle des vendeurs pour les commerces.",
   "lang": "fr",
   "start_url": "/app/",

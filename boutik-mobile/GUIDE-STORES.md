@@ -1,4 +1,4 @@
-# Boutik : sortir la vraie application mobile (Android et iPhone)
+# BoutikTak : sortir la vraie application mobile (Android et iPhone)
 
 L'application mobile utilise **exactement la même appli** que la version web (`boutik-server/public/index.html`), avec en plus des fonctions natives :
 
@@ -96,7 +96,7 @@ npm run build && npx cap sync
 
 Sans cette étape, l'application fonctionne normalement, mais sans notifications quand elle est fermée. La version web installée (Android, et iPhone en version installée sur l'écran d'accueil) les reçoit déjà sans Firebase.
 
-1. Sur **console.firebase.google.com**, créez un projet « Boutik » (gratuit).
+1. Sur **console.firebase.google.com**, créez un projet « BoutikTak » (gratuit).
 2. **Android** : ajoutez une appli Android avec l'identifiant `com.egalyx.boutik`. Téléchargez `google-services.json` et copiez-le dans `android/app/`.
 3. **iPhone** :
    - ajoutez une appli iOS avec le même identifiant, puis copiez `GoogleService-Info.plist` dans `ios/App/App/` avec Xcode ;
@@ -115,7 +115,7 @@ Sans cette étape, l'application fonctionne normalement, mais sans notifications
 - **Inconvénient** : pas de mise à jour automatique. Il faut renvoyer chaque nouvelle version.
 
 **iPhone : pas vraiment.** Hors Union européenne (et Japon, Brésil), Apple n'autorise l'installation que depuis l'App Store. Solutions possibles :
-- **Version web installable** (déjà prête, gratuite) : ouvrir `https://votre-adresse/app/` dans Safari → Partager → **Sur l'écran d'accueil**. L'icône Boutik apparaît comme une appli, hors connexion compris. Limites : scan en direct un peu moins rapide, pas d'imprimante Bluetooth sur iPhone, Face ID par le navigateur.
+- **Version web installable** (déjà prête, gratuite) : ouvrir `https://votre-adresse/app/` dans Safari → Partager → **Sur l'écran d'accueil**. L'icône BoutikTak apparaît comme une appli, hors connexion compris. Limites : scan en direct un peu moins rapide, pas d'imprimante Bluetooth sur iPhone, Face ID par le navigateur.
 - **TestFlight** (avec le compte Apple Developer) : pour un pilote, jusqu'à 10 000 testeurs par lien d'invitation. Chaque version reste valable 90 jours. Pratique pour tester avant la publication, pas pour vendre.
 
 **Conseil** : Android en APK + version web pour les iPhone suffisent pour le pilote. Passez par les stores pour vendre à grande échelle (confiance, mises à jour automatiques).
@@ -124,7 +124,7 @@ Sans cette étape, l'application fonctionne normalement, mais sans notifications
 
 | Problème | Solution |
 |---|---|
-| La caméra ne s'ouvre pas | Réglages du téléphone → Applications → Boutik → Autorisations → Caméra |
+| La caméra ne s'ouvre pas | Réglages du téléphone → Applications → BoutikTak → Autorisations → Caméra |
 | L'imprimante n'apparaît pas | Allumer l'imprimante, activer le Bluetooth et (Android ≤ 11) la localisation |
 | « Serveur injoignable » | Vérifier l'adresse dans `boutik.config.json`, puis `npm run build && npx cap sync` |
 | Écran blanc au scan sur Android | Normal pendant ½ seconde : la caméra s'affiche derrière l'appli |

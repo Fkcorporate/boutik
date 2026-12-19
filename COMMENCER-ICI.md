@@ -1,4 +1,4 @@
-# Boutik — par où commencer
+# BoutikTak — par où commencer
 
 1. **`boutik-server/`** : à mettre en ligne sur Render (voir `boutik-server/LISEZMOI.md`). Vous obtenez :
    - le site vitrine (`/`) ;

@@ -1,6 +1,6 @@
-# Boutik — mise en ligne
+# BoutikTak — mise en ligne
 
-Boutik est une caisse, un stock et un contrôle des vendeurs, dans une seule appli. Ce dossier contient :
+BoutikTak est une caisse, un stock et un contrôle des vendeurs, dans une seule appli. Ce dossier contient :
 
 - `public/` : l'appli elle-même ;
 - `server.js` : le petit serveur qui synchronise la boutique et le téléphone du propriétaire. Il n'a besoin d'aucune dépendance (Node 18 ou plus).
@@ -20,7 +20,7 @@ Boutik est une caisse, un stock et un contrôle des vendeurs, dans une seule app
 5. **Important, pour ne pas perdre les données :** ajoutez un **Disk** (Settings → Disks), monté sur `/var/data`. Ajoutez ensuite la variable d'environnement `DATA_DIR=/var/data`.
    Sur l'offre gratuite de Render, il n'y a pas de disque : les données en ligne sont effacées à chaque redémarrage. Les téléphones gardent malgré tout leur copie et la renvoient.
 6. Adresses :
-   - `https://votre-adresse/` : le **site vitrine** de Boutik (tarif, contact, liens des stores) ;
+   - `https://votre-adresse/` : le **site vitrine** de BoutikTak (tarif, contact, liens des stores) ;
    - `https://votre-adresse/app/` : l'**appli web**, à ouvrir dans Chrome sur le téléphone puis « Installer l'appli » ;
    - `https://votre-adresse/admin` : votre **console éditeur** ;
    - `https://votre-adresse/confidentialite` : la **politique de confidentialité**, demandée par Google et Apple.
@@ -66,7 +66,7 @@ Elle se trouve à l'adresse `https://votre-adresse/admin`, protégée par `ADMIN
 
 ## Connexion par visage ou empreinte (propriétaire)
 
-Dans Plus → Paramètres → Sécurité → « Activer sur ce téléphone ». Le téléphone utilise ce qu'il sait faire : Face ID, l'empreinte, le visage sous Android, ou à défaut son code de verrouillage. Boutik ne voit et ne stocke jamais le visage ni l'empreinte. Il faut une adresse en https, ce qui est le cas sur Render.
+Dans Plus → Paramètres → Sécurité → « Activer sur ce téléphone ». Le téléphone utilise ce qu'il sait faire : Face ID, l'empreinte, le visage sous Android, ou à défaut son code de verrouillage. BoutikTak ne voit et ne stocke jamais le visage ni l'empreinte. Il faut une adresse en https, ce qui est le cas sur Render.
 
 À activer uniquement sur le téléphone du propriétaire : toute personne enregistrée dans ce téléphone pourrait entrer. Le code secret reste toujours valable en secours.
 
@@ -105,7 +105,7 @@ Tout se règle dans la console `/admin` → **Réglages**, et s'applique partout
   - remise en FCFA, « par mois » ou « une fois » ;
   - date de fin et nombre maximum d'utilisations ;
   - le compteur d'utilisations monte à chaque paiement enregistré.
-  - Le commerçant saisit le code dans l'appli (Paramètres → Mon abonnement Boutik), ou vous l'appliquez dans sa fiche.
+  - Le commerçant saisit le code dans l'appli (Paramètres → Mon abonnement BoutikTak), ou vous l'appliquez dans sa fiche.
 - **Mensuel ou annuel** : à choisir boutique par boutique, dans sa fiche → **Formule**. Le montant à encaisser est calculé tout seul.
 
 ## Matériel en vente

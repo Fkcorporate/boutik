@@ -9,7 +9,7 @@ const www = path.join(root, 'www');
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'boutik.config.json'), 'utf8'));
 const server = String(cfg.server || '').replace(/\/+$/, '');
 if (!/^https:\/\//.test(server) || /votre-boutik/.test(server)) {
-  console.error('\n✖ Indiquez l\'adresse https de votre serveur Boutik dans boutik.config.json (ex : https://boutik.onrender.com)\n');
+  console.error('\n✖ Indiquez l\'adresse https de votre serveur BoutikTak dans boutik.config.json (ex : https://boutik.onrender.com)\n');
   process.exit(1);
 }
 if (!fs.existsSync(path.join(src, 'index.html'))) { console.error('✖ Introuvable : ' + src + ' (gardez boutik-server à côté de boutik-mobile)'); process.exit(1); }
