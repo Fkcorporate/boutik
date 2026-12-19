@@ -60,6 +60,12 @@ html.cg .hero .big{font-size:50px}html.cg .paytot .v{font-size:52px}html.cg .pc 
 .numpick button span{font-size:30px;line-height:1.1}.numpick button small{font:700 12px var(--sans);color:var(--mut)}
 .numpick button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 html.nuit .numpick button.on{border-color:#d4af6a;box-shadow:inset 0 0 0 1px #d4af6a}
+/* Chiffres du héros : alignés en colonnes, jamais un chiffre seul qui descend à la ligne */
+.hero .row2{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:14px}
+.hero .row2>div{min-width:0}.hero .row2 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:419px){.hero .row2:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr;row-gap:12px}.hero .row2:has(>:nth-child(3)):not(:has(>:nth-child(4))) b{font-size:15px}}
+@media (max-width:420px){.g3>.kpi:last-child:nth-child(odd){grid-column:1/-1}}
+.g3+details{margin-top:12px}
 details.adv summary{cursor:pointer;font-weight:700;padding:14px 2px;list-style:none}details.adv summary::-webkit-details-marker{display:none}
 .phprev{width:84px;height:84px;border-radius:16px;background:#e9ecf2 center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;min-height:50px;font-size:16px}
