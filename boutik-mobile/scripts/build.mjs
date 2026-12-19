@@ -16,6 +16,8 @@ if (!fs.existsSync(path.join(src, 'index.html'))) { console.error('✖ Introuvab
 
 fs.mkdirSync(www, { recursive: true });
 for (const f of ['index.html', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest']) fs.copyFileSync(path.join(src, f), path.join(www, f));
+fs.mkdirSync(path.join(www, 'fonts'), { recursive: true });
+for (const f of fs.readdirSync(path.join(src, 'fonts'))) fs.copyFileSync(path.join(src, 'fonts', f), path.join(www, 'fonts', f));
 fs.writeFileSync(path.join(www, 'config.js'), `window.BOUTIK_SERVER = ${JSON.stringify(server)};\n`);
 await build({ entryPoints: [path.join(root, 'src', 'native.js')], bundle: true, format: 'iife', minify: true, target: ['es2019'], external: ['firebase', 'firebase/*'], outfile: path.join(www, 'native.js') });
 console.log('✔ www/ prêt — serveur : ' + server);

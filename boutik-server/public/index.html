@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f2ec">
+<meta name="theme-color" content="#f5f1ea">
 <title>Boutik — Caisse & Contrôle</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE: calme, net, haut de gamme — un terminal de paiement de luxe
    IDEA: le ticket de caisse et le coffre — chaque vente laisse une trace vérifiable
@@ -196,6 +196,171 @@ nav.bot button.on{background:#f5f2ec;color:var(--ink)}
 .sheet{background:var(--bg)}.sheet .grab{background:#d8d0c3}
 .seg{background:#ece6db}.seg button.on{background:#fffdf9;box-shadow:0 0 0 1px var(--line),0 4px 10px -4px rgba(21,18,14,.18)}
 .qty button{background:#f1ece3}
+/* ===== « Luxe sobre » — refonte haut de gamme (déc. 2026) =====
+   Ivoire, encre, braise · grands montants en Instrument Serif · texte en Manrope
+   Polices intégrées : l'appli reste identique sans internet */
+@font-face{font-family:"Manrope";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--bg:#f5f1ea;--card:#fffdf9;--ink:#16130f;--ink2:#3a342c;--mut:#6e665b;--line:#e4dccf;--line2:#efe8dc;--acc:#c8481b;--accl:#f8e6dd;--ok:#1f7a4d;--okl:#e2f1e8;--bad:#a3301b;--badl:#fbe7e1;--warn:#9a6411;--warnl:#f6ecd8;--gold:#c9b48a;--r:24px;--sh:none;--serif:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"Manrope","Helvetica Neue",Arial,system-ui,sans-serif}
+html,body{font-family:var(--sans);letter-spacing:0;font-feature-settings:"tnum" 0}
+.num,.big,.kv,.pc .p,table.t .n{font-variant-numeric:tabular-nums}
+h1{font-family:var(--serif);font-weight:400;font-size:38px;line-height:1.02;letter-spacing:-.01em;margin:10px 2px 18px}
+h3{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:24px 4px 10px}
+.top{background:rgba(245,241,234,.88);padding:14px 18px}
+.top .t b{font-family:var(--sans);font-size:16px;font-weight:800;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .t span{font-size:12.5px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{background:var(--ink);color:#e9d7b0;font-weight:800}
+.av.e{background:#f1e9dc;color:var(--ink)}
+.ib{width:44px;height:44px;border-radius:22px;background:var(--card);box-shadow:none;border:1px solid var(--line);color:var(--ink)}
+.ib[onclick="openAssistant()"]{background:var(--ink)!important;color:#e9d7b0!important;border-color:var(--ink)}
+.card,.kpi{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:var(--r)}
+.card.list,.list{border-radius:var(--r)}
+.list>.it{border-bottom-color:var(--line2);padding:14px 0}
+.list>.it b{font-weight:700}
+.hero{background:var(--ink);color:#f5f1ea;border-radius:28px;padding:22px 22px 20px;box-shadow:0 24px 48px -24px rgba(22,19,15,.55)}
+.hero::before{display:none}
+.hero::after{background:none;border:1px solid rgba(201,180,138,.18);width:auto;height:auto;inset:8px;right:8px;top:8px;border-radius:22px}
+.hero .lbl,.kpi .k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.hero .lbl{color:var(--gold);opacity:1}
+.hero .big{font-family:var(--serif);font-weight:400;font-size:58px;line-height:1;letter-spacing:-.01em;margin:8px 0 14px}
+.hero .row2{border-top:1px solid rgba(201,180,138,.18);padding-top:14px;gap:22px;color:#b9b0a2;font-weight:600;font-size:11.5px}
+.hero .row2 b{color:#f5f1ea;font-size:17px;font-family:var(--sans);font-weight:700;margin-top:3px}
+.kpi{padding:16px}.kpi .k{color:var(--mut);font-size:10.5px}.kpi .kv{font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:-.01em;margin-top:4px}
+.btn{border-radius:22px;font-weight:800;letter-spacing:0;min-height:52px}
+.btn.xl{min-height:62px;border-radius:22px;font-size:17px}
+.btn.sm{border-radius:16px;min-height:44px}
+.btn.acc{background:var(--acc);box-shadow:0 14px 28px -16px var(--acc)}
+.btn.ok{background:var(--ok)}
+.btn.soft{background:#ece5d9;color:var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:18px;min-height:54px;font-size:16px;font-weight:600;padding:14px 16px}
+input::placeholder,textarea::placeholder{color:#9c9386;font-weight:500}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(22,19,15,.06)}
+label.f{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 2px 8px}
+.search input{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:26px}
+.chip{background:var(--card);box-shadow:none;border:1px solid var(--line);font-weight:700;padding:10px 16px;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#f5f1ea}
+.seg{background:#ece5d9;border-radius:18px}
+.seg button{border-radius:14px;color:#5e574d;font-weight:700}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(22,19,15,.08)}
+.pill{background:#f1e9dc;color:var(--ink2);font-weight:700;border-radius:10px;padding:4px 10px}
+.pill.ok{background:var(--okl);color:var(--ok)}.pill.bad{background:var(--badl);color:var(--bad)}.pill.warn{background:var(--warnl);color:var(--warn)}.pill.acc{background:var(--accl);color:var(--acc)}
+.ico{background:#f1e9dc;color:var(--ink);border-radius:16px}
+.flag{border-left:0;box-shadow:inset 0 0 0 2px var(--badl)}
+/* Caisse : tuiles produit */
+.pgrid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.pc{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:22px;padding:14px;gap:10px;min-height:132px}
+.pc.on{border:2px solid var(--ink);padding:13px}
+.pc .ph{height:auto;background:none;color:var(--mut);font-family:var(--sans)}
+.pc .ph.tag{width:38px;height:38px;border-radius:12px;background:#f1e9dc;font-size:10.5px;font-weight:800;letter-spacing:.06em}
+.pc .ph.img{width:100%;aspect-ratio:4/3;height:auto;border-radius:16px;background:#f1e9dc center/cover}
+.pc .n{font-size:14px;font-weight:700;min-height:0}
+.pc .p{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1}
+.pc .p .mut{font-family:var(--sans);font-size:12px}
+.pc .q{background:var(--ink);color:#f5f1ea;min-width:28px;height:28px;font-size:13px;top:10px;right:10px}
+.pc .low{color:var(--bad);font-weight:700}
+.cartbar .btn{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 16px 36px -14px rgba(22,19,15,.35);min-height:66px;padding:8px 8px 8px 18px;border-radius:24px}
+.cartbar .btn .cb-l{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.cartbar .btn .cb-l small{font-size:12px;font-weight:600;color:var(--mut)}
+.cartbar .btn .cb-l b{font-size:18px;font-weight:800}
+.cartbar .btn .cb-r{background:var(--ink);color:#f5f1ea;border-radius:18px;height:50px;padding:0 20px;display:flex;align-items:center;gap:8px;font-size:15px}
+/* Barre de navigation */
+nav.bot{background:rgba(22,19,15,.96);border-radius:34px;padding:6px;box-shadow:0 18px 40px -16px rgba(22,19,15,.6)}
+nav.bot button{color:#b9b0a2;border-radius:28px;font-weight:600;min-height:56px}
+nav.bot button.on{background:#f5f1ea;color:var(--ink);font-weight:800}
+nav.bot .dot{background:var(--acc)}
+/* Fenêtres */
+.sheet{background:var(--bg);border-radius:30px 30px 0 0;padding:10px 20px 26px}
+.sheet .grab{background:#d8cfc0}
+.sheet .hd{margin-bottom:6px}
+.sheet .hd h2{font-family:var(--serif);font-weight:400;font-size:32px;letter-spacing:-.01em;line-height:1.05}
+.dlg{background:var(--card);border-radius:28px}
+.qty button{background:#f1e9dc;border-radius:14px;width:42px;height:42px}
+.toast{background:var(--ink);color:#f5f1ea;border-radius:18px}
+.bars .b div{background:var(--ink);border-radius:8px}.bars .b.today div{background:var(--acc)}
+.sw input:checked+span{background:var(--ok)}
+/* Total d'encaissement */
+.paytot{background:var(--ink);color:#f5f1ea;border-radius:26px;padding:18px 20px;margin-top:12px;text-align:center}
+.paytot .l{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.paytot .v{font-family:var(--serif);font-size:60px;line-height:1.05;letter-spacing:-.01em}
+.paytot .v small{font-family:var(--sans);font-size:14px;font-weight:700;color:var(--gold);margin-left:6px}
+/* Billets FCFA : le client donne */
+.bills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.bill{position:relative;border:1px solid rgba(0,0,0,.1);border-radius:14px;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:inherit;font-size:21px;font-weight:900;cursor:pointer;color:var(--bc);background:var(--bb)}
+.bill::before{content:"";width:26px;height:26px;border-radius:50%;border:2px solid currentColor;opacity:.5}
+.bill:active{transform:scale(.97)}
+.bill.coin{border-radius:30px}
+.change{display:flex;align-items:center;justify-content:space-between;border-radius:20px;padding:14px 18px;margin-top:10px;font-weight:800}
+.change.ok{background:var(--okl);color:var(--ok)}.change.bad{background:var(--badl);color:var(--bad)}
+.change b{font-family:var(--serif);font-weight:400;font-size:34px}
+/* Formulaire produit : la photo d'abord */
+.pslot{border-radius:20px;box-shadow:none;border:1px solid var(--line)}
+.pslot.add{border:1.5px dashed #cfc5b4;background:transparent}
+.pslot.add.big{width:100%;height:200px;border:0;background:var(--ink);color:#f5f1ea;gap:6px;border-radius:26px;cursor:default}
+.pslot.add.big .bigcam{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;padding:6px 20px}
+.pslot.add.big .cam{width:66px;height:66px;border-radius:33px;background:var(--acc);display:flex;align-items:center;justify-content:center;color:#fff}
+.pslot.add.big small{font-size:17px;font-weight:800}
+.pslot.add.big .gal{cursor:pointer;padding:6px 12px}
+.pslot.add.big em{font-style:normal;font-size:13px;color:var(--gold);font-weight:600;text-decoration:underline}
+html.nuit .pslot.add.big{background:#14161b;box-shadow:0 0 0 1px rgba(212,175,106,.22)}
+.gain{display:flex;align-items:center;gap:8px;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px;font-weight:700}
+.gain.ok{background:var(--okl);color:var(--ok)}.gain.bad{background:var(--badl);color:var(--bad)}
+/* Premiers pas */
+.steps{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
+.step{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
+.step .n{width:40px;height:40px;border-radius:20px;border:1.5px solid #d8cfc0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;flex:none}
+.step.done{opacity:.65}.step.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.cur{background:var(--ink);color:#f5f1ea;border-color:var(--ink)}.step.cur .n{background:#e9d7b0;border-color:#e9d7b0;color:var(--ink)}.step.cur .mut{color:#b9b0a2}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 10px}.prog i{display:block;height:100%;background:var(--acc)}
+/* Bouton « écouter » */
+.listen{position:fixed;right:16px;bottom:calc(96px + var(--sab));z-index:6;width:56px;height:56px;border-radius:28px;border:0;background:var(--ink);color:#f5f1ea;display:none;align-items:center;justify-content:center;box-shadow:0 12px 28px -10px rgba(22,19,15,.6);cursor:pointer}
+html.facile .listen{display:flex}
+html.facile .cartbar~.listen,html.facile #cartbar:not(:empty)+.listen{bottom:calc(170px + var(--sab))}
+/* Connexion */
+.login{background:var(--ink)}
+.login h1{font-family:var(--serif);font-size:40px;font-weight:400}
+.ub{border-radius:24px;border-color:rgba(255,255,255,.08)}
+.ub .av{background:#2e2a24;color:#e9e1d3}.ub.own .av{background:#e9d7b0;color:var(--ink)}
+.pin i{border-color:#6e665b;opacity:1}.pin i.f{background:#e9d7b0;border-color:#e9d7b0}
+.pad button{background:rgba(255,255,255,.07);color:#f5f1ea;font-weight:500;font-size:28px;height:72px}
+/* Ordinateur */
+html.desk.in nav.bot{border-radius:0;background:var(--ink)}
+html.desk.in nav.bot::before{font-family:var(--serif);font-weight:400;font-size:32px;letter-spacing:-.01em}
+html.desk.in nav.bot button{min-height:48px;border-radius:16px}
+html.desk.in main{max-width:1120px}
+html.desk.in .pc .ph.img{aspect-ratio:16/10}
+html.desk.in .pc .ph.tag{height:38px}
+/* Ordinateur : panier fixé à droite de la caisse */
+.cartside{display:none}
+html.desk.in.v-vendre main{margin-right:380px}
+html.desk.in.v-vendre .cartbar{display:none}
+html.desk.in.v-vendre .cartside{display:flex;flex-direction:column;position:fixed;top:76px;border-top-left-radius:26px;border-top:1px solid var(--line);right:0;bottom:0;width:380px;background:var(--card);border-left:1px solid var(--line);padding:26px 22px;z-index:4;gap:14px}
+.cartside h2{margin:0;font-size:18px;font-weight:800}
+.cartside .lines{flex:1;overflow:auto}
+.cartside .ln{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.cartside .tot{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--ink);padding-top:14px}
+.cartside .tot b{font-family:var(--serif);font-weight:400;font-size:46px}
+html.nuit .cartside{background:#0d0f13;border-color:rgba(255,255,255,.08)}
+html.desk.in.v-vendre .listen{right:400px}
+/* Mode facile : grandes images, gros chiffres, voix */
+html.facile .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.facile .pc{align-items:center;text-align:center;min-height:170px;border-radius:26px}
+html.facile .pc .ph.tag{width:64px;height:64px;border-radius:20px;font-size:14px}
+html.facile .pc .n{font-size:15px;color:var(--ink2)}
+html.facile .pc .row{flex-direction:column;gap:2px}
+html.facile .pc .p{font-family:var(--sans);font-weight:800;font-size:26px}
+html.facile .pc .q{min-width:40px;height:40px;font-size:20px;border-radius:20px}
+html.facile .cartbar .btn{background:var(--ok);color:#fff;border-color:var(--ok);min-height:80px}
+html.facile .cartbar .btn .cb-l small{color:rgba(255,255,255,.8)}
+html.facile .cartbar .btn .cb-l b{font-size:28px}
+html.facile .cartbar .btn .cb-r{background:rgba(0,0,0,.18)}
+html.facile .hero .big,html.facile .paytot .v,html.facile .kpi .kv,html.facile .change b{font-family:var(--sans);font-weight:800;letter-spacing:-.02em}
+html.facile .btn.xl{min-height:76px;font-size:20px}
+html.facile nav.bot button{font-size:12.5px}
+html.facile .bill{height:72px;font-size:24px}
+
 /* Mode nuit « Onyx & Or » */
 html.nuit{--bg:#0a0b0e;--card:#14161b;--ink:#f3efe6;--ink2:#d9d4c7;--mut:#8a8f99;--line:rgba(255,255,255,.07);--acc:#d4af6a;--accl:rgba(212,175,106,.14);--ok:#4fd1a1;--okl:rgba(79,209,161,.12);--bad:#ff6b6b;--badl:rgba(255,107,107,.12);--warn:#f2b350;--warnl:rgba(242,179,80,.12);--r:22px;--sh:0 0 0 1px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.35)}
 html.nuit,html.nuit body{font-family:"Inter","Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.005em;background:radial-gradient(900px 500px at 85% -10%,rgba(212,175,106,.10),transparent 60%),var(--bg)}
@@ -276,6 +441,22 @@ html.desk.in .top{padding-top:16px}html.desk.in nav.bot{bottom:0}
 @media (prefers-reduced-motion:reduce){.okmark path{animation:none;stroke-dashoffset:0}}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Nuit : garder l'or sur les nouveaux éléments */
+html.nuit .pc .ph.tag,html.nuit .ico,html.nuit .pill{background:#1f232b;color:var(--ink2)}
+html.nuit .pc.on{border-color:var(--acc)}
+html.nuit .cartbar .btn{border:0}
+html.nuit .cartbar .btn .cb-l small{color:rgba(26,20,8,.7)}
+html.nuit .cartbar .btn .cb-r{background:rgba(26,20,8,.85);color:#e9cf94}
+html.nuit .paytot{background:linear-gradient(140deg,#1b1710,#0f1014);box-shadow:0 0 0 1px rgba(212,175,106,.22)}
+html.nuit .step{background:#14161b;border-color:rgba(255,255,255,.07);color:var(--ink)}
+html.nuit .step.cur{background:linear-gradient(135deg,#e9cf94,#c49a4e);color:#1a1408}
+html.nuit .step.cur .mut{color:rgba(26,20,8,.72)}html.nuit .step.cur .n{background:#1a1408;border-color:#1a1408;color:#e9cf94}
+html.nuit .listen{background:linear-gradient(135deg,#e9cf94,#c49a4e);color:#1a1408}
+html.nuit h1,html.nuit .hero .big,html.nuit .kpi .kv,html.nuit .sheet .hd h2{font-family:var(--serif);font-weight:400}
+html.nuit .hero .big{font-size:56px}
+html.nuit .hero::after{background:none;width:auto;height:auto;inset:8px;border:1px solid rgba(212,175,106,.18);border-radius:22px}
+html.nuit,html.nuit body{font-family:var(--sans)}
+
 </style>
 </head>
 <body>
@@ -408,6 +589,9 @@ if (typeof module !== 'undefined') module.exports = QR;
 
 /* ================= Icônes ================= */
 const IC = {
+  camera: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
+  speaker: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  trend: '<path d="m4 16 5-5 4 4 7-7M14 8h6v6"/>',
   home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   cart: '<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>',
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
@@ -489,6 +673,7 @@ const FEATS = [
   ['peremption', 'Vente', 'Dates de péremption', 'Alerte avant la date, pour vendre d\'abord ce qui expire', 0],
   ['lots', 'Vente', 'Numéros de lot', 'Chaque arrivage a son n° de lot et sa date ; la vente sort d\'abord le lot qui périme le plus tôt', 0],
   ['photos', 'Vente', 'Photos des produits', 'Reconnaître les produits à l\'image', 1],
+  ['facile', 'Vente', 'Mode facile', 'Grandes images, gros chiffres, billets à toucher et lecture à voix haute : pour les vendeurs qui lisent peu', 0],
   ['shifts', 'Contrôle', 'Ouverture et fermeture de caisse', 'Chaque vendeur compte son argent en fin de poste', 1],
   ['blind', 'Contrôle', 'Comptage à l\'aveugle', 'Le vendeur ne voit pas combien il devrait avoir', 1],
   ['momoRef', 'Contrôle', 'N° de transaction Mobile Money obligatoire', 'Le vendeur doit saisir la référence du paiement', 0],
@@ -692,7 +877,7 @@ const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : 
 function applyTheme() {
   const night = THEME === 'nuit' || (THEME === 'auto' && darkMQ && darkMQ.matches);
   document.documentElement.classList.toggle('nuit', night);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = night ? '#0a0b0e' : '#f5f2ec';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = night ? '#0a0b0e' : '#f5f1ea';
   try { window.BoutikNative && window.BoutikNative.statusBar && window.BoutikNative.statusBar(night); } catch (e) {}
 }
 function setTheme(t) {
@@ -703,6 +888,17 @@ function setTheme(t) {
 const isNight = () => document.documentElement.classList.contains('nuit');
 const nightSwitch = () => `<label class="it" style="cursor:pointer"><div class="ico">${ic('moon')}</div><div class="grow"><b>Mode nuit</b><div class="mut">Fond noir et or, reposant le soir</div></div><span class="sw"><input type="checkbox" class="nightsw" ${isNight() ? 'checked' : ''} onchange="setTheme(this.checked ? 'nuit' : 'clair')"><span></span></span></label>`;
 
+const facileSwitch = () => `<label class="it" style="cursor:pointer"><div class="ico">${ic('speaker')}</div><div class="grow"><b>Mode facile</b><div class="mut">Grandes images, gros chiffres, lecture à voix haute</div></div><span class="sw"><input type="checkbox" ${F('facile') ? 'checked' : ''} onchange="setFeat('facile',this.checked);render()"><span></span></span></label>`;
+// Lire l'écran à voix haute (mode facile) : l'essentiel de la page, en phrases courtes
+function speakScreen() {
+  if (!window.speechSynthesis) return toast('La voix n\'est pas disponible sur ce téléphone');
+  const l = curLang(), vl = (typeof VOICE !== 'undefined' && VOICE[l]) || 'fr-FR', c = cur() === 'FCFA' ? 'francs' : cur();
+  let t = '';
+  if (view === 'vendre') { const tt = cartTotal(); t = cart.items.length ? `${T('Total à payer')} : ${nf(tt.total)} ${c}.` : 'Le panier est vide. Scannez ou touchez un produit.'; }
+  else if (view === 'home') { const d = today(), ss = db.sales.filter(x => !x.cancelled && dayOf(x.date) === d); t = `Aujourd'hui : ${ss.length} ventes, ${nf(ss.reduce((a, x) => a + x.total, 0))} ${c}.`; const pc = pendingCount(); if (pc) t += ` ${pc} chose${pc > 1 ? 's' : ''} à contrôler.`; }
+  else { const h = document.querySelector('#main h1'), b = document.querySelector('#main .hero .big'), lb = document.querySelector('#main .hero .lbl'); t = [h && h.textContent, lb && lb.textContent, b && b.textContent].filter(Boolean).join('. ').replace(/FCFA/g, c); }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t || 'Boutik'); u.lang = vl; u.rate = .92; speechSynthesis.speak(u); } catch (e) {}
+}
 applyTheme();
 let LAYOUT = (() => { try { return localStorage.getItem('boutik_layout') || 'auto'; } catch (e) { return 'auto'; } })();
 const isWide = () => window.innerWidth >= 1000;
@@ -762,9 +958,12 @@ function byRayon(sales) {
 }
 // Catégories : celles de la boutique d'abord, puis des suggestions pour tous les commerces
 const CAT_IDEAS = ['Vêtements femme', 'Vêtements homme', 'Vêtements enfant', 'Chaussures', 'Sacs', 'Perruques', 'Mèches et tissages', 'Cosmétiques', 'Parfums', 'Bijoux et montres', 'Accessoires', 'Pagnes et tissus', 'Téléphones', 'Accessoires téléphone', 'Électroménager', 'Quincaillerie', 'Papeterie', 'Pharmacie et parapharmacie', 'Alimentation', 'Boissons', 'Hygiène', 'Entretien', 'Bébé', 'Divers'];
+// Petite étiquette de rayon quand le produit n'a pas encore de photo (ALI, BOI, HYG…)
+const catTag = p => (String((p && p.cat) || 'Divers').normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3) || 'DIV').toUpperCase();
 function catSuggest() { return [...new Set([...db.products.map(x => x.cat).filter(Boolean), ...CAT_IDEAS])]; }
 function render() { setTimeout(countUp, 0);
-  setDir(); applyLayout(); _rz = isWide(); document.documentElement.classList.add('in');
+  setDir(); applyLayout(); _rz = isWide(); document.documentElement.classList.add('in'); document.documentElement.classList.toggle('facile', F('facile'));
+  document.documentElement.className = document.documentElement.className.replace(/\bv-\S+/g, '').trim(); document.documentElement.classList.add('v-' + view);
   const pc = pendingCount();
   const tabs = isOwner()
     ? [['home', 'home', 'Accueil'], ['vendre', 'cart', 'Caisse'], ['controle', 'shield', 'Contrôle', pc], ['stock', 'box', 'Stock'], ['plus', 'grid', 'Plus']]
@@ -774,7 +973,7 @@ function render() { setTimeout(countUp, 0);
   <div class="top"><div class="av ${isOwner() ? '' : 'e'}" style="${isOwner() ? 'background:var(--acc)' : ''}">${esc(initial(me.id))}</div>
     <div class="t" ${isOwner() && SHOPS.list.length > 1 ? `onclick="go('boutiques')" style="cursor:pointer"` : ''}><b>${esc(db.settings.shopName)}${isOwner() && SHOPS.list.length > 1 ? ' ▾' : ''}${SYNC.cfg ? `<span class="sync ${SYNC.state}" id="syncdot" title="Synchronisation"></span>` : ''}</b><span>${esc(userName(me.id))} · ${isOwner() ? 'Propriétaire' : (sh ? 'En poste depuis ' + fmtTime(sh.start) : 'Caisse fermée')}</span></div>
     ${isOwner() ? (n => `<button class="ib" onclick="go('alertes')" title="Alertes" style="position:relative">${ic('bell', 's')}${n ? `<span class="dot" style="position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:800">${n > 99 ? '99+' : n}</span>` : ''}</button>`)(alertCount()) : ''}${isWide() ? `<button class="ib" onclick="toggleLayout()" title="${LAYOUT === 'mobile' ? 'Version ordinateur' : 'Version mobile'}">${ic(LAYOUT === 'mobile' ? 'monitor' : 'mobile', 's')}</button>` : ''}${F('assistant') ? `<button class="ib" onclick="openAssistant()" title="Assistant" style="background:var(--ink);color:#fff">${ic('spark', 's')}</button>` : ''}<button class="ib" onclick="logout()" title="Changer d'utilisateur">${ic('logout', 's')}</button></div>
-  <main id="main"></main><div id="cartbar"></div>
+  <main id="main"></main><div id="cartbar"></div><button class="listen" onclick="speakScreen()" aria-label="Écouter cet écran">${ic('speaker', 'l')}</button>
   <nav class="bot">${tabs.map(([k, i, l, n]) => `<button class="${view === k || (k === 'plus' && !tabs.some(t => t[0] === view)) ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${T(l)}${n ? `<span class="dot">${n}</span>` : ''}</button>`).join('')}</nav>`;
   (VIEWS[view] || VIEWS.vendre)();
   window.scrollTo(0, 0);
@@ -980,11 +1179,11 @@ VIEWS.vendre = function () {
     ${canManual ? `<div class="search">${ic('search', 's')}<input id="cq" placeholder="${T('Chercher un produit')}" value="${esc(ui.q)}"></div>
     <div class="chips">${cats.map(c => `<button class="chip ${c === ui.cat ? 'on' : ''}" data-c="${esc(c)}">${c === 'Tout' ? T('Tout') : esc(c)}</button>`).join('')}</div>
     ${subs.length ? `<div class="chips subchips">${['', ...subs].map(x => `<button class="chip ${x === ui.sub ? 'on' : ''}" data-s="${esc(x)}">${x ? esc(x) : 'Tout le rayon'}</button>`).join('')}</div>` : ''}
-    ${list.length ? `<div class="pgrid">${list.map(p => `<button class="pc ${p.stock <= 0 ? 'out' : ''}" onclick="${p._m ? `pickVariant('${p.model}')` : `tapProduct('${p.id}')`}">
+    ${list.length ? `<div class="pgrid">${list.map(p => `<button class="pc ${p.stock <= 0 ? 'out' : ''} ${(p._m ? modelVars(p.model).some(x => inCart[x.id]) : inCart[p.id]) ? 'on' : ''}" onclick="${p._m ? `pickVariant('${p.model}')` : `tapProduct('${p.id}')`}">
        ${p._m ? (n => n ? `<span class="q">${n}</span>` : '')(modelVars(p.model).reduce((a, x) => a + (inCart[x.id] || 0), 0)) : inCart[p.id] ? `<span class="q">${inCart[p.id]}</span>` : ''}
-       <div class="ph" style="background-color:${hue(p.name)};${picOf(p) ? `background-image:url(${picOf(p)})` : ''}">${picOf(p) ? '' : esc(p.name[0].toUpperCase())}</div>
+       ${picOf(p) ? `<div class="ph img" style="background-image:url(${picOf(p)})"></div>` : `<div class="ph tag">${esc(catTag(p))}</div>`}
        <div class="n">${esc(p.name)}</div>
-       <div class="row"><span class="p grow">${money(p.price)}${UNITS[p.unit] ? `<span class="mut"> /${UNITS[p.unit]}</span>` : ''}</span><span class="mut">${p.stock <= 0 ? T('Rupture') : nq(p.stock)}</span></div></button>`).join('')}</div>`
+       <div class="row"><span class="p grow">${nf(p.price)}${UNITS[p.unit] ? `<span class="mut"> /${UNITS[p.unit]}</span>` : ''}</span><span class="mut ${p.stock > 0 && p.stock <= p.min ? 'low' : ''}">${p.stock <= 0 ? T('Rupture') : p.stock <= p.min ? 'Plus que ' + nq(p.stock) : nq(p.stock) + ' en stock'}</span></div></button>`).join('')}</div>`
       : emptyBox('box', isOwner() ? 'Aucun produit. Ajoutez-en dans Stock.' : 'Aucun produit')}`
       : `<div class="card row"><div class="ico warn">${ic('lock')}</div><div class="grow"><b>Vente par scan uniquement</b><div class="mut">Le propriétaire exige que chaque article soit scanné.</div></div></div>`}`;
   const inp = document.getElementById('cq');
@@ -1010,7 +1209,12 @@ function cartTotal() { const s = cart.items.reduce((a, i) => a + Math.round(i.qt
 function drawCartBar() {
   const el = document.getElementById('cartbar'); if (!el) return;
   const t = cartTotal();
-  el.innerHTML = cart.items.length ? `<div class="cartbar"><button class="btn xl" ${cart.ret ? 'style="background:#7c3aed"' : ''} onclick="openCart()"><span class="row">${ic('cart')} ${cart.ret ? 'Échange · ' : ''}${cart.items.length} ligne${cart.items.length > 1 ? 's' : ''}</span><span>${t.total < 0 ? 'À rendre ' + money(-t.total) : money(t.total)} ›</span></button></div>` : '';
+  const side = view === 'vendre' ? `<aside class="cartside" aria-label="Panier"><div class="row"><h2 class="grow">Panier</h2>${cart.items.length ? `<button class="btn ghost sm" onclick="viderPanier()">${T('Vider')}</button>` : ''}</div>
+    <div class="lines">${cart.items.length ? cart.items.map((i, k) => `<div class="ln"><div class="grow"><b style="display:block;font-size:14px">${esc(i.name)}</b><span class="mut num">${money(i.price)}</span></div>${i.ret ? `<span class="pill">rendu</span>` : `<div class="qty"><button onclick="sideQty(${k},-1)" aria-label="Retirer un">${ic('minus', 's')}</button><span class="num">${qtyTxt(i)}</span><button onclick="sideQty(${k},1)" aria-label="Ajouter un">${ic('plus', 's')}</button></div>`}<b class="num" style="width:72px;text-align:right">${nf(Math.round(i.qty * i.price))}</b></div>`).join('') : emptyBox('cart', 'Scannez ou touchez un produit')}</div>
+    <div class="tot"><span style="font-weight:700">Total</span><span><b class="num">${nf(Math.max(0, t.total))}</b> <span class="mut" style="font-weight:700">${esc(cur())}</span></span></div>
+    <button class="btn acc full xl" ${cart.items.length ? '' : 'disabled'} onclick="openCart()">${ic('check')} ${T('Encaisser')}</button></aside>` : '';
+  const nArt = cart.items.reduce((a, i) => a + (i.ret ? 0 : (i.mode === 'pack' || isDec(prod(i.pid) || {}) ? 1 : i.qty)), 0);
+  el.innerHTML = cart.items.length ? `<div class="cartbar"><button class="btn xl" ${cart.ret ? 'style="border-color:#7c3aed"' : ''} onclick="openCart()"><span class="cb-l"><small>${cart.ret ? 'Échange · ' : ''}Panier · ${nq(nArt)} article${nArt > 1 ? 's' : ''}</small><b class="num">${t.total < 0 ? 'À rendre ' + money(-t.total) : money(t.total)}</b></span><span class="cb-r">${T('Encaisser')} ${ic('chev', 's')}</span></button></div>${side}` : side;
 }
 function linePrice(p, mode) { return mode === 'pack' ? p.pack.price : (cart.gros && F('gros') && p.wholesale ? p.wholesale : p.price); }
 function addToCart(pid, qty, how, mode = 'u') {
@@ -1057,7 +1261,7 @@ function openCart() {
        <div class="qty"><button onclick="cartQty(${k},-1)">${ic('minus', 's')}</button><span>${qtyTxt(i)}</span><button onclick="cartQty(${k},1)">${ic('plus', 's')}</button></div></div>`).join('')}</div>
     ${F('gros') && cart.items.some(i => i.mode === 'u' && prod(i.pid)?.wholesale) ? `<label class="card row" style="padding:12px 16px;cursor:pointer"><span class="grow"><b>${T('Client grossiste')}</b><div class="mut">Applique les prix de gros fixés par le patron</div></span><span class="sw"><input type="checkbox" ${cart.gros ? 'checked' : ''} onchange="setGros(this.checked)"><span></span></span></label>` : ''}
     <div class="row" style="gap:8px">${F('nego') || isOwner() ? `<button class="btn ghost sm grow" onclick="askPrice()">${ic('hand', 's')} ${T('Négocier un prix')}</button>` : ''}${F('remise') ? `<button class="btn ghost sm grow" onclick="askDiscount()">${ic('tag', 's')} ${cart.discount ? T('Remise') + ' : ' + money(cart.discount) : T('Remise')}</button>` : ''}</div>
-    <div class="card" style="margin-top:12px"><div class="row"><span class="grow mut" style="font-size:15px">${t.total < 0 ? 'À rendre au client' : T('Total à payer')}</span><b style="font-size:28px;letter-spacing:-.02em;${t.total < 0 ? 'color:#7c3aed' : ''}" class="num">${money(Math.abs(t.total))}</b></div></div>
+    <div class="paytot" ${t.total < 0 ? 'style="background:#4c1d95"' : ''}><div class="l">${t.total < 0 ? 'À rendre au client' : T('Total à payer')}</div><div class="v num">${nf(Math.abs(t.total))}<small>${esc(cur())}</small></div></div>
     <div class="seg" id="paySeg">${Object.entries(PAY).filter(([k]) => (k === 'cash' || (k === 'autre' ? payMethods('autre').length : F(k))) && !(t.total < 0 && (k === 'credit' || k === 'mixte'))).map(([k, l]) => `<button data-k="${k}" onclick="setPay('${k}')">${ic(PAYI[k], 's')}${T(l)}</button>`).join('')}</div>
     <div id="payExtra"></div>
     <div class="g2" style="margin-top:16px"><button class="btn soft" onclick="viderPanier()">${T('Vider')}</button><button class="btn ok xl" onclick="checkout()">${ic('check')} ${T('Valider')}</button></div>`,
@@ -1069,9 +1273,10 @@ function setPay(k) {
   document.querySelectorAll('#paySeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   const x = document.getElementById('payExtra'), t = cartTotal();
   if (k === 'cash' && t.total <= 0 && cart.ret) { x.innerHTML = t.total < 0 ? `<div class="card row" style="margin-top:12px;background:#f1ebff"><div class="grow">Rendez <b>${money(-t.total)}</b> au client, pris dans la caisse.</div></div>` : ''; return; }
-  if (k === 'cash') x.innerHTML = `<label class="f">${T('Le client donne')}</label><input id="given" inputmode="numeric" placeholder="Montant reçu (facultatif)" oninput="updChange()">
-    <div class="row wrap" style="gap:6px;margin-top:8px">${[...new Set([t.total, Math.ceil(t.total / 1000) * 1000, Math.ceil(t.total / 5000) * 5000, Math.ceil(t.total / 10000) * 10000])].filter(n => n > 0).slice(0, 4).map(n => `<button class="chip" onclick="document.getElementById('given').value=${n};updChange()">${nf(n)}</button>`).join('')}</div>
-    <div id="change" style="margin-top:10px;font-size:16px"></div>`;
+  if (k === 'cash') x.innerHTML = `<label class="f">${T('Le client donne')}</label>
+    ${cur() === 'FCFA' ? `<div class="bills">${BILLS.map(([n, bb, bc, coin]) => `<button type="button" class="bill ${coin ? 'coin' : ''}" style="--bb:${bb};--bc:${bc}" onclick="giveAdd(${n})" aria-label="${coin ? 'Pièce' : 'Billet'} de ${n}"><span class="num">${nf(n)}</span></button>`).join('')}</div>` : ''}
+    <div class="row" style="gap:8px;margin-top:8px"><input id="given" class="num grow" inputmode="numeric" placeholder="Montant reçu (facultatif)" oninput="updChange()" style="font-size:18px"><button type="button" class="btn ghost sm" style="min-height:54px" onclick="document.getElementById('given').value=${Math.max(0, t.total)};updChange()">Exact</button><button type="button" class="btn ghost sm" style="min-height:54px" aria-label="Effacer" onclick="document.getElementById('given').value='';updChange()">${ic('trash', 's')}</button></div>
+    <div id="change"></div>`;
   if (k === 'momo') { const ms = payMethods('momo'), def = waveOn() && ms.some(m => m.name === 'Wave') ? 'Wave' : (ms[0] || {}).name;
     x.innerHTML = `${pmButtons('momo', def)}${waveOn() ? `<button id="waveBtn" class="btn full xl" style="margin-top:12px;background:#1dc8f2;color:#00263a;${def === 'Wave' ? '' : 'display:none'}" onclick="showWave()">${ic('scan')} Montrer le QR Wave au client</button>` : ''}
     <label class="f">${T('N° de transaction')}${F('momoRef') ? '' : ' (facultatif)'}</label><input id="momoRef" placeholder="Ex : MP2411…">`; }
@@ -1124,9 +1329,13 @@ async function waveImg(f) {
   const im = new Image(); im.src = img; await im.decode().catch(() => {}); const c = document.createElement('canvas'), k = Math.min(1, 600 / (im.width || 600)); c.width = (im.width || 600) * k; c.height = (im.height || 600) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
   saveWave({ img: c.toDataURL('image/jpeg', .85) });
 }
-function updChange() { const t = cartTotal(), g = +v('given') || 0, c = document.getElementById('change'); if (c) c.innerHTML = g ? (g >= t.total ? `${T('Monnaie à rendre')} : <b style="color:var(--ok)">${money(g - t.total)}</b>` : `<b style="color:var(--bad)">${T('Il manque')} ${money(t.total - g)}</b>`) : ''; }
+// Billets et pièce FCFA (BCEAO / BEAC) : on touche ce que le client donne, l'appli additionne
+const BILLS = [[10000, '#9b7ab0', '#1e0f29'], [5000, '#8fb86a', '#17290a'], [2000, '#5d86b5', '#0e1f33'], [1000, '#c98a5a', '#2a160a'], [500, '#d9c27a', '#3a2c0a', 1]];
+function giveAdd(n) { const e = document.getElementById('given'); if (!e) return; e.value = (+e.value || 0) + n; updChange(); }
+function updChange() { const t = cartTotal(), g = +v('given') || 0, c = document.getElementById('change'); if (!c) return; c.innerHTML = g ? (g >= t.total ? `<div class="change ok"><span>${T('Monnaie à rendre')}</span><b class="num">${nf(g - t.total)}</b></div>` : `<div class="change bad"><span>${T('Il manque')}</span><b class="num">${nf(t.total - g)}</b></div>`) : ''; if (g && F('facile')) { const c2 = cur() === 'FCFA' ? 'francs' : cur(); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(g >= t.total ? `À rendre : ${nf(g - t.total)} ${c2}` : `Il manque ${nf(t.total - g)} ${c2}`); u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch (e) {} } }
 function setGros(on) { cart.gros = on; cart.items.forEach(i => { if (i.mode !== 'u') return; const p = prod(i.pid); i.price = i.basePrice = linePrice(p, 'u'); delete i.nego; }); const pm = payMode; openCart(); setPay(pm); }
 function cartQty(k, d) { const it0 = cart.items[k]; if (it0.mode === 'u' && isDec(prod(it0.pid) || {})) d = d * 0.25; it0.qty = Math.round((it0.qty + d) * 1000) / 1000; if (d < 0) { const it = cart.items[k]; if (it.manuel > 0) it.manuel--; else if (it.scan > 0) it.scan--; } if (cart.items[k].qty <= 0) cart.items.splice(k, 1); if (!cart.items.length) { closeModal(); if (view === 'vendre') VIEWS.vendre(); return; } const pm = payMode; openCart(); setPay(pm); }
+function sideQty(k, d) { const it = cart.items[k]; if (!it) return; if (it.mode === 'u' && isDec(prod(it.pid) || {})) d = d * 0.25; it.qty = Math.round((it.qty + d) * 1000) / 1000; if (d < 0) { if (it.manuel > 0) it.manuel--; else if (it.scan > 0) it.scan--; } if (it.qty <= 0) cart.items.splice(k, 1); VIEWS.vendre(); }
 async function viderPanier() { if (await ask('Vider le panier ?', { ok: 'Vider', danger: true })) { cart = newCart(); closeModal(); if (view === 'vendre') VIEWS.vendre(); } }
 async function askDiscount() {
   const n = await ask('Montant de la remise', { input: 1, num: 1, value: cart.discount || '', ok: 'Appliquer', sub: isOwner() ? '' : 'Le propriétaire devra donner son code.' }); if (n === null) return;
@@ -1455,7 +1664,7 @@ VIEWS.home = function () {
   const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const k = dayOf(d.toISOString()); return { k, l: d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''), v: db.sales.filter(s => !s.cancelled && dayOf(s.date) === k).reduce((x, s) => x + s.total, 0) }; });
   const mx = Math.max(1, ...days.map(d => d.v));
   const staff = db.employees.filter(e => e.active);
-  main().innerHTML = `
+  main().innerHTML = `${firstSteps()}
     <div class="seg" style="margin:6px 0 12px">${[['jour', "Aujourd'hui"], ['semaine', '7 jours'], ['mois', 'Ce mois']].map(([k, l]) => `<button class="${ui.period === k ? 'on' : ''}" onclick="ui.period='${k}';VIEWS.home()">${l}</button>`).join('')}</div>
     <div class="hero"><div class="lbl">Chiffre d'affaires</div><div class="big num" data-count="${ca}">${money(ca)}</div>
       <div class="row2"><div>Marge<b class="num">${nf(ca - cost)}</b></div><div>Dépenses<b class="num">${nf(dep)}</b></div><div>Bénéfice net<b class="num" style="color:${ca - cost - dep >= 0 ? '#5ee39a' : '#ff8a80'}">${nf(ca - cost - dep)}</b></div><div>Ventes<b class="num">${sales.length}</b></div></div></div>
@@ -1478,6 +1687,20 @@ VIEWS.home = function () {
       ${F('fournisseurs') ? `<button class="card" style="border:0;text-align:left;cursor:pointer" onclick="go('fournisseurs')"><div class="ico bad" style="margin-bottom:10px">${ic('inbox')}</div><b>Dettes fournisseurs</b><div class="kv num" style="font-size:22px;font-weight:800">${nf(supBalances().reduce((a, x) => a + Math.max(0, x.bal), 0))}</div><div class="mut">à payer</div></button>` : ''}
       <button class="card" style="border:0;text-align:left;cursor:pointer;${F('credit') ? '' : 'display:none'}" onclick="go('credits')"><div class="ico acc" style="margin-bottom:10px">${ic('card')}</div><b>Crédits clients</b><div class="kv num" style="font-size:22px;font-weight:800">${nf(debt)}</div><div class="mut">à récupérer</div></button></div>`;
 };
+// Premiers pas : remplace l'écran « 0 FCFA » d'une boutique toute neuve
+function firstSteps() {
+  if (db.settings.stepsDone) return '';
+  const real = db.products.filter(p => p.active && !p.demo), st = [
+    ['Créer la boutique', 'C\'est fait', true, ''],
+    ['Ajouter vos produits', 'Avec une photo, on les reconnaît sans lire', db.products.filter(p => p.active).length >= 3, "go('stock');setTimeout(()=>editProduct(),50)"],
+    ['Ajouter un vendeur', 'Chacun aura son code secret', db.employees.some(e => e.active), "go('equipe')"],
+    ['Faire une première vente', 'Scannez ou touchez un produit', db.sales.length > 0, "go('vendre')"]];
+  const n = st.filter(x => x[2]).length; if (n === st.length) return '';
+  const cur = st.findIndex(x => !x[2]);
+  return `<h3 style="margin-top:6px">Pour bien démarrer · ${n} sur ${st.length}</h3><div class="prog"><i style="width:${n / st.length * 100}%"></i></div>
+    <div class="steps">${st.map(([t, d, done, act], i) => `<button class="step ${done ? 'done' : i === cur ? 'cur' : ''}" ${done ? 'disabled' : `onclick="${act}"`}><span class="n">${done ? ic('check', 's') : i + 1}</span><span class="grow"><b style="display:block;font-size:15px">${t}</b><span class="mut">${d}</span></span>${i === cur ? ic('chev', 's') : ''}</button>`).join('')}</div>
+    <button class="btn soft sm" style="margin:-4px 0 14px" onclick="db.settings.stepsDone=1;save();VIEWS.home()">Masquer ces étapes</button>`;
+}
 function dayReport() {
   const d = today(), ss = db.sales.filter(s => !s.cancelled && dayOf(s.date) === d), ca = ss.reduce((a, s) => a + s.total, 0);
   const cost = ss.reduce((a, s) => a + s.items.reduce((b, i) => b + i.qty * i.cost, 0), 0), dep = db.expenses.filter(e => !e.deleted && dayOf(e.date) === d).reduce((a, e) => a + e.amount, 0);
@@ -1530,10 +1753,11 @@ VIEWS.stock = function () {
       <button class="btn ghost" onclick="labelsPicker()">${ic('tag', 's')} Étiquettes</button>
       ${canRecv ? `<button class="btn ghost" onclick="receiveStock()">${ic('inbox', 's')} Réception</button>` : ''}
       ${isOwner() ? `<button class="btn" onclick="editProduct()">${ic('plus', 's')} Produit</button>` : ''}${isOwner() && F('variantes') ? `<button class="btn ghost" onclick="editModel()">${ic('grid', 's')} Modèle tailles / couleurs</button>` : ''}</div>
+    ${isOwner() && F('photos') ? (L => L.length ? `<button class="card row" style="width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit" onclick="editProduct('${L[0].id}')"><div class="ico">${ic('camera')}</div><div class="grow"><b>${L.length} produit${L.length > 1 ? 's' : ''} sans photo</b><div class="mut">Avec la photo, on reconnaît le produit sans lire. Touchez pour en ajouter.</div></div>${ic('chev', 's')}</button>` : '')(act.filter(p => !(p.pics || []).length)) : ''}
     <div class="search">${ic('search', 's')}<input id="sq" placeholder="Chercher" value="${esc(ui.stockQ)}"></div>
     <div class="chips"><button class="chip ${ui.stockFilter !== 'bas' ? 'on' : ''}" onclick="ui.stockFilter='tout';VIEWS.stock()">Tous</button><button class="chip ${ui.stockFilter === 'bas' ? 'on' : ''}" onclick="ui.stockFilter='bas';VIEWS.stock()">Stock bas · ${low}</button>${F('peremption') ? `<button class="chip ${ui.stockFilter === 'exp' ? 'on' : ''}" onclick="ui.stockFilter='exp';VIEWS.stock()">À vendre vite · ${act.filter(expSoon).length}</button>` : ''}</div>
     <div class="card list" style="padding:4px 16px">${list.length ? list.map(p => isVar(p) && ui.stockFilter !== 'bas' ? modelRow(p) : `<div class="it ${isOwner() ? 'tap' : ''}" ${isOwner() ? `onclick="editProduct('${p.id}')"` : ''}>
-        <div class="ico" style="background:${hue(p.name)} ${picOf(p) ? `url(${picOf(p)}) center/cover` : ''};color:#fff;font-weight:800">${picOf(p) ? '' : esc(p.name[0].toUpperCase())}</div>
+        <div class="ico" style="${picOf(p) ? `background:#f1e9dc url(${picOf(p)}) center/cover` : 'font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--mut)'}">${picOf(p) ? '' : esc(catTag(p))}</div>
         <div class="grow"><b>${esc(p.name)}</b>${attrText(p) || p.sub ? `<div class="mut" style="color:var(--ink2)">${esc([p.sub, attrText(p)].filter(Boolean).join(' · '))}</div>` : ''}<div class="mut">${p.code} · ${money(p.price)}${UNITS[p.unit] ? '/' + UNITS[p.unit] : ''}${p.pack ? ' · ' + esc(p.pack.name) + ' ' + nf(p.pack.price) : ''}${isOwner() ? ' · achat ' + nq(p.cost) : ''}</div></div>
         <div class="r"><b style="font-size:18px" class="num">${nq(p.stock)}</b>${p.pack && p.stock >= p.pack.qty ? `<div class="mut">${Math.floor(p.stock / p.pack.qty)} ${esc(p.pack.name.toLowerCase())}</div>` : ''}<div>${p.stock <= 0 ? '<span class="pill bad">Rupture</span>' : p.stock <= p.min ? '<span class="pill warn">Bas</span>' : ''}${expPill(p)}</div></div></div>`).join('') : emptyBox('box', 'Aucun produit')}</div>`;
   const inp = document.getElementById('sq');
@@ -1554,13 +1778,14 @@ function editProduct(id) {
   window._photo = undefined; window._pics = [...(p?.pics || [])]; window._picNew = {};
   const pk = p?.pack;
   modal(p ? esc(p.name) : 'Nouveau produit', `
-    <label class="f">Nom</label><input id="pn" value="${esc(p?.name)}" placeholder="Ex : Perruque Bob lisse, Riz brisé">
-    <div ${F('photos') ? '' : 'hidden'}><label class="f">Photos (jusqu'à 3 · touchez une photo pour la mettre en principale ou l'agrandir)</label><div class="pslots" id="pslots">${picSlots()}</div></div>
+    <div ${F('photos') ? '' : 'hidden'} style="margin-top:4px"><div class="pslots" id="pslots">${picSlots()}</div><div class="mut" id="pshint" style="margin-top:8px">${(window._pics || []).length ? 'Jusqu\'à 3 photos · touchez-en une pour la mettre en principale ou l\'agrandir' : ''}</div></div>
+    <label class="f">Nom du produit</label><input id="pn" value="${esc(p?.name)}" placeholder="Ex : Huile Dinor 1 L, Riz brisé">
     <label class="f">Catégorie</label>${pickHTML('pc', p?.cat || '', catMine(), CAT_IDEAS, 'Nouvelle catégorie…', "attrRefresh('pc','pattrs')")}
     <label class="f">Sous-catégorie (facultatif)</label><div id="psubBox">${subPick('psub', p?.cat || '', p?.sub || '')}</div>
     <div id="pattrs">${attrFields(p?.cat || '', p?.attrs)}</div>
     <div ${F('carton') ? '' : 'hidden'}><label class="f">Se vend à</label><div class="seg" id="punit">${Object.keys(UNITS).map(u => `<button type="button" class="${(p?.unit || 'pièce') === u ? 'on' : ''}" data-u="${u}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${u === 'pièce' ? 'la pièce' : u === 'kg' ? 'au kilo' : u === 'litre' ? 'au litre' : u === 'mètre' ? 'au mètre' : u === 'tas' ? 'au tas' : 'au sachet'}</button>`).join('')}</div></div>
-    <div class="g2"><div><label class="f">Prix d'achat (par unité)</label><input id="pco" inputmode="decimal" value="${p ? p.cost : ''}"></div><div><label class="f">Prix de vente (par unité)</label><input id="ppr" inputmode="numeric" value="${p ? p.price : ''}"></div></div>
+    <div class="g2"><div><label class="f">Je vends à</label><input id="ppr" class="num" inputmode="numeric" value="${p ? p.price : ''}" oninput="gainUpd()" style="font-size:20px"></div><div><label class="f">J'achète à</label><input id="pco" class="num" inputmode="decimal" value="${p ? p.cost : ''}" oninput="gainUpd()" style="font-size:20px"></div></div>
+    <div id="pgain">${gainHTML(p ? p.price : 0, p ? p.cost : 0)}</div>
     <div class="g2"><div><label class="f">${p ? 'Stock actuel' : 'Stock de départ'}</label><input id="pst" inputmode="decimal" value="${p ? nq(p.stock) : ''}" ${p ? 'disabled' : ''}></div><div><label class="f">Alerte stock bas</label><input id="pmi" inputmode="numeric" value="${p ? p.min : db.settings.lowDefault}"></div></div>
     <details class="adv" ${pk || p?.wholesale || p?.minPrice ? 'open' : ''} ${F('carton') || F('gros') || F('nego') ? '' : 'hidden'}><summary>${ic('chev', 's')} ${[F('carton') && 'Carton', F('gros') && 'prix de gros', F('nego') && 'marchandage'].filter(Boolean).join(', ')}</summary>
       <div class="card" style="margin:0">
@@ -1573,7 +1798,7 @@ function editProduct(id) {
     <label class="f">Stock maximum (alerte de surstock, facultatif)</label><input id="pmax" inputmode="numeric" value="${p?.max || ''}" placeholder="Ex : 50">
     ${F('lots') && p && (p.lots || []).length ? `<label class="f">Lots en stock</label><div class="card list" style="padding:2px 14px;margin:0">${lotsOf(p, true).map(l => `<div class="it"><div class="grow"><b>${esc(l.no)}</b><div class="mut">${l.exp ? 'Périme le ' + new Date(l.exp + 'T12:00').toLocaleDateString('fr-FR') : 'Sans date'} · reçu le ${new Date(l.date).toLocaleDateString('fr-FR')}</div></div><span class="pill ${l.q > 0 ? '' : 'bad'}">${nq(l.q)}</span><button class="btn ghost sm" onclick="lotLabel('${p.id}',${l.n})">${ic('tag', 's')}</button></div>`).join('')}</div>${(() => { const sans = Math.round((p.stock - lotsOf(p).reduce((a, l) => a + l.q, 0)) * 1000) / 1000; return sans > 0 ? `<div class="mut" style="margin-top:6px">${nq(sans)} sans n° de lot (stock d'avant)</div>` : ''; })()}` : ''}
     <label class="f">Code-barres du fabricant (facultatif)</label><div class="row"><input id="pbc" class="grow" value="${esc(p?.barcode)}" placeholder="Scannez ou tapez"><button class="btn acc sm" style="min-height:50px" onclick="scanBarcodeInto()">${ic('scan', 's')}</button></div>
-    <button class="btn full xl" style="margin-top:16px" onclick="saveProduct('${p?.id || ''}')">Enregistrer</button>
+    <button class="btn acc full xl" style="margin-top:20px" onclick="saveProduct('${p?.id || ''}')">${ic('check')} Enregistrer le produit</button>
     ${p ? `<div class="g2" style="margin-top:10px"><button class="btn ghost sm" onclick="adjustStock('${p.id}')">± Corriger le stock</button><button class="btn ghost sm" onclick="labelsFor('${p.id}')">${ic('tag', 's')} Étiquettes</button><button class="btn ghost sm" onclick="productHistory('${p.id}')">${ic('history', 's')} Historique</button><button class="btn ghost sm" style="color:var(--bad)" onclick="archiveProduct('${p.id}')">${ic('trash', 's')} Supprimer</button></div>` : ''}`);
 }
 /* Tailles et couleurs : chaque variante est un produit (stock, code, étiquettes), relié à son modèle */
@@ -1703,12 +1928,16 @@ async function picView(id, name, src) {
 }
 // Formulaire produit : jusqu'à 3 photos (la première sert de vignette)
 const PICMAX = 3;
+// Gain par unité, calculé pendant la saisie des prix
+function gainHTML(pr, co) { pr = +pr || 0; co = +co || 0; if (!pr || !co) return ''; const g = pr - co; return `<div class="gain ${g >= 0 ? 'ok' : 'bad'}">${ic(g >= 0 ? 'trend' : 'alert', 's')} ${g >= 0 ? `Vous gagnez ${money(g)} par unité (${Math.round(g / pr * 100)} %)` : `Attention : vous perdez ${money(-g)} par unité`}</div>`; }
+function gainUpd() { const e = document.getElementById('pgain'); if (e) e.innerHTML = gainHTML(v('ppr'), v('pco')); }
 function picSlots() {
   const L = window._pics || [];
+  if (!L.length) return `<div class="pslot add big"><label class="bigcam">${'<span class="cam">' + ic('camera', 'l') + '</span>'}<small>Prendre la photo</small><input type="file" accept="image/*" capture="environment" style="display:none" onchange="picAdd(this)"></label><label class="gal"><em>ou choisir dans la galerie</em><input type="file" accept="image/*" style="display:none" onchange="picAdd(this)"></label></div>`;
   return L.map((id, i) => `<div class="pslot" style="background-image:url(${(window._picNew[id] || {}).t || PH.t[id] || ''})" onclick="picOpen(${i})"><button class="px" onclick="event.stopPropagation();picDel(${i})">×</button>${i === 0 ? '<span class="pmain">Principale</span>' : ''}</div>`).join('')
     + (L.length < PICMAX ? `<label class="pslot add">${ic('plus')}<small>${L.length ? 'Ajouter' : 'Photo'}</small><input type="file" accept="image/*" style="display:none" onchange="picAdd(this)"></label>` : '');
 }
-const picRedraw = () => { const b = document.getElementById('pslots'); if (b) b.innerHTML = picSlots(); };
+const picRedraw = () => { const b = document.getElementById('pslots'); if (b) b.innerHTML = picSlots(); const h = document.getElementById('pshint'); if (h) h.textContent = (window._pics || []).length ? 'Jusqu\'à 3 photos · touchez-en une pour la mettre en principale ou l\'agrandir' : ''; };
 async function picAdd(inp) { const f = inp.files && inp.files[0]; if (!f) return; try { const rec = await picFromFile(f), id = uid(); window._picNew[id] = rec; window._pics = [...(window._pics || []), id].slice(0, PICMAX); picRedraw(); } catch (e) { toast('Photo illisible'); } }
 function picDel(i) { window._pics.splice(i, 1); picRedraw(); }
 function picOpen(i) { const id = window._pics[i], n = window._picNew[id]; if (i > 0) { window._pics.splice(i, 1); window._pics.unshift(id); picRedraw(); toast('Photo principale changée'); return; } picView(id, v('pn'), n && n.b); }
@@ -2187,7 +2416,14 @@ function u8b64(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += 
 VIEWS.plus = function () {
   if (!isOwner()) return go('vendre');
   const items = [['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
-  main().innerHTML = `<h1>Plus</h1><div class="card list" style="padding:4px 16px;margin-bottom:12px">${nightSwitch()}</div><div class="card list" style="padding:4px 16px">${items.filter(Boolean).map(([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`).join('')}</div>`;
+  const G = [['Argent', ['ventes', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'journal', 'alertes']], ['Boutique', ['boutiques', 'materiel', 'fonctions', 'reglages']]];
+  const byK = {}; items.filter(Boolean).forEach(x => byK[x[0]] = x);
+  const simple = new Set(['ventes', 'credits', 'depenses', 'equipe', 'alertes', 'reglages']), full = !!ui.plusAll;
+  const row = ([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`;
+  main().innerHTML = `<h1>Plus</h1>
+    <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
+    ${G.map(([t, ks]) => { const L = ks.map(k => byK[k]).filter(x => x && (full || simple.has(x[0]))); return L.length ? `<h3>${t}</h3><div class="card list" style="padding:2px 16px">${L.map(row).join('')}</div>` : ''; }).join('')}
+    <h3>Affichage</h3><div class="card list" style="padding:2px 16px">${nightSwitch()}${facileSwitch()}</div>`;
 };
 
 /* Crédits */
@@ -2280,8 +2516,8 @@ VIEWS.equipe = function () {
   const s = db.settings;
   const sw = (k, t, d) => `<label class="it" style="cursor:pointer"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${s[k] ? 'checked' : ''} onchange="db.settings['${k}']=this.checked;log('Droit modifié','${t} : '+(this.checked?'oui':'non'));save()"><span></span></span></label>`;
   main().innerHTML = `<h1>Équipe & droits</h1>
-    <div class="card list" style="padding:4px 16px">${db.employees.map(e => `<div class="it"><div class="av e">${esc(e.name[0].toUpperCase())}</div><div class="grow tap" onclick="empProfile('${e.id}')" style="cursor:pointer"><b>${esc(e.name)}</b> ${e.active ? '' : '<span class="pill">Désactivé</span>'}<div class="mut">Voir son suivi</div></div>
-      <select style="width:auto;min-height:40px;padding:6px 8px;font-size:14px" onchange="emp('${e.id}').lang=this.value;save()"><option value="">Langue boutique</option><option value="fr" ${e.lang === 'fr' ? 'selected' : ''}>Français</option>${Object.entries(LANGS).map(([k, x]) => `<option value="${k}" ${e.lang === k ? 'selected' : ''}>${x.name}</option>`).join('')}${s.customName ? `<option value="custom" ${e.lang === 'custom' ? 'selected' : ''}>${esc(s.customName)}</option>` : ''}</select><button class="btn ghost sm" onclick="resetPin('${e.id}')">Code</button><button class="btn sm ${e.active ? 'soft' : 'ok'}" onclick="toggleEmp('${e.id}')">${e.active ? 'Bloquer' : 'Activer'}</button></div>`).join('') || emptyBox('users', 'Aucun vendeur')}</div>
+    <div class="card list" style="padding:4px 16px">${db.employees.map(e => `<div class="it wrap"><div class="av e">${esc(e.name[0].toUpperCase())}</div><div class="grow tap" onclick="empProfile('${e.id}')" style="cursor:pointer"><b>${esc(e.name)}</b> ${e.active ? '' : '<span class="pill">Désactivé</span>'}<div class="mut">Voir son suivi</div></div>
+      <div class="row empctl" style="gap:8px;width:100%;padding-left:52px"><select class="grow" style="width:auto;min-height:44px;padding:6px 8px;font-size:14px" onchange="emp('${e.id}').lang=this.value;save()"><option value="">Langue boutique</option><option value="fr" ${e.lang === 'fr' ? 'selected' : ''}>Français</option>${Object.entries(LANGS).map(([k, x]) => `<option value="${k}" ${e.lang === k ? 'selected' : ''}>${x.name}</option>`).join('')}${s.customName ? `<option value="custom" ${e.lang === 'custom' ? 'selected' : ''}>${esc(s.customName)}</option>` : ''}</select><button class="btn ghost sm" onclick="resetPin('${e.id}')">Code</button><button class="btn sm ${e.active ? 'soft' : 'ok'}" onclick="toggleEmp('${e.id}')">${e.active ? 'Bloquer' : 'Activer'}</button></div></div>`).join('') || emptyBox('users', 'Aucun vendeur')}</div>
     <div class="card"><div class="g2"><div><label class="f" style="margin-top:0">Prénom</label><input id="en"></div><div><label class="f" style="margin-top:0">Code (4 chiffres)</label><input id="ep" inputmode="numeric" maxlength="4"></div></div><button class="btn full" style="margin-top:12px" onclick="addEmp()">${ic('plus', 's')} Ajouter un vendeur</button></div>
     <h3>Ce que les vendeurs peuvent faire</h3>
     <div class="card list" style="padding:4px 16px">

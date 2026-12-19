@@ -277,6 +277,8 @@ const STATIC = {
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'], '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'], '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/boutik.mp4': ['boutik.mp4', 'video/mp4'], '/boutik-poster.jpg': ['boutik-poster.jpg', 'image/jpeg']
 };
+// Polices intégrées (l'appli reste belle sans internet)
+['manrope-latin-wght-normal.woff2', 'manrope-latin-ext-wght-normal.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-ext-400-normal.woff2'].forEach(f => { STATIC['/fonts/' + f] = STATIC['/app/fonts/' + f] = ['fonts/' + f, 'font/woff2']; });
 
 http.createServer(async (req, res) => {
   try {
