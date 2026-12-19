@@ -53,6 +53,13 @@ h3{font-size:13px;font-weight:700;color:var(--mut);margin:22px 4px 10px;letter-s
 .ugrid button.on{border-color:var(--ink);background:var(--ink);color:#f5f1ea}.ugrid button.on b{background:rgba(245,241,234,.14);color:#f5f1ea}
 .inx{position:relative;display:flex;align-items:center}.inx input{padding-right:84px}.inx.big input{font-size:22px;font-weight:700;min-height:60px}
 .inx span{position:absolute;right:14px;font-size:13px;font-weight:700;color:var(--mut);pointer-events:none;white-space:nowrap}
+html.cg .hero .big,html.cg .kpi .kv,html.cg .pc .p,html.cg .paytot .v,html.cg .change b,html.cg .cartside .tot b,html.cg .cb-l b{font-family:var(--sans)!important;font-weight:800!important;letter-spacing:-.025em}
+html.cg .hero .big{font-size:50px}html.cg .paytot .v{font-size:52px}html.cg .pc .p{font-size:22px}html.facile.cg .pc .p{font-size:28px}
+.numpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 0 14px}
+.numpick button{border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink)}
+.numpick button span{font-size:30px;line-height:1.1}.numpick button small{font:700 12px var(--sans);color:var(--mut)}
+.numpick button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+html.nuit .numpick button.on{border-color:#d4af6a;box-shadow:inset 0 0 0 1px #d4af6a}
 details.adv summary{cursor:pointer;font-weight:700;padding:14px 2px;list-style:none}details.adv summary::-webkit-details-marker{display:none}
 .phprev{width:84px;height:84px;border-radius:16px;background:#e9ecf2 center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;min-height:50px;font-size:16px}
@@ -356,13 +363,13 @@ html.facile .pc{align-items:center;text-align:center;min-height:170px;border-rad
 html.facile .pc .ph.tag{width:64px;height:64px;border-radius:20px;font-size:14px}
 html.facile .pc .n{font-size:15px;color:var(--ink2)}
 html.facile .pc .row{flex-direction:column;gap:2px}
-html.facile .pc .p{font-family:var(--sans);font-weight:800;font-size:26px}
+html.facile .pc .p{font-size:34px;line-height:1.05}
 html.facile .pc .q{min-width:40px;height:40px;font-size:20px;border-radius:20px}
 html.facile .cartbar .btn{background:var(--ok);color:#fff;border-color:var(--ok);min-height:80px}
 html.facile .cartbar .btn .cb-l small{color:rgba(255,255,255,.8)}
 html.facile .cartbar .btn .cb-l b{font-size:28px}
 html.facile .cartbar .btn .cb-r{background:rgba(0,0,0,.18)}
-html.facile .hero .big,html.facile .paytot .v,html.facile .kpi .kv,html.facile .change b{font-family:var(--sans);font-weight:800;letter-spacing:-.02em}
+html.facile .change b{font-family:var(--sans);font-weight:800;letter-spacing:-.02em}
 html.facile .btn.xl{min-height:76px;font-size:20px}
 html.facile nav.bot button{font-size:12.5px}
 html.facile .bill{height:72px;font-size:24px}
@@ -908,6 +915,13 @@ function setTheme(t) {
 const isNight = () => document.documentElement.classList.contains('nuit');
 const nightSwitch = () => `<label class="it" style="cursor:pointer"><div class="ico">${ic('moon')}</div><div class="grow"><b>Mode nuit</b><div class="mut">Fond noir et or, reposant le soir</div></div><span class="sw"><input type="checkbox" class="nightsw" ${isNight() ? 'checked' : ''} onchange="setTheme(this.checked ? 'nuit' : 'clair')"><span></span></span></label>`;
 
+/* Style des chiffres, au choix de chaque téléphone : élégants (par défaut) ou en gras, plus faciles à lire */
+const NUM_K = 'boutik_chiffres';
+const numBold = () => { try { return localStorage.getItem(NUM_K) === 'gras'; } catch (e) { return false; } };
+function setNumBold(on) { try { localStorage.setItem(NUM_K, on ? 'gras' : 'elegant'); } catch (e) {} document.documentElement.classList.toggle('cg', on); toast(on ? 'Chiffres en gras' : 'Chiffres élégants'); }
+document.documentElement.classList.toggle('cg', numBold());
+const numSwitch = () => `<div class="it"><div class="ico" style="font-family:var(--serif);font-size:18px">12</div><div class="grow"><b>Style des chiffres</b><div class="mut">Pour les montants et les prix</div></div></div>
+  <div class="numpick"><button type="button" class="${numBold() ? '' : 'on'}" onclick="setNumBold(false);this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))"><span style="font-family:var(--serif);font-weight:400">18 500</span><small>Élégants</small></button><button type="button" class="${numBold() ? 'on' : ''}" onclick="setNumBold(true);this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))"><span style="font-family:var(--sans);font-weight:800;letter-spacing:-.025em">18 500</span><small>En gras</small></button></div>`;
 const facileSwitch = () => `<label class="it" style="cursor:pointer"><div class="ico">${ic('speaker')}</div><div class="grow"><b>Mode facile</b><div class="mut">Grandes images, gros chiffres, lecture à voix haute</div></div><span class="sw"><input type="checkbox" ${F('facile') ? 'checked' : ''} onchange="setFeat('facile',this.checked);render()"><span></span></span></label>`;
 // Lire l'écran à voix haute (mode facile) : l'essentiel de la page, en phrases courtes
 function speakScreen() {
@@ -2702,7 +2716,7 @@ VIEWS.plus = function () {
   main().innerHTML = `<h1>Plus</h1>
     <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
     ${G.map(([t, ks]) => { const L = ks.map(k => byK[k]).filter(x => x && (full || simple.has(x[0]))); return L.length ? `<h3>${t}</h3><div class="card list" style="padding:2px 16px">${L.map(row).join('')}</div>` : ''; }).join('')}
-    <h3>Affichage</h3><div class="card list" style="padding:2px 16px">${nightSwitch()}${facileSwitch()}</div>`;
+    <h3>Affichage</h3><div class="card list" style="padding:2px 16px">${nightSwitch()}${facileSwitch()}${numSwitch()}</div>`;
 };
 
 /* ================= LIVRAISONS (commandes WhatsApp, TikTok… livrées par Yango, un moto-taxi) ================= */
