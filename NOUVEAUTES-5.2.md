@@ -67,3 +67,11 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - Vendeur : bloc « Mes objectifs » en haut de sa caisse, avec la progression ; message « Bravo, objectif atteint ! » (dit à voix haute en mode facile). Il ne voit jamais la marge ni les chiffres des autres.
 - Patron : bloc Objectifs sur l'accueil, page détaillée avec l'historique (« atteint 12 fois sur 19 jours ce mois »), pause ou suppression d'un objectif.
 - Les ventes annulées ne comptent pas ; les retours se déduisent.
+
+## Étiquettes : nombre rempli automatiquement
+- En ouvrant « Étiquettes », chaque produit est déjà rempli avec le nombre d'articles en stock **qui n'ont pas encore d'étiquette**. Il suffit d'imprimer.
+- L'appli suit les articles étiquetés : +1 par étiquette imprimée, −1 à chaque article vendu en scannant son étiquette.
+- Après une **réception de marchandise**, l'appli propose « Imprimer 12 étiquettes pour les articles reçus ? », avec le nombre déjà rempli.
+- Après la **création d'un produit** avec un stock de départ (et sans code-barres fabricant), même proposition.
+- Les produits qui ont un code-barres du fabricant ne sont pas comptés automatiquement (on peut scanner leur code), mais on peut toujours leur imprimer des étiquettes.
+- Boutons rapides : « Sans étiquette » (par défaut), « Tout le stock », « Tout à zéro ».

@@ -1396,6 +1396,7 @@ function checkout() { const _gs = !isOwner() && F('objectifs') ? goalSnap(me.id)
     const pr = planRead(); if (!pr.d || pr.d < today()) return toast('Choisissez une date à venir'); sale.plan = planBuild(sale.total - acompte, pr.n, pr.f, pr.d); }
   if (payMode === 'cash') sale.given = +v('given') || 0;
   sale.items.forEach(i => { const p = prod(i.pid), q = i.qty * (i.mult || 1); if (!p) return; p.stock -= q;
+    if (q > 0 && i.mode === 'u' && i.scan > 0 && !isDec(p)) p.labeled = Math.max(0, (p.labeled != null ? p.labeled : Math.min(Math.floor(p.stock + q), p.labelSeq || 0)) - Math.min(i.scan, q));
     if (q >= 0) { const al = moveOut(p, q, 'vente', 'Vente n°' + sale.no, i.lotPref); if (al) i.lots = al; else delete i.lots; }
     else { moveBack(p, -q, 'retour', 'Retour vente n°' + (cart.ret ? cart.ret.no : sale.no), i.lots); delete i.lots; } delete i.lotPref; });
   if (cart.ret) { const o = db.sales.find(x => x.id === cart.ret.sid); sale.retOf = cart.ret.no; if (o) { o.retQ = o.retQ || {}; cart.ret.lines.forEach(l => o.retQ[l.k] = (o.retQ[l.k] || 0) + l.q); o.returned = true; } }
@@ -2010,8 +2011,9 @@ function saveProduct(id) {
   if (data.barcode && db.products.some(x => x.barcode === data.barcode && x.id !== id && x.active)) return toast('Ce code-barres est déjà utilisé');
   picCommit();
   if (id) { const p = prod(id), old = p.price; Object.assign(p, data); log('Produit modifié', name + (old !== p.price ? ` — prix ${nf(old)} → ${nf(p.price)}` : '')); }
-  else { const p = newProduct({ ...data, stock: num(v('pst')) }); db.products.push(p); if (p.stock) move(p.id, p.stock, 'entrée', 'Stock initial'); log('Produit créé', `${p.code} ${name}`); }
+  else { const p = newProduct({ ...data, stock: num(v('pst')) }); db.products.push(p); if (p.stock) move(p.id, p.stock, 'entrée', 'Stock initial'); log('Produit créé', `${p.code} ${name}`); id = null; var _np = p; }
   save(); closeModal(); render(); toast('Produit enregistré');
+  if (typeof _np !== 'undefined' && _np && !isDec(_np) && Math.floor(_np.stock) > 0 && !_np.barcode) setTimeout(async () => { const k = Math.floor(_np.stock); if (await ask(`Imprimer ${nf(k)} étiquette${k > 1 ? 's' : ''} pour « ${esc(_np.name)} » ?`, { ok: 'Imprimer', sub: 'Une par article en stock.' })) labelsPicker([_np.id], { [_np.id]: k }); }, 350);
 }
 async function archiveProduct(id) { const p = prod(id); if (!(await ask(`Supprimer « ${esc(p.name)} » ?`, { ok: 'Supprimer', danger: true, sub: 'L\'historique des ventes est conservé.' }))) return; p.active = false; log('Produit supprimé', p.name); save(); closeModal(); render(); }
 function adjustStock(id) {
@@ -2057,6 +2059,8 @@ async function doReceive() {
     if (F('lots') && (String(L.no || '').trim() || L.exp)) { lid = uid(); (p.lots = p.lots || []).push({ id: lid, no: String(L.no || '').trim() || ('Lot ' + ((p.lots || []).length + 1)), exp: L.exp || '', date: now() }); }
     move(id, q, 'entrée', (note || 'Réception') + (lid ? ' — lot ' + p.lots[p.lots.length - 1].no : ''), lid); if (lid) syncExp(p); n += q; });
   log('Réception de marchandise', `${nq(n)} article(s)${sup ? ' — ' + supName(sup) + (amt - paid > 0 ? ' — dette ' + money(amt - paid) : '') : ''}${note ? ' — ' + note : ''}`); save(); closeModal(); render(); toast('Stock mis à jour');
+  const qm = {}; Object.entries(recv).forEach(([id, q]) => { const p = prod(id); if (p && q > 0 && !isDec(p)) qm[id] = Math.floor(q); }); const nl = Object.values(qm).reduce((a, x) => a + x, 0);
+  if (nl && (isOwner() || db.settings.empCanReceive)) setTimeout(async () => { if (await ask(`Imprimer ${nf(nl)} étiquette${nl > 1 ? 's' : ''} pour les articles reçus ?`, { ok: 'Imprimer', sub: 'Une étiquette par article : le nombre est déjà rempli.' })) labelsPicker(Object.keys(qm), qm); }, 350);
 }
 
 /* Recensement par scan */
@@ -2092,24 +2096,32 @@ function applyCount() {
 }
 
 /* Étiquettes QR uniques */
+// Articles déjà étiquetés : +N à l'impression, −1 à chaque article vendu par scan d'étiquette ; jamais plus que le stock
+function labeledOf(p) { const st = Math.max(0, Math.floor(p.stock || 0)); return Math.min(st, p.labeled != null ? p.labeled : (p.labelSeq || 0)); }
+const unlabeledOf = p => isDec(p) ? 0 : Math.max(0, Math.floor(p.stock || 0) - labeledOf(p));
 function labelsFor(id) { closeModal(); labelsPicker([id]); }
-function labelsPicker(pre) {
-  const ps = db.products.filter(p => p.active);
+function labelsPicker(pre, qmap) {
+  const ps = db.products.filter(p => p.active).sort((a, b) => (unlabeledOf(b) > 0) - (unlabeledOf(a) > 0));
+  const defQ = p => isDec(p) ? 0 : qmap ? (qmap[p.id] || 0) : pre ? (pre.includes(p.id) ? Math.max(1, unlabeledOf(p)) : 0) : (p.barcode ? 0 : unlabeledOf(p));
+  const tot = ps.reduce((a, p) => a + defQ(p), 0);
   modal('Étiquettes QR', `
     <div class="card row"><div class="ico acc">${ic('tag')}</div><div class="grow mut">Chaque étiquette a un code <b style="color:var(--ink)">unique</b> : elle ne peut jamais être scannée deux fois, ni en caisse ni au recensement.</div></div>
-    <div class="row" style="margin-bottom:10px"><button class="chip" onclick="document.querySelectorAll('.lq').forEach(i=>i.value=Math.max(0,+i.dataset.s))">Quantité = stock</button><button class="chip" onclick="document.querySelectorAll('.lq').forEach(i=>i.value=0)">Tout à zéro</button></div>
-    <div class="card list" style="padding:4px 16px">${ps.map(p => `<div class="it"><div class="grow"><b>${esc(p.name)}</b><div class="mut">Stock ${stockLabel(p)} · déjà imprimées ${p.labelSeq}</div></div>
-      <div class="r"><input class="lq" data-id="${p.id}" data-s="${isDec(p) ? 0 : Math.floor(p.stock)}" style="width:78px;text-align:center" inputmode="numeric" value="${pre && pre.includes(p.id) && !isDec(p) ? Math.max(1, Math.floor(p.stock)) : 0}" ${isDec(p) ? 'disabled title="Vendu au poids : étiquetez les sacs"' : ''}>
+    <div class="card row" style="background:var(--okl)"><div class="ico ok">${ic('check')}</div><div class="grow"><b>${tot ? `${nf(tot)} étiquette${tot > 1 ? 's' : ''} préparée${tot > 1 ? 's' : ''} automatiquement` : 'Tout votre stock est déjà étiqueté'}</b><div class="mut">${qmap ? 'Une par article reçu.' : 'Une par article en stock qui n\'a pas encore d\'étiquette.'} Vous pouvez changer les nombres.</div></div></div>
+    <div class="row wrap" style="gap:8px;margin-bottom:10px"><button class="chip on" onclick="document.querySelectorAll('.lq').forEach(i=>i.value=+i.dataset.u)this.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===this));">Sans étiquette</button><button class="chip" onclick="document.querySelectorAll('.lq').forEach(i=>i.value=Math.max(0,+i.dataset.s))this.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===this));">Tout le stock</button><button class="chip" onclick="document.querySelectorAll('.lq').forEach(i=>i.value=0)this.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===this));">Tout à zéro</button></div>
+    <div class="card list" style="padding:4px 16px">${ps.map(p => `<div class="it"><div class="grow"><b>${esc(p.name)}</b><div class="mut">Stock ${stockLabel(p)}${isDec(p) ? '' : p.barcode ? ' · code-barres du fabricant' : ` · ${unlabeledOf(p) ? `<b style="color:var(--warn)">${nf(unlabeledOf(p))} sans étiquette</b>` : 'tout est étiqueté'}`}</div></div>
+      <div class="r"><input class="lq" data-id="${p.id}" data-s="${isDec(p) ? 0 : Math.floor(p.stock)}" data-u="${unlabeledOf(p)}" style="width:78px;text-align:center" inputmode="numeric" value="${defQ(p)}" ${isDec(p) ? 'disabled title="Vendu au poids : étiquetez les sacs"' : ''}>
       ${p.pack ? `<div class="mut" style="margin-top:4px">${esc(p.pack.name)} <input class="lqc" data-id="${p.id}" style="width:60px;min-height:36px;padding:4px;text-align:center" inputmode="numeric" value="0"></div>` : ''}</div></div>`).join('')}</div>
     <label class="row card" style="padding:12px 16px"><span class="grow">Afficher le prix</span><span class="sw"><input type="checkbox" id="lprice" checked><span></span></span></label>
     <div class="g2"><button class="btn ghost" onclick="makeLabels('download')">${ic('down', 's')} Télécharger</button><button class="btn" onclick="makeLabels('print')">${ic('print', 's')} Imprimer (A4)</button></div>
     ${F('printer') ? `<button class="btn acc full" style="margin-top:10px" onclick="makeLabels('bt')">${ic('print', 's')} Mini-imprimante Bluetooth</button>` : ''}`);
 }
 function makeLabels(mode) {
-  const showPrice = document.getElementById('lprice').checked; let html = '', n = 0; const bt = [];
+  const showPrice = document.getElementById('lprice').checked; let html = '', n = 0; const bt = [], lab0 = {};
+  document.querySelectorAll('.lq').forEach(i => { const p = prod(i.dataset.id); if (p) lab0[p.id] = labeledOf(p); });
   document.querySelectorAll('.lq, .lqc').forEach(i => { const q = Math.min(500, +i.value || 0); if (!q) return; const p = prod(i.dataset.id), pk = i.classList.contains('lqc') && p.pack;
     for (let k = 0; k < q; k++) { p.labelSeq++; const code = `${p.code}-${pk ? 'C' : ''}${String(p.labelSeq).padStart(4, '0')}`; bt.push({ code, name: (pk ? p.pack.name + ' ' : '') + p.name, price: showPrice ? money(pk ? p.pack.price : p.price) : '' }); html += `<div class="lab">${QR.svg(code, 3)}<div class="ln">${pk ? esc(p.pack.name) + ' · ' : ''}${esc(p.name)}</div>${showPrice ? `<div class="lp">${money(pk ? p.pack.price : p.price)}</div>` : ''}<div class="lc">${code}</div></div>`; n++; } });
   if (!n) return toast('Indiquez au moins une quantité');
+  document.querySelectorAll('.lq').forEach(i => { const q = Math.min(500, +i.value || 0), p = prod(i.dataset.id); if (q && p) p.labeled = Math.min(Math.max(0, Math.floor(p.stock || 0)), (lab0[p.id] || 0) + q); });
   log('Étiquettes imprimées', `${n} étiquette(s)`); save();
   if (mode === 'bt') { closeModal(); printLabelsBT(bt); return; }
   const body = `<div class="labels">${html}</div>`;
