@@ -50,6 +50,8 @@ const saveDels = () => fs.writeFileSync(DEL_F, JSON.stringify(DELS));
 function deleteShop(id, why) {
   const s = getShop(id); if (!s) return false;
   shops.delete(id); dirty.delete(id); try { fs.unlinkSync(shopFile(id)); } catch (e) {}
+  if (s.vslug && VIT[s.vslug] === id) { delete VIT[s.vslug]; saveVit(); }
+  for (const k in DOMS) if (DOMS[k] === id) { delete DOMS[k]; saveDoms(); }
   try { fs.rmSync(path.join(DATA, 'photos', id.replace(/[^a-f0-9]/g, '')), { recursive: true, force: true }); } catch (e) {}
   DELS.unshift({ id: crypto.randomBytes(4).toString('hex'), date: nowIso(), shop: id, name: s.name || '', how: why, done: true }); DELS = DELS.slice(0, 500); saveDels();
   return true;
@@ -68,6 +70,58 @@ const CFG_DEF = { payTo: { wave: '', om: '', mtn: '', moov: '', bank: '' }, pric
     { id: 'h3', name: 'Rouleaux de tickets 58 mm', price: 0, desc: 'Pour imprimer les reçus clients.', active: true }] };
 let CFG = Object.assign({}, CFG_DEF, fs.existsSync(CFG_F) ? JSON.parse(fs.readFileSync(CFG_F, 'utf8')) : {});
 if (!CFG.priceYear) CFG.priceYear = CFG.price * 10;
+/* Formules : Solo (le patron seul), Contrôle (patron + vendeurs, le cœur de l'offre), Boutique supplémentaire (Multi-boutiques).
+   Chaque formule se paie à la semaine, au mois ou à l'année. Les anciens réglages (price, priceList, priceYear) restent ceux de Contrôle. */
+const TIERS = ['solo', 'controle', 'extra'];
+const PLAN_DEF = {
+  solo: { name: 'Solo', desc: 'Le patron qui vend seul : caisse, stock, étiquettes QR, Mobile Money, bilan WhatsApp, mode facile.', week: 3000, month: 10000, year: 100000, list: 10000, users: 0 },
+  controle: { name: 'Contrôle', desc: 'Patron + vendeurs : contrôle des caisses, badge d\'entrée et de sortie, position, objectifs, suivi à distance, notifications.', week: 5500, month: 20000, year: 200000, list: 25000, users: -1 },
+  extra: { name: 'Boutique supplémentaire', desc: 'Formule Multi-boutiques : chaque boutique en plus, avec toutes les fonctions de Contrôle.', week: 4000, month: 15000, year: 150000, list: 15000, users: -1 } };
+if (!CFG.plans) CFG.plans = { controle: { month: CFG.price, list: CFG.priceList || CFG.price, year: CFG.priceYear } };
+if (!CFG.packs) CFG.packs = [{ id: 'p1', name: 'Pack Démarrage', desc: 'Imprimante d\'étiquettes Bluetooth + rouleaux + 3 mois de formule Contrôle', price: 0, tier: 'controle', months: 3, active: false }];
+/* Options : Vitrine Pro (articles illimités, photos embellies, sans mention BoutikTak, adresse nom.domaine) et domaine personnel. */
+const ADDON_DEF = { vitpro: { name: 'Vitrine Pro', desc: 'Articles illimités, photos embellies, sans mention BoutikTak, adresse à votre nom (nom.boutiktak.com).', week: 1000, month: 3000, year: 30000 },
+  domaine: { name: 'Domaine personnel', desc: 'La vitrine sur votre propre adresse (ex. maboutique.com). Nécessite Vitrine Pro.', setup: 15000, year: 15000 } };
+function addons() { const o = {}; for (const k in ADDON_DEF) o[k] = Object.assign({}, ADDON_DEF[k], (CFG.addons || {})[k] || {}); return o; }
+/* Contenu des formules : ce que comprend chaque formule (et l'option Vitrine Pro), réglable dans la console.
+   [clé, libellé, groupe, {solo, controle, extra, vitpro}] — les clés qui sont aussi des fonctions de l'appli s'y cachent ou s'y verrouillent. */
+const CONTENT_DEF = [
+  ['vendeurs', 'Comptes vendeurs', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
+  ['shifts', 'Ouverture et fermeture de caisse', 'Équipe', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
+  ['badge', 'Badge d\'entrée et de sortie', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
+  ['geo', 'Position des vendeurs', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
+  ['objectifs', 'Objectifs et primes', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
+  ['blind', 'Comptage à l\'aveugle', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
+  ['credit', 'Vente à crédit', 'Vente', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
+  ['livraison', 'Ventes à livrer', 'Vente', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
+  ['waveQR', 'Paiement Wave par QR', 'Vente', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
+  ['momoCheck', 'Vérification Mobile Money', 'Vente', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
+  ['facile', 'Mode facile (images, voix)', 'Vente', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
+  ['fournisseurs', 'Fournisseurs et dettes', 'Gestion', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
+  ['assistant', 'Assistant', 'Gestion', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
+  ['multi', 'Plusieurs boutiques sur un téléphone', 'Gestion', { solo: 0, controle: 0, extra: 1, vitpro: 0 }],
+  ['vitrine', 'Vitrine en ligne', 'En ligne', { solo: 1, controle: 1, extra: 1, vitpro: 1 }],
+  ['vitIllimite', 'Vitrine : articles illimités', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
+  ['photoPro', 'Photos embellies', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
+  ['sansMention', 'Vitrine sans mention BoutikTak', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
+  ['adresse', 'Adresse à son nom (nom.domaine, domaine perso)', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }]];
+const COLS_T = ['solo', 'controle', 'extra', 'vitpro'];
+function content() {
+  const inc = {}, C = CFG.content || {};
+  CONTENT_DEF.forEach(([k, , , d]) => { inc[k] = Object.assign({}, d, (C.inc || {})[k] || {}); });
+  const lim = Object.assign({ solo: 0, controle: -1, extra: -1 }, C.sellers || {});
+  return { def: CONTENT_DEF.map(([k, l, g]) => ({ k, l, g })), inc, sellers: lim, vitFree: C.vitFree >= 0 && C.vitFree !== null && C.vitFree !== undefined ? +C.vitFree : 20 };
+}
+// Droits d'une boutique : formule + Vitrine Pro + exceptions ; tout est ouvert pendant l'essai ou si l'abonnement est offert
+function rights(s, open, tier) {
+  const C = content(), ov = (s.plan && s.plan.ov) || {}, ent = [];
+  for (const k in C.inc) { let on = open || !!C.inc[k][tier] || (!!s.plan.vitpro && !!C.inc[k].vitpro); if (ov[k] === 'on') on = true; if (ov[k] === 'off') on = false; if (on) ent.push(k); }
+  const sel = !ent.includes('vendeurs') ? 0 : open || ov.vendeurs === 'on' ? -1 : +C.sellers[tier];
+  return { ent, gated: Object.keys(C.inc), lim: { sellers: isNaN(sel) ? -1 : sel, vitItems: ent.includes('vitIllimite') ? -1 : C.vitFree } };
+}
+const can2 = (s, k) => subState(s).ent.includes(k);
+const VIT_FREE_MAX = 20;
+function plans() { const o = {}; TIERS.forEach(k => { o[k] = Object.assign({}, PLAN_DEF[k], (CFG.plans || {})[k] || {}); }); return o; }
 const saveCfg = () => fs.writeFileSync(CFG_F, JSON.stringify(CFG));
 setInterval(persist, 2000);
 /* ---------- notifications sur le téléphone du patron ----------
@@ -122,7 +176,7 @@ async function notifyShop(id, s, msg, exceptDevice) {
   return subs.length - dead.length;
 }
 /* Règles d'alerte : réglées par le patron dans l'appli (settings.alerts), lues ici dans la copie synchronisée */
-const ALERT_DEF = { stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', matin: true, badge: false, heureOuverture: '08:00', heureFin: '20:00', retardMin: 15, fermes: [0], badgeInfo: true };
+const ALERT_DEF = { livraison: true, stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', matin: true, badge: false, heureOuverture: '08:00', heureFin: '20:00', retardMin: 15, fermes: [0], badgeInfo: true };
 function shopPrefs(s) { const st = s.recs.settings && s.recs.settings.main && s.recs.settings.main.r || {}; return { cfg: Object.assign({}, ALERT_DEF, st.alerts || {}), st }; }
 const fmtM = (n, cur) => Math.round(n || 0).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' ' + (cur || 'FCFA');
 function localHM(st, d = new Date()) { const m = (d.getUTCHours() * 60 + d.getUTCMinutes() + (+st.tz || 0) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
@@ -133,8 +187,8 @@ const minHm = n => String(Math.floor(((n % 1440) + 1440) % 1440 / 60)).padStart(
 const localWeekday = (st, d = new Date()) => new Date(localDay(st, d) + 'T12:00:00Z').getUTCDay();
 function eventsFor(s, c, r, ex) {
   const { cfg, st } = shopPrefs(s), cur = st.currency, out = [], who = u => u === 'owner' ? (st.ownerName || 'Le patron') : ((s.recs.employees || {})[u] || { r: {} }).r.name || 'Un vendeur';
-  if (c === 'shifts' && !ex && r.status === 'ouvert' && cfg.badge && cfg.badgeInfo && r.user !== 'owner') { const hm = localHM(st, new Date(r.start)); out.push({ title: `${who(r.user)} a badgé à ${hm}`, body: r.late ? `En retard de ${r.late} min (ouverture prévue à ${cfg.heureOuverture}).` : `À l'heure. Caisse ouverte avec ${fmtM(r.fund, cur)}.`, tag: 'badge-' + r.id, url: '/app/#presences' }); }
-  if (c === 'shifts' && r.status === 'fermé' && !(ex && ex.r.status === 'fermé') && cfg.badge && cfg.badgeInfo && r.user !== 'owner' && r.end) { const hm = localHM(st, new Date(r.end)); out.push({ title: `${who(r.user)} a badgé sa sortie à ${hm}`, body: (r.early ? `Partie ${r.early} min avant l'heure (fin prévue à ${cfg.heureFin}). ` : '') + `Caisse : ${r.diff < 0 ? 'manque ' + fmtM(-r.diff, cur) : r.diff > 0 ? 'surplus ' + fmtM(r.diff, cur) : 'juste'}.`, tag: 'sortie-' + r.id, url: '/app/#presences' }); }
+  if (c === 'shifts' && !ex && r.status === 'ouvert' && cfg.badge && cfg.badgeInfo && can2(s, 'badge') && r.user !== 'owner') { const hm = localHM(st, new Date(r.start)); out.push({ title: `${who(r.user)} a badgé à ${hm}`, body: r.late ? `En retard de ${r.late} min (ouverture prévue à ${cfg.heureOuverture}).` : `À l'heure. Caisse ouverte avec ${fmtM(r.fund, cur)}.`, tag: 'badge-' + r.id, url: '/app/#presences' }); }
+  if (c === 'shifts' && r.status === 'fermé' && !(ex && ex.r.status === 'fermé') && cfg.badge && cfg.badgeInfo && can2(s, 'badge') && r.user !== 'owner' && r.end) { const hm = localHM(st, new Date(r.end)); out.push({ title: `${who(r.user)} a badgé sa sortie à ${hm}`, body: (r.early ? `Partie ${r.early} min avant l'heure (fin prévue à ${cfg.heureFin}). ` : '') + `Caisse : ${r.diff < 0 ? 'manque ' + fmtM(-r.diff, cur) : r.diff > 0 ? 'surplus ' + fmtM(r.diff, cur) : 'juste'}.`, tag: 'sortie-' + r.id, url: '/app/#presences' }); }
   if (c === 'shifts' && r.status === 'fermé' && !(ex && ex.r.status === 'fermé') && cfg.ecart && r.diff < 0 && -r.diff >= (+cfg.ecartSeuil || 0)) out.push({ title: `Caisse de ${who(r.user)} : manque ${fmtM(-r.diff, cur)}`, body: `Attendu ${fmtM(r.expected, cur)}, compté ${fmtM(r.counted, cur)}.`, tag: 'caisse-' + r.id });
   if (c === 'sales' && !ex && !r.cancelled) {
     const lose = (r.items || []).filter(i => i.qty > 0 && i.cost > 0 && i.price < i.cost);
@@ -143,6 +197,7 @@ function eventsFor(s, c, r, ex) {
     if (cfg.retour && r.retOf) out.push({ title: `Retour / échange sur la vente n°${r.retOf}`, body: `${who(r.user)} · ${r.total < 0 ? 'remboursé ' + fmtM(-r.total, cur) : 'différence payée ' + fmtM(r.total, cur)}`, tag: 'retour-' + r.id });
     if (cfg.horaires && r.date) { const hm = localHM(st, new Date(r.date)); if (hm < cfg.de || hm > cfg.a) out.push({ title: `Vente hors horaires à ${hm}`, body: `Vente n°${r.no} par ${who(r.user)} : ${fmtM(r.total, cur)}.`, tag: 'horaire-' + r.id }); }
   }
+  if (c === 'sales' && cfg.livraison && r.liv && r.liv.st === 'echec' && !(ex && ex.r.liv && ex.r.liv.st === 'echec')) { const h = (r.liv.hist || []).slice(-1)[0] || {}; if (h.user !== 'owner') out.push({ title: `Colis revenu (commande n°${r.no})`, body: `${who(h.user)} · ${r.liv.client || ''} · ${String(r.cancelReason || '').slice(0, 120)}`, tag: 'liv-' + r.id }); }
   if (c === 'sales' && cfg.annulation && r.cancelReq && !(ex && ex.r.cancelReq)) out.push({ title: `Demande d'annulation (vente n°${r.no})`, body: `${who(r.cancelReq.by)} : ${String(r.cancelReq.reason || '').slice(0, 120)} · ${fmtM(r.total, cur)}`, tag: 'annul-' + r.id });
   if (c === 'products' && ex && r.active !== false) {
     const a = +ex.r.stock, b = +r.stock;
@@ -171,7 +226,7 @@ async function timedChecks() {
       if (open.length) { ps.ferm = day; dirty.add(id); const names = open.map(x => x.user === 'owner' ? (st.ownerName || 'patron') : ((s.recs.employees || {})[x.user] || { r: {} }).r.name || 'vendeur');
         await notifyShop(id, s, { title: `Caisse pas fermée à ${cfg.heureFermeture}`, body: `Encore ouverte : ${names.join(', ')}.`, tag: 'ferm-' + day }); }
     }
-    if (cfg.badge && (st.features || {}).shifts !== false && !(cfg.fermes || []).includes(localWeekday(st))) {
+    if (cfg.badge && can2(s, 'badge') && (st.features || {}).shifts !== false && !(cfg.fermes || []).includes(localWeekday(st))) {
       const now = hmMin(hm), t0 = hmMin(cfg.heureOuverture), lim = t0 + (+cfg.retardMin || 0);
       const badged = Object.values(s.recs.shifts || {}).map(x => x.r).some(x => x.status === 'ouvert' || (x.start && localDay(st, new Date(x.start)) === day));
       if (!badged && now >= t0 && now < t0 + 120 && ps.rappel !== day) { ps.rappel = day; dirty.add(id);
@@ -200,7 +255,8 @@ function subState(s) {
   const free = !!s.plan.free || !billingOn();
   const blocked = !!s.plan.suspended || (!free && Date.now() > until + graceDays() * DAY);
   const status = s.plan.suspended ? 'suspendu' : free ? 'offert' : left < 0 ? (blocked ? 'expiré' : 'délai de grâce') : s.plan.status;
-  return { until: s.plan.until, daysLeft: free ? 9999 : left, blocked, status, free, support: SUPPORT, tarif: free ? null : tariff(s) };
+  const tier = TIERS.includes(s.plan.tier) ? s.plan.tier : 'controle';
+  return { until: s.plan.until, daysLeft: free ? 9999 : left, blocked, status, free, support: SUPPORT, tarif: free ? null : tariff(s), tier, tierEff: free || s.plan.status === 'essai' ? 'controle' : tier, vitpro: !!s.plan.vitpro, vitproEff: !blocked && (free || s.plan.status === 'essai' || !!s.plan.vitpro), domain: s.plan.domain || '', ...rights(s, free || s.plan.status === 'essai', tier) };
 }
 /* ---------- tarifs et codes promo ---------- */
 function promoValid(code) {
@@ -211,12 +267,14 @@ function promoValid(code) {
 }
 // Prix d'une période pour une boutique : mensuel ou annuel, remise du code promo comprise.
 function tariff(s) {
-  const cycle = s.plan.cycle === 'an' ? 'an' : 'mois', months = cycle === 'an' ? 12 : 1;
-  const base = cycle === 'an' ? CFG.priceYear : CFG.price, list = (CFG.priceList || CFG.price) * months;
-  const p = promoValid(s.plan.promo), off = p ? (p.per === 'once' ? p.off : p.off * months) : 0;
-  return { cycle, months, list, base, promo: p ? p.code : '', off: Math.min(off, base), due: Math.max(0, base - off), currency: CFG.currency };
+  const P = plans(), tier = TIERS.includes(s.plan.tier) ? s.plan.tier : 'controle', pl = P[tier];
+  const cycle = ['semaine', 'an'].includes(s.plan.cycle) ? s.plan.cycle : 'mois', months = cycle === 'an' ? 12 : cycle === 'semaine' ? 0.25 : 1;
+  const base = cycle === 'an' ? pl.year : cycle === 'semaine' ? pl.week : pl.month, list = cycle === 'semaine' ? base : Math.max(base, (pl.list || pl.month) * months);
+  const p = promoValid(s.plan.promo), off = p ? Math.round(p.per === 'once' ? p.off : p.off * months) : 0;
+  const A = addons().vitpro, vp = s.plan.vitpro ? (cycle === 'an' ? A.year : cycle === 'semaine' ? A.week : A.month) : 0;
+  return { tier, tierName: pl.name, cycle, months, list: list + vp, base: base + vp, vitpro: vp, promo: p ? p.code : '', off: Math.min(off, base), due: Math.max(0, base + vp - off), currency: CFG.currency };
 }
-const publicCfg = () => ({ payTo: CFG.payTo || {}, langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: trialDays(), playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
+const publicCfg = () => ({ plans: plans(), addons: addons(), content: content(), vitFree: content().vitFree, vitDomain: CFG.vitDomain || '', packs: (CFG.packs || []).filter(x => x.active && x.price > 0).map(({ id, name, desc, price, tier, months }) => ({ id, name, desc, price, tier, months })), payTo: CFG.payTo || {}, langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: trialDays(), playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
   promo: (CFG.promos || []).some(p => promoValid(p.code)), hardware: (CFG.hardware || []).filter(h => h.active).map(({ id, name, price, desc, img }) => ({ id, name, price, desc, img })) });
 
 /* ---------- utilitaires HTTP ---------- */
@@ -282,7 +340,75 @@ function stats(s) {
     size: Object.values(r).reduce((a, c) => a + Object.keys(c).length, 0)
   };
 }
-function shopSummary(id, s) { return { id, created: s.created, lastSeen: s.lastSeen, plan: s.plan, sub: subState(s), info: s.info, pays: s.pays, devicesList: s.devices, stats: stats(s) }; }
+function shopSummary(id, s) { return { id, vurl: s.vslug ? vitUrl({ headers: {} }, s).replace(/^http:\/\/(undefined)?\//, '/') : '', created: s.created, lastSeen: s.lastSeen, plan: s.plan, sub: subState(s), info: s.info, pays: s.pays, devicesList: s.devices, stats: stats(s) }; }
+
+/* ---------- Vitrine en ligne : un lien public par boutique ----------
+   Le patron active la vitrine dans l'appli (settings.vitrine). Le serveur publie les produits actifs, en stock et non masqués,
+   reçoit les commandes des clients et prévient le patron. Rien n'est payé en ligne : à la livraison ou par le lien Wave du commerçant. */
+const VIT_F = path.join(DATA, '_vitrines.json');
+let VIT = fs.existsSync(VIT_F) ? JSON.parse(fs.readFileSync(VIT_F, 'utf8')) : {}; // slug -> id de boutique
+const saveVit = () => fs.writeFileSync(VIT_F, JSON.stringify(VIT));
+const slugify = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+const RESERVED = new Set(['app', 'admin', 'api', 'v', 'fonts', 'boutiktak', 'egalyx', 'aide', 'support']);
+function vitCfg(s) { const st = s.recs.settings && s.recs.settings.main && s.recs.settings.main.r || {}; const f = st.features || {}; return { st, v: st.vitrine || {}, on: !!(f.vitrine && st.vitrine && st.vitrine.on) && can2(s, 'vitrine') }; }
+function vitSlug(id, s) { // le serveur décide : le nom demandé s'il est libre, sinon nom-2, nom-3…
+  const { st, v, on } = vitCfg(s);
+  if (!on) { if (s.vslug && VIT[s.vslug] === id) { delete VIT[s.vslug]; saveVit(); } s.vslug = ''; return ''; }
+  let want = slugify(v.slug || st.shopName) || 'boutique'; if (want.length < 3 || RESERVED.has(want)) want = 'boutique-' + want;
+  if (s.vslug === want && VIT[want] === id) return want;
+  let x = want, n = 2; while (VIT[x] && VIT[x] !== id) x = want + '-' + n++;
+  if (s.vslug && VIT[s.vslug] === id) delete VIT[s.vslug];
+  VIT[x] = id; s.vslug = x; saveVit(); return x;
+}
+function vitShop(slug) { const id = VIT[String(slug || '').toLowerCase()]; const s = id && getShop(id); if (!s || s.vslug !== slug) return null; const c = vitCfg(s); return c.on ? { id, s, ...c } : null; }
+function vitItems(s, v) { // produits publiés, regroupés par modèle (tailles et couleurs)
+  const R = s.recs, stock = {}; for (const k in R.moves || {}) { const m = R.moves[k].r; stock[m.pid] = (stock[m.pid] || 0) + (+m.qty || 0); }
+  const hide = new Set(v.hide || []), vf = ((R.settings.main.r.features || {}).variantes) !== false;
+  const P = Object.values(R.products || {}).map(e => e.r).filter(p => p && p.active !== false && !hide.has(p.id) && (+p.price > 0));
+  const out = [], byM = {};
+  for (const p of P) {
+    const q = Math.max(0, Math.floor(stock[p.id] || 0)), it = { id: p.id, price: Math.round(+p.price), q: Math.min(q, 99), pic: (p.pics || [])[0] || '', color: p.color || '', size: p.size || '' };
+    if (vf && p.model) { const g = byM[p.model] || (byM[p.model] = { id: 'm' + p.model, name: p.mName || p.name, cat: p.cat || 'Divers', vars: [] }); g.vars.push(it); continue; }
+    out.push({ id: p.id, name: p.name, cat: p.cat || 'Divers', unit: p.unit && p.unit !== 'pièce' ? p.unit : '', vars: [it] });
+  }
+  Object.values(byM).forEach(g => out.push(g));
+  return out.filter(g => g.vars.some(x => x.q > 0) || v.showOut).map(g => { g.pic = (g.vars.find(x => x.pic && x.q > 0) || g.vars.find(x => x.pic) || {}).pic || ''; g.from = Math.min(...g.vars.map(x => x.price)); g.at = (R.products[g.vars[0].id] || {}).r._u || ''; return g; })
+    .sort((a, b) => (b.pic ? 1 : 0) - (a.pic ? 1 : 0) || String(b.at).localeCompare(String(a.at)));
+}
+function vitPublic(c) {
+  const { s, st, v } = c, sub = subState(s), w = st.wave || {};
+  return { slug: s.vslug, name: st.shopName || s.name || 'Boutique', tagline: String(v.tagline || '').slice(0, 140), about: String(v.about || '').slice(0, 600), city: String(v.city || '').slice(0, 80),
+    wa: String(v.wa || '').replace(/[^\d+]/g, '').slice(0, 20), zones: String(v.zones || '').slice(0, 300), delay: String(v.delay || '').slice(0, 80), minOrder: Math.max(0, +v.minOrder || 0),
+    wave: /^https:\/\/pay\.wave\.com\//.test(w.code || '') ? w.code : '', currency: st.currency || 'FCFA', closed: !!sub.blocked || !!v.pause,
+    pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), items: sub.blocked ? [] : vitItems(s, v).slice(0, sub.lim.vitItems < 0 ? 5000 : sub.lim.vitItems) };
+}
+const vitPicOk = (c, pic) => vitPublic(c).items.some(g => g.vars.some(x => x.pic === pic));
+// Domaines personnels (maboutique.com -> boutique) et adresses nom.domaine-des-vitrines
+const DOM_F = path.join(DATA, '_domains.json');
+let DOMS = fs.existsSync(DOM_F) ? JSON.parse(fs.readFileSync(DOM_F, 'utf8')) : {};
+const saveDoms = () => fs.writeFileSync(DOM_F, JSON.stringify(DOMS));
+const cleanHost = h => String(h || '').toLowerCase().trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/:\d+$/, '').replace(/^www\./, '');
+function setDomain(id, s, dom) {
+  dom = cleanHost(dom); if (dom && !/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(dom)) return 'Domaine invalide';
+  if (dom && DOMS[dom] && DOMS[dom] !== id) return 'Ce domaine est déjà utilisé par une autre boutique';
+  const vd = cleanHost(CFG.vitDomain); if (dom && vd && (dom === vd || dom.endsWith('.' + vd))) return 'Utilisez un domaine différent du domaine des vitrines';
+  for (const k in DOMS) if (DOMS[k] === id) delete DOMS[k];
+  if (dom) DOMS[dom] = id; s.plan.domain = dom; saveDoms(); return '';
+}
+function hostSlug(req) { // la vitrine à afficher selon l'adresse demandée, ou ''
+  const h = cleanHost(req.headers.host), vd = cleanHost(CFG.vitDomain);
+  let id = DOMS[h], slug = '';
+  if (id) { const s = getShop(id); slug = s && s.vslug || ''; }
+  else if (vd && h.endsWith('.' + vd)) slug = h.slice(0, -vd.length - 1);
+  if (!slug || slug.includes('.')) return '';
+  const c = vitShop(slug); return c && can2(c.s, 'adresse') ? slug : '';
+}
+function vitUrl(req, s) {
+  if (!s.vslug) return ''; const pro = can2(s, 'adresse'), vd = cleanHost(CFG.vitDomain);
+  if (pro && s.plan.domain) return 'https://' + s.plan.domain;
+  if (pro && vd) return 'https://' + s.vslug + '.' + vd;
+  return origin(req) + '/v/' + s.vslug;
+}
 
 const STATIC = {
   '/': ['site.html', 'text/html; charset=utf-8'], '/confidentialite': ['confidentialite.html', 'text/html; charset=utf-8'], '/suppression-compte': ['suppression.html', 'text/html; charset=utf-8'],
@@ -298,7 +424,7 @@ http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://local'), p = u.pathname, ip = ipOf(req);
     const og = req.headers.origin; CORS = null;
-    if (og && APP_ORIGINS.has(og) && /^\/api\/(ping|register|sync|public|assistant|promo|count|delete|delete-request|push\/subscribe|push\/unsubscribe|push\/test|pair\/start|pair\/claim)$/.test(p)) CORS = { 'Access-Control-Allow-Origin': og, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
+    if (og && APP_ORIGINS.has(og) && /^\/api\/(ping|register|sync|public|assistant|promo|count|delete|delete-request|push\/subscribe|push\/unsubscribe|push\/test|pair\/start|pair\/claim|vitrine\/ack)$/.test(p)) CORS = { 'Access-Control-Allow-Origin': og, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
     if (req.method === 'OPTIONS') { res.writeHead(CORS ? 204 : 403, CORS || {}); return res.end(); }
     if (req.method === 'GET' && p === '/api/public') return json(res, 200, publicCfg());
     if (req.method === 'GET' && p === '/api/ping') return json(res, 200, { ok: true, app: 'boutik' });
@@ -320,20 +446,23 @@ http.createServer(async (req, res) => {
       s.lastSeen = nowIso(); if (b.device && String(b.device).length < 40) s.devices[String(b.device)] = { seen: s.lastSeen, ua: String(req.headers['user-agent'] || '').slice(0, 120) };
       dirty.add(id);
       if (sub.blocked) return json(res, 402, { error: 'Abonnement', sub });
-      const since = +b.since || 0, mine = new Set(), evts = [];
+      const since = +b.since || 0, mine = new Set(), evts = [], selMax = sub.lim.sellers, rejected = [];
+      const actEmp = () => Object.values(s.recs.employees || {}).filter(e => e.r.active !== false).length;
       for (const it of Array.isArray(b.push) ? b.push : []) {
         const c = it && it.c, r = it && it.r;
         if (!COLS.has(c) || !r || typeof r !== 'object' || Array.isArray(r)) continue;
         const rid = c === 'settings' ? 'main' : String(r.id || '');
         if (!rid || rid.length > 64) continue;
         const col = s.recs[c] || (s.recs[c] = {}), ex = col[rid];
+        if (c === 'employees' && selMax >= 0 && r.active !== false && !(ex && ex.r.active !== false) && actEmp() >= selMax) { rejected.push(rid); continue; }
         if (!ex || String(r._u || '') >= String(ex.r._u || '')) { try { if ((s.push || []).length) evts.push(...eventsFor(s, c, r, ex)); } catch (e) {} col[rid] = { r, s: ++s.seq }; mine.add(c + ':' + rid); }
       }
       if (s.recs.settings && s.recs.settings.main) s.name = s.recs.settings.main.r.shopName || s.name;
       const pull = [];
       for (const c in s.recs) for (const rid in s.recs[c]) { const e = s.recs[c][rid]; if (e.s > since && !mine.has(c + ':' + rid)) pull.push({ c, r: e.r }); }
       if (evts.length) { const PR = ['caisse', 'annul', 'perte', 'remise', 'stock', 'sur', 'retour', 'horaire'], pr = e => { const i = PR.indexOf(String(e.tag).split('-')[0]); return i < 0 ? 9 : i; }; evts.sort((x, y) => pr(x) - pr(y)); const dev = String(b.device || ''); (evts.length > 4 ? [{ title: `${evts.length} alertes dans « ${s.name || 'la boutique'} »`, body: evts.slice(0, 4).map(e => e.title).join(' · '), tag: 'lot-' + Date.now() }] : evts).forEach(e => notifyShop(id, s, e, dev).catch(() => {})); }
-      return json(res, 200, { seq: s.seq, pull, sub });
+      const vslug = vitSlug(id, s), vorders = (s.vorders || []).filter(o => o.st === 'new');
+      return json(res, 200, { seq: s.seq, pull, sub, vslug, vurl: vitUrl(req, s), vorders, rejected });
     }
 
     if (req.method === 'POST' && /^\/api\/push\/(subscribe|unsubscribe|test)$/.test(p)) {
@@ -476,7 +605,8 @@ http.createServer(async (req, res) => {
       if (req.method === 'GET' && p === '/api/admin/shops') {
         if (!can(who, 'shops')) return deny();
         const list = allShopIds().map(id => { const x = shopSummary(id, getShop(id)); if (!can(who, 'money')) { x.pays = []; } return x; });
-        const conf = can(who, 'config') ? CFG : Object.assign({}, CFG, { promos: (CFG.promos || []).map(({ code, active, off, per, until }) => ({ code, active, off, per, until })) });
+        const conf = can(who, 'config') ? Object.assign({}, CFG) : Object.assign({}, CFG, { promos: (CFG.promos || []).map(({ code, active, off, per, until }) => ({ code, active, off, per, until })) });
+        conf.plans = plans(); conf.packs = CFG.packs || []; conf.addons = addons(); conf.content = content();
         return json(res, 200, { shops: list, config: conf, trialDays: trialDays(), graceDays: graceDays(), billing: billingOn(), support: SUPPORT, deletions: can(who, 'deletions') ? DELS.slice(0, 100) : [] });
       }
       // Équipe : comptes de la console (super admin seulement)
@@ -521,20 +651,28 @@ http.createServer(async (req, res) => {
       }
       if (req.method === 'POST' && p === '/api/admin/config') {
         if (!can(who, 'config')) return deny();
-        const b = await readBody(req, 2e5); CFG.price = Math.max(0, +b.price || 0); CFG.currency = String(b.currency || 'FCFA').slice(0, 8);
-        CFG.priceList = Math.max(CFG.price, +b.priceList || 0); CFG.priceYear = Math.max(0, +b.priceYear || CFG.price * 10);
+        const b = await readBody(req, 2e5); CFG.currency = String(b.currency || 'FCFA').slice(0, 8);
+        if (b.plans && typeof b.plans === 'object') { const n = x => Math.max(0, Math.round(+x || 0)); CFG.plans = {}; TIERS.forEach(k => { const x = b.plans[k] || {}, d = PLAN_DEF[k]; CFG.plans[k] = { name: String(x.name || d.name).slice(0, 40), desc: String(x.desc || d.desc).slice(0, 300), week: n(x.week), month: n(x.month), year: n(x.year), list: Math.max(n(x.month), n(x.list)) }; });
+          CFG.price = CFG.plans.controle.month; CFG.priceList = CFG.plans.controle.list; CFG.priceYear = CFG.plans.controle.year; }
+        else { CFG.price = Math.max(0, +b.price || 0); CFG.priceList = Math.max(CFG.price, +b.priceList || 0); CFG.priceYear = Math.max(0, +b.priceYear || CFG.price * 10); CFG.plans = Object.assign({}, CFG.plans, { controle: Object.assign({}, (CFG.plans || {}).controle, { month: CFG.price, list: CFG.priceList, year: CFG.priceYear }) }); }
+        if (Array.isArray(b.packs)) CFG.packs = b.packs.slice(0, 20).map((x, i) => ({ id: String(x.id || 'p' + i).replace(/[^\w-]/g, '').slice(0, 20) || 'p' + i, name: String(x.name || '').slice(0, 60), desc: String(x.desc || '').slice(0, 300), price: Math.max(0, +x.price || 0), tier: TIERS.includes(x.tier) ? x.tier : 'controle', months: Math.min(24, Math.max(0, Math.round(+x.months || 0))), active: !!x.active })).filter(x => x.name);
         if (Array.isArray(b.promos)) { const old = new Map((CFG.promos || []).map(x => [x.code, x])); const seen = new Set();
           CFG.promos = b.promos.slice(0, 100).map(x => ({ code: String(x.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24), off: Math.max(0, +x.off || 0), per: x.per === 'once' ? 'once' : 'mois', active: !!x.active, until: /^\d{4}-\d{2}-\d{2}$/.test(x.until || '') ? x.until : '', max: Math.max(0, +x.max || 0), uses: (old.get(String(x.code || '').trim().toUpperCase()) || {}).uses || 0, note: String(x.note || '').slice(0, 80) }))
             .filter(x => x.code && !seen.has(x.code) && seen.add(x.code)); }
         if (Array.isArray(b.hardware)) CFG.hardware = b.hardware.slice(0, 50).map((h, i) => ({ id: String(h.id || 'h' + i).replace(/[^\w-]/g, '').slice(0, 20) || 'h' + i, name: String(h.name || '').slice(0, 80), price: Math.max(0, +h.price || 0), desc: String(h.desc || '').slice(0, 300), img: /^https:\/\//.test(h.img || '') ? String(h.img).slice(0, 300) : '', active: h.active !== false })).filter(h => h.name);
         const url = x => { x = String(x || '').trim().slice(0, 300); return /^https:\/\//.test(x) ? x : ''; };
         if (b.payTo && typeof b.payTo === 'object') { const t = x => String(x || '').trim().slice(0, 200); CFG.payTo = { wave: url(b.payTo.wave), om: t(b.payTo.om), mtn: t(b.payTo.mtn), moov: t(b.payTo.moov), bank: t(b.payTo.bank) }; }
+        if (b.content && typeof b.content === 'object') { const inc = {}; CONTENT_DEF.forEach(([k]) => { const x = (b.content.inc || {})[k] || {}; inc[k] = {}; COLS_T.forEach(t => inc[k][t] = !!x[t]); });
+          const sel = {}; ['solo', 'controle', 'extra'].forEach(t => { const v = (b.content.sellers || {})[t]; sel[t] = v === '' || v === null || v === undefined || +v < 0 ? -1 : Math.min(500, Math.round(+v || 0)); });
+          CFG.content = { inc, sellers: sel, vitFree: Math.min(5000, Math.max(0, Math.round(+b.content.vitFree || 0))) }; }
+        if (b.addons && typeof b.addons === 'object') { const n = x => Math.max(0, Math.round(+x || 0)); CFG.addons = { vitpro: { week: n(b.addons.vitpro?.week), month: n(b.addons.vitpro?.month), year: n(b.addons.vitpro?.year) }, domaine: { setup: n(b.addons.domaine?.setup), year: n(b.addons.domaine?.year) } }; }
+        if (b.vitDomain !== undefined) { const d = cleanHost(b.vitDomain); if (d && !/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(d)) return json(res, 400, { error: 'Domaine des vitrines invalide' }); CFG.vitDomain = d; }
         if (b.billing !== undefined) CFG.billing = !!b.billing;
         if (b.trialDays !== undefined) CFG.trialDays = Math.min(365, Math.max(0, Math.round(+b.trialDays || 0)));
         if (b.graceDays !== undefined && b.graceDays !== '') CFG.graceDays = Math.min(90, Math.max(0, Math.round(+b.graceDays || 0)));
         CFG.playUrl = url(b.playUrl); CFG.appStoreUrl = url(b.appStoreUrl); CFG.whatsapp = String(b.whatsapp || '').replace(/[^\d+]/g, '').slice(0, 20); CFG.email = String(b.email || '').slice(0, 120); CFG.editor = String(b.editor || '').slice(0, 120); saveCfg();
         audit(who, 'Réglages modifiés', '', `prix ${CFG.price} / an ${CFG.priceYear} · ${(CFG.promos || []).length} codes promo · ${(CFG.hardware || []).length} articles`);
-        return json(res, 200, { config: CFG, trialDays: trialDays(), graceDays: graceDays(), billing: billingOn() });
+        return json(res, 200, { config: Object.assign({}, CFG, { plans: plans(), packs: CFG.packs || [], addons: addons(), content: content() }), trialDays: trialDays(), graceDays: graceDays(), billing: billingOn() });
       }
       if (req.method === 'POST' && p === '/api/admin/deletion-done') { if (!can(who, 'deletions')) return deny(); const b = await readBody(req, 1e4); audit(who, 'Demande de suppression traitée', '', b.id); const x = DELS.find(d => d.id === b.id); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } return json(res, 200, { deletions: DELS.slice(0, 100) }); }
       const dm = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/delete$/);
@@ -546,17 +684,20 @@ http.createServer(async (req, res) => {
         const s = getShop(m[1]); if (!s) return json(res, 404, { error: 'Boutique introuvable' });
         const b = await readBody(req, 1e5), nm = stats(s).shopName;
         audit(who, { extend: b.trial ? 'Essai prolongé' : 'Paiement enregistré', plan: 'Formule modifiée', info: 'Fiche client modifiée', rekey: 'Nouveau code de connexion', suspend: b.on ? 'Boutique suspendue' : 'Boutique réactivée', free: b.on ? 'Abonnement offert' : 'Abonnement payant rétabli', unpay: 'Paiement supprimé' }[m[2]], nm,
-          m[2] === 'extend' ? `${b.months ? b.months + ' mois' : ''}${b.days ? b.days + ' j' : ''}${b.trial ? '' : ' · ' + (+b.amount || 0) + ' ' + CFG.currency + (b.method ? ' · ' + b.method : '')}` : m[2] === 'plan' ? `${b.cycle === 'an' ? 'annuel' : 'mensuel'}${b.promo ? ' · ' + b.promo : ''}` : '');
+          m[2] === 'extend' ? `${b.pack ? b.pack + ' · ' : ''}${b.months ? b.months + ' mois' : ''}${b.weeks ? b.weeks + ' sem.' : ''}${b.days ? b.days + ' j' : ''}${b.trial ? '' : ' · ' + (+b.amount || 0) + ' ' + CFG.currency + (b.method ? ' · ' + b.method : '')}` : m[2] === 'plan' ? `${(plans()[b.tier] || {}).name || ''} · ${b.cycle === 'an' ? 'annuel' : b.cycle === 'semaine' ? 'hebdomadaire' : 'mensuel'}${b.promo ? ' · ' + b.promo : ''}` : '');
         if (m[2] === 'extend') {
-          const months = Math.min(36, Math.max(0, +b.months || 0)), days = Math.min(1100, Math.max(0, +b.days || 0));
+          const months = Math.min(36, Math.max(0, Math.floor(+b.months || 0))), days = Math.min(1100, Math.max(0, +b.days || 0) + Math.min(52, Math.max(0, +b.weeks || 0)) * 7);
           if (!months && !days) return json(res, 400, { error: 'Durée manquante' });
           const base = Math.max(Date.now(), new Date(s.plan.until).getTime()), d = new Date(base);
           if (months) d.setMonth(d.getMonth() + months); if (days) d.setDate(d.getDate() + days);
           s.plan.until = d.toISOString(); s.plan.status = b.trial ? 'essai' : 'actif'; s.plan.suspended = false;
           if (!b.trial) { const pr = promoValid(s.plan.promo); if (pr) { pr.uses = (pr.uses || 0) + 1; saveCfg(); if (pr.per === 'once') s.plan.promo = ''; }
-            s.pays.unshift({ id: crypto.randomBytes(4).toString('hex'), date: nowIso(), amount: Math.max(0, +b.amount || 0), months, days, cycle: s.plan.cycle || 'mois', promo: pr ? pr.code : '', method: String(b.method || '').slice(0, 30), note: String(b.note || '').slice(0, 200) }); }
+            s.pays.unshift({ id: crypto.randomBytes(4).toString('hex'), date: nowIso(), amount: Math.max(0, +b.amount || 0), months, days, cycle: s.plan.cycle || 'mois', tier: TIERS.includes(s.plan.tier) ? s.plan.tier : 'controle', pack: String(b.pack || '').slice(0, 60), promo: pr ? pr.code : '', method: String(b.method || '').slice(0, 30), note: String(b.note || '').slice(0, 200) }); }
         }
-        if (m[2] === 'plan') { s.plan.cycle = b.cycle === 'an' ? 'an' : 'mois'; const c = String(b.promo || '').trim().toUpperCase(); if (c && !promoValid(c)) return json(res, 400, { error: 'Code promo invalide ou expiré' }); s.plan.promo = c; }
+        if (m[2] === 'plan' && b.vitpro !== undefined) s.plan.vitpro = !!b.vitpro;
+        if (m[2] === 'plan' && b.ov && typeof b.ov === 'object') { const keys = new Set(CONTENT_DEF.map(x => x[0])); s.plan.ov = {}; for (const k in b.ov) if (keys.has(k) && ['on', 'off'].includes(b.ov[k])) s.plan.ov[k] = b.ov[k]; }
+        if (m[2] === 'plan' && b.domain !== undefined) { const e = setDomain(m[1], s, b.domain); if (e) return json(res, 400, { error: e }); }
+        if (m[2] === 'plan') { s.plan.cycle = ['an', 'semaine'].includes(b.cycle) ? b.cycle : 'mois'; if (TIERS.includes(b.tier)) s.plan.tier = b.tier; const c = String(b.promo || '').trim().toUpperCase(); if (c && !promoValid(c)) return json(res, 400, { error: 'Code promo invalide ou expiré' }); s.plan.promo = c; }
         if (m[2] === 'unpay') { s.pays = s.pays.filter(x => x.id !== b.id); }
         if (m[2] === 'suspend') s.plan.suspended = !!b.on;
         if (m[2] === 'free') { s.plan.free = !!b.on; if (!b.on && new Date(s.plan.until).getTime() < Date.now()) s.plan.until = new Date(Date.now() + graceDays() * DAY).toISOString(); }
@@ -567,6 +708,63 @@ http.createServer(async (req, res) => {
         return json(res, 200, { shop: shopSummary(m[1], s), code });
       }
       return json(res, 404, { error: 'introuvable' });
+    }
+
+
+    /* ===== Vitrine en ligne (public) ===== */
+    let vm;
+    const hs = (req.method === 'GET' || req.method === 'HEAD') && (p === '/' || p === '/index.html') ? hostSlug(req) : '';
+    if (hs || (req.method === 'GET' || req.method === 'HEAD') && (vm = p.match(/^\/v\/([a-z0-9-]{3,48})\/?$/))) {
+      const c = vitShop(hs || vm[1]); let h = fs.readFileSync(path.join(PUB, 'vitrine.html'), 'utf8');
+      const d = c ? vitPublic(c) : null, ex = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+      const it = d && d.items.find(g => g.pic);
+      h = h.replace(/__OG_TITLE__/g, ex(d ? d.name : 'Boutique introuvable')).replace(/__OG_DESC__/g, ex(d ? (d.tagline || `${d.items.length} produits · commande en ligne, livraison ${d.city ? 'à ' + d.city : 'rapide'}`) : 'Cette vitrine n\'existe pas ou n\'est plus en ligne.'))
+        .replace(/__OG_IMG__/g, it ? `${origin(req)}/v/${d.slug}/p/${it.pic}.jpg?b=1` : `${origin(req)}/icon-512.png`).replace(/__SLUG__/g, d ? d.slug : '').replace(/__BRAND__/g, d && d.brand ? '1' : '');
+      res.writeHead(c ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' }); return res.end(req.method === 'HEAD' ? '' : h);
+    }
+    if (req.method === 'GET' && (vm = p.match(/^\/v\/([a-z0-9-]{3,48})\/p\/([a-z0-9]{4,40})\.jpg$/i))) {
+      const c = vitShop(vm[1]); if (!c || !vitPicOk(c, vm[2])) return json(res, 404, { error: 'introuvable' });
+      const f = path.join(DATA, 'photos', c.id, vm[2] + (u.searchParams.get('b') ? '.b.jpg' : '.t.jpg'));
+      if (!fs.existsSync(f)) return json(res, 404, { error: 'introuvable' });
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return fs.createReadStream(f).pipe(res);
+    }
+    if (req.method === 'GET' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})$/))) {
+      const c = vitShop(vm[1]); if (!c) return json(res, 404, { error: 'Vitrine introuvable' });
+      return json(res, 200, vitPublic(c));
+    }
+    if (req.method === 'GET' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order\/([a-f0-9]{12})$/))) {
+      const c = vitShop(vm[1]), o = c && (c.s.vorders || []).find(x => x.id === vm[2]); if (!o) return json(res, 404, { error: 'Commande introuvable' });
+      return json(res, 200, { id: o.id, no: o.no, st: o.st, date: o.date, total: o.total, items: o.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })), why: o.why || '' });
+    }
+    if (req.method === 'POST' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order$/))) {
+      if (limited('vord:' + ip, 8, 36e5)) return json(res, 429, { error: 'Trop de commandes envoyées. Réessayez dans un moment ou écrivez à la boutique sur WhatsApp.' });
+      const c = vitShop(vm[1]); if (!c) return json(res, 404, { error: 'Vitrine introuvable' });
+      const d = vitPublic(c); if (d.closed) return json(res, 409, { error: 'La boutique ne prend pas de commandes en ce moment.' });
+      if (limited('vshop:' + c.id, 200, DAY)) return json(res, 429, { error: 'La boutique a reçu beaucoup de commandes aujourd\'hui. Écrivez-lui sur WhatsApp.' });
+      const b = await readBody(req, 2e4), T = x => String(x || '').trim(), name = T(b.name).slice(0, 60), tel = T(b.tel).slice(0, 25), adr = T(b.adr).slice(0, 160), note = T(b.note).slice(0, 300);
+      if (name.length < 2 || tel.replace(/\D/g, '').length < 8 || adr.length < 3) return json(res, 400, { error: 'Indiquez votre nom, votre numéro et votre quartier.' });
+      const V = {}; d.items.forEach(g => g.vars.forEach(x => V[x.id] = { ...x, g }));
+      const items = []; for (const l of (Array.isArray(b.items) ? b.items : []).slice(0, 40)) {
+        const x = V[String(l && l.id || '')], q = Math.floor(+(l && l.qty) || 0); if (!x || q < 1 || q > 99) continue;
+        if (q > x.q) return json(res, 409, { error: `Il ne reste que ${x.q} « ${x.g.name}${x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : ''} ».`, refresh: true });
+        items.push({ pid: x.id, name: x.g.name + (x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : ''), price: x.price, qty: q });
+      }
+      if (!items.length) return json(res, 400, { error: 'Votre panier est vide.' });
+      const total = items.reduce((a, i) => a + i.price * i.qty, 0);
+      if (d.minOrder && total < d.minOrder) return json(res, 400, { error: `Commande minimum : ${fmtM(d.minOrder, d.currency)}.` });
+      const s = c.s; s.vorders = s.vorders || []; s.vno = (s.vno || 0) + 1;
+      const o = { id: crypto.randomBytes(6).toString('hex'), no: 'W' + s.vno, date: nowIso(), items, total, name, tel, adr, note, pay: b.pay === 'wave' && d.wave ? 'wave' : 'livraison', st: 'new' };
+      s.vorders.unshift(o); s.vorders = s.vorders.filter((x, i) => i < 300 && (x.st === 'new' || Date.now() - Date.parse(x.date) < 60 * DAY)); dirty.add(c.id);
+      notifyShop(c.id, s, { title: `Nouvelle commande en ligne · ${fmtM(total, d.currency)}`, body: `${name} · ${items.reduce((a, i) => a + i.qty, 0)} article(s) · ${adr}`, url: '/app/#livraisons', tag: 'vitrine-' + o.id }).catch(() => {});
+      return json(res, 200, { id: o.id, no: o.no, total, st: o.st });
+    }
+    if (req.method === 'POST' && p === '/api/vitrine/ack') {
+      const b = await readBody(req, 1e4), id = String(b.shop || ''), s = getShop(id);
+      if (!s || !same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
+      const o = (s.vorders || []).find(x => x.id === String(b.id || '')); if (!o) return json(res, 404, { error: 'Commande introuvable' });
+      if (b.st === 'liv' && o.st === 'ok') { o.st = 'liv'; o.done = nowIso(); dirty.add(id); }
+      else if (o.st === 'new') { o.st = b.st === 'ok' ? 'ok' : 'no'; o.why = String(b.why || '').slice(0, 160); o.sale = String(b.sale || '').slice(0, 20); o.done = nowIso(); dirty.add(id); }
+      return json(res, 200, { ok: true, st: o.st });
     }
 
     /* ===== fichiers ===== */

@@ -75,3 +75,45 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - Après la **création d'un produit** avec un stock de départ (et sans code-barres fabricant), même proposition.
 - Les produits qui ont un code-barres du fabricant ne sont pas comptés automatiquement (on peut scanner leur code), mais on peut toujours leur imprimer des étiquettes.
 - Boutons rapides : « Sans étiquette » (par défaut), « Tout le stock », « Tout à zéro ».
+
+## Formules et paiements
+- Trois formules : **Solo** (le patron seul, 10 000 FCFA/mois), **Contrôle** (patron + vendeurs, 20 000 FCFA/mois, prix barré 25 000), **Boutique supplémentaire** pour la formule Multi-boutiques (15 000 FCFA/mois par boutique en plus).
+- Chaque formule se paie **à la semaine** (3 000 / 5 500 / 4 000), **au mois** ou **à l'année** (2 mois offerts : 100 000 / 200 000 / 150 000). Tous ces prix se changent dans la console (Réglages → Formules et tarifs).
+- Console : dans la fiche d'une boutique, choix de la formule et du rythme de paiement ; enregistrement d'un paiement en semaines (1, 2, 4) ou en mois ; bouton « Pack » quand un pack est proposé.
+- **Packs** (matériel + abonnement), par ex. « Pack Démarrage : imprimante + rouleaux + 3 mois Contrôle ». Un pack s'affiche sur le site et dans l'appli seulement s'il est coché « Proposé » et a un prix.
+- Pendant l'essai gratuit, toutes les fonctions sont ouvertes. En **Solo**, ajouter un vendeur affiche « Passez à Contrôle » avec un bouton WhatsApp.
+- Appli : « Mon abonnement » affiche la formule, le prix et le rythme, le tableau des 3 formules et les packs.
+- Site vitrine : nouvelle section Tarifs avec 3 cartes et un sélecteur Semaine / Mois / Année.
+- Les boutiques existantes restent en formule Contrôle, au même prix.
+
+
+## Ventes à livrer et vitrine en ligne
+
+- **Ventes à livrer** (activé par défaut) : commande WhatsApp, TikTok ou téléphone, livreur (Yango, Glovo, moto-taxi, livreur de la boutique), frais payés par le client ou la boutique, suivi À préparer → En route → Livrée, argent à récupérer par livreur, colis revenu (remise en stock), messages WhatsApp au client et au livreur.
+- **Vitrine en ligne** (option, Plus → Vitrine en ligne) : un lien par boutique, `…/v/nom-de-la-boutique`, à partager sur WhatsApp et TikTok, avec une affiche QR à imprimer.
+  - Montre les articles actifs, en stock et avec un prix ; le patron peut masquer un article. Les articles avec photo passent en premier ; tailles et couleurs regroupées par modèle.
+  - Le client choisit ses articles, indique son nom, son numéro et son quartier, et paie à la livraison ou par le lien Wave du commerçant (après confirmation). Rien ne passe par Egalyx.
+  - La commande arrive chez le patron (notification, carte sur l'accueil, liste dans Livraisons). **Accepter** ouvre l'encaissement en vente à livrer : le stock baisse seulement à ce moment-là. **Refuser** demande un motif et propose de prévenir le client sur WhatsApp.
+  - Le client suit sa commande sur la vitrine : envoyée, confirmée, livrée ou non retenue.
+  - Pause des commandes, commande minimum, zones et frais de livraison, délai, texte « À propos », numéro WhatsApp. Aperçu soigné du lien sur WhatsApp (titre, texte et photo).
+  - Protection : 8 commandes par heure et par téléphone, 200 par jour et par boutique, stock et prix vérifiés par le serveur. La vitrine se ferme si l'abonnement est bloqué.
+
+## Vitrine Pro et photos embellies
+
+- **Vitrine gratuite** (incluse) : lien `…/v/nom`, 20 articles au plus, mention « créée avec BoutikTak ». Pendant l'essai, la vitrine est en Pro.
+- **Vitrine Pro** (option payante, par défaut + 1 000 F/semaine, 3 000 F/mois ou 30 000 F/an, ajoutée au prix de la formule) : articles illimités, photos embellies, sans mention BoutikTak, adresse `nom.votredomaine` (réglage « Domaine des vitrines Pro » dans la console).
+- **Domaine personnel** (avec Vitrine Pro, par défaut 15 000 F de mise en place puis 15 000 F/an, à enregistrer comme paiement) : saisi dans la fiche de la boutique (console). Il faut faire pointer le domaine vers le serveur et l'ajouter chez l'hébergeur.
+- Pour les adresses `nom.votredomaine` : chez l'hébergeur, ajoutez le domaine `*.votredomaine` (certificat « wildcard ») pointant vers le serveur.
+- **Photos embellies** : à l'ajout d'une photo, BoutikTak recadre en 4:5, corrige la lumière et les couleurs (balance des blancs, ampoule jaune, photo terne), ajoute un éclairage studio et de la netteté, dans le téléphone. Bouton « Embellie / Originale » sur la photo. Sans Vitrine Pro : bouton « Pro » qui présente l'option.
+- À venir : retrait du fond par IA (modèle sur le serveur ou service payant, au choix).
+- Tous les prix se règlent dans la console (Réglages → Vitrine en ligne) et s'affichent sur le site, dans l'appli et dans « Mon abonnement ».
+
+## Contenu des formules (console)
+
+- **Réglages → Contenu des formules** : un tableau fonctions × formules (Solo, Contrôle, Multi) + colonne Vitrine Pro. Vous cochez ce que comprend chaque formule, le nombre de vendeurs par formule (vide = illimité) et le nombre d'articles de la vitrine sans l'option « articles illimités ».
+- **Fiche d'une boutique → Exceptions** : pour chaque fonction, « Selon la formule », « Offert » ou « Bloqué ».
+- Pendant l'essai gratuit ou si l'abonnement est offert, tout est ouvert (sauf ce que vous bloquez en exception).
+- **Dans l'appli** : une fonction non comprise apparaît avec un cadenas (« formule Contrôle », « Vitrine Pro »…) ; la toucher présente la formule ou l'option qui la contient, avec un bouton WhatsApp.
+- **Vérifié par le serveur** : nombre de vendeurs (un vendeur de trop n'est pas enregistré en ligne), vitrine (activation, nombre d'articles, mention, adresse), notifications de badge.
+- **Site** : la liste « ce qui est inclus » de chaque formule suit le tableau.
+- Valeurs de départ : Solo sans vendeur ni badge, position, objectifs, comptage à l'aveugle ; Contrôle avec tout cela et vendeurs illimités ; Multi avec en plus plusieurs boutiques ; Vitrine Pro : articles illimités, photos embellies, sans mention, adresse à son nom.

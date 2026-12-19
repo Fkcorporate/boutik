@@ -93,6 +93,19 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.025em;margin
 .dark{background:var(--ink);color:#fff}
 .dark .sub{color:rgba(255,255,255,.65)}
 .price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px;margin-top:26px;align-items:stretch}
+.plans .pcard{display:flex;flex-direction:column;position:relative;padding:28px}
+.plans .amount{font-size:clamp(38px,4vw,50px)}.plans .amount small{white-space:nowrap;font-size:16px}
+.plans .pcard .checks{flex:1;margin:18px 0 22px}
+.plans .pcard.best{outline:3px solid var(--acc)}
+.plans .tag{position:absolute;top:-14px;left:24px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:20px}
+.plans .pn{font-size:22px}.plans .pd{color:var(--mut);margin-top:4px}.plans .pl{color:var(--mut);font-weight:600;min-height:22px}
+.btn.ghost-d{background:#f1ece3;color:var(--ink)}
+.cyc{display:inline-flex;gap:4px;background:rgba(255,255,255,.08);border-radius:16px;padding:4px;margin-top:18px}
+.cyc button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;cursor:pointer}
+.cyc button.on{background:#fff;color:var(--ink)}.cyc button span{font-size:12px;color:var(--acc);margin-left:4px}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px;margin-top:18px}
+.packs div{border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:20px}
 .pcard{background:#fff;color:var(--ink);border-radius:28px;padding:32px}
 .amount{font-size:clamp(44px,6vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:12px 0 4px;font-variant-numeric:tabular-nums}
 .amount small{font-size:18px;color:var(--mut);font-weight:600;letter-spacing:0}
@@ -203,24 +216,24 @@ footer a{color:#fff;text-decoration:none}
 </div></section>
 
 <section class="band dark" id="tarif"><div class="w">
-  <h2>Un prix simple. Un mois d'essai.</h2>
-  <p class="sub">Essayez pendant <span id="trial">30</span> jours, sans engagement. Payez ensuite par Mobile Money.</p>
-  <div class="price">
-    <div class="pcard">
-      <b>BoutikTak — une boutique</b>
-      <div id="plist" style="color:var(--mut);font-weight:600;margin-top:6px"><s><span id="list">25 000</span> FCFA</s> · offre de lancement</div>
-      <div class="amount"><span id="price">20 000</span> <small><span id="cur">FCFA</span> / mois</small></div>
-      <div style="color:var(--mut)">ou <b id="year" style="color:var(--ink)">200 000 FCFA</b> par an <span id="ysave"></span></div>
-      <div style="color:var(--mut);margin-top:4px">Vendeurs illimités · produits illimités<span id="promoTxt"> · code promo accepté</span></div>
-      <ul class="checks" id="incl"></ul>
-      <a class="btn acc" style="width:100%" href="/app/">Commencer l'essai gratuit</a>
-    </div>
-    <div class="pside">
-      <div><h3 style="margin:0 0 8px;font-size:22px">Plusieurs boutiques ?</h3><p>Suivez-les toutes depuis un seul téléphone, avec un tableau qui les regroupe. Parlons-en pour un tarif adapté.</p></div>
-      <div><h3 style="margin:0 0 8px;font-size:22px">Installation et formation</h3><p>Nous pouvons venir installer BoutikTak, imprimer vos premières étiquettes et former vos vendeurs.</p></div>
-      <a class="btn light" id="ctaWa2" href="#questions" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
-    </div>
+  <h2>Trois formules. <span id="trial">14</span> jours d'essai.</h2>
+  <p class="sub">Toutes les fonctions sont ouvertes pendant l'essai, sans engagement. Payez ensuite par Mobile Money, à la semaine, au mois ou à l'année.</p>
+  <div class="cyc" role="radiogroup" aria-label="Rythme de paiement"><button type="button" data-c="week">Semaine</button><button type="button" data-c="month" class="on">Mois</button><button type="button" data-c="year">Année <span>2 mois offerts</span></button></div>
+  <div class="plans">
+    <div class="pcard" data-t="solo"><b class="pn">Solo</b><div class="pd">Pour le patron qui vend seul.</div>
+      <div class="amount"><span class="pa">10 000</span> <small><span class="pcu">FCFA</span> <span class="pp">/ mois</span></small></div><div class="pl"></div>
+      <ul class="checks"></ul><a class="btn ghost-d" style="width:100%" href="/app/">Commencer l'essai</a></div>
+    <div class="pcard best" data-t="controle"><div class="tag">Le plus choisi</div><b class="pn">Contrôle</b><div class="pd">Patron + vendeurs : plus aucun vol.</div>
+      <div class="amount"><span class="pa">20 000</span> <small><span class="pcu">FCFA</span> <span class="pp">/ mois</span></small></div><div class="pl"></div>
+      <ul class="checks"></ul><a class="btn acc" style="width:100%" href="/app/">Commencer l'essai gratuit</a></div>
+    <div class="pcard" data-t="extra"><b class="pn">Multi-boutiques</b><div class="pd">Toutes vos boutiques sur un seul téléphone.</div>
+      <div class="amount"><span class="pa">15 000</span> <small><span class="pcu">FCFA</span> <span class="pp">/ mois</span></small></div><div class="pl">par boutique en plus de la formule Contrôle</div>
+      <ul class="checks"></ul><a class="btn ghost-d" style="width:100%" id="ctaWa2" href="#questions" target="_blank" rel="noopener">En parler sur WhatsApp</a></div>
   </div>
+  <div id="packs" class="packs" style="display:none"></div>
+  <h3 id="optT" style="display:none;margin:34px 0 0;font-weight:800;letter-spacing:-.01em">Vendez aussi en ligne</h3>
+  <div id="opts" class="packs" style="display:none"></div>
+  <p class="sub" style="margin-top:22px">Installation, premières étiquettes et formation de vos vendeurs sur place : demandez-nous. <span id="promoTxt">Code promo accepté.</span></p>
 </div></section>
 
 <section class="band white" id="materiel" style="display:none"><div class="w">
@@ -393,8 +406,11 @@ const local = [
   ['spark', 'Un assistant qui répond', 'Demandez « qu\'est-ce que je dois racheter ? » ou « y a-t-il des vols ? » : il répond avec vos chiffres, même sans internet.']
 ];
 document.getElementById('local').innerHTML = local.map(([i, t, d]) => `<li><div class="ico">${ic(i)}</div><div><b>${t}</b><span>${d}</span></div></li>`).join('');
-const incl = ['Caisse, stock et étiquettes QR', 'Contrôle des vendeurs et des caisses', 'Suivi à distance sur votre téléphone', 'Mobile Money et QR Wave, crédit, dépenses', '11 langues, fonctionne hors connexion', 'Assistant qui répond à vos questions', 'Sauvegarde en ligne et export Excel'];
-document.getElementById('incl').innerHTML = incl.map(t => `<li>${ic('check')}<span>${t}</span></li>`).join('');
+const INCL = {
+  solo: ['Caisse, stock et étiquettes QR', 'Mobile Money et QR Wave, crédit, dépenses', 'Bilan du jour sur WhatsApp', 'Mode facile : grandes images et voix', 'Fonctionne hors connexion, sauvegarde en ligne'],
+  controle: ['Tout Solo, et :', 'Vendeurs illimités, chacun son code', 'Contrôle des caisses : chaque manque repéré', 'Badge d\'entrée et de sortie, présences', 'Position des ventes (option)', 'Objectifs et primes des vendeurs', 'Suivi à distance et notifications'],
+  extra: ['Toutes les fonctions de Contrôle', 'Une vue qui regroupe vos boutiques', 'Passer d\'une boutique à l\'autre en un geste', 'Vendeurs et stocks séparés par boutique'] };
+document.querySelectorAll('.plans .pcard').forEach(c => { c.querySelector('.checks').innerHTML = (INCL[c.dataset.t] || []).map(t => `<li>${ic('check')}<span>${t}</span></li>`).join(''); });
 const faq = [
   ['Faut-il internet pour vendre ?', 'Non. BoutikTak fonctionne entièrement sans connexion. Internet sert seulement à envoyer les ventes vers votre téléphone et à sauvegarder ; tout part automatiquement quand le réseau revient.'],
   ['Quel téléphone faut-il ?', 'Un smartphone Android ordinaire suffit pour la boutique. Le propriétaire peut suivre depuis Android ou iPhone. Une tablette marche aussi.'],
@@ -432,9 +448,25 @@ const nf = n => Math.round(n || 0).toLocaleString('fr-FR').replace(/[  ]/g, '
 fetch('/api/public').then(r => r.ok ? r.json() : null).then(c => {
   if (!c) return;
   const cu = c.currency || 'FCFA';
-  document.getElementById('price').textContent = nf(c.price); document.getElementById('cur').textContent = cu;
-  if (c.priceList > c.price) document.getElementById('list').textContent = nf(c.priceList); else document.getElementById('plist').style.display = 'none';
-  if (c.priceYear) { document.getElementById('year').textContent = nf(c.priceYear) + ' ' + cu; const sv = c.price * 12 - c.priceYear; if (sv > 0) document.getElementById('ysave').textContent = '(' + nf(sv) + ' ' + cu + ' économisés)'; } else document.getElementById('year').parentNode.style.display = 'none';
+  const P = c.plans || { controle: { month: c.price, year: c.priceYear, list: c.priceList } }, E0 = x => String(x || '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
+  const drawPlans = cy => document.querySelectorAll('.plans .pcard').forEach(card => { const p = P[card.dataset.t]; if (!p) return; const amt = cy === 'week' ? p.week : cy === 'year' ? p.year : p.month;
+    card.querySelector('.pa').textContent = nf(amt); card.querySelector('.pcu').textContent = cu; card.querySelector('.pp').textContent = cy === 'week' ? '/ semaine' : cy === 'year' ? '/ an' : '/ mois';
+    if (card.dataset.t !== 'extra') card.querySelector('.pl').innerHTML = cy === 'month' && p.list > p.month ? `<s>${nf(p.list)} ${E0(cu)}</s> · offre de lancement` : cy === 'year' && p.month * 12 > p.year ? `soit ${nf(p.month * 12 - p.year)} ${E0(cu)} économisés` : ''; });
+  const A = c.addons || {}, drawOpts = cy => { if (!A.vitpro) return; const o = document.getElementById('opts'), pp = cy === 'week' ? '/ semaine' : cy === 'year' ? '/ an' : '/ mois', vp = A.vitpro[cy === 'week' ? 'week' : cy === 'year' ? 'year' : 'month'];
+    document.getElementById('optT').style.display = ''; o.style.display = '';
+    o.innerHTML = [['Vitrine en ligne', `Votre catalogue sur internet, un lien à partager sur WhatsApp et TikTok. Les clients commandent, vous confirmez, la commande part en livraison. Jusqu'à ${c.vitFree || 20} articles.`, 'Incluse', ''],
+      ['Vitrine Pro', `Articles illimités, photos embellies automatiquement, sans mention BoutikTak, adresse à votre nom${c.vitDomain ? ' (votre-boutique.' + E0(c.vitDomain) + ')' : ''}.`, '+ ' + nf(vp) + ' ' + E0(cu), pp],
+      ['Domaine personnel', 'Votre vitrine sur votre propre adresse, par exemple maboutique.com. Avec Vitrine Pro.', nf(A.domaine.setup) + ' ' + E0(cu), `à la mise en place, puis ${nf(A.domaine.year)} ${E0(cu)} / an`]]
+      .map(([n, d, p, x]) => `<div><b style="font-size:19px">${E0(n)}</b><p style="margin:6px 0 10px;opacity:.8">${d}</p><b style="font-size:24px">${p}</b> <span style="opacity:.7">${x}</span></div>`).join(''); };
+  if (c.content && c.content.inc) { const C = c.content, L = t => C.def.filter(d => C.inc[d.k] && C.inc[d.k][t]).map(d => d.k), lb = k => (C.def.find(d => d.k === k) || {}).l, sel = t => { const n = C.sellers[t]; return n < 0 ? 'Vendeurs illimités, chacun son code' : n > 0 ? `Jusqu'à ${n} vendeur${n > 1 ? 's' : ''}` : ''; };
+    const so = L('solo'), co = L('controle'), ex = L('extra'), vit = k => k === 'vitrine' ? `Vitrine en ligne (${C.vitFree} articles)` : lb(k);
+    const INC2 = { solo: ['Caisse, stock et étiquettes QR', 'Mobile Money, dépenses, bilan WhatsApp', 'Fonctionne hors connexion', ...so.filter(k => k !== 'vendeurs').map(vit)],
+      controle: ['Tout Solo, et :', ...(co.includes('vendeurs') ? [sel('controle')] : []), ...co.filter(k => !so.includes(k) && k !== 'vendeurs').map(vit), 'Suivi à distance et notifications'],
+      extra: ['Tout Contrôle, et :', 'Une vue qui regroupe vos boutiques', ...ex.filter(k => !co.includes(k) && k !== 'vendeurs').map(vit), 'Vendeurs et stocks séparés par boutique'] };
+    document.querySelectorAll('.plans .pcard').forEach(cd => { cd.querySelector('.checks').innerHTML = (INC2[cd.dataset.t] || []).filter(Boolean).map(t => `<li>${ic('check')}<span>${E0(t)}</span></li>`).join(''); }); }
+  drawPlans('month'); drawOpts('month');
+  document.querySelectorAll('.cyc button').forEach(b => b.onclick = () => { document.querySelectorAll('.cyc button').forEach(x => x.classList.toggle('on', x === b)); drawPlans(b.dataset.c); drawOpts(b.dataset.c); });
+  if ((c.packs || []).length) { const pk = document.getElementById('packs'); pk.style.display = ''; pk.innerHTML = c.packs.map(x => `<div><b style="font-size:19px">${E0(x.name)}</b><p style="margin:6px 0 10px;opacity:.8">${E0(x.desc)}</p><b style="font-size:24px">${nf(x.price)} ${E0(cu)}</b></div>`).join(''); }
   if (!c.promo) document.getElementById('promoTxt').style.display = 'none';
   const hw = c.hardware || [], wa0 = String(c.whatsapp || '').replace(/\D/g, '');
   if (hw.length) { document.getElementById('materiel').style.display = ''; document.getElementById('navHw').style.display = ''; const E = x => String(x || '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
