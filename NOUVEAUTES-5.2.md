@@ -140,3 +140,50 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - **Voix** : à l'ouverture, l'appli dit le résumé du jour ; chaque carte a son bouton « écouter » ; une nouvelle commande en ligne est annoncée à voix haute.
 - **Produit dicté** : dans « Nouveau produit », bouton **Dire le produit** : « Savon noir, 1 500, acheté 900, j'en ai 20 » remplit le nom, le prix de vente, le prix d'achat et le stock (chiffres dits en lettres compris, tailles comme « 1 L » ou « 25 kg » gardées dans le nom). Il faut internet pour la dictée ; sinon, le micro du clavier reste possible.
 - **Démarrage pas à pas** : photo du premier produit, vendeuse, vente d'essai, bilan WhatsApp. Une étape par écran, grande image, lue à voix haute, bouton « Plus tard ».
+
+## Vitrine à l'image de la boutique
+
+**Tout ce qui suit fait partie de l'option Vitrine Pro.** La vitrine gratuite reste comme avant (20 articles, une photo par article, mention BoutikTak). Chaque nouveauté a sa ligne dans **Contenu des formules** (couleur/logo/couverture, promos, collections, plusieurs photos, aperçu WhatsApp) : l'admin peut la donner à une formule ou à une boutique (Exceptions). Pendant l'essai gratuit, tout est ouvert. Sans l'option, le serveur n'envoie pas ces éléments à la vitrine et l'appli affiche un cadenas qui propose Vitrine Pro.
+
+- **Style de la vitrine** (Plus → Vitrine en ligne) : 8 couleurs au choix, logo, photo de couverture. La couleur colore les boutons, les étiquettes et le bandeau ; le logo apparaît en haut de page et dans le bandeau ; la couverture remplace la mosaïque de produits. 
+- **Promos** : bouton « Promo » sur chaque article. Le prix promo s'applique en boutique et en ligne ; la vitrine montre l'ancien prix barré et « −20 % ». Date de fin facultative : le prix normal revient tout seul. Une rangée « Les promos » et un filtre « Promos » apparaissent dès qu'il y a des promos.
+- **Nouveau** et **Plus que N** : étiquette « Nouveau » sur les articles arrivés depuis moins de 14 jours (pas affichée quand toute la boutique est neuve) ; « Plus que 3 » quand le stock est bas, aussi pour les articles à tailles et couleurs.
+- **Plusieurs photos par article** : les 3 photos de la fiche produit défilent au doigt sur la vitrine, avec des points pour savoir où l'on est.
+- **Aperçu WhatsApp** : quand on partage le lien, une image 1200 × 630 apparaît avec le logo, le nom, la phrase d'accroche et les 4 plus belles photos (les promos en premier). Créée par l'appli à la publication et à chaque changement de présentation ; bouton « Mettre à jour l'aperçu ».
+- **Collections** : la commerçante crée jusqu'à 12 collections (« Coffret des fêtes », « Pagnes », « Enfants »…) et y range ses articles. Chacune a sa rangée qui défile sur la vitrine et son filtre.
+
+## Frais de livraison par quartier et compteur de visites
+
+- **Frais par quartier** (Vitrine en ligne → Présentation) : la commerçante tape ses quartiers et ses frais (bouton « Communes d'Abidjan » pour pré-remplir), les modifie ou les retire quand elle veut. En option : livraison offerte à partir d'un montant, et « Autre quartier » (frais à confirmer) accepté ou non.
+- **Côté cliente** : elle choisit son quartier dans le panier ; les frais et le total s'affichent tout de suite, avec « encore 21 000 F pour la livraison offerte ». Le serveur recalcule lui-même les frais (impossible de tricher). Le quartier et les frais apparaissent sur la confirmation, le suivi, le message WhatsApp et le lien Wave.
+- **Côté patron** : la commande montre le quartier et « + 1 000 livraison » ; en l'acceptant, l'adresse et les frais (payés par le client) sont déjà remplis dans la vente à livrer.
+- **Compteur de visites** (en haut de Vitrine en ligne) : visiteurs du jour et des 7 derniers jours (avec l'évolution), commandes et part des visiteurs qui commandent, barres des 14 derniers jours, et provenance (WhatsApp, affiche QR, Facebook, Instagram, TikTok, Google, lien direct). Une personne compte une fois par jour ; les robots et les aperçus de lien WhatsApp/Facebook ne comptent pas. Aucune donnée personnelle gardée (empreinte anonyme effacée chaque jour).
+- Les deux sont **compris dans la vitrine gratuite** (lignes « Vitrine : frais de livraison par quartier » et « Vitrine : compteur de visites » dans Contenu des formules, modifiables).
+
+## Assistance WhatsApp
+
+- Bouton **« Besoin d'aide ? »** sur l'écran de connexion (pour les vendeuses aussi), dans **Plus → Assistance** et en bas de l'accueil simple. Il ouvre WhatsApp avec un message déjà rempli : nom et numéro de la boutique, qui écrit, sur quel écran.
+- Le numéro se règle dans la console : **Réglages → WhatsApp assistance** (s'il est vide, le WhatsApp commercial est utilisé).
+
+## Nouveau site haut de gamme
+
+- **Ouverture animée** (logo qui se dessine, rideau qui s'ouvre) une fois par visite ; ignorée si le téléphone demande moins d'animations.
+- **Héro** : grand titre qui se révèle ligne par ligne, téléphone 3D qui suit la souris et le défilement, avec une **vraie vidéo de l'appli** à l'intérieur (caisse, contrôle, vitrine), notifications flottantes, lumières animées.
+- **Le film** (48 s) en lecture muette quand on arrive dessus, et avec le son en plein écran d'un clic.
+- **Comment ça marche** : le téléphone reste à l'écran et change d'écran à chaque étape pendant qu'on défile (sur téléphone : une image par étape).
+- **Fonctions** en grille « bento » avec lumière qui suit la souris ; **4 tutoriels** avec aperçu au survol et lecteur plein écran ; bandeau défilant ; questions qui s'ouvrent en douceur ; barre de lecture en haut ; menu qui se cache en descendant.
+- Tarifs, options de vitrine, matériel, WhatsApp et liens des stores restent **pilotés par la console** comme avant.
+- Vidéos dans `public/media/` (≈ 10 Mo en tout, servies avec lecture partielle pour iPhone). L'ancienne vidéo `boutik.mp4` est retirée.
+
+## Monnaies
+
+- **Chaque boutique choisit sa monnaie** (à la création, ou Paramètres → Monnaie) : franc CFA UEMOA et CEMAC, franc guinéen, congolais, rwandais, burundais, djiboutien, comorien, **euro avec centimes**, et naira, cedi, dirham, shilling. La monnaie est proposée selon le fuseau du téléphone (euro en Europe, CEMAC au Cameroun/Gabon…).
+- **Euro et monnaies à centimes** : prix, monnaie rendue, reçus, totaux, vitrine et commandes en ligne au centime près (4,05 €). On peut taper « 4,50 » avec une virgule ; le clavier à virgule s'affiche.
+- **Billets à toucher et comptage de la caisse** propres à chaque monnaie (euro : 50, 20, 10, 5 € et pièces de 2 et 1 € ; comptage jusqu'au centime).
+- Voix dans la bonne monnaie (« euros », « francs guinéens »…). Les produits de démonstration sont convertis.
+- Changer de monnaie ne convertit pas les prix déjà saisis (message d'avertissement).
+
+## Site : monnaie des tarifs et moments « Apple »
+
+- **Tarifs dans la monnaie du visiteur** : proposée selon son pays (fuseau horaire), il peut changer ; mémorisée. Console → Réglages → **Monnaies du site** : monnaies affichées et valeur de 1 000 FCFA dans chacune (euro fixe).
+- **Phrase qui s'allume mot à mot** pendant le défilement ; **écrans de l'appli qui défilent à l'horizontale** ; **ordinateur dont l'écran s'ouvre** au défilement avec le téléphone qui le rejoint. Sur téléphone, ces moments deviennent simples et fluides.

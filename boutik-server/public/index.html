@@ -453,6 +453,12 @@ html.nuit .sw input:checked+span{background:linear-gradient(135deg,#e9cf94,#c49a
 .backhint{position:fixed;left:6px;top:50%;z-index:80;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
 /* Photos produit */
 .pslots{display:flex;gap:10px;flex-wrap:wrap}
+.vz{display:grid;grid-template-columns:1fr 104px 42px;gap:6px;margin-bottom:6px}.vz input{min-width:0}
+.vst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vst div{background:var(--line2);border-radius:14px;padding:10px 12px}.vst span{display:block;font-size:11px;font-weight:700;color:var(--mut)}.vst b{display:block;font:400 30px/1.1 var(--serif)}.vst small{display:block;font-size:11px;font-weight:700;color:var(--mut)}
+.vbars{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:14px}.vbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.vbars i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--ink);position:relative;min-height:3px}.vbars i b{position:absolute;top:-9px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--acc)}.vbars span{font-size:10px;font-weight:700;color:var(--mut);flex:none}
+.helpb{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px auto 0;padding:10px 18px;border-radius:99px;border:1px solid rgba(127,127,127,.3);background:transparent;color:inherit;opacity:.75;font-weight:700;font-size:14px;cursor:pointer}
+.vsw{display:flex;flex-wrap:wrap;gap:10px}.vsw button{width:40px;height:40px;border-radius:50%;background:var(--c);border:3px solid var(--card,#fff);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;transition:transform .15s}.vsw button.on{box-shadow:0 0 0 2.5px var(--ink);transform:scale(1.08)}
+.vimg{position:relative;height:118px;border-radius:18px;border:1.5px dashed var(--line);background:var(--line2) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);text-align:center;font-size:12px;padding:8px;overflow:hidden}.vimg.sq{width:118px}.vimg[style*=url]{border-style:solid}.vimg input{position:absolute;inset:0;opacity:0;cursor:pointer}.vimg .px{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;background:rgba(22,19,15,.7);color:#fff;border:0;font-size:17px;line-height:1}
 .pslot{position:relative;width:84px;height:84px;border-radius:16px;background:var(--line) center/cover;flex:none;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
 .pslot.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);background:var(--card);border:1.5px dashed var(--line);box-shadow:none}
 .pslot.add small{font-size:11px;font-weight:600}
@@ -634,6 +640,8 @@ const IC = {
   cart: '<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>',
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   grid: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
   scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
   shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
@@ -694,8 +702,29 @@ const now = () => new Date().toISOString();
 const dayOf = iso => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const today = () => dayOf(now());
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const cur = () => db.settings?.currency || 'FCFA';
-const nf = n => Math.round(n || 0).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
+/* ===== Monnaies : chaque boutique choisit la sienne (centimes pour l'euro) ===== */
+const CURS = {
+  XOF: { n: 'Franc CFA · UEMOA', s: 'FCFA', g: 'Francs CFA', p: "Côte d'Ivoire, Sénégal, Mali, Burkina, Bénin, Togo, Niger, Guinée-Bissau", dec: 0, bills: [10000, 5000, 2000, 1000, -500], den: [10000, 5000, 2000, 1000, 500, 250, 200, 100, 50, 25, 10, 5], say: 'francs' },
+  XAF: { n: 'Franc CFA · CEMAC', s: 'FCFA', g: 'Francs CFA', p: 'Cameroun, Gabon, Congo, Tchad, Centrafrique, Guinée équatoriale', dec: 0, bills: [10000, 5000, 2000, 1000, -500], den: [10000, 5000, 2000, 1000, 500, 100, 50, 25, 10, 5, 2, 1], say: 'francs' },
+  GNF: { n: 'Franc guinéen', s: 'GNF', g: 'Autres francs africains', p: 'Guinée', dec: 0, bills: [20000, 10000, 5000, 2000, 1000], den: [20000, 10000, 5000, 2000, 1000, 500, 100], say: 'francs guinéens' },
+  CDF: { n: 'Franc congolais', s: 'FC', g: 'Autres francs africains', p: 'RD Congo', dec: 0, bills: [20000, 10000, 5000, 1000, 500], den: [20000, 10000, 5000, 1000, 500, 200, 100, 50], say: 'francs congolais' },
+  RWF: { n: 'Franc rwandais', s: 'FRw', g: 'Autres francs africains', p: 'Rwanda', dec: 0, bills: [5000, 2000, 1000, 500, -100], den: [5000, 2000, 1000, 500, 100, 50, 20, 10], say: 'francs rwandais' },
+  BIF: { n: 'Franc burundais', s: 'FBu', g: 'Autres francs africains', p: 'Burundi', dec: 0, bills: [10000, 5000, 2000, 1000, 500], den: [10000, 5000, 2000, 1000, 500, 100, 50, 10], say: 'francs burundais' },
+  DJF: { n: 'Franc djiboutien', s: 'Fdj', g: 'Autres francs africains', p: 'Djibouti', dec: 0, bills: [10000, 5000, 2000, 1000, -500], den: [10000, 5000, 2000, 1000, 500, 250, 100, 50, 20, 10], say: 'francs djiboutiens' },
+  KMF: { n: 'Franc comorien', s: 'KMF', g: 'Autres francs africains', p: 'Comores', dec: 0, bills: [10000, 5000, 2000, 1000, 500], den: [10000, 5000, 2000, 1000, 500, 100, 50, 25], say: 'francs comoriens' },
+  EUR: { n: 'Euro', s: '€', g: 'Euro', p: 'France, Belgique, Europe', dec: 2, bills: [50, 20, 10, 5, -2, -1], den: [200, 100, 50, 20, 10, 5, 2, 1, .5, .2, .1, .05, .02, .01], say: 'euros' },
+  NGN: { n: 'Naira', s: '₦', g: 'Autres monnaies', p: 'Nigeria', dec: 0, bills: [1000, 500, 200, 100, 50], den: [1000, 500, 200, 100, 50, 20, 10, 5], say: 'nairas' },
+  GHS: { n: 'Cedi', s: 'GH₵', g: 'Autres monnaies', p: 'Ghana', dec: 2, bills: [200, 100, 50, 20, 10, 5], den: [200, 100, 50, 20, 10, 5, 2, 1, .5, .2, .1], say: 'cedis' },
+  MAD: { n: 'Dirham', s: 'DH', g: 'Autres monnaies', p: 'Maroc', dec: 2, bills: [200, 100, 50, 20, -10, -5], den: [200, 100, 50, 20, 10, 5, 2, 1, .5], say: 'dirhams' },
+  KES: { n: 'Shilling kényan', s: 'KSh', g: 'Autres monnaies', p: 'Kenya', dec: 0, bills: [1000, 500, 200, 100, 50], den: [1000, 500, 200, 100, 50, 20, 10, 5, 1], say: 'shillings' }
+};
+const CUR_OLD = { FCFA: 'XOF', CFA: 'XOF', XOF: 'XOF', XAF: 'XAF', GNF: 'GNF', CDF: 'CDF', FC: 'CDF', RWF: 'RWF', BIF: 'BIF', DJF: 'DJF', KMF: 'KMF', '€': 'EUR', EUR: 'EUR', EURO: 'EUR', NGN: 'NGN', GHS: 'GHS', MAD: 'MAD', KES: 'KES' };
+const curCode = () => { const st = (typeof db !== 'undefined' && db && db.settings) || {}; return CURS[st.curCode] ? st.curCode : CUR_OLD[String(st.currency || 'FCFA').trim().toUpperCase()] || 'XOF'; };
+const curD = () => CURS[curCode()];
+const cur = () => curD().s;
+const rm = n => { const f = 10 ** curD().dec; return Math.round((+n || 0) * f) / f; }; // arrondi à la monnaie (au centime pour l'euro)
+const curOpts = sel => { const G = {}; Object.entries(CURS).forEach(([k, c]) => (G[c.g] = G[c.g] || []).push(`<option value="${k}" ${k === sel ? 'selected' : ''}>${c.n} (${c.s})</option>`)); return Object.entries(G).map(([g, L]) => `<optgroup label="${g}">${L.join('')}</optgroup>`).join(''); };
+const nf = n => { const d = curD().dec, x = d ? rm(n) : Math.round(n || 0); return x.toLocaleString('fr-FR', d && x % 1 ? { minimumFractionDigits: d, maximumFractionDigits: d } : { maximumFractionDigits: 0 }).replace(/[\u202f\u00a0]/g, ' '); };
 const money = n => nf(n) + ' ' + cur();
 const nq = n => (Math.round((n || 0) * 1000) / 1000).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ');
 const UNIT_IC = { 'pièce': '1', kg: 'kg', litre: 'L', 'mètre': 'm', tas: '◆', sachet: '▢' };
@@ -854,7 +883,7 @@ function renderSetup() {
       <label class="f">Nom de la boutique</label><input id="s_shop" placeholder="Ex : Alimentation Chez Awa">
       <label class="f">Votre prénom (propriétaire)</label><input id="s_owner" placeholder="Ex : Konan">
       <div class="g2"><div><label class="f">Votre code secret</label><input id="s_pin" inputmode="numeric" maxlength="4" placeholder="4 chiffres"></div>
-      <div><label class="f">Monnaie</label><select id="s_cur"><option>FCFA</option><option>GNF</option><option>CDF</option><option>NGN</option><option>GHS</option><option>MAD</option><option>KES</option><option>€</option></select></div></div>
+      <div><label class="f">Monnaie</label><select id="s_cur">${curOpts(/^Europe\//.test((Intl.DateTimeFormat().resolvedOptions().timeZone) || '') ? 'EUR' : /Douala|Libreville|Brazzaville|Ndjamena|Bangui|Malabo/.test((Intl.DateTimeFormat().resolvedOptions().timeZone) || '') ? 'XAF' : 'XOF')}</select></div></div>
       <label class="f">Votre numéro WhatsApp (pour recevoir les bilans)</label><input id="s_wa" inputmode="tel" placeholder="Ex : 225 07 00 00 00 00">
       <label class="f">Adresse / téléphone (sur les reçus)</label><input id="s_tel" placeholder="Ex : Abidjan, Yopougon — 07 00 00 00 00">
       <label class="row" style="margin:16px 2px"><span class="grow">Ajouter des produits et une vendeuse de démonstration</span><span class="sw"><input type="checkbox" id="s_demo" checked><span></span></span></label>
@@ -867,19 +896,22 @@ function doSetup() {
   const pin = v('s_pin');
   if (!/^\d{4}$/.test(pin)) return toast('Le code secret doit avoir 4 chiffres');
   db = blank();
-  db.settings = { shopName: v('s_shop') || 'Ma boutique', ownerName: v('s_owner') || 'Patron', ownerPin: pin, currency: v('s_cur'), contact: v('s_tel'), lowDefault: 5, manualAllowed: true, defaultFund: 10000, ownerPhone: v('s_wa'), features: {}, lang: 'fr', customT: {} };
+  db.settings = { shopName: v('s_shop') || 'Ma boutique', ownerName: v('s_owner') || 'Patron', ownerPin: pin, curCode: CURS[v('s_cur')] ? v('s_cur') : 'XOF', currency: (CURS[v('s_cur')] || CURS.XOF).s, contact: v('s_tel'), lowDefault: 5, manualAllowed: true, defaultFund: 10000, ownerPhone: v('s_wa'), features: {}, lang: 'fr', customT: {} };
   me = { id: 'owner', role: 'owner' };
-  if (document.getElementById('s_demo').checked) seedDemo(); recomputeStock();
+  db.settings.defaultFund = demoP(10000); if (document.getElementById('s_demo').checked) seedDemo(); recomputeStock();
   log('Création de la boutique', db.settings.shopName); save(); view = 'home'; render();
 }
+// Prix de démonstration convertis depuis le FCFA (taux indicatifs), arrondis comme en boutique
+const DEMO_RATE = { XOF: 1, XAF: 1, EUR: 1 / 655.957, KMF: .75, GNF: 14.5, CDF: 4.6, RWF: 2.3, BIF: 4.7, DJF: .3, NGN: 2.6, GHS: .0244, MAD: .0165, KES: .22 };
+function demoP(x) { const v = x * (DEMO_RATE[curCode()] || 1); if (curCode() === 'XOF' || curCode() === 'XAF') return x; const st = curD().dec ? (v < 10 ? .05 : v < 100 ? .5 : 1) : (v < 100 ? 5 : v < 1000 ? 50 : v < 10000 ? 100 : 500); return Math.max(st, rm(Math.round(v / st) * st)); }
 function seedDemo() {
   [['Riz parfumé 25 kg', 'Alimentation', 15500, 18500, 14], ['Huile Dinor 1 L', 'Alimentation', 1150, 1400, 40], ['Sucre en morceaux 1 kg', 'Alimentation', 750, 900, 30], ['Lait Nido 400 g', 'Alimentation', 2600, 3100, 18], ['Spaghetti 500 g', 'Alimentation', 350, 450, 60], ['Tomate concentrée 70 g', 'Alimentation', 90, 125, 120], ['Cube Maggi (boîte)', 'Alimentation', 1700, 2000, 9], ['Savon Kenzo', 'Hygiène', 250, 350, 48], ['Omo 500 g', 'Hygiène', 800, 1000, 25], ['Papier hygiénique x4', 'Hygiène', 900, 1200, 3], ['Coca-Cola 50 cl', 'Boissons', 350, 500, 72], ['Eau minérale 1,5 L', 'Boissons', 250, 400, 48], ['Jus Bissap 33 cl', 'Boissons', 200, 300, 4], ['Recharge crédit 1000', 'Services', 950, 1000, 100]]
-    .forEach(([name, cat, cost, price, stock]) => { const p = newProduct({ name, cat, cost, price, stock, min: 5 }); db.products.push(p); move(p.id, stock, 'entrée', 'Stock initial'); });
-  const coca = db.products.find(p => p.name.startsWith('Coca')); coca.pack = { name: 'Casier', qty: 24, price: 11000 }; coca.wholesale = 450; coca.minPrice = 450;
-  const riz = newProduct({ name: 'Riz brisé (vrac)', cat: 'Alimentation', cost: 420, price: 500, unit: 'kg', min: 10 }); riz.pack = { name: 'Sac 50 kg', qty: 50, price: 23500 }; riz.wholesale = 470; db.products.push(riz); move(riz.id, 150, 'entrée', 'Stock initial');
+    .forEach(([name, cat, cost, price, stock]) => { const p = newProduct({ name, cat, cost: demoP(cost), price: demoP(price), stock, min: 5 }); db.products.push(p); move(p.id, stock, 'entrée', 'Stock initial'); });
+  const coca = db.products.find(p => p.name.startsWith('Coca')); coca.pack = { name: 'Casier', qty: 24, price: demoP(11000) }; coca.wholesale = demoP(450); coca.minPrice = demoP(450);
+  const riz = newProduct({ name: 'Riz brisé (vrac)', cat: 'Alimentation', cost: demoP(420), price: demoP(500), unit: 'kg', min: 10 }); riz.pack = { name: 'Sac 50 kg', qty: 50, price: demoP(23500) }; riz.wholesale = demoP(470); db.products.push(riz); move(riz.id, 150, 'entrée', 'Stock initial');
   db.employees.push({ id: uid(), name: 'Awa', pin: '1111', active: true });
 }
-function newProduct(o) { const n = Math.max(0, ...db.products.map(p => +p.code.slice(1) || 0)) + 1; return { id: uid(), code: 'P' + String(n).padStart(4, '0'), name: o.name, cat: o.cat || 'Divers', cost: +o.cost || 0, price: +o.price || 0, stock: +o.stock || 0, min: +o.min || 0, barcode: o.barcode || '', labelSeq: 0, active: true, unit: o.unit || 'pièce', pack: o.pack || null, wholesale: +o.wholesale || 0, minPrice: +o.minPrice || 0, pics: o.pics || [], attrs: o.attrs || null, sub: o.sub || '', exp: o.exp || '', max: +o.max || 0 }; }
+function newProduct(o) { const n = Math.max(0, ...db.products.map(p => +p.code.slice(1) || 0)) + 1; return { id: uid(), code: 'P' + String(n).padStart(4, '0'), name: o.name, cat: o.cat || 'Divers', cost: +o.cost || 0, price: +o.price || 0, stock: +o.stock || 0, min: +o.min || 0, barcode: o.barcode || '', labelSeq: 0, active: true, unit: o.unit || 'pièce', pack: o.pack || null, wholesale: +o.wholesale || 0, minPrice: +o.minPrice || 0, pics: o.pics || [], attrs: o.attrs || null, sub: o.sub || '', exp: o.exp || '', max: +o.max || 0, born: today() }; }
 
 let pinBuf = '', pinUser = null;
 function renderLogin() {
@@ -891,7 +923,8 @@ function renderLogin() {
     <div id="pinzone"><div class="users">
       <button class="ub own" onclick="askPin('owner')"><div class="av">${esc(initial('owner'))}</div><b>${esc(db.settings.ownerName)}</b><small>Propriétaire</small></button>
       ${emps.map(e => `<button class="ub" onclick="askPin('${e.id}')"><div class="av">${esc(e.name[0].toUpperCase())}</div><b>${esc(e.name)}</b><small>${openShift(e.id) ? '● En poste' : 'Vendeur'}</small></button>`).join('')}
-    </div></div>${SHOPS.list.length > 1 ? `<button class="btn soft full" style="margin-top:18px" onclick="shopPicker()">${ic('store', 's')} Changer de boutique</button>` : ''}${installBtn()}</div>`;
+    </div></div>${SHOPS.list.length > 1 ? `<button class="btn soft full" style="margin-top:18px" onclick="shopPicker()">${ic('store', 's')} Changer de boutique</button>` : ''}${installBtn()}
+    <button class="helpb" onclick="helpOpen()">${ic('send', 's')} Besoin d'aide ?</button></div>`;
 }
 function askPin(id) {
   pinUser = id; pinBuf = '';
@@ -951,7 +984,7 @@ const facileSwitch = () => `<label class="it" style="cursor:pointer"><div class=
 // Lire l'écran à voix haute (mode facile) : l'essentiel de la page, en phrases courtes
 function speakScreen() {
   if (!window.speechSynthesis) return toast('La voix n\'est pas disponible sur ce téléphone');
-  const l = curLang(), vl = (typeof VOICE !== 'undefined' && VOICE[l]) || 'fr-FR', c = cur() === 'FCFA' ? 'francs' : cur();
+  const l = curLang(), vl = (typeof VOICE !== 'undefined' && VOICE[l]) || 'fr-FR', c = curD().say || cur();
   let t = '';
   if (view === 'vendre') { const tt = cartTotal(); t = cart.items.length ? `${T('Total à payer')} : ${nf(tt.total)} ${c}.` : 'Le panier est vide. Scannez ou touchez un produit.'; }
   else if (view === 'home') { const d = today(), ss = db.sales.filter(x => !x.cancelled && dayOf(x.date) === d); t = `Aujourd'hui : ${ss.length} ventes, ${nf(ss.reduce((a, x) => a + x.total, 0))} ${c}.`; const pc = pendingCount(); if (pc) t += ` ${pc} chose${pc > 1 ? 's' : ''} à contrôler.`; }
@@ -969,7 +1002,7 @@ function countUp() {
   document.querySelectorAll('[data-count]').forEach(el => {
     const to = +el.dataset.count, key = 'c' + view; if (!to || countUp[key] === to) return; countUp[key] = to;
     const t0 = performance.now(), d = 700;
-    const step = t => { const k = Math.max(0, Math.min(1, (t - t0) / d)), e = 1 - Math.pow(1 - k, 3); el.textContent = money(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); };
+    const step = t => { const k = Math.max(0, Math.min(1, (t - t0) / d)), e = 1 - Math.pow(1 - k, 3); el.textContent = money(rm(to * e)); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step); setTimeout(() => { el.textContent = money(to); }, d + 120);
   });
 }
@@ -1020,7 +1053,7 @@ const CAT_IDEAS = ['Vêtements femme', 'Vêtements homme', 'Vêtements enfant', 
 // Petite étiquette de rayon quand le produit n'a pas encore de photo (ALI, BOI, HYG…)
 const catTag = p => (String((p && p.cat) || 'Divers').normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3) || 'DIV').toUpperCase();
 function catSuggest() { return [...new Set([...db.products.map(x => x.cat).filter(Boolean), ...CAT_IDEAS])]; }
-function render() { setTimeout(countUp, 0); document.documentElement.classList.remove('easyh');
+function render() { setTimeout(countUp, 0); try { promoTick(); } catch (e) {} document.documentElement.classList.remove('easyh');
   setDir(); applyLayout(); _rz = isWide(); document.documentElement.classList.add('in'); document.documentElement.classList.toggle('facile', F('facile'));
   document.documentElement.className = document.documentElement.className.replace(/\bv-\S+/g, '').trim(); document.documentElement.classList.add('v-' + view);
   const pc = pendingCount();
@@ -1266,12 +1299,12 @@ function chooser(pid, how) {
 }
 function pick(pid, q, mode, how) { closeModal(); if (!(q > 0)) return; addToCart(pid, q, how, mode); if (view === 'vendre') VIEWS.vendre(); if (document.getElementById('scan')) refreshScanPanel(); }
 function pickCustom(pid, how) { const p = prod(pid), q = parseFloat(v('cqty').replace(',', '.')), a = +v('camt'); pick(pid, q > 0 ? q : (a > 0 ? Math.round(a / p.price * 1000) / 1000 : 0), 'u', how); }
-function cartTotal() { const s = cart.items.reduce((a, i) => a + Math.round(i.qty * i.price), 0); return { sub: s, total: cart.ret ? s - (cart.discount || 0) : Math.max(0, s - (cart.discount || 0)), n: cart.items.reduce((a, i) => a + Math.abs(i.qty), 0) }; }
+function cartTotal() { const s = cart.items.reduce((a, i) => a + rm(i.qty * i.price), 0); return { sub: s, total: cart.ret ? s - (cart.discount || 0) : Math.max(0, s - (cart.discount || 0)), n: cart.items.reduce((a, i) => a + Math.abs(i.qty), 0) }; }
 function drawCartBar() {
   const el = document.getElementById('cartbar'); if (!el) return;
   const t = cartTotal();
   const side = view === 'vendre' ? `<aside class="cartside" aria-label="Panier"><div class="row"><h2 class="grow">Panier</h2>${cart.items.length ? `<button class="btn ghost sm" onclick="viderPanier()">${T('Vider')}</button>` : ''}</div>
-    <div class="lines">${cart.items.length ? cart.items.map((i, k) => `<div class="ln"><div class="grow"><b style="display:block;font-size:14px">${esc(i.name)}</b><span class="mut num">${money(i.price)}</span></div>${i.ret ? `<span class="pill">rendu</span>` : `<div class="qty"><button onclick="sideQty(${k},-1)" aria-label="Retirer un">${ic('minus', 's')}</button><span class="num">${qtyTxt(i)}</span><button onclick="sideQty(${k},1)" aria-label="Ajouter un">${ic('plus', 's')}</button></div>`}<b class="num" style="width:72px;text-align:right">${nf(Math.round(i.qty * i.price))}</b></div>`).join('') : emptyBox('cart', 'Scannez ou touchez un produit')}</div>
+    <div class="lines">${cart.items.length ? cart.items.map((i, k) => `<div class="ln"><div class="grow"><b style="display:block;font-size:14px">${esc(i.name)}</b><span class="mut num">${money(i.price)}</span></div>${i.ret ? `<span class="pill">rendu</span>` : `<div class="qty"><button onclick="sideQty(${k},-1)" aria-label="Retirer un">${ic('minus', 's')}</button><span class="num">${qtyTxt(i)}</span><button onclick="sideQty(${k},1)" aria-label="Ajouter un">${ic('plus', 's')}</button></div>`}<b class="num" style="width:72px;text-align:right">${nf(rm(i.qty * i.price))}</b></div>`).join('') : emptyBox('cart', 'Scannez ou touchez un produit')}</div>
     <div class="tot"><span style="font-weight:700">Total</span><span><b class="num">${nf(Math.max(0, t.total))}</b> <span class="mut" style="font-weight:700">${esc(cur())}</span></span></div>
     <button class="btn acc full xl" ${cart.items.length ? '' : 'disabled'} onclick="openCart()">${ic('check')} ${T('Encaisser')}</button></aside>` : '';
   const nArt = cart.items.reduce((a, i) => a + (i.ret ? 0 : (i.mode === 'pack' || isDec(prod(i.pid) || {}) ? 1 : i.qty)), 0);
@@ -1294,7 +1327,7 @@ function scanToCart() {
   SCAN.onClose = () => { if (view === 'vendre') VIEWS.vendre(); };
   openScanner({
     title: 'Scanner pour vendre', allowManual: isOwner() || db.settings.manualAllowed,
-    panel: () => { const t = cartTotal(); return cart.items.length ? `<div class="list">${cart.items.slice().reverse().slice(0, 5).map(i => `<div class="it"><div class="grow"><b>${esc(i.name)}</b></div><span class="pill">× ${qtyTxt(i)}</span><b class="r" style="min-width:96px">${money(Math.round(i.qty * i.price))}</b></div>`).join('')}</div>
+    panel: () => { const t = cartTotal(); return cart.items.length ? `<div class="list">${cart.items.slice().reverse().slice(0, 5).map(i => `<div class="it"><div class="grow"><b>${esc(i.name)}</b></div><span class="pill">× ${qtyTxt(i)}</span><b class="r" style="min-width:96px">${money(rm(i.qty * i.price))}</b></div>`).join('')}</div>
         <button class="btn full xl" style="margin-top:10px" onclick="closeScanner();openCart()">Encaisser ${money(t.total)}</button>` : '<div class="mut" style="text-align:center;padding:10px">Les articles scannés s\'affichent ici.</div>'; },
     onCodes: (codes, manual) => {
       const t = Date.now(); let added = 0;
@@ -1318,7 +1351,7 @@ function openCart() {
   say('Total à payer', t.total);
   modal(T('Encaisser'), `
     ${cart.ret ? `<div class="card row" style="background:#f1ebff"><div class="ico" style="background:#7c3aed;color:#fff">${ic('history')}</div><div class="grow"><b>Retour sur la vente n°${cart.ret.no}</b><div class="mut">${cart.items.some(i => !i.ret) ? 'Échange : articles rendus et nouveaux articles' : 'Ajoutez d\'autres articles pour un échange, ou validez pour rembourser'}</div></div></div>` : ''}
-    <div class="card list" style="padding:4px 16px">${cart.items.map((i, k) => i.ret ? `<div class="it"><div class="grow"><b>${esc(i.name)}</b><div class="mut"><span class="pill" style="background:#f1ebff;color:#7c3aed">rendu</span> · <b style="color:var(--ink)">${money(Math.round(i.qty * i.price))}</b></div></div><div class="qty"><span>${nq(-i.qty)}</span></div></div>` : `<div class="it"><div class="grow"><b>${esc(i.name)}</b><div class="mut">${money(i.price)}${i.unit ? ' / ' + i.unit : ''}${i.price < i.basePrice ? (i.nego ? ' · <span class="pill">négocié</span>' : ' · <span class="pill warn">prix baissé</span>') : ''} · <b style="color:var(--ink)">${money(Math.round(i.qty * i.price))}</b></div></div>
+    <div class="card list" style="padding:4px 16px">${cart.items.map((i, k) => i.ret ? `<div class="it"><div class="grow"><b>${esc(i.name)}</b><div class="mut"><span class="pill" style="background:#f1ebff;color:#7c3aed">rendu</span> · <b style="color:var(--ink)">${money(rm(i.qty * i.price))}</b></div></div><div class="qty"><span>${nq(-i.qty)}</span></div></div>` : `<div class="it"><div class="grow"><b>${esc(i.name)}</b><div class="mut">${money(i.price)}${i.unit ? ' / ' + i.unit : ''}${i.price < i.basePrice ? (i.nego ? ' · <span class="pill">négocié</span>' : ' · <span class="pill warn">prix baissé</span>') : ''} · <b style="color:var(--ink)">${money(rm(i.qty * i.price))}</b></div></div>
        <div class="qty"><button onclick="cartQty(${k},-1)">${ic('minus', 's')}</button><span>${qtyTxt(i)}</span><button onclick="cartQty(${k},1)">${ic('plus', 's')}</button></div></div>`).join('')}</div>
     ${F('gros') && cart.items.some(i => i.mode === 'u' && prod(i.pid)?.wholesale) ? `<label class="card row" style="padding:12px 16px;cursor:pointer"><span class="grow"><b>${T('Client grossiste')}</b><div class="mut">Applique les prix de gros fixés par le patron</div></span><span class="sw"><input type="checkbox" ${cart.gros ? 'checked' : ''} onchange="setGros(this.checked)"><span></span></span></label>` : ''}
     <div class="row" style="gap:8px">${F('nego') || isOwner() ? `<button class="btn ghost sm grow" onclick="askPrice()">${ic('hand', 's')} ${T('Négocier un prix')}</button>` : ''}${F('remise') ? `<button class="btn ghost sm grow" onclick="askDiscount()">${ic('tag', 's')} ${cart.discount ? T('Remise') + ' : ' + money(cart.discount) : T('Remise')}</button>` : ''}</div>
@@ -1336,7 +1369,7 @@ function setPay(k) {
   const x = document.getElementById('payExtra'), t = cartTotal();
   if (k === 'cash' && t.total <= 0 && cart.ret) { x.innerHTML = t.total < 0 ? `<div class="card row" style="margin-top:12px;background:#f1ebff"><div class="grow">Rendez <b>${money(-t.total)}</b> au client, pris dans la caisse.</div></div>` : ''; return; }
   if (k === 'cash') x.innerHTML = `<label class="f">${T('Le client donne')}</label>
-    ${cur() === 'FCFA' ? `<div class="bills">${BILLS.map(([n, bb, bc, coin]) => `<button type="button" class="bill ${coin ? 'coin' : ''}" style="--bb:${bb};--bc:${bc}" onclick="giveAdd(${n})" aria-label="${coin ? 'Pièce' : 'Billet'} de ${n}"><span class="num">${nf(n)}</span></button>`).join('')}</div>` : ''}
+    ${billsNow().length ? `<div class="bills">${billsNow().map(([n, bb, bc, coin]) => `<button type="button" class="bill ${coin ? 'coin' : ''}" style="--bb:${bb};--bc:${bc}" onclick="giveAdd(${n})" aria-label="${coin ? 'Pièce' : 'Billet'} de ${n}"><span class="num">${nf(n)}</span></button>`).join('')}</div>` : ''}
     <div class="row" style="gap:8px;margin-top:8px"><input id="given" class="num grow" inputmode="numeric" placeholder="Montant reçu (facultatif)" oninput="updChange()" style="font-size:18px"><button type="button" class="btn ghost sm" style="min-height:54px" onclick="document.getElementById('given').value=${Math.max(0, t.total)};updChange()">Exact</button><button type="button" class="btn ghost sm" style="min-height:54px" aria-label="Effacer" onclick="document.getElementById('given').value='';updChange()">${ic('trash', 's')}</button></div>
     <div id="change"></div>`;
   if (k === 'momo') { const ms = payMethods('momo'), def = waveOn() && ms.some(m => m.name === 'Wave') ? 'Wave' : (ms[0] || {}).name;
@@ -1393,9 +1426,10 @@ async function waveImg(f) {
   saveWave({ img: c.toDataURL('image/jpeg', .85) });
 }
 // Billets et pièce FCFA (BCEAO / BEAC) : on touche ce que le client donne, l'appli additionne
-const BILLS = [[10000, '#9b7ab0', '#1e0f29'], [5000, '#8fb86a', '#17290a'], [2000, '#5d86b5', '#0e1f33'], [1000, '#c98a5a', '#2a160a'], [500, '#d9c27a', '#3a2c0a', 1]];
-function giveAdd(n) { const e = document.getElementById('given'); if (!e) return; e.value = (+e.value || 0) + n; updChange(); }
-function updChange() { const t = cartTotal(), g = +v('given') || 0, c = document.getElementById('change'); if (!c) return; c.innerHTML = g ? (g >= t.total ? `<div class="change ok"><span>${T('Monnaie à rendre')}</span><b class="num">${nf(g - t.total)}</b></div>` : `<div class="change bad"><span>${T('Il manque')}</span><b class="num">${nf(t.total - g)}</b></div>`) : ''; if (g && F('facile')) { const c2 = cur() === 'FCFA' ? 'francs' : cur(); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(g >= t.total ? `À rendre : ${nf(g - t.total)} ${c2}` : `Il manque ${nf(t.total - g)} ${c2}`); u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch (e) {} } }
+const BILL_COL = [['#9b7ab0', '#1e0f29'], ['#8fb86a', '#17290a'], ['#5d86b5', '#0e1f33'], ['#c98a5a', '#2a160a'], ['#d9c27a', '#3a2c0a'], ['#b9b2a6', '#2a2620']];
+const billsNow = () => (curD().bills || []).map((n, i) => [Math.abs(n), BILL_COL[i % BILL_COL.length][0], BILL_COL[i % BILL_COL.length][1], n < 0 ? 1 : 0]);
+function giveAdd(n) { const e = document.getElementById('given'); if (!e) return; e.value = rm((+String(e.value).replace(',', '.') || 0) + n); updChange(); }
+function updChange() { const t = cartTotal(), g = rm(+String(v('given')).replace(',', '.') || 0), c = document.getElementById('change'); if (!c) return; c.innerHTML = g ? (g >= t.total ? `<div class="change ok"><span>${T('Monnaie à rendre')}</span><b class="num">${nf(g - t.total)}</b></div>` : `<div class="change bad"><span>${T('Il manque')}</span><b class="num">${nf(t.total - g)}</b></div>`) : ''; if (g && F('facile')) { const c2 = cur() === 'FCFA' ? 'francs' : cur(); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(g >= t.total ? `À rendre : ${nf(g - t.total)} ${c2}` : `Il manque ${nf(t.total - g)} ${c2}`); u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch (e) {} } }
 function setGros(on) { cart.gros = on; cart.items.forEach(i => { if (i.mode !== 'u') return; const p = prod(i.pid); i.price = i.basePrice = linePrice(p, 'u'); delete i.nego; }); const pm = payMode; openCart(); setPay(pm); }
 function cartQty(k, d) { const it0 = cart.items[k]; if (it0.mode === 'u' && isDec(prod(it0.pid) || {})) d = d * 0.25; it0.qty = Math.round((it0.qty + d) * 1000) / 1000; if (d < 0) { const it = cart.items[k]; if (it.manuel > 0) it.manuel--; else if (it.scan > 0) it.scan--; } if (cart.items[k].qty <= 0) cart.items.splice(k, 1); if (!cart.items.length) { closeModal(); if (view === 'vendre') VIEWS.vendre(); return; } const pm = payMode; openCart(); setPay(pm); }
 function sideQty(k, d) { const it = cart.items[k]; if (!it) return; if (it.mode === 'u' && isDec(prod(it.pid) || {})) d = d * 0.25; it.qty = Math.round((it.qty + d) * 1000) / 1000; if (d < 0) { if (it.manuel > 0) it.manuel--; else if (it.scan > 0) it.scan--; } if (it.qty <= 0) cart.items.splice(k, 1); VIEWS.vendre(); }
@@ -1451,10 +1485,10 @@ function checkout() { const _gs = !isOwner() && F('objectifs') ? goalSnap(me.id)
   if (payMode === 'momo') { sale.op = v('pmSel'); sale.ref = v('momoRef'); if (F('momoRef') && !sale.ref) return toast('Saisissez le n° de transaction Mobile Money'); }
   if (cart.liv) { const L = cart.liv;
     if (!String(L.client || '').trim()) return toast('Indiquez le nom du client'); if (String(L.tel || '').replace(/\D/g, '').length < 8) return toast('Indiquez le téléphone du client'); if (!String(L.adr || '').trim()) return toast('Indiquez le quartier ou l\'adresse de livraison');
-    sale.liv = { st: 'prep', client: L.client.trim(), tel: L.tel.trim(), adr: L.adr.trim(), by: L.by || 'Yango', byName: String(L.byName || '').trim(), byTel: String(L.byTel || '').trim(), frais: Math.max(0, Math.round(+L.frais || 0)), fraisBy: L.fraisBy || 'client', hist: [{ st: 'prep', date: now(), user: me.id }] }; }
+    sale.liv = { st: 'prep', client: L.client.trim(), tel: L.tel.trim(), adr: L.adr.trim(), by: L.by || 'Yango', byName: String(L.byName || '').trim(), byTel: String(L.byTel || '').trim(), frais: Math.max(0, rm(+String(L.frais || 0).replace(',', '.') || 0)), fraisBy: L.fraisBy || 'client', hist: [{ st: 'prep', date: now(), user: me.id }] }; }
   let acompte = 0, acM = 'cash';
   if (payMode === 'credit') { sale.client = v('cliName').trim(); sale.tel = v('cliTel').trim() || cliPhone(sale.client); if (!sale.client) return toast('Indiquez le nom du client'); if (String(sale.tel).replace(/\D/g, '').length < 8) return toast('Indiquez le téléphone du client');
-    acompte = Math.round(+v('acAmt') || 0); acM = document.querySelector('#acSeg .on')?.dataset.k || 'cash'; if (acompte < 0 || acompte >= sale.total) return toast(acompte >= sale.total ? "L'acompte couvre tout : choisissez plutôt Espèces ou Mobile Money" : 'Acompte invalide');
+    acompte = rm(+String(v('acAmt')).replace(',', '.') || 0); acM = document.querySelector('#acSeg .on')?.dataset.k || 'cash'; if (acompte < 0 || acompte >= sale.total) return toast(acompte >= sale.total ? "L'acompte couvre tout : choisissez plutôt Espèces ou Mobile Money" : 'Acompte invalide');
     const pr = planRead(); if (!pr.d || pr.d < today()) return toast('Choisissez une date à venir'); sale.plan = planBuild(sale.total - acompte, pr.n, pr.f, pr.d); }
   if (payMode === 'cash') sale.given = +v('given') || 0;
   sale.items.forEach(i => { const p = prod(i.pid), q = i.qty * (i.mult || 1); if (!p) return; p.stock -= q;
@@ -1527,12 +1561,12 @@ function retQty(k, d, max) {
   const step = i.mode === 'u' && isDec(prod(i.pid) || {}) ? .25 : 1;
   window._ret[k] = Math.min(max, Math.max(0, Math.round(((window._ret[k] || 0) + d * step) * 1000) / 1000));
   document.getElementById('rq' + k).textContent = nq(window._ret[k]);
-  document.getElementById('rtot').textContent = money(Object.entries(window._ret).reduce((a, [kk, q]) => a + Math.round(q * s.items[kk].price), 0));
+  document.getElementById('rtot').textContent = money(Object.entries(window._ret).reduce((a, [kk, q]) => a + rm(q * s.items[kk].price), 0));
 }
 async function doReturn(id, exchange) {
   const s = db.sales.find(x => x.id === id), lines = Object.entries(window._ret || {}).filter(([, q]) => q > 0).map(([k, q]) => ({ k: +k, q }));
   if (!lines.length) return toast('Choisissez au moins un article rendu');
-  const val = lines.reduce((a, l) => a + Math.round(l.q * s.items[l.k].price), 0);
+  const val = lines.reduce((a, l) => a + rm(l.q * s.items[l.k].price), 0);
   if (!isOwner() && !(await ownerAuth(`${exchange ? 'Échange' : 'Remboursement'} sur la vente n°${s.no} (${money(val)})`))) return;
   if (cart.items.length && !(await ask('Le panier en cours sera remplacé.', { ok: 'Continuer', danger: true }))) return;
   cart = newCart(); cart.ret = { sid: s.id, no: s.no, lines }; if (!isOwner()) cart.auth.push(`Retour vente n°${s.no}`);
@@ -1666,14 +1700,14 @@ VIEWS.poste = function () {
 };
 function shiftHistory(list) { return list.length ? `<h3>Mes derniers postes</h3><div class="card list" style="padding:4px 16px">${list.map(s => `<div class="it"><div class="grow"><b>${fmtDay(dayOf(s.start))}</b><div class="mut">${fmtTime(s.start)} – ${fmtTime(s.end)}</div></div>${s.status === 'vérifié' ? '<span class="pill ok">Vérifié</span>' : '<span class="pill">En attente</span>'}</div>`).join('')}</div>` : ''; }
 function closeShiftSheet() {
-  const den = DENOMS[cur()];
+  const den = curD().den;
   const bc = alertCfg(), ea = earlyOf(now());
   modal(bc.badge ? 'Badger ma sortie' : T('Fermer ma caisse'), `${bc.badge ? `<div class="card row" style="${ea ? 'background:var(--warnl)' : ''}"><div class="ico ${ea ? 'warn' : 'ok'}">${ic('clock')}</div><div class="grow"><b>Sortie à ${hmOf(now())}</b><div class="mut">Fin prévue à ${bc.heureFin}${ea ? ` · ${fmtMin(ea)} avant l'heure` : ''}</div></div></div>` : ''}<p class="mut" style="margin-top:0">${T('Comptez tout l\'argent du tiroir (le fond de départ compris).')}</p>
     ${den ? `<div class="den">${den.map(d => `<div class="d"><b>${nf(d)}</b><span class="mut">×</span><input inputmode="numeric" data-d="${d}" placeholder="0" oninput="denTotal()"></div>`).join('')}</div>` : ''}
     <label class="f">${T('Total compté')}</label><input id="counted" inputmode="numeric" style="font-size:24px;font-weight:800" placeholder="0">
     <button class="btn full xl" style="margin-top:16px" onclick="doCloseShift()">${ic('check')} ${bc.badge ? 'Badger ma sortie et fermer la caisse' : T('Valider et fermer')}</button>`);
 }
-function denTotal() { let t = 0; document.querySelectorAll('.den input').forEach(i => t += (+i.value || 0) * +i.dataset.d); document.getElementById('counted').value = t || ''; }
+function denTotal() { let t = 0; document.querySelectorAll('.den input').forEach(i => t += (+i.value || 0) * +i.dataset.d); t = rm(t); document.getElementById('counted').value = t || ''; }
 async function doCloseShift() {
   const val = v('counted'); if (val === '') return toast('Indiquez le total compté');
   if (!(await ask(`Vous déclarez ${money(+val)} dans le tiroir.`, { ok: 'Confirmer', sub: 'Ce montant ne pourra plus être modifié.' }))) return;
@@ -1804,7 +1838,8 @@ function easyHome() {
     ${card('c', td.length ? 'var(--badl)' : 'var(--okl)', 'var(--ink)', td.length ? 'alert' : 'check', 'À vérifier', td.length ? `<div class="etodo">${td.slice(0, 4).map(x => `<button onclick="event.stopPropagation();${x[1]}">${esc(x[0])} ${ic('chev', 's')}</button>`).join('')}</div>` : `<div style="font-size:22px;font-weight:800;margin-top:4px">Tout va bien</div>`, td.length ? td[0][1] : "go('controle')")}
     <div class="g2" style="margin-top:4px"><button class="btn acc xl" onclick="go('vendre')">${ic('cart')} Vendre</button><button class="btn xl" onclick="editProduct()">${ic('camera')} Produit</button></div>
     <a class="btn ok full xl" style="margin-top:10px" target="_blank" href="${waLink(db.settings.ownerPhone, dayReport())}">${ic('send')} Bilan sur WhatsApp</a>
-    <button class="btn soft full" style="margin-top:10px" onclick="VIEWS.home.full()">Voir tous les chiffres</button>`;
+    <button class="btn soft full" style="margin-top:10px" onclick="VIEWS.home.full()">Voir tous les chiffres</button>
+    <button class="helpb" onclick="helpOpen()">${ic('send', 's')} Besoin d'aide ?</button>`;
 }
 /* Produit dicté : « Savon noir, 1 500, j'en ai 20 » */
 const NUMW = { 'zéro': 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60 };
@@ -2111,7 +2146,7 @@ function phDB() { if (PH.ready) return PH.ready; PH.ready = new Promise(ok => { 
 const phKey = id => (SHOPS.active || 'main') + ':' + id;
 async function phPut(id, rec) { const d = await phDB(); if (!d) return; await new Promise(ok => { try { const tx = d.transaction('ph', 'readwrite'); tx.objectStore('ph').put(rec, phKey(id)); tx.oncomplete = ok; tx.onerror = ok; } catch (e) { ok(); } }); }
 async function phGet(id) { const d = await phDB(); if (!d) return null; return new Promise(ok => { try { const q = d.transaction('ph').objectStore('ph').get(phKey(id)); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } }); }
-const allPicIds = () => { const ids = new Set(); db.products.forEach(p => (p.pics || []).forEach(i => ids.add(i))); return [...ids]; };
+const allPicIds = () => { const ids = new Set(); db.products.forEach(p => (p.pics || []).forEach(i => ids.add(i))); const vc = (db.settings && db.settings.vitrine) || {}; ['logo', 'cover', 'og'].forEach(k => vc[k] && ids.add(vc[k])); return [...ids]; };
 const picOf = p => { if (!p || !F('photos')) return ''; const id = (p.pics || [])[0]; return (id && PH.t[id]) || ''; };
 // Anciennes photos (rangées dans la fiche produit) : déplacées vers IndexedDB
 function phMigrate() {
@@ -2205,7 +2240,7 @@ function upsellVit(why) {
   const A = ((PUBC || {}).addons || {}).vitpro || {}, wa = String((PUBC || {}).whatsapp || '').replace(/\D/g, ''), msg = `Bonjour, je suis ${db.settings.ownerName || ''}, boutique « ${db.settings.shopName} » (n° ${SYNC.cfg ? SYNC.cfg.shop : ''}). Je veux l'option Vitrine Pro.`;
   modal('Vitrine Pro', `<div class="hero"><div class="lbl">Option</div><div style="font-family:var(--serif);font-size:34px;line-height:1.05;margin:6px 0">Une vitrine digne des grandes marques</div>${A.month ? `<div class="row2"><div>Par mois<b class="num">${nf(A.month)} ${esc(cur())}</b></div><div>Par semaine<b class="num">${nf(A.week)}</b></div><div>Par an<b class="num">${nf(A.year)}</b></div></div>` : ''}</div>
     ${why ? `<div class="card row"><div class="ico acc">${ic('spark')}</div><div class="grow"><b>${esc(why)}</b></div></div>` : ''}
-    <div class="card list" style="padding:2px 16px">${[['camera', 'Photos embellies', 'Lumière, couleurs et cadrage studio, automatiquement'], ['grid', 'Articles illimités', `La vitrine gratuite en montre ${(PUBC || {}).vitFree || 20} au plus`], ['globe', 'Votre adresse', (PUBC || {}).vitDomain ? `${esc(slugTxt())}.${esc(PUBC.vitDomain)}, et votre propre domaine en option` : 'Une adresse à votre nom, et votre propre domaine en option'], ['check', 'Sans mention BoutikTak', 'La vitrine est 100 % à votre marque']].map(([i, t, d]) => `<div class="it"><div class="ico">${ic(i)}</div><div class="grow"><b>${t}</b><div class="mut">${d}</div></div></div>`).join('')}</div>
+    <div class="card list" style="padding:2px 16px">${[['spark', 'À vos couleurs', 'Votre couleur, votre logo et votre photo de couverture'], ['tag', 'Promos et nouveautés', 'Ancien prix barré, « −20 % », étiquette « Nouveau »'], ['grid', 'Collections', 'Fête, pagnes, enfants… chacune sa rangée'], ['send', 'Aperçu WhatsApp', 'Logo, nom et 4 photos quand vous partagez le lien'], ['camera', 'Photos embellies', 'Lumière, couleurs et cadrage studio, automatiquement'], ['grid', 'Articles illimités', `La vitrine gratuite en montre ${(PUBC || {}).vitFree || 20} au plus`], ['globe', 'Votre adresse', (PUBC || {}).vitDomain ? `${esc(slugTxt())}.${esc(PUBC.vitDomain)}, et votre propre domaine en option` : 'Une adresse à votre nom, et votre propre domaine en option'], ['check', 'Sans mention BoutikTak', 'La vitrine est 100 % à votre marque']].map(([i, t, d]) => `<div class="it"><div class="ico">${ic(i)}</div><div class="grow"><b>${t}</b><div class="mut">${d}</div></div></div>`).join('')}</div>
     ${wa ? `<a class="btn acc full xl" target="_blank" rel="noopener" href="${waLink(wa, msg)}">${ic('send')} Je prends Vitrine Pro</a>` : `<button class="btn acc full xl" onclick="closeModal();go('reglages')">Voir mon abonnement</button>`}`);
   if (!PUBC) pubCfg();
 }
@@ -2267,7 +2302,7 @@ function recvHtml() {
     <div class="row"><select id="rsel" class="grow"><option value="">Choisir un produit</option>${db.products.filter(p => p.active).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><button class="btn sm" style="min-height:50px" onclick="if(v('rsel')){recv[v('rsel')]=(recv[v('rsel')]||0)+1;recvRedraw()}">${ic('plus', 's')}</button><button class="btn acc sm" style="min-height:50px" onclick="scanReceive()">${ic('scan', 's')}</button></div>
     <div class="card list" style="padding:4px 16px;margin-top:12px">${ids.map(id => { const p = prod(id); return `<div class="it"><div class="grow"><b>${esc(p.name)}</b><div class="mut">${nq(p.stock)} → ${nq(p.stock + recv[id])}${UNITS[p.unit] ? ' ' + UNITS[p.unit] : ''}</div>${p.pack ? `<button class="chip" style="margin-top:6px" onclick="recv['${id}']+=${p.pack.qty};recvRedraw()">+1 ${esc(p.pack.name)} (${nq(p.pack.qty)})</button>` : ''}</div><input style="width:90px" inputmode="decimal" value="${nq(recv[id])}" onchange="recv['${id}']=parseFloat(this.value.replace(',','.'))||0"></div>${F('lots') ? `<div class="g2" style="padding:0 0 12px"><input id="rl_${id}" placeholder="N° de lot" value="${esc((recvLot[id] || {}).no || '')}" oninput="(recvLot['${id}']=recvLot['${id}']||{}).no=this.value"><input id="rx_${id}" type="date" title="Péremption du lot" value="${esc((recvLot[id] || {}).exp || '')}" oninput="(recvLot['${id}']=recvLot['${id}']||{}).exp=this.value"></div>` : ''}`; }).join('') || '<div class="empty">Rien pour l\'instant</div>'}</div>
     ${F('fournisseurs') ? `<label class="f">Fournisseur</label><select id="rsup"><option value="">— Aucun —</option>${db.suppliers.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}<option value="+">＋ Nouveau fournisseur…</option></select>
-      <div class="g2"><div><label class="f">Montant de la facture</label><input id="ramt" inputmode="numeric" value="${Math.round(ids.reduce((a, id) => a + recv[id] * prod(id).cost, 0))}"></div><div><label class="f">Payé maintenant</label><input id="rpaid" inputmode="numeric" placeholder="0 = à crédit"></div></div>
+      <div class="g2"><div><label class="f">Montant de la facture</label><input id="ramt" inputmode="numeric" value="${rm(ids.reduce((a, id) => a + recv[id] * prod(id).cost, 0))}"></div><div><label class="f">Payé maintenant</label><input id="rpaid" inputmode="numeric" placeholder="0 = à crédit"></div></div>
       <label class="f">Payé avec</label><select id="rmeth"><option value="autre">Hors caisse (poche, banque)</option><option value="cash">L'argent de la caisse</option><option value="momo">Mobile Money</option></select>` : ''}
     <label class="f">Note</label><input id="rnote" placeholder="Facultatif">
     <button class="btn full xl" style="margin-top:14px" onclick="doReceive()" ${ids.length ? '' : 'disabled'}>Valider la réception</button>`;
@@ -2839,7 +2874,7 @@ function comptaXlsx(D) {
     rows: D.sales.slice().reverse().map(s => [s.no, dt(s.date), hm(s.date), userName(s.user), s.client || '', payLabel(s), [s.pay === 'mixte' ? '' : s.op, s.ref].filter(Boolean).join(' '), s.sub ?? s.total + (s.discount || 0), s.discount || 0, s.total, D.costOf(s), s.total - D.costOf(s), s.retOf ? 'Retour vente n°' + s.retOf : '']),
     total: ['Total', '', '', '', '', '', '', D.sales.reduce((t, s) => t + (s.sub ?? s.total + (s.discount || 0)), 0), D.disc, D.ca, D.cogs, D.marge, ''] });
   S.push({ name: 'Détail des articles', title: 'Articles vendus', sub, head: ['N° vente', 'Date', 'Produit', 'Quantité', 'Prix unitaire', 'Total ligne', 'Coût d\'achat'], widths: [9, 11, 34, 10, 13, 13, 13],
-    rows: D.sales.slice().reverse().flatMap(s => s.items.map(i => [s.no, dt(s.date), i.name, i.qty, i.price, Math.round(i.qty * i.price), Math.round(i.qty * (i.cost || 0))])) });
+    rows: D.sales.slice().reverse().flatMap(s => s.items.map(i => [s.no, dt(s.date), i.name, i.qty, i.price, rm(i.qty * i.price), Math.round(i.qty * (i.cost || 0))])) });
   S.push({ name: 'Encaissements par jour', title: 'Encaissements par jour', sub, head: ['Date', 'Ventes', 'Espèces', 'Mobile Money', 'Carte, virement…', 'À crédit', 'Total ventes', 'Crédits remboursés'], widths: [12, 9, 14, 14, 15, 13, 14, 16],
     rows: Object.keys(D.days).sort().map(d => { const x = D.days[d]; return [dt(d + 'T12:00:00'), x.n, x.cash, x.momo, x.autre || 0, x.credit, x.ca, x.rep]; }), total: ['Total', D.sales.length, D.by.cash || 0, D.by.momo || 0, D.by.autre || 0, D.by.credit || 0, D.ca, D.repayT] });
   { const r = byRayon(D.sales), t = r.reduce((a, x) => a + x.ca, 0); S.push({ name: 'Par rayon', title: 'Ventes et marge par rayon', sub, head: ['Rayon', 'Articles vendus', 'Ventes', 'Marge', 'Taux de marge'], widths: [28, 14, 16, 16, 12],
@@ -2935,6 +2970,21 @@ async function comptaSend(k) {
 }
 function u8b64(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 
+/* Saisie des montants : on accepte la virgule (4,50) et on montre le clavier à virgule si la monnaie a des centimes */
+document.addEventListener('input', e => { const el = e.target; if (!el || el.tagName !== 'INPUT' || !/^(numeric|decimal)$/.test(el.inputMode || el.getAttribute('inputmode') || '') || el.type === 'tel') return; if (el.value.includes(',')) { const p = el.selectionStart; el.value = el.value.replace(/,/g, '.'); try { el.setSelectionRange(p, p); } catch (x) {} } }, true);
+new MutationObserver(() => { try { if (!curD().dec) return; document.querySelectorAll('input[inputmode="numeric"]:not([data-int])').forEach(i => { if (!/pin|code/i.test(i.id || '')) i.setAttribute('inputmode', 'decimal'); }); } catch (x) {} }).observe(document.documentElement, { childList: true, subtree: true });
+
+/* ================= AIDE (WhatsApp de l'assistance BoutikTak) ================= */
+const helpWa = () => String(((PUBC || {}).supportWa || (PUBC || {}).whatsapp || '')).replace(/\D/g, '');
+const VIEW_L = { home: 'Accueil', vendre: 'Caisse', stock: 'Stock', controle: 'Contrôle', plus: 'Plus', vitrine: 'Vitrine en ligne', livraisons: 'Livraisons', reglages: 'Paramètres', equipe: 'Équipe', inventaire: 'Inventaire', inventaires: 'Inventaires' };
+function helpOpen() {
+  const wa = helpWa(); if (!wa) { pubCfg().then(() => helpWa() ? helpOpen() : toast('Assistance indisponible pour le moment')); return; }
+  const who = me ? (isOwner() ? 'propriétaire' : isInv() ? 'inventaire' : 'vendeur') : '', where = me ? (VIEW_L[view] || view) : 'écran de connexion';
+  const msg = `Bonjour, j'ai besoin d'aide sur BoutikTak.\nBoutique : ${db.settings ? db.settings.shopName : '—'}${SYNC.cfg ? ' (n° ' + SYNC.cfg.shop + ')' : ''}\n${who ? 'Je suis : ' + (me ? userName(me.id) + ', ' : '') + who + '\n' : ''}Écran : ${where}\nMa question : `;
+  window.open(waLink(wa, msg), '_blank');
+}
+const helpRow = () => `<div class="it tap" onclick="helpOpen()"><div class="ico" style="background:#25d366;color:#fff">${ic('send')}</div><div class="grow"><b>Besoin d'aide ?</b><div class="mut">Écrivez à l'assistance BoutikTak sur WhatsApp</div></div>${ic('chev', 's')}</div>`;
+
 /* ================= PLUS ================= */
 VIEWS.plus = function () {
   if (!isOwner()) return go('vendre');
@@ -2946,7 +2996,8 @@ VIEWS.plus = function () {
   main().innerHTML = `<h1>Plus</h1>
     <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
     ${G.map(([t, ks]) => { const L = ks.map(k => byK[k]).filter(x => x && (full || simple.has(x[0]))); return L.length ? `<h3>${t}</h3><div class="card list" style="padding:2px 16px">${L.map(row).join('')}</div>` : ''; }).join('')}
-    <h3>Affichage</h3><div class="card list" style="padding:2px 16px">${nightSwitch()}${facileSwitch()}${numSwitch()}</div>`;
+    <h3>Affichage</h3><div class="card list" style="padding:2px 16px">${nightSwitch()}${facileSwitch()}${numSwitch()}</div>
+    <h3>Assistance</h3><div class="card list" style="padding:2px 16px">${helpRow()}</div>`;
 };
 
 /* ================= LIVRAISONS (commandes WhatsApp, TikTok… livrées par Yango, un moto-taxi) ================= */
@@ -3007,7 +3058,7 @@ function livPaidSheet(id) {
     <button class="btn ok full xl" style="margin-top:14px" onclick="livPaid('${s.id}')">${ic('check')} Enregistrer</button>`);
 }
 function livPaid(id) {
-  const s = db.sales.find(x => x.id === id), due = livDue(s), a = Math.round(+v('lpa') || 0);
+  const s = db.sales.find(x => x.id === id), due = livDue(s), a = rm(+String(v('lpa')).replace(',', '.') || 0);
   if (a <= 0) return toast('Indiquez le montant reçu'); if (a > due) return toast('C\'est plus que le reste à recevoir (' + money(due) + ')');
   const m = document.querySelector('#lpm .on')?.dataset.k || 'cash', p = { id: uid(), date: now(), amount: a, method: m, user: me.id, liv: s.id };
   if (m === 'momo') { p.op = v('pmSel'); p.ref = v('lpref'); }
@@ -3064,7 +3115,7 @@ const vitCfg = () => db.settings.vitrine || {};
 const vitURL = () => SYNC.cfg && SYNC.cfg.vslug ? (SYNC.cfg.vurl || SYNC.cfg.url + '/v/' + SYNC.cfg.vslug) : '';
 const vitOrders = () => (SYNC.vord || []).filter(o => !(SYNC.cfg && (SYNC.cfg.vack || []).some(a => a.id === o.id)));
 function vitFromSync(j) {
-  if (!SYNC.cfg) return; SYNC.cfg.vslug = j.vslug || ''; SYNC.cfg.vurl = j.vurl || '';
+  if (!SYNC.cfg) return; SYNC.cfg.vslug = j.vslug || ''; SYNC.cfg.vurl = j.vurl || ''; SYNC.vstats = j.vstats || null;
   const before = new Set((SYNC.vord || []).map(o => o.id)), L = Array.isArray(j.vorders) ? j.vorders : []; SYNC.vord = L;
   const fresh = L.filter(o => !before.has(o.id) && !(SYNC.cfg.vseen || []).includes(o.id));
   if (fresh.length) { SYNC.cfg.vseen = [...(SYNC.cfg.vseen || []), ...fresh.map(o => o.id)].slice(-200); if (isOwner()) { beep(); const m = fresh.length > 1 ? `${fresh.length} nouvelles commandes en ligne` : `Nouvelle commande en ligne : ${fresh[0].name} · ${money(fresh[0].total)}`; toast(m); say(m); } softRender(); }
@@ -3085,7 +3136,7 @@ function vitOrdersBlock() {
   return `<h3 style="display:flex;align-items:center;gap:8px">${ic('globe', 's')} Commandes en ligne à confirmer</h3>` + L.map(o => {
     const miss = o.items.filter(i => !prod(i.pid)), low = o.items.filter(i => prod(i.pid) && prod(i.pid).stock < i.qty);
     return `<div class="card" style="border:1.5px solid var(--acc)"><div class="row" style="align-items:flex-start"><div class="av" style="background:${hue(o.name)}">${esc((o.name[0] || '?').toUpperCase())}</div>
-      <div class="grow"><b>${esc(o.name)}</b> <span class="pill acc">${esc(o.no)}</span><div class="mut">${esc(o.adr)}</div><div class="mut">${esc(o.tel)} · ${fmtDate(o.date)}</div></div><b class="num" style="font-size:18px">${nf(o.total)}</b></div>
+      <div class="grow"><b>${esc(o.name)}</b> <span class="pill acc">${esc(o.no)}</span><div class="mut">${o.zone ? `<b>${esc(o.zone)}</b> · ` : ''}${esc(o.adr)}</div><div class="mut">${esc(o.tel)} · ${fmtDate(o.date)}</div></div><div style="text-align:right"><b class="num" style="font-size:18px">${nf(o.total)}</b>${o.zone ? `<div class="mut" style="font-size:12px">${o.fee === null || o.fee === undefined ? '+ livraison à confirmer' : o.fee ? '+ ' + nf(o.fee) + ' livraison' : 'livraison offerte'}</div>` : ''}</div></div>
       <div style="margin-top:10px">${o.items.map(i => `<div class="row" style="justify-content:space-between;padding:3px 0"><span>${nq(i.qty)} × ${esc(i.name)}</span><span class="num mut">${nf(i.price * i.qty)}</span></div>`).join('')}</div>
       ${o.note ? `<div class="mut" style="margin-top:6px">« ${esc(o.note)} »</div>` : ''}
       <div class="row wrap" style="gap:6px;margin-top:8px"><span class="pill">${o.pay === 'wave' ? 'Paiera par Wave' : 'Paiera à la livraison'}</span>${miss.length ? '<span class="pill bad">Produit supprimé</span>' : low.length ? `<span class="pill warn">Stock insuffisant : ${esc(low[0].name)}</span>` : '<span class="pill ok">En stock</span>'}</div>
@@ -3097,7 +3148,7 @@ function vitAccept(id) {
   if (o.items.some(i => !prod(i.pid))) return toast('Un produit de la commande a été supprimé : refusez-la ou créez une vente à la main');
   cart = newCart(); o.items.forEach(i => addToCart(i.pid, i.qty, 'manuel', 'u'));
   cart.items.forEach(ci => { const l = o.items.find(i => i.pid === ci.pid); if (l && l.price !== ci.price) { ci.price = l.price; ci.basePrice = l.price; } }); // le prix affiché au client fait foi
-  cart.liv = Object.assign(livBlank(), { client: o.name, tel: o.tel, adr: o.adr + (o.note ? ' · ' + o.note : '') }); cart.vOrder = o.id;
+  cart.liv = Object.assign(livBlank(), { client: o.name, tel: o.tel, adr: (o.zone ? o.zone + ' · ' : '') + o.adr + (o.note ? ' · ' + o.note : '') }, typeof o.fee === 'number' ? { frais: o.fee ? String(o.fee) : '', fraisBy: 'client' } : {}); cart.vOrder = o.id;
   payMode = 'livraison'; go('vendre'); openCart(); setPay('livraison');
   toast('Choisissez le livreur et les frais, puis Encaisser');
 }
@@ -3108,36 +3159,219 @@ async function vitRefuse(id) {
   vitAck(id, 'no', typeof why === 'string' ? why : ''); log('Commande en ligne refusée', `${o.no} — ${o.name} — ${money(o.total)}${why && typeof why === 'string' ? ' — ' + why : ''}`); save(); render();
   if (await ask(`Prévenir ${esc(o.name)} sur WhatsApp ?`, { ok: 'Envoyer' })) window.open(waLink(o.tel, `Bonjour ${o.name}, ici ${db.settings.shopName}. Désolé, nous ne pouvons pas honorer votre commande ${o.no}${why && typeof why === 'string' ? ' : ' + why : ''}. N'hésitez pas à revenir sur notre vitrine.`), '_blank');
 }
-function vitSet(k, val) { db.settings.vitrine = Object.assign(vitCfg(), { [k]: val }); if (k === 'on') log(val ? 'Vitrine en ligne activée' : 'Vitrine en ligne retirée'); save(); }
+function vitSet(k, val) { db.settings.vitrine = Object.assign(vitCfg(), { [k]: val }); if (k === 'on') { log(val ? 'Vitrine en ligne activée' : 'Vitrine en ligne retirée'); if (val) ogSoon(); } save(); }
 function vitSave() {
   const g = id => (document.getElementById(id) || {}).value || '';
-  db.settings.vitrine = Object.assign(vitCfg(), { tagline: g('vt_tag').trim(), city: g('vt_city').trim(), delay: g('vt_delay').trim(), zones: g('vt_zones').trim(), about: g('vt_about').trim(), wa: g('vt_wa').trim(), minOrder: Math.max(0, Math.round(+g('vt_min') || 0)), slug: g('vt_slug').trim() });
-  log('Vitrine modifiée'); save(); toast('Vitrine enregistrée'); setTimeout(() => { syncNow().then(() => { if (view === 'vitrine') VIEWS.vitrine(); }); }, 50);
+  db.settings.vitrine = vitZonesSave(Object.assign(vitCfg(), { tagline: g('vt_tag').trim(), city: g('vt_city').trim(), delay: g('vt_delay').trim(), zones: g('vt_zones').trim(), about: g('vt_about').trim(), wa: g('vt_wa').trim(), minOrder: Math.max(0, rm(+String(g('vt_min')).replace(',', '.') || 0)), slug: g('vt_slug').trim() }));
+  log('Vitrine modifiée'); save(); toast('Vitrine enregistrée'); ogSoon(); setTimeout(() => { syncNow().then(() => { if (view === 'vitrine') VIEWS.vitrine(); }); }, 50);
 }
 function vitHide(pid, hide) { const h = new Set(vitCfg().hide || []); hide ? h.add(pid) : h.delete(pid); vitSet('hide', [...h]); VIEWS.vitrine(); }
 function vitShare(how) {
   const u = vitURL(); if (!u) return toast('Le lien apparaît après la synchronisation');
   const t = `Découvrez ${db.settings.shopName} en ligne : ${vitCfg().tagline ? vitCfg().tagline + ' ' : ''}commandez ici 👉 ${u}`;
   if (how === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Lien copié'), () => { prompt('Copiez le lien', u); }); return; }
-  if (how === 'wa') return window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
-  if (navigator.share) navigator.share({ title: db.settings.shopName, text: t, url: u }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+  const tw = t.replace(u, u + '?s=wa'); if (how === 'wa') return window.open('https://wa.me/?text=' + encodeURIComponent(tw), '_blank');
+  if (navigator.share) navigator.share({ title: db.settings.shopName, text: t, url: u }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(tw), '_blank');
 }
 function vitQR() {
   const u = vitURL(); if (!u) return;
   modal('Affiche à imprimer', `<div style="text-align:center"><div style="background:#16130f;color:#f5f1ea;border-radius:28px;padding:26px 18px 22px">
     <div style="font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#c9b48a">Commandez en ligne</div>
     <div style="font-family:var(--serif);font-size:40px;line-height:1;margin:10px 0 16px">${esc(db.settings.shopName)}</div>
-    <div style="background:#fff;border-radius:20px;padding:14px;display:inline-block">${QR.svg(u, 6)}</div>
+    <div style="background:#fff;border-radius:20px;padding:14px;display:inline-block">${QR.svg(u + '?s=qr', 6)}</div>
     <div style="margin-top:14px;font-weight:700">Scannez avec l'appareil photo</div><div style="opacity:.65;font-size:13px;word-break:break-all">${esc(u.replace(/^https?:\/\//, ''))}</div></div>
     <div class="mut" style="margin:12px 0">Faites une capture d'écran pour l'imprimer ou la mettre en statut.</div></div>`);
 }
 const vitMax = () => { const sb = subNow(); return sb && sb.lim ? sb.lim.vitItems : -1; };
 function vitLevelCard(n) {
   const sb = (SYNC.cfg && SYNC.cfg.sub) || {}, max = vitMax() >= 0 ? vitMax() : ((PUBC || {}).vitFree || 20); if (!PUBC) pubCfg().then(() => view === 'vitrine' && VIEWS.vitrine());
-  if (sb.vitpro || sb.free || (sb.ent && sb.ent.includes('vitIllimite') && sb.status !== 'essai')) return `<div class="card row"><div class="ico" style="background:var(--ink);color:#c9b48a">${ic('spark')}</div><div class="grow"><b>Vitrine Pro</b><div class="mut">Articles illimités, photos embellies, adresse à votre nom${sb.domain ? ' · ' + esc(sb.domain) : ''}</div></div></div>`;
+  if (sb.vitpro || sb.free || (sb.ent && sb.ent.includes('vitIllimite') && sb.status !== 'essai')) return `<div class="card row"><div class="ico" style="background:var(--ink);color:#c9b48a">${ic('spark')}</div><div class="grow"><b>Vitrine Pro</b><div class="mut">Vos couleurs, promos, collections, articles illimités, photos embellies, adresse à votre nom${sb.domain ? ' · ' + esc(sb.domain) : ''}</div></div></div>`;
   if (sb.vitproEff) return `<div class="card row tap" style="cursor:pointer" onclick="upsellVit()"><div class="ico" style="background:var(--ink);color:#c9b48a">${ic('spark')}</div><div class="grow"><b>Vitrine Pro offerte pendant l'essai</b><div class="mut">Ensuite : ${max} articles au plus et mention BoutikTak, sauf avec l'option Vitrine Pro</div></div>${ic('chev', 's')}</div>`;
   return `<div class="card row tap" style="cursor:pointer;border:1.5px solid var(--acc)" onclick="upsellVit()"><div class="ico acc">${ic('spark')}</div><div class="grow"><b>Vitrine gratuite${n > max ? ` : ${max} articles sur ${n} affichés` : ''}</b><div class="mut">Passez à Vitrine Pro : articles illimités, photos embellies, sans mention, adresse à votre nom</div></div>${ic('chev', 's')}</div>`;
 }
+/* ===== Vitrine : style (couleur, logo, couverture), promos, collections, aperçu WhatsApp ===== */
+const VCOL = [['#c8481b', 'Braise'], ['#b08d57', 'Or'], ['#1f6b4f', 'Émeraude'], ['#2e4a8f', 'Indigo'], ['#7b2d5b', 'Prune'], ['#c2507a', 'Rose'], ['#0f766e', 'Lagune'], ['#16130f', 'Nuit']];
+const vitStyleOk = () => allowed('vitStyle');
+function promoTick() { // fin des promos arrivées à échéance : l'ancien prix revient, en boutique comme en ligne
+  if (!db || !db.products || promoTick.t > Date.now() - 36e5) return; promoTick.t = Date.now(); const t = today(); let n = 0;
+  db.products.forEach(p => { if (p.was && p.promoEnd && p.promoEnd < t) { const o = p.price; p.price = p.was; delete p.was; delete p.promoEnd; n++; try { log('Fin de promo', `${p.name} : ${nf(o)} → ${nf(p.price)}`); } catch (e) {} } });
+  if (n) save();
+}
+const promoOn = p => p && p.was > p.price && (!p.promoEnd || p.promoEnd >= today());
+async function vitPromo(pid) {
+  const p = prod(pid); if (!p) return; if (!allowed('vitPromo') && !promoOn(p)) return upsellVit('Des promos avec l\'ancien prix barré'); const was = promoOn(p) ? p.was : p.price;
+  modal('Mettre en promo', `<div class="card row">${picOf(p) ? `<div class="ico" style="background:url(${picOf(p)}) center/cover"></div>` : `<div class="ico">${ic('tag')}</div>`}<div class="grow"><b>${esc(p.name)}</b><div class="mut">Prix normal : ${money(was)}</div></div></div>
+    <label class="f">Prix promo</label><input id="prp" class="num" inputmode="numeric" value="${promoOn(p) ? p.price : ''}" placeholder="Ex : ${nf(Math.round(was * .8 / 50) * 50)}" style="font-size:24px;font-weight:800" oninput="(e=>{const n=+this.value||0;e.textContent=n>0&&n<${was}?'Remise de '+Math.round((1-n/${was})*100)+' % · le client voit '+'${nf(was)}'+' barré':'';})(document.getElementById('prh'))">
+    <div class="mut" id="prh" style="margin-top:6px"></div>
+    <label class="f">Jusqu'au (facultatif)</label><input id="pre" type="date" min="${today()}" value="${p.promoEnd || ''}">
+    <div class="mut" style="margin-top:6px">À la fin, le prix normal revient tout seul, en boutique et en ligne.</div>
+    <button class="btn acc full xl" style="margin-top:16px" onclick="vitPromoSave('${pid}')">${ic('check')} Lancer la promo</button>
+    ${promoOn(p) ? `<button class="btn ghost full" style="margin-top:8px" onclick="vitPromoEnd('${pid}')">Arrêter la promo</button>` : ''}`);
+}
+function vitPromoSave(pid) {
+  const p = prod(pid), was = promoOn(p) ? p.was : p.price, n = rm(+String(v('prp')).replace(',', '.') || 0), end = v('pre');
+  if (!(n > 0) || n >= was) return toast(`Le prix promo doit être plus bas que ${nf(was)}`);
+  if (p.minPrice && n < p.minPrice) return toast(`Plus bas que votre prix minimum (${nf(p.minPrice)})`);
+  p.was = was; p.price = n; if (end) p.promoEnd = end; else delete p.promoEnd;
+  log('Promo lancée', `${p.name} : ${nf(was)} → ${nf(n)}${end ? ' jusqu\'au ' + end : ''}`); save(); closeModal(); toast('Promo en ligne'); syncNow().then(() => view === 'vitrine' && VIEWS.vitrine()); if (view === 'vitrine') VIEWS.vitrine();
+}
+function vitPromoEnd(pid) { const p = prod(pid); if (!p || !p.was) return; const o = p.price; p.price = p.was; delete p.was; delete p.promoEnd; log('Fin de promo', `${p.name} : ${nf(o)} → ${nf(p.price)}`); save(); closeModal(); toast('Prix normal remis'); if (view === 'vitrine') VIEWS.vitrine(); }
+
+/* Images de la vitrine (logo carré, couverture large) : rangées comme les photos des produits */
+async function vitImg(inp, kind) {
+  const f = inp.files && inp.files[0]; if (!f) return; if (!vitStyleOk()) return upsellVit('Votre couleur, votre logo et votre photo de couverture');
+  const u = URL.createObjectURL(f);
+  try {
+    const im = await loadImg(u), sq = kind === 'logo', W = sq ? 512 : Math.min(1600, im.width), H = sq ? 512 : Math.round(W * Math.min(im.height / im.width, 1.25));
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const k = Math.max(W / im.width, H / im.height), dw = im.width * k, dh = im.height * k; if (sq) { x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); } x.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    let b = c.toDataURL('image/jpeg', .84); for (let q = .78; b.length > 1.15e6 && q > .4; q -= .08) b = c.toDataURL('image/jpeg', q);
+    const t = document.createElement('canvas'), tw = sq ? 160 : 320; t.width = tw; t.height = Math.round(tw * H / W); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+    const id = uid(), rec = { t: t.toDataURL('image/jpeg', .8), b, up: 0 }; PH.t[id] = rec.t; await phPut(id, rec);
+    vitSet(kind, id); log(sq ? 'Logo de la vitrine changé' : 'Photo de couverture changée'); VIEWS.vitrine(); toast(sq ? 'Logo enregistré' : 'Couverture enregistrée'); ogSoon();
+  } catch (e) { toast('Image illisible'); } finally { URL.revokeObjectURL(u); }
+}
+function vitImgDel(kind) { vitSet(kind, ''); VIEWS.vitrine(); ogSoon(); }
+function vitColor(c) { if (!vitStyleOk()) return upsellVit('Votre couleur, votre logo et votre photo de couverture'); vitSet('color', c); VIEWS.vitrine(); ogSoon(); }
+function vitStyleCard() {
+  const c = vitCfg(), ok = vitStyleOk(), col = c.color || VCOL[0][0], th = id => id && PH.t[id] || '';
+  const lock = ok ? '' : ` onclick="upsellVit('Votre couleur, votre logo et votre photo de couverture')" style="cursor:pointer"`;
+  return `<h3>Style de la vitrine${ok ? '' : ` <span class="pill" style="font-size:11px;vertical-align:middle;background:var(--ink);color:#c9b48a">Vitrine Pro</span>`}</h3>
+    <div class="card"${lock}><div style="${ok ? '' : 'opacity:.5;pointer-events:none'}">
+      <label class="f" style="margin-top:0">Votre couleur</label>
+      <div class="vsw">${VCOL.map(([h, n]) => `<button class="${h === col ? 'on' : ''}" style="--c:${h}" title="${n}" aria-label="${n}" onclick="event.stopPropagation();vitColor('${h}')"></button>`).join('')}</div>
+      <div class="g2" style="margin-top:14px">
+        <div><label class="f">Logo</label><div class="vimg sq" style="${th(c.logo) ? `background-image:url(${th(c.logo)})` : ''}">${th(c.logo) ? `<button class="px" onclick="event.stopPropagation();vitImgDel('logo')">×</button>` : `${ic('camera')}<small>Ajouter</small>`}${ok ? `<input type="file" accept="image/*" onchange="vitImg(this,'logo')">` : ''}</div></div>
+        <div><label class="f">Photo de couverture</label><div class="vimg" style="${th(c.cover) ? `background-image:url(${th(c.cover)})` : ''}">${th(c.cover) ? `<button class="px" onclick="event.stopPropagation();vitImgDel('cover')">×</button>` : `${ic('camera')}<small>Votre boutique, vos modèles…</small>`}${ok ? `<input type="file" accept="image/*" onchange="vitImg(this,'cover')">` : ''}</div></div>
+      </div></div>
+      <div class="mut" style="margin-top:10px">${ok ? 'Sans photo de couverture, la vitrine montre vos plus belles photos de produits.' : 'Avec Vitrine Pro, la vitrine prend votre couleur, votre logo et votre photo. Touchez pour en savoir plus.'}</div>
+    </div>`;
+}
+
+/* Collections : la commerçante range ses articles comme elle veut (Fête, Pagnes, Enfants…) */
+function vitCols() { return (vitCfg().cols || []).filter(k => k && k.id); }
+function vitColEdit(id) {
+  if (!allowed('vitCols')) return upsellVit('Vos collections : fête, pagnes, enfants…');
+  const k = vitCols().find(x => x.id === id) || { id: '', name: '', items: [] }, sel = new Set(k.items), act = db.products.filter(p => p.active && p.price > 0).sort((a, b) => (sel.has(b.id) ? 1 : 0) - (sel.has(a.id) ? 1 : 0) || a.name.localeCompare(b.name));
+  window._vcs = sel;
+  modal(id ? 'Modifier la collection' : 'Nouvelle collection', `<label class="f" style="margin-top:0">Nom</label><input id="vcn" maxlength="40" value="${esc(k.name)}" placeholder="Ex : Fête de fin d'année, Pagnes, Enfants">
+    <div class="row" style="justify-content:space-between;margin:16px 0 8px"><b>Articles</b><span class="mut" id="vcc">${sel.size} choisi${sel.size > 1 ? 's' : ''}</span></div>
+    <input placeholder="Chercher" oninput="document.querySelectorAll('#vcl .it').forEach(e=>e.hidden=!e.dataset.n.includes(this.value.toLowerCase()))" style="margin-bottom:8px">
+    <div class="card list" id="vcl" style="padding:2px 16px;max-height:46vh;overflow:auto">${act.map(p => `<label class="it" data-n="${esc(p.name.toLowerCase())}" style="cursor:pointer">${picOf(p) ? `<div class="ico" style="background:url(${picOf(p)}) center/cover"></div>` : `<div class="ico">${ic('tag')}</div>`}<div class="grow"><b>${esc(p.name)}</b><div class="mut">${nf(p.price)}${p.stock > 0 ? '' : ' · épuisé'}</div></div><input type="checkbox" style="width:22px;height:22px" ${sel.has(p.id) ? 'checked' : ''} onchange="this.checked?_vcs.add('${p.id}'):_vcs.delete('${p.id}');document.getElementById('vcc').textContent=_vcs.size+' choisi'+(_vcs.size>1?'s':'')"></label>`).join('') || '<div class="it mut">Aucun article</div>'}</div>
+    <button class="btn full xl" style="margin-top:14px" onclick="vitColSave('${id}')">${ic('check')} Enregistrer</button>
+    ${id ? `<button class="btn ghost full" style="margin-top:8px;color:var(--bad)" onclick="vitColDel('${id}')">Supprimer la collection</button>` : ''}`);
+}
+function vitColSave(id) {
+  const name = v('vcn').trim(); if (!name) return toast('Donnez un nom à la collection'); if (!window._vcs.size) return toast('Choisissez au moins un article');
+  const L = vitCols().slice(), k = { id: id || uid().slice(-8), name, items: [...window._vcs].slice(0, 200) }, i = L.findIndex(x => x.id === id);
+  if (i >= 0) L[i] = k; else { if (L.length >= 12) return toast('12 collections au plus'); L.push(k); }
+  vitSet('cols', L); log(id ? 'Collection modifiée' : 'Collection créée', name); closeModal(); toast('Collection enregistrée'); VIEWS.vitrine(); syncNow().then(() => view === 'vitrine' && VIEWS.vitrine());
+}
+async function vitColDel(id) { const k = vitCols().find(x => x.id === id); if (!k || !(await ask(`Supprimer la collection « ${esc(k.name)} » ?`, { ok: 'Supprimer', danger: true, sub: 'Les articles restent sur la vitrine.' }))) return; vitSet('cols', vitCols().filter(x => x.id !== id)); closeModal(); VIEWS.vitrine(); }
+function vitColsCard() {
+  const L = vitCols();
+  if (!allowed('vitCols')) return `<h3>Collections <span class="pill" style="font-size:11px;vertical-align:middle;background:var(--ink);color:#c9b48a">Vitrine Pro</span></h3>
+    <div class="card row tap" style="cursor:pointer" onclick="upsellVit('Vos collections : fête, pagnes, enfants…')"><div class="ico">${ic('lock')}</div><div class="grow"><b>Rangez vos articles en collections</b><div class="mut">« Coffret des fêtes », « Pagnes », « Enfants »… chacune avec sa rangée sur la vitrine.</div></div>${ic('chev', 's')}</div>`;
+  return `<h3>Collections</h3><div class="mut" style="margin:-4px 0 10px">Regroupez vos articles (fête, nouvelle arrivée, enfants…). Chaque collection a sa rangée sur la vitrine.</div>
+    <div class="card list" style="padding:2px 16px">${L.map(k => `<div class="it tap" style="cursor:pointer" onclick="vitColEdit('${k.id}')"><div class="ico acc">${ic('grid')}</div><div class="grow"><b>${esc(k.name)}</b><div class="mut">${k.items.length} article${k.items.length > 1 ? 's' : ''}</div></div>${ic('chev', 's')}</div>`).join('')}
+      <div class="it tap" style="cursor:pointer" onclick="vitColEdit('')"><div class="ico">${ic('plus')}</div><div class="grow"><b>Nouvelle collection</b></div></div></div>`;
+}
+
+/* Aperçu WhatsApp : l'image qui apparaît quand on partage le lien (nom, logo et 4 plus belles photos) */
+function ogSoon() { if (!allowed('vitOg')) return; clearTimeout(ogSoon.t); ogSoon.t = setTimeout(() => ogMake(true).catch(() => {}), 1200); }
+const rrect = (x, X, Y, W, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
+function fitText(x, t, max, size, font) { let s = size; do { x.font = font.replace('#', s); s -= 2; } while (x.measureText(t).width > max && s > 24); return s + 2; }
+async function ogMake(silent) {
+  const c0 = vitCfg(); if (!c0.on) return; if (!allowed('vitOg')) { if (!silent && silent !== undefined) upsellVit('Un bel aperçu quand vous partagez le lien'); return; }
+  const sty = vitStyleOk(), col = sty && c0.color || VCOL[0][0], hide = new Set(c0.hide || []);
+  const P = db.products.filter(p => p.active && p.price > 0 && p.stock > 0 && !hide.has(p.id) && (p.pics || []).length).sort((a, b) => (promoOn(b) ? 1 : 0) - (promoOn(a) ? 1 : 0) || (b.price - a.price)).slice(0, 4);
+  try { await Promise.all([document.fonts.load('80px "Instrument Serif"'), document.fonts.load('800 20px Manrope')]); } catch (e) {}
+  const W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  // fond : encre teintée de la couleur de la boutique
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#16130f'); g.addColorStop(1, mixHex(col, '#16130f', .62)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const rg = x.createRadialGradient(W * .05, H * 1.05, 10, W * .05, H * 1.05, 520); rg.addColorStop(0, hexA(col, .45)); rg.addColorStop(1, hexA(col, 0)); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  // photos à droite
+  const ims = []; for (const p of P) { try { ims.push(await loadImg(await phBig(p.pics[0]))); } catch (e) {} }
+  const gx = ims.length ? 560 : W, pad = 14;
+  const cell = (im, X, Y, w, h) => { x.save(); rrect(x, X, Y, w, h, 26); x.clip(); const k = Math.max(w / im.width, h / im.height); x.drawImage(im, X + (w - im.width * k) / 2, Y + (h - im.height * k) / 2, im.width * k, im.height * k); x.restore(); };
+  const R = { x: gx, y: 34, w: W - gx - 34, h: H - 68 };
+  if (ims.length === 1) cell(ims[0], R.x, R.y, R.w, R.h);
+  else if (ims.length === 2) { const w = (R.w - pad) / 2; cell(ims[0], R.x, R.y, w, R.h); cell(ims[1], R.x + w + pad, R.y, w, R.h); }
+  else if (ims.length === 3) { const w = (R.w - pad) * .58, h = (R.h - pad) / 2; cell(ims[0], R.x, R.y, w, R.h); cell(ims[1], R.x + w + pad, R.y, R.w - w - pad, h); cell(ims[2], R.x + w + pad, R.y + h + pad, R.w - w - pad, h); }
+  else if (ims.length >= 4) { const w = (R.w - pad) / 2, h = (R.h - pad) / 2; ims.slice(0, 4).forEach((im, i) => cell(im, R.x + (i % 2) * (w + pad), R.y + Math.floor(i / 2) * (h + pad), w, h)); }
+  // texte à gauche
+  const L = 64, tw = (ims.length ? gx : W) - L - 48; let y = 92;
+  const logo = sty && c0.logo ? await phBig(c0.logo).then(loadImg).catch(() => null) : null;
+  if (logo) { x.save(); rrect(x, L, y - 36, 84, 84, 22); x.clip(); x.drawImage(logo, L, y - 36, 84, 84); x.restore(); y += 92; }
+  else { x.fillStyle = col === '#16130f' ? '#c9b48a' : col; rrect(x, L, y - 36, 84, 84, 22); x.fill(); x.fillStyle = '#fff'; x.font = '60px "Instrument Serif", Georgia, serif'; x.textAlign = 'center'; x.fillText((db.settings.shopName || '?').trim()[0].toUpperCase(), L + 42, y + 26); x.textAlign = 'left'; y += 92; }
+  x.fillStyle = '#c9b48a'; x.font = '800 18px Manrope, sans-serif'; const kick = ((c0.city ? c0.city + ' · ' : '') + 'Commandez en ligne').toUpperCase(); x.letterSpacing = '4px'; x.fillText(kick, L, y + 22); x.letterSpacing = '0px'; y += 40;
+  const name = db.settings.shopName || 'Ma boutique', words = name.split(' '); let lines = [], cur = ''; x.font = '92px "Instrument Serif", Georgia, serif';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > tw && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur); lines = lines.slice(0, 3);
+  const fs = lines.length > 2 ? 70 : 92; x.font = `${fs}px "Instrument Serif", Georgia, serif`; x.fillStyle = '#f5f1ea';
+  lines.forEach(l => { const s = fitText(x, l, tw, fs, '#px "Instrument Serif", Georgia, serif'); x.font = `${s}px "Instrument Serif", Georgia, serif`; y += fs * .95; x.fillText(l, L, y); }); y += 22;
+  if (c0.tagline) { x.font = '500 24px Manrope, sans-serif'; x.fillStyle = 'rgba(245,241,234,.78)'; const ws = c0.tagline.split(' '); let ln = '', n = 0; for (const w of ws) { const t = ln ? ln + ' ' + w : w; if (x.measureText(t).width > tw && ln) { y += 34; x.fillText(ln, L, y); ln = w; if (++n >= 2) { ln = ''; break; } } else ln = t; } if (ln) { y += 34; x.fillText(ln, L, y); } }
+  // pastille en bas
+  const pill = P.some(promoOn) ? 'Promos en cours · livraison à domicile' : 'Livraison à domicile · paiement à la livraison';
+  x.font = '800 19px Manrope, sans-serif'; const pw = x.measureText(pill).width + 44; rrect(x, L, H - 96, pw, 52, 26); x.fillStyle = col === '#16130f' ? '#c8481b' : col; x.fill(); x.fillStyle = '#fff'; x.fillText(pill, L + 22, H - 63);
+  const b = c.toDataURL('image/jpeg', .86), t = document.createElement('canvas'); t.width = 360; t.height = 189; t.getContext('2d').drawImage(c, 0, 0, 360, 189);
+  const id = uid(), rec = { t: t.toDataURL('image/jpeg', .8), b, up: 0 }; PH.t[id] = rec.t; await phPut(id, rec); vitSet('og', id);
+  if (SYNC.cfg) phSync().then(() => syncNow()).then(() => view === 'vitrine' && VIEWS.vitrine()); else if (view === 'vitrine') VIEWS.vitrine();
+  if (!silent) toast('Aperçu WhatsApp mis à jour');
+}
+function mixHex(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v * (1 - k) + B[i] * k).toString(16).padStart(2, '0')).join(''); }
+function hexA(h, a) { const p = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return `rgba(${p.join(',')},${a})`; }
+function vitOgCard() {
+  if (!allowed('vitOg')) return `<h3>Aperçu sur WhatsApp <span class="pill" style="font-size:11px;vertical-align:middle;background:var(--ink);color:#c9b48a">Vitrine Pro</span></h3>
+    <div class="card row tap" style="cursor:pointer" onclick="upsellVit('Un bel aperçu quand vous partagez le lien')"><div class="ico">${ic('lock')}</div><div class="grow"><b>Une belle image quand vous partagez le lien</b><div class="mut">Votre logo, votre nom et vos 4 plus belles photos, au lieu d'une seule photo.</div></div>${ic('chev', 's')}</div>`;
+  const id = vitCfg().og, t = id && PH.t[id];
+  return `<h3>Aperçu sur WhatsApp</h3><div class="card"><div class="mut" style="margin-bottom:10px">Quand vous partagez le lien, c'est cette image qui apparaît.</div>
+    ${t ? `<div style="aspect-ratio:1200/630;border-radius:16px;background:url(${t}) center/cover;box-shadow:0 0 0 1px var(--line)"></div>` : `<div class="mut" style="aspect-ratio:1200/630;border-radius:16px;background:var(--line2);display:grid;place-items:center;text-align:center;padding:20px">Pas encore d'aperçu</div>`}
+    <button class="btn ghost full" style="margin-top:10px" onclick="ogMake(false)">${ic('spark', 's')} ${t ? 'Mettre à jour l\'aperçu' : 'Créer l\'aperçu'}</button></div>`;
+}
+
+/* ===== Vitrine : frais de livraison par quartier et compteur de visites ===== */
+const ABJ = ['Cocody', 'Plateau', 'Marcory', 'Treichville', 'Koumassi', 'Port-Bouët', 'Adjamé', 'Yopougon', 'Abobo', 'Attécoubé', 'Bingerville', 'Anyama', 'Songon'];
+function vitZonesRead() { return [...document.querySelectorAll('#vzl .vz')].map(r => ({ n: r.querySelector('.zn').value.trim().slice(0, 40), f: Math.max(0, rm(+String(r.querySelector('.zf').value).replace(/\s/g, '').replace(',', '.') || 0)) })).filter(z => z.n); }
+const vzRow = z => `<div class="vz"><input class="zn" maxlength="40" value="${esc(z.n || '')}" placeholder="Quartier"><input class="zf num" inputmode="numeric" value="${z.f || z.f === 0 && z.n ? z.f : ''}" placeholder="Frais"><button class="btn ghost sm" style="width:42px;padding:0" aria-label="Retirer" onclick="this.parentNode.remove()">×</button></div>`;
+function vitZoneAdd(list) {
+  const box = document.getElementById('vzl'); if (!box) return;
+  const have = new Set(vitZonesRead().map(z => z.n.toLowerCase()));
+  (list || [{ n: '', f: '' }]).filter(z => !z.n || !have.has(z.n.toLowerCase())).forEach(z => box.insertAdjacentHTML('beforeend', vzRow(z)));
+  const last = box.querySelector('.vz:last-child .' + (list ? 'zf' : 'zn')); if (last && !list) last.focus();
+}
+function vitZonesCard(c) {
+  if (!allowed('vitZones')) return `<label class="f">Zones et frais de livraison</label><textarea id="vt_zones" rows="3" placeholder="Ex : Cocody, Plateau : 1 000 F · Yopougon, Abobo : 1 500 F">${esc(c.zones || '')}</textarea>`;
+  const L = Array.isArray(c.zl) ? c.zl : [];
+  return `<label class="f">Frais de livraison par quartier</label>
+    <div class="mut" style="margin:-2px 0 8px">La cliente choisit son quartier, les frais s'ajoutent tout seuls à son total.</div>
+    <div id="vzl">${L.map(vzRow).join('')}</div>
+    <div class="g2" style="margin-top:8px"><button class="btn ghost sm" onclick="vitZoneAdd()">${ic('plus', 's')} Ajouter un quartier</button>${L.length ? '' : `<button class="btn ghost sm" onclick="vitZoneAdd(ABJ.map(n=>({n,f:''})))">Communes d'Abidjan</button>`}</div>
+    <label class="f">Livraison offerte dès (facultatif)</label><input id="vt_free" class="num" inputmode="numeric" value="${c.free || ''}" placeholder="Ex : 30 000 · vide = jamais">
+    <label class="row" style="cursor:pointer;gap:12px;margin-top:14px"><div class="grow"><b>Accepter les autres quartiers</b><div class="mut">La cliente choisit « Autre quartier » et vous lui dites les frais</div></div><span class="sw"><input id="vt_other" type="checkbox" ${c.other !== false ? 'checked' : ''}><span></span></span></label>
+    <label class="f">Infos de livraison (facultatif)</label><textarea id="vt_zones" rows="2" placeholder="Ex : livraison de 9 h à 19 h, retrait possible à la boutique">${esc(c.zones || '')}</textarea>`;
+}
+function vitZonesSave(o) {
+  if (!document.getElementById('vzl')) return o;
+  const zl = vitZonesRead(), seen = new Set(); o.zl = zl.filter(z => !seen.has(z.n.toLowerCase()) && seen.add(z.n.toLowerCase()));
+  o.free = Math.max(0, rm(+String((document.getElementById('vt_free') || {}).value || '').replace(/\s/g, '').replace(',', '.') || 0)); o.other = !!(document.getElementById('vt_other') || {}).checked; return o;
+}
+// Compteur de visites (envoyé par le serveur à chaque synchronisation)
+const SRC_L = { wa: 'WhatsApp', qr: 'Affiche QR', fb: 'Facebook', ig: 'Instagram', tt: 'TikTok', web: 'Google', direct: 'Lien direct' };
+function vitStatsCard() {
+  if (!allowed('vitStats')) return '';
+  const S = SYNC.vstats; if (!S || !S.days) return `<div class="card row"><div class="ico">${ic('users')}</div><div class="grow"><b>Visites de la vitrine</b><div class="mut">Les chiffres apparaissent après les premières visites.</div></div></div>`;
+  const D = S.days, wk = D.slice(-7), pw = D.slice(-14, -7), sum = (L, k) => L.reduce((a, x) => a + (x[k] || 0), 0);
+  const v7 = sum(wk, 'v'), o7 = sum(wk, 'o'), vp = sum(pw, 'v'), today = D[D.length - 1] || {}, rate = v7 ? Math.round(o7 / v7 * 1000) / 10 : 0;
+  const L14 = D.slice(-14), mx = Math.max(1, ...L14.map(x => x.v)), jr = d => ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d + 'T12:00:00').getDay()];
+  const src = Object.entries(S.src || {}).sort((a, b) => b[1] - a[1]), st = src.reduce((a, x) => a + x[1], 0);
+  const trend = vp ? Math.round((v7 - vp) / vp * 100) : 0;
+  return `<h3>Visites de la vitrine</h3><div class="card">
+    <div class="g3 vst"><div><span>Aujourd'hui</span><b class="num">${nf(today.v || 0)}</b></div><div><span>7 jours</span><b class="num">${nf(v7)}</b>${vp ? `<small style="color:${trend >= 0 ? 'var(--ok)' : 'var(--bad)'}">${trend >= 0 ? '+' : ''}${trend} %</small>` : ''}</div><div><span>Commandes</span><b class="num">${nf(o7)}</b>${v7 && o7 <= v7 ? `<small>${String(rate).replace('.', ',')} % des visiteurs</small>` : ''}</div></div>
+    <div class="vbars">${L14.map(x => `<div title="${fmtD(x.d)} : ${x.v} visite${x.v > 1 ? 's' : ''}${x.o ? ', ' + x.o + ' commande' + (x.o > 1 ? 's' : '') : ''}"><i style="height:${Math.max(3, Math.round(x.v / mx * 100))}%">${x.o ? '<b></b>' : ''}</i><span>${jr(x.d)}</span></div>`).join('')}</div>
+    ${st ? `<div class="mut" style="margin:12px 0 6px;font-weight:700">D'où viennent vos visiteurs (7 jours)</div><div class="row wrap" style="gap:6px">${src.map(([k, n]) => `<span class="pill">${SRC_L[k] || k} · ${Math.round(n / st * 100)} %</span>`).join('')}</div>` : ''}
+    <div class="mut" style="margin-top:10px;font-size:12px">Une personne compte une fois par jour. Partagez le lien avec le bouton « Partager » pour savoir ce qui marche le mieux.</div></div>`;
+}
+
 VIEWS.vitrine = function () {
   if (!isOwner()) return go('vendre');
   const c = vitCfg(), on = !!c.on, u = vitURL(), hide = new Set(c.hide || []);
@@ -3154,6 +3388,7 @@ VIEWS.vitrine = function () {
       <div class="row2"><div>Articles visibles<b class="num">${on ? (vitMax() < 0 ? shown.length : Math.min(shown.length, vitMax())) : 0}</b></div><div>Commandes ce mois<b class="num">${web.length}</b></div><div>Ventes en ligne<b class="num">${nf(web.reduce((a, s) => a + s.total, 0))}</b></div></div></div>
     ${on && u ? `<div class="g2"><a class="btn acc" target="_blank" rel="noopener" href="${esc(u)}">${ic('globe', 's')} Voir ma vitrine</a><button class="btn" onclick="vitShare('wa')">${ic('send', 's')} Partager</button></div>
       <div class="g2" style="margin-top:8px"><button class="btn ghost" onclick="vitShare('copy')">Copier le lien</button><button class="btn ghost" onclick="vitQR()">${ic('scan', 's')} Affiche QR</button></div>` : ''}
+    ${on && u ? vitStatsCard() : ''}
     ${vitLevelCard(shown.length)}
     <div class="card list" style="padding:2px 16px;margin-top:12px">${sw('on', 'Publier ma vitrine', 'Vos produits en stock deviennent visibles par tous ceux qui ont le lien', on)}${on ? sw('pause', 'Pause des commandes', 'Les clients voient vos articles mais ne peuvent pas commander (congés, rupture…)', !!c.pause) : ''}</div>
     ${vitOrdersBlock()}
@@ -3161,19 +3396,22 @@ VIEWS.vitrine = function () {
     <h3>Présentation</h3><div class="card">
       <label class="f" style="margin-top:0">Phrase d'accroche</label><input id="vt_tag" maxlength="140" value="${esc(c.tagline || '')}" placeholder="Ex : Soins naturels au karité, faits à Abidjan">
       <div class="g2"><div><label class="f">Ville</label><input id="vt_city" value="${esc(c.city || '')}" placeholder="Ex : Abidjan"></div><div><label class="f">Délai de livraison</label><input id="vt_delay" value="${esc(c.delay || '')}" placeholder="Ex : Livré en 24 h"></div></div>
-      <label class="f">Zones et frais de livraison</label><textarea id="vt_zones" rows="3" placeholder="Ex : Cocody, Plateau : 1 000 F · Yopougon, Abobo : 1 500 F">${esc(c.zones || '')}</textarea>
+      ${vitZonesCard(c)}
       <label class="f">À propos de la boutique</label><textarea id="vt_about" rows="3" placeholder="Quelques mots sur vous et vos produits">${esc(c.about || '')}</textarea>
       <div class="g2"><div><label class="f">WhatsApp de la boutique</label><input id="vt_wa" inputmode="tel" value="${esc(c.wa || '')}" placeholder="Ex : 2250708123456"></div><div><label class="f">Commande minimum</label><input id="vt_min" class="num" inputmode="numeric" value="${c.minOrder || ''}" placeholder="Aucune"></div></div>
       <label class="f">Adresse du lien</label><input id="vt_slug" value="${esc(c.slug || '')}" placeholder="${esc(SYNC.cfg.vslug || db.settings.shopName)}">
       <div class="mut" style="margin-top:6px">Lettres et chiffres. Si le nom est déjà pris, BoutikTak ajoute un numéro.</div>
       ${F('waveQR') && F('momo') ? `<div class="mut" style="margin-top:10px">${db.settings.wave && /^https:\/\/pay\.wave\.com\//.test(db.settings.wave.code || '') ? 'Votre lien Wave sera proposé aux clients après confirmation.' : 'Ajoutez votre lien de paiement Wave (Réglages) pour le proposer aux clients.'}</div>` : ''}
       <button class="btn full xl" style="margin-top:14px" onclick="vitSave()">${ic('check')} Enregistrer</button></div>
+    ${vitStyleCard()}
+    ${vitColsCard()}
+    ${on ? vitOgCard() : ''}
     <h3>Articles sur la vitrine</h3>
-    <div class="mut" style="margin:-4px 0 10px">Seuls les articles en stock et avec un prix sont visibles. Touchez l'œil pour masquer un article.</div>
+    <div class="mut" style="margin:-4px 0 10px">Seuls les articles en stock et avec un prix sont visibles. « Promo » affiche l'ancien prix barré ; l'œil masque un article.</div>
     <div style="margin-bottom:10px"><input id="vq" placeholder="Chercher un article" value="${esc(ui.vq || '')}" oninput="ui.vq=this.value;clearTimeout(window._vqt);window._vqt=setTimeout(()=>{VIEWS.vitrine();const e=document.getElementById('vq');e&&(e.focus(),e.setSelectionRange(e.value.length,e.value.length))},300)"></div>
     <div class="card list" style="padding:2px 16px">${list.map(p => { const h = hide.has(p.id), pic = picOf(p);
-      return `<div class="it" style="${h ? 'opacity:.5' : ''}">${pic ? `<div class="ico" style="background:url(${pic}) center/cover"></div>` : `<div class="ico">${ic('tag')}</div>`}<div class="grow"><b>${esc(p.name)}</b><div class="mut">${nf(p.price)} · ${p.stock > 0 ? 'stock ' + nq(p.stock) : 'épuisé, non visible'}${h ? ' · masqué' : ''}</div></div>
-        <button class="btn ${h ? 'ghost' : 'soft'} sm" onclick="vitHide('${p.id}',${!h})">${h ? 'Afficher' : 'Masquer'}</button></div>`; }).join('') || '<div class="it mut">Aucun article</div>'}</div>`;
+      return `<div class="it" style="${h ? 'opacity:.5' : ''}">${pic ? `<div class="ico" style="background:url(${pic}) center/cover"></div>` : `<div class="ico">${ic('tag')}</div>`}<div class="grow"><b>${esc(p.name)}</b><div class="mut">${promoOn(p) ? `<s>${nf(p.was)}</s> <b style="color:var(--acc)">${nf(p.price)} · −${Math.round((1 - p.price / p.was) * 100)} %</b>${p.promoEnd ? ' jusqu\'au ' + fmtD(p.promoEnd) : ''}` : nf(p.price)} · ${p.stock > 0 ? 'stock ' + nq(p.stock) : 'épuisé, non visible'}${h ? ' · masqué' : ''}</div></div>
+        <button class="btn ${promoOn(p) ? 'acc' : 'ghost'} sm" style="padding:0 12px" onclick="vitPromo('${p.id}')">${ic(allowed('vitPromo') || promoOn(p) ? 'tag' : 'lock', 's')} Promo</button><button class="btn ${h ? 'soft' : 'ghost'} sm" style="width:42px;padding:0" aria-label="${h ? 'Afficher' : 'Masquer'}" title="${h ? 'Afficher sur la vitrine' : 'Masquer de la vitrine'}" onclick="vitHide('${p.id}',${!h})">${ic(h ? 'eyeoff' : 'eye', 's')}</button></div>`; }).join('') || '<div class="it mut">Aucun article</div>'}</div>`;
 };
 
 /* Crédits */
@@ -3302,7 +3540,7 @@ VIEWS.reglages = function () {
       <label class="f">Votre WhatsApp (bilans)</label><input id="gw" inputmode="tel" value="${esc(s.ownerPhone || '')}" placeholder="Ex : 225 07 00 00 00 00">
       <label class="f">Adresse / téléphone (reçus)</label><input id="gt" value="${esc(s.contact)}">
       <div class="g2"><div><label class="f">N° contribuable (NCC)</label><input id="gncc" value="${esc(s.ncc || '')}" placeholder="Facultatif"></div><div><label class="f">Mention en bas du reçu</label><input id="gnote" value="${esc(s.receiptNote || '')}" placeholder="Ex : échange sous 7 jours"></div></div>
-      <div class="g2"><div><label class="f">Monnaie</label><input id="gc" value="${esc(s.currency)}"></div><div><label class="f">Alerte stock bas</label><input id="gl" inputmode="numeric" value="${s.lowDefault}"></div></div>
+      <div class="g2"><div><label class="f">Monnaie</label><select id="gc">${curOpts(curCode())}</select></div><div><label class="f">Alerte stock bas</label><input id="gl" inputmode="numeric" value="${s.lowDefault}"></div></div>
       <label class="f">Nouveau code secret (vide = inchangé)</label><input id="gp" inputmode="numeric" maxlength="4">
       <button class="btn full" style="margin-top:14px" onclick="saveSettings()">Enregistrer</button></div>
     <h3>Sécurité</h3>${bioCard()}
@@ -3323,7 +3561,7 @@ VIEWS.reglages = function () {
       <button class="btn full" style="background:var(--bad);color:#fff" onclick="deleteAccount()">${ic('trash', 's')} Supprimer mon compte</button>
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>`;
 };
-function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); s.currency = v('gc') || 'FCFA'; s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}$/.test(p)) return toast('Code de 4 chiffres'); s.ownerPin = p; } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
+function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}$/.test(p)) return toast('Code de 4 chiffres'); s.ownerPin = p; } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
 function exportCSV() { const rows = [['N°', 'Date', 'Vendeur', 'Produit', 'Qté', 'Prix', 'Coût', 'Total ligne', 'Saisi main', 'Paiement', 'Réf MoMo', 'Client', 'Remise vente', 'Annulée', 'Vérifiée']]; db.sales.forEach(s => s.items.forEach(i => rows.push([s.no, new Date(s.date).toLocaleString('fr-FR'), userName(s.user), i.name, i.qty, i.price, i.cost, i.qty * i.price, i.manuel || 0, payLabel(s), s.ref || '', s.client || '', s.discount || 0, s.cancelled ? 'oui' : '', s.verified ? 'oui' : '']))); download(`ventes-${today()}.csv`, csv(rows), 'text/csv'); }

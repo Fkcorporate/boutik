@@ -46,7 +46,7 @@ a{color:inherit}
 .hpic .st{display:grid;grid-template-rows:1fr 1fr;gap:3px;opacity:1;transform:none;background:none}
 .hpic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(180deg,rgba(22,19,15,0),#16130f);pointer-events:none}
 @media(min-width:900px){.hero.wp{flex-direction:row-reverse;align-items:stretch}.hero.wp .hpic{height:auto;flex:1.15}.hero.wp .hpic::after{top:0;bottom:0;left:0;right:auto;width:40%;height:auto;background:linear-gradient(90deg,#16130f,rgba(22,19,15,0))}.hero.wp .hin{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:44px}}
-.hero.np::before{background:radial-gradient(120% 90% at 100% 0%,rgba(200,72,27,.55),transparent 55%),radial-gradient(90% 70% at 0% 100%,rgba(201,180,138,.18),transparent 60%)}
+.hero.np::before{background:radial-gradient(120% 90% at 100% 0%,var(--hgl,rgba(200,72,27,.55)),transparent 55%),radial-gradient(90% 70% at 0% 100%,rgba(201,180,138,.18),transparent 60%)}
 .hero .hin{padding:8px 26px 28px;position:relative}
 .hero.np .hin{padding-top:30px}
 .hero.np::before{content:"";position:absolute;inset:0;z-index:-1}
@@ -58,7 +58,7 @@ a{color:inherit}
 .hero .cta{display:flex;gap:10px;margin-top:22px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:54px;padding:0 24px;border-radius:18px;font-weight:800;font-size:15px;text-decoration:none;transition:transform .15s var(--ease),background .2s}
 .btn:active{transform:scale(.97)}
-.btn.acc{background:var(--acc);color:#fff;box-shadow:0 12px 28px -12px rgba(200,72,27,.75)}
+.btn.acc{background:var(--acc);color:#fff;box-shadow:0 12px 28px -12px var(--accs,rgba(200,72,27,.75))}
 .btn.acc:hover{background:var(--acc2)}
 .btn.lt{background:rgba(245,241,234,.12);color:#f5f1ea;border:1px solid rgba(245,241,234,.22)}
 .btn.ink{background:var(--ink);color:var(--bg)}
@@ -185,6 +185,36 @@ textarea.in{height:84px;padding:14px 16px;resize:none}
 .closed{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:14px;display:flex;gap:12px;align-items:center;font-weight:700}
 .sk{border-radius:20px;background:linear-gradient(90deg,#ece5d9,#f3ede3,#ece5d9);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
+/* Couleur de la boutique, logo, promos, galerie, collections */
+.hero{background:var(--hbg,var(--ink))}
+.mono img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.mono.lg{background:#fff;overflow:hidden}
+.hlogo{width:64px;height:64px;border-radius:18px;object-fit:cover;background:#fff;display:block;margin-bottom:14px;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+.hpic.cov div{background-position:center}
+html.vn .hero .btn.acc{background:#f5f1ea;color:#16130f;box-shadow:none}
+.tag.promo{background:var(--acc);color:#fff}
+.tag.new{background:var(--ink);color:var(--bg)}
+.pc .p s,.pp s{font:600 13px var(--sans);color:var(--mut);margin-left:7px;text-decoration-thickness:1.5px}
+.pp s{font-size:16px}
+.off{display:inline-block;font:800 12px var(--sans);background:var(--acc);color:#fff;border-radius:99px;padding:4px 9px;margin-left:8px;vertical-align:middle}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px;aspect-ratio:1/1;background:#ece5d9;margin:0 0 10px}
+.gal::-webkit-scrollbar{display:none}
+.gal>div{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.dots{display:flex;justify-content:center;gap:6px;margin:0 0 16px}
+.dots button{width:7px;height:7px;border-radius:99px;background:#d5cab9;padding:0;transition:.3s var(--ease)}
+.dots button.on{width:22px;background:var(--ink)}
+.chip.col{border-color:var(--acc);color:var(--acc)}
+.chip.col.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rail{margin:30px 0 4px}
+.rail .rh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rail h3{font:400 30px/1 var(--serif);margin:0;letter-spacing:-.01em}
+.rail .rh button{font-weight:800;font-size:13px;color:var(--acc);white-space:nowrap}
+.rtrack{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;margin:0 -20px;padding:0 20px 6px}
+.rtrack::-webkit-scrollbar{display:none}
+.rtrack .pc{flex:0 0 42%;scroll-snap-align:start}
+@media(min-width:640px){.rtrack .pc{flex-basis:26%}}
+@media(min-width:980px){.rtrack .pc{flex-basis:21%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -206,7 +236,7 @@ textarea.in{height:84px;padding:14px 16px;resize:none}
 const SLUG = '__SLUG__' || location.pathname.split('/')[2];
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nf = n => Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ');
+const nf = n => { const d = (typeof D !== 'undefined' && D && D.dec) || 0, f = 10 ** d, x = Math.round((+n || 0) * f) / f; return x.toLocaleString('fr-FR', d && x % 1 ? { minimumFractionDigits: d, maximumFractionDigits: d } : { maximumFractionDigits: 0 }).replace(/[\u202f\u00a0]/g, ' '); };
 let D = null, CART = [], CAT = 'Tout', Q = '', SEL = null;
 const K = 'btk_vit_' + SLUG, KC = 'btk_client', KO = 'btk_orders_' + SLUG;
 const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -225,6 +255,13 @@ const I = {
   srch: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a7166" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   wave: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>'
 };
+function hexMix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v * (1 - k) + B[i] * k).toString(16).padStart(2, '0')).join(''); }
+function theme() {
+  const c = D.color, r = document.documentElement.style; if (!c) return;
+  if (c.toLowerCase() === '#16130f') { document.documentElement.classList.add('vn'); r.setProperty('--acc', '#16130f'); r.setProperty('--acc2', '#3a342c'); }
+  else { r.setProperty('--acc', c); r.setProperty('--acc2', hexMix(c, '#ffffff', .12)); r.setProperty('--hbg', hexMix(c, '#16130f', .74)); const rgb = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(','); r.setProperty('--accs', `rgba(${rgb},.6)`); r.setProperty('--hgl', `rgba(${rgb},.5)`); }
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c.toLowerCase() === '#16130f' ? '#16130f' : hexMix(c, '#16130f', .74);
+}
 const initial = s => (String(s || '?').trim()[0] || '?').toUpperCase();
 const phHTML = g => `<div class="ph">${esc(initial(g.name))}<small>${esc(g.cat)}</small></div>`;
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
@@ -233,41 +270,63 @@ const imgOn = el => el.classList.add('ld');
 async function load() {
   try { const r = await fetch('/api/v/' + SLUG, { cache: 'no-store' }); if (!r.ok) throw r; D = await r.json(); }
   catch (e) { $('app').innerHTML = `<div class="wrap"><div class="empty" style="padding-top:90px"><div class="big">Vitrine introuvable</div>Ce lien n'existe pas ou la boutique a mis sa vitrine hors ligne.</div></div>`; return; }
-  CART = jget(K, []).filter(l => varOf(l.id)); saveCart(); draw(); drawBar(); pendingOrder();
+  CART = jget(K, []).filter(l => varOf(l.id)); saveCart(); theme(); draw(); drawBar(); pendingOrder();
 }
 const varOf = id => { for (const g of D.items) for (const x of g.vars) if (x.id === id) return { g, x }; return null; };
 function draw() {
   document.title = D.name + (D.tagline ? ' · ' + D.tagline : '');
-  $('mono').textContent = initial(D.name); $('tnm').textContent = D.name;
+  if (D.logo) { $('mono').innerHTML = `<img alt="" src="${pic(D.logo)}">`; $('mono').classList.add('lg'); } else $('mono').textContent = initial(D.name); $('tnm').textContent = D.name;
   if (D.wa) { const a = $("twa"); a.style.visibility = "visible"; a.href = `https://wa.me/${D.wa.replace(/\D/g, '')}?text=${encodeURIComponent('Bonjour ' + D.name + ', je viens de votre vitrine en ligne.')}`; }
-  const ph = D.items.filter(g => g.pic).slice(0, 3), cats = ['Tout', ...new Set(D.items.map(g => g.cat))];
+  const ph = D.cover ? [] : D.items.filter(g => g.pic).slice(0, 3), hp = D.cover || ph.length;
   $('app').innerHTML = `
-  <section class="hero ${ph.length ? 'wp' : 'np'}">${ph.length ? `<div class="hpic ${ph.length < 3 ? 'one' : ''}"><div data-src="${pic(ph[0].pic, 1)}"></div>${ph.length >= 3 ? `<div class="st"><div data-src="${pic(ph[1].pic, 1)}"></div><div data-src="${pic(ph[2].pic, 1)}"></div></div>` : ''}</div>` : ''}
-    <div class="hin"><div class="kick">${D.city ? esc(D.city) + ' · ' : ''}Boutique en ligne</div>
+  <section class="hero ${hp ? 'wp' : 'np'}">${D.cover ? `<div class="hpic one cov"><div data-src="${pic(D.cover, 1)}"></div></div>` : ph.length ? `<div class="hpic ${ph.length < 3 ? 'one' : ''}"><div data-src="${pic(ph[0].pic, 1)}"></div>${ph.length >= 3 ? `<div class="st"><div data-src="${pic(ph[1].pic, 1)}"></div><div data-src="${pic(ph[2].pic, 1)}"></div></div>` : ''}</div>` : ''}
+    <div class="hin">${D.logo ? `<img class="hlogo" alt="" src="${pic(D.logo, 1)}">` : ''}<div class="kick">${D.city ? esc(D.city) + ' · ' : ''}Boutique en ligne</div>
       <h1>${esc(D.name)}</h1>${D.tagline ? `<p>${esc(D.tagline)}</p>` : ''}
       <div class="meta">${D.delay ? `<span>${I.clock}${esc(D.delay)}</span>` : ''}<span>${I.truck.replace(/18/g, 14)}Livraison à domicile</span><span class="num">${D.items.length} article${D.items.length > 1 ? 's' : ''}</span></div>
       <div class="cta"><a class="btn acc" href="#cat">Découvrir</a>${D.wa ? `<a class="btn lt" target="_blank" rel="noopener" href="${$('twa').href}">${I.chat}WhatsApp</a>` : ''}</div></div></section>
   <div class="wrap">
     ${D.closed ? `<div class="closed">${I.clock}<div>La boutique ne prend pas de commandes en ce moment.<div style="font-weight:600;color:var(--mut);font-size:13px">Vous pouvez regarder les articles et revenir plus tard.</div></div></div>` : ''}
     <div class="prom"><div>${I.truck}<b>Livré chez vous</b>${D.delay ? esc(D.delay) : 'Par coursier'}</div><div>${I.hand}<b>${D.wave ? 'Wave ou cash' : 'Payez à la livraison'}</b>${D.wave ? 'À la livraison ou par Wave' : 'En espèces au livreur'}</div><div>${I.shield}<b>Confirmé par la boutique</b>Vous êtes rappelé(e)</div></div>
-    <div class="sec" id="cat"><h2>La collection</h2><small class="num" id="cnt"></small></div>
+    <div id="rails"></div>
+    <div class="sec" id="cat"><h2 id="gh">La collection</h2><small class="num" id="cnt"></small></div>
     <div class="tools"><div class="srch">${I.srch}<input id="q" placeholder="Rechercher un article" value="${esc(Q)}" oninput="Q=this.value;drawGrid()" enterkeyhint="search"></div>
-      ${cats.length > 2 ? `<div class="chips">${cats.map(c => `<button class="chip ${c === CAT ? 'on' : ''}" onclick="CAT=this.dataset.c;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===this));drawGrid()" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}</div>
+      ${chipsHTML()}</div>
     <div class="grid" id="grid"></div>
-    ${D.about || D.zones ? `<section class="about"><div class="kick" style="color:var(--acc)">La boutique</div><h3>${esc(D.name)}</h3>${D.about ? `<p>${esc(D.about).replace(/\n/g, '<br>')}</p>` : ''}${D.zones ? `<div class="note">${I.truck}<div><b>Livraison</b><br>${esc(D.zones).replace(/\n/g, '<br>')}</div></div>` : ''}</section>` : ''}
+    ${D.about || D.zones || (D.zl || []).length ? `<section class="about"><div class="kick" style="color:var(--acc)">La boutique</div><h3>${esc(D.name)}</h3>${D.about ? `<p>${esc(D.about).replace(/\n/g, '<br>')}</p>` : ''}${(D.zl || []).length ? `<div class="note">${I.truck}<div style="flex:1"><b>Livraison</b>${D.zl.map(z => `<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:5px 0"><span>${esc(z.n)}</span><b class="num">${z.f ? nf(z.f) + ' ' + esc(cur()) : 'Gratuit'}</b></div>`).join('')}${D.free ? `<div style="margin-top:6px;color:var(--acc);font-weight:800">Offerte dès ${money(D.free)} d'achat</div>` : ''}${D.zones ? `<div style="margin-top:6px">${esc(D.zones).replace(/\n/g, '<br>')}</div>` : ''}</div></div>` : D.zones ? `<div class="note">${I.truck}<div><b>Livraison</b><br>${esc(D.zones).replace(/\n/g, '<br>')}</div></div>` : ''}</section>` : ''}
     ${D.brand ? `<div class="foot">Vitrine créée avec <a href="${location.hostname.split('.').length > 2 && !location.pathname.startsWith('/v/') ? 'https://' + location.hostname.split('.').slice(1).join('.') : '/'}" target="_blank" rel="noopener">Boutik<span>Tak</span></a></div>` : `<div class="foot" style="opacity:.6">© ${new Date().getFullYear()} ${esc(D.name)}</div>`}
   </div>`;
   drawGrid();
   document.querySelectorAll('.hpic div[data-src]').forEach((d, i) => { const im = new Image(); im.onload = () => { d.style.backgroundImage = `url(${d.dataset.src})`; setTimeout(() => d.classList.add('vis'), 80 + i * 180); }; im.src = d.dataset.src; });
 }
+function chipList() {
+  const L = [{ k: 'Tout', l: 'Tout' }]; (D.cols || []).forEach(c => L.push({ k: 'c:' + c.id, l: c.name, col: 1 }));
+  if (D.items.some(g => g.off)) L.push({ k: '*promo', l: 'Promos', col: 1 }); if (D.items.some(g => g.isNew)) L.push({ k: '*new', l: 'Nouveautés', col: 1 });
+  const cats = [...new Set(D.items.map(g => g.cat))]; if (cats.length > 1) cats.forEach(c => L.push({ k: c, l: c })); return L;
+}
+function chipsHTML() { const L = chipList(); return L.length > 2 ? `<div class="chips">${L.map(c => `<button class="chip ${c.col ? 'col' : ''} ${c.k === CAT ? 'on' : ''}" onclick="setCat(this.dataset.c)" data-c="${esc(c.k)}">${esc(c.l)}</button>`).join('')}</div>` : ''; }
+function setCat(k, go) { CAT = k; document.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.c === k)); drawGrid(); if (go) { const e = $('cat'); window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); } }
+const inCat = (g, k) => k === 'Tout' || (k === '*promo' ? !!g.off : k === '*new' ? !!g.isNew : k.startsWith('c:') ? ((D.cols || []).find(c => 'c:' + c.id === k) || { items: [] }).items.includes(g.id) : g.cat === k);
+function card(g, i) {
+  const q = g.vars.reduce((a, x) => a + x.q, 0), many = g.vars.length > 1 && g.vars.some(x => x.price !== g.from);
+  const tag = !q ? '<span class="tag out">Épuisé</span>' : g.off ? `<span class="tag promo num">−${g.off} %</span>` : q <= 3 ? `<span class="tag low">Plus que ${q}</span>` : g.isNew ? '<span class="tag new">Nouveau</span>' : '';
+  return `<button class="pc ${q ? '' : 'so'}" style="animation-delay:${Math.min(i, 12) * 40}ms" onclick="openProd('${g.id}')"><div class="im"${g.pic ? ` style="background:url(${pic(g.pic)}) center/cover"` : ''}>${g.pic ? `<img loading="lazy" decoding="async" alt="${esc(g.name)}" src="${pic(g.pic, devicePixelRatio > 1.2)}" onload="imgOn(this)">` : phHTML(g)}
+      ${tag}${q && !D.closed ? `<span class="add">${I.plus}</span>` : ''}</div>
+      <div class="t">${esc(g.name)}</div><div class="p num">${many ? '<em>dès</em>' : ''}${nf(g.from)}<small>${esc(cur())}${g.unit ? ' / ' + esc(g.unit) : ''}</small>${g.was ? `<s>${nf(g.was)}</s>` : ''}</div></button>`;
+}
+function drawRails() {
+  const R = []; if (CAT === 'Tout' && !Q.trim()) {
+    const promo = D.items.filter(g => g.off && g.vars.some(x => x.q > 0)); if (promo.length >= 2) R.push({ k: '*promo', t: 'Les promos', L: promo });
+    (D.cols || []).forEach(c => { const L = c.items.map(id => D.items.find(g => g.id === id)).filter(Boolean); if (L.length) R.push({ k: 'c:' + c.id, t: c.name, L }); });
+  }
+  $('rails').innerHTML = R.map(r => `<section class="rail"><div class="rh"><h3>${esc(r.t)}</h3><button onclick="setCat('${esc(r.k)}',1)">Tout voir · ${r.L.length}</button></div><div class="rtrack">${r.L.slice(0, 12).map(card).join('')}</div></section>`).join('');
+  $('gh').textContent = R.length ? 'Tous les articles' : CAT.startsWith('c:') ? ((D.cols || []).find(c => 'c:' + c.id === CAT) || {}).name || 'La collection' : CAT === '*promo' ? 'Les promos' : CAT === '*new' ? 'Nouveautés' : 'La collection';
+}
 function drawGrid() {
   const q = Q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const L = D.items.filter(g => (CAT === 'Tout' || g.cat === CAT) && (!q || (g.name + ' ' + g.cat).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)));
+  const L = D.items.filter(g => inCat(g, CAT) && (!q || (g.name + ' ' + g.cat).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)));
+  drawRails();
   $('cnt').textContent = L.length + ' article' + (L.length > 1 ? 's' : '');
-  $('grid').innerHTML = L.length ? L.map((g, i) => { const q = g.vars.reduce((a, x) => a + x.q, 0), many = g.vars.length > 1 && g.vars.some(x => x.price !== g.from);
-    return `<button class="pc ${q ? '' : 'so'}" style="animation-delay:${Math.min(i, 12) * 40}ms" onclick="openProd('${g.id}')"><div class="im"${g.pic ? ` style="background:url(${pic(g.pic)}) center/cover"` : ''}>${g.pic ? `<img loading="lazy" decoding="async" alt="${esc(g.name)}" src="${pic(g.pic, devicePixelRatio > 1.2)}" onload="imgOn(this)">` : phHTML(g)}
-      ${!q ? '<span class="tag out">Épuisé</span>' : q <= 3 && g.vars.length === 1 ? `<span class="tag low">Plus que ${q}</span>` : ''}${q && !D.closed ? `<span class="add">${I.plus}</span>` : ''}</div>
-      <div class="t">${esc(g.name)}</div><div class="p num">${many ? '<em>dès</em>' : ''}${nf(g.from)}<small>${esc(cur())}${g.unit ? ' / ' + esc(g.unit) : ''}</small></div></button>`; }).join('')
+  $('grid').innerHTML = L.length ? L.map(card).join('')
     : `<div class="empty" style="grid-column:1/-1"><div class="big">Rien trouvé</div>Essayez un autre mot ou une autre catégorie.</div>`;
 }
 
@@ -287,17 +346,23 @@ function drawProd() {
   const { g } = SEL, x = curVar(), colors = [...new Set(g.vars.map(v => v.color).filter(Boolean))], sizes = [...new Set(g.vars.map(v => v.size).filter(Boolean))];
   const has = (c, s) => g.vars.some(v => (c == null || (v.color || '') === c) && (s == null || (v.size || '') === s) && v.q > 0);
   const inCart = (CART.find(l => l.id === x.id) || {}).qty || 0, left = x.q - inCart, im = x.pic || g.pic;
+  const P = [...new Set([...(x.pics || []), ...(x.pics && x.pics.length ? [] : g.vars.flatMap(v => v.pics || []))])].slice(0, 6); if (!P.length && im) P.push(im);
+  const gk = x.id + P.join(); if (SEL.gk !== gk) { SEL.gk = gk; SEL.gi = 0; }
   SEL.qty = Math.max(1, Math.min(SEL.qty, Math.max(1, left)));
   sheet(`<div class="shh"><span class="kick" style="color:var(--mut)">${esc(g.cat)}</span><button class="x" onclick="closeSheet()" aria-label="Fermer">${I.x}</button></div>
-    <div class="shb"><div class="pv">${im ? `<img alt="${esc(g.name)}" src="${pic(im)}" onload="this.src.includes('?b')||(this.src='${pic(im, 1)}')">` : phHTML(g)}</div>
-      <h3 class="pn">${esc(g.name)}</h3><div class="row" style="justify-content:space-between"><div class="pp num">${nf(x.price)} <small>${esc(cur())}${g.unit ? ' / ' + esc(g.unit) : ''}</small></div>
-      <div class="stk ${x.q && x.q <= 3 ? 'low' : ''}">${x.q ? (x.q <= 3 ? `Plus que ${x.q} en stock` : 'En stock') : 'Épuisé'}</div></div>
+    <div class="shb">${P.length > 1 ? `<div class="gal" id="gal" onscroll="galDot(this)">${P.map(id => `<div><img alt="${esc(g.name)}" src="${pic(id)}" onload="this.src.includes('?b')||(this.src='${pic(id, 1)}')"></div>`).join('')}</div><div class="dots" id="dots">${P.map((_, i) => `<button aria-label="Photo ${i + 1}" class="${i === SEL.gi ? 'on' : ''}" onclick="galGo(${i})"></button>`).join('')}</div>`
+      : `<div class="pv">${im ? `<img alt="${esc(g.name)}" src="${pic(im)}" onload="this.src.includes('?b')||(this.src='${pic(im, 1)}')">` : phHTML(g)}</div>`}
+      <h3 class="pn">${esc(g.name)}</h3><div class="row" style="justify-content:space-between"><div class="pp num">${nf(x.price)} <small>${esc(cur())}${g.unit ? ' / ' + esc(g.unit) : ''}</small>${x.was ? `<s>${nf(x.was)}</s><span class="off">−${Math.round((1 - x.price / x.was) * 100)} %</span>` : ''}</div>
+      <div class="stk ${x.q && x.q <= 3 ? 'low' : ''}">${x.q ? (x.q <= 3 ? `Plus que ${x.q} en stock` : g.isNew ? 'Nouveau · en stock' : 'En stock') : 'Épuisé'}</div></div>
       ${colors.length ? `<div class="lab">Couleur${SEL.color ? ' · <span style="color:var(--ink)">' + esc(SEL.color) + '</span>' : ''}</div><div class="opts">${colors.map(c => `<button class="opt ${c === SEL.color ? 'on' : ''} ${has(c, null) ? '' : 'no'}" onclick="SEL.color=this.dataset.v;drawProd()" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       ${sizes.length ? `<div class="lab">Taille</div><div class="opts">${sizes.map(s => `<button class="opt ${s === SEL.size ? 'on' : ''} ${has(SEL.color || null, s) ? '' : 'no'}" onclick="SEL.size=this.dataset.v;drawProd()" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
       <div class="row" style="margin-top:24px"><div class="qty"><button onclick="SEL.qty=Math.max(1,SEL.qty-1);drawProd()" aria-label="Moins">−</button><span class="num">${SEL.qty}</span><button onclick="SEL.qty=Math.min(${Math.max(1, left)},SEL.qty+1);drawProd()" aria-label="Plus">+</button></div>
       <button class="btn acc" style="flex:1" ${left > 0 && !D.closed ? '' : 'disabled'} onclick="addCart('${x.id}',SEL.qty)">${D.closed ? 'Commandes fermées' : left > 0 ? 'Ajouter · ' + nf(x.price * SEL.qty) : x.q ? 'Déjà tout au panier' : 'Épuisé'}</button></div>
     </div>`);
+  const ga = $('gal'); if (ga && SEL.gi) ga.scrollLeft = SEL.gi * ga.clientWidth;
 }
+function galDot(el) { const i = Math.round(el.scrollLeft / el.clientWidth); if (i === SEL.gi) return; SEL.gi = i; document.querySelectorAll('#dots button').forEach((b, j) => b.classList.toggle('on', j === i)); }
+function galGo(i) { const el = $('gal'); if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' }); }
 function addCart(id, q) {
   const v = varOf(id); if (!v) return; const l = CART.find(x => x.id === id);
   if (l) l.qty = Math.min(v.x.q, l.qty + q); else CART.push({ id, qty: Math.min(v.x.q, q) });
@@ -309,15 +374,27 @@ function drawBar() { const n = cartN(); $('cn').textContent = n; $('cn').classLi
 new MutationObserver(drawBar).observe($('sh'), { attributes: true, attributeFilter: ['class'] });
 function setQty(id, d) { const l = CART.find(x => x.id === id), v = varOf(id); if (!l || !v) return; l.qty = Math.max(0, Math.min(v.x.q, l.qty + d)); CART = CART.filter(x => x.qty > 0); saveCart(); drawBar(); CART.length ? openCart(true) : closeSheet(); }
 
+const zoneOf = k => (D.zl || []).find(z => z.n === k);
+function feeOf(k, tot) { const z = zoneOf(k); return z ? (D.free && tot >= D.free ? 0 : z.f) : null; }
+function zonePick(k) { ZONE = k; jset(KC, Object.assign(jget(KC, {}), { zone: k })); const y = $('sh').scrollTop; openCart(1); $('sh').scrollTop = y; }
+let ZONE = '';
+function zoneHTML(tot) {
+  if (!(D.zl || []).length) return `<div class="note">${I.truck}<div>${D.zones ? esc(D.zones).replace(/\n/g, '<br>') : 'Les frais de livraison vous sont confirmés par la boutique.'}</div></div>`;
+  const fee = feeOf(ZONE, tot), left = D.free ? D.free - tot : 0;
+  return `<label class="f">Votre quartier</label><select class="in" id="fz" onchange="zonePick(this.value)"><option value="">Choisir…</option>${D.zl.map(z => `<option value="${esc(z.n)}" ${z.n === ZONE ? 'selected' : ''}>${esc(z.n)} · ${z.f ? nf(z.f) + ' ' + esc(cur()) : 'gratuit'}</option>`).join('')}${D.other ? `<option value="*autre" ${ZONE === '*autre' ? 'selected' : ''}>Autre quartier (frais à confirmer)</option>` : ''}</select>
+    ${D.free && left > 0 ? `<div class="note">${I.truck}<div>Livraison offerte dès ${money(D.free)} d'achat : encore <b>${money(left)}</b>.</div></div>` : D.free && ZONE && ZONE !== '*autre' ? `<div class="note">${I.truck}<div><b>Livraison offerte</b> pour cette commande.</div></div>` : ''}`;
+}
 function openCart(keep) {
   if (!CART.length) { sheet(`<div class="shh"><h3>Panier</h3><button class="x" onclick="closeSheet()">${I.x}</button></div><div class="shb"><div class="empty" style="padding:30px 10px"><div class="big">Votre panier est vide</div>Touchez un article pour l'ajouter.</div><button class="btn ink full" onclick="closeSheet()">Voir la collection</button></div>`); return; }
   const c = jget(KC, {}), f = keep && $('fn') ? { name: $('fn').value, tel: $('ft').value, adr: $('fa').value, note: $('fx').value, pay: (document.querySelector('.pay.on') || {}).dataset?.k } : { ...c, pay: 'livraison' };
-  const tot = cartTot(), under = D.minOrder && tot < D.minOrder;
+  const tot = cartTot(), under = D.minOrder && tot < D.minOrder; if (!keep) ZONE = zoneOf(jget(KC, {}).zone) || (D.other && jget(KC, {}).zone === '*autre') ? jget(KC, {}).zone : ''; const fee = feeOf(ZONE, tot), all = tot + (fee || 0);
   sheet(`<div class="shh"><h3>Votre commande</h3><button class="x" onclick="closeSheet()" aria-label="Fermer">${I.x}</button></div><div class="shb">
     ${CART.map(l => { const { g, x } = varOf(l.id), im = x.pic || g.pic; return `<div class="li"><div class="th">${im ? `<img alt="" src="${pic(im)}">` : phHTML(g)}</div><div class="g"><b>${esc(g.name)}</b><small>${[x.color, x.size].filter(Boolean).map(esc).join(' · ') || nf(x.price) + ' ' + esc(cur())}</small></div>
       <div style="text-align:right"><div class="qty"><button onclick="setQty('${l.id}',-1)">−</button><span class="num">${l.qty}</span><button onclick="setQty('${l.id}',1)">+</button></div><div class="num" style="font-weight:800;font-size:13px;margin-top:4px">${nf(x.price * l.qty)}</div></div></div>`; }).join('')}
-    <div class="tot"><span style="font-weight:800">Total des articles</span><b class="num">${money(tot)}</b></div>
-    <div class="note">${I.truck}<div>${D.zones ? esc(D.zones).replace(/\n/g, '<br>') : 'Les frais de livraison vous sont confirmés par la boutique.'}</div></div>
+    ${(D.zl || []).length ? `<div class="row" style="justify-content:space-between;margin-top:16px;font-weight:700"><span>Articles</span><span class="num">${money(tot)}</span></div>
+      <div class="row" style="justify-content:space-between;margin-top:6px;font-weight:700;color:var(--mut)"><span>Livraison${ZONE && ZONE !== '*autre' ? ' · ' + esc(ZONE) : ''}</span><span class="num">${fee === null ? (ZONE ? 'à confirmer' : 'choisissez le quartier') : fee ? money(fee) : 'offerte'}</span></div>` : ''}
+    <div class="tot"><span style="font-weight:800">${(D.zl || []).length ? 'Total' : 'Total des articles'}</span><b class="num">${money(all)}</b></div>
+    ${zoneHTML(tot)}
     ${under ? `<div class="err">Commande minimum : ${money(D.minOrder)}</div>` : ''}
     <label class="f">Votre nom</label><input class="in" id="fn" autocomplete="name" value="${esc(f.name || '')}" placeholder="Ex : Aïcha Koné">
     <label class="f">Téléphone (WhatsApp)</label><input class="in" id="ft" type="tel" inputmode="tel" autocomplete="tel" value="${esc(f.tel || '')}" placeholder="Ex : 07 08 12 34 56">
@@ -327,31 +404,32 @@ function openCart(keep) {
       <button class="pay ${f.pay !== 'wave' || !D.wave ? 'on' : ''}" data-k="livraison" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.hand}<b>À la livraison</b><small>Espèces ou Mobile Money au livreur</small></button>
       ${D.wave ? `<button class="pay ${f.pay === 'wave' ? 'on' : ''}" data-k="wave" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.wave}<b>Wave</b><small>Après confirmation de la boutique</small></button>` : `<div class="pay" style="opacity:.55;pointer-events:none">${I.wave}<b>Paiement mobile</b><small>À voir avec la boutique</small></div>`}</div>
     <div id="ferr"></div>
-    <button class="btn acc full" id="fgo" style="margin-top:22px;height:60px;font-size:16px" ${under || D.closed ? 'disabled' : ''} onclick="send()">Envoyer ma commande · ${money(tot)}</button>
+    <button class="btn acc full" id="fgo" style="margin-top:22px;height:60px;font-size:16px" ${under || D.closed ? 'disabled' : ''} onclick="send()">Envoyer ma commande · ${money(all)}</button>
     <div style="text-align:center;font-size:12px;color:var(--mut);margin-top:12px">Aucun paiement maintenant. La boutique vous contacte pour confirmer.</div></div>`);
 }
 async function send() {
   const name = $('fn').value.trim(), tel = $('ft').value.trim(), adr = $('fa').value.trim(), note = $('fx').value.trim(), pay = (document.querySelector('.pay.on') || {}).dataset?.k || 'livraison';
   const err = t => { $('ferr').innerHTML = `<div class="err">${esc(t)}</div>`; $('ferr').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  if ((D.zl || []).length && !ZONE) return err('Choisissez votre quartier.');
   if (name.length < 2) return err('Indiquez votre nom.'); if (tel.replace(/\D/g, '').length < 8) return err('Indiquez un numéro de téléphone valide.'); if (adr.length < 3) return err('Indiquez votre quartier ou votre adresse.');
   jset(KC, { name, tel, adr }); const b = $('fgo'); b.disabled = true; b.textContent = 'Envoi…';
   try {
-    const r = await fetch(`/api/v/${SLUG}/order`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, tel, adr, note, pay, items: CART.map(l => ({ id: l.id, qty: l.qty })) }) });
+    const r = await fetch(`/api/v/${SLUG}/order`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, tel, adr, note, pay, zone: ZONE, items: CART.map(l => ({ id: l.id, qty: l.qty })) }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { b.disabled = false; b.textContent = 'Envoyer ma commande'; if (j.refresh) { const r2 = await fetch('/api/v/' + SLUG); if (r2.ok) { D = await r2.json(); drawGrid(); } } return err(j.error || 'Envoi impossible. Vérifiez votre connexion.'); }
-    const O = jget(KO, []); O.unshift({ id: j.id, no: j.no, total: j.total, date: new Date().toISOString(), pay, items: CART.map(l => { const { g, x } = varOf(l.id); return { name: g.name + (x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : ''), qty: l.qty }; }) }); jset(KO, O.slice(0, 10));
+    const O = jget(KO, []); O.unshift({ id: j.id, no: j.no, total: j.total, zone: j.zone || '', fee: j.fee === undefined ? null : j.fee, date: new Date().toISOString(), pay, items: CART.map(l => { const { g, x } = varOf(l.id); return { name: g.name + (x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : ''), qty: l.qty }; }) }); jset(KO, O.slice(0, 10));
     CART = []; saveCart(); drawBar(); showDone(O[0], 'new', true);
   } catch (e) { b.disabled = false; b.textContent = 'Envoyer ma commande'; err('Pas de connexion internet. Réessayez.'); }
 }
-function waMsg(o) { return `Bonjour ${D.name}, je viens de passer la commande ${o.no} sur votre vitrine :\n${o.items.map(i => `• ${i.qty} × ${i.name}`).join('\n')}\nTotal : ${money(o.total)}`; }
+function waMsg(o) { return `Bonjour ${D.name}, je viens de passer la commande ${o.no} sur votre vitrine :\n${o.items.map(i => `• ${i.qty} × ${i.name}`).join('\n')}${o.zone ? `\nLivraison : ${o.zone}${o.fee !== null && o.fee !== undefined ? ' · ' + (o.fee ? money(o.fee) : 'offerte') : ' · frais à confirmer'}` : ''}\nTotal : ${money(o.total + (o.fee || 0))}`; }
 function showDone(o, st, fresh, why) {
   const S = { new: ['Commande envoyée', 'La boutique a bien reçu votre commande. Elle va la confirmer et vous contacter.'], ok: ['Commande confirmée', 'La boutique prépare votre commande et organise la livraison.'], liv: ['Commande livrée', 'Merci pour votre achat ! À très bientôt.'], no: ['Commande non retenue', 'La boutique ne peut pas honorer cette commande' + (why ? ' : ' + why : '.') ] }[st] || [];
   sheet(`<div class="shh"><span class="kick" style="color:var(--mut)">Commande ${esc(o.no)}</span><button class="x" onclick="closeSheet()" aria-label="Fermer">${I.x}</button></div><div class="shb"><div class="done">
     <div class="ring" style="${st === 'no' ? 'background:var(--badl);color:var(--bad)' : ''}"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${st === 'no' ? '<path d="M7 7l10 10M17 7 7 17"/>' : '<path d="m5 12.5 4.5 4.5L19 7.5"/>'}</svg></div>
     <h3>${S[0]}</h3><div style="color:var(--ink2)">${esc(S[1])}</div>
     ${st !== 'no' ? `<div class="steps"><div class="on">Envoyée</div><div class="${st === 'new' ? 'cur' : 'on'}">Confirmée</div><div class="${st === 'ok' ? 'cur' : st === 'liv' ? 'on' : ''}">Livrée</div></div>` : ''}</div>
-    <div class="note" style="margin-top:18px"><div style="flex:1">${o.items.map(i => `<div class="row" style="justify-content:space-between"><span>${i.qty} × ${esc(i.name)}</span></div>`).join('')}<div class="row" style="justify-content:space-between;margin-top:8px;font-weight:800"><span>Total</span><span class="num">${money(o.total)}</span></div></div></div>
-    ${D.wave && o.pay === 'wave' && st === 'ok' ? `<a class="btn full" style="background:#1dc8f2;color:#00263a;margin-top:14px" target="_blank" rel="noopener" href="${esc(D.wave)}">${I.wave} Payer ${money(o.total)} avec Wave</a>` : D.wave && o.pay === 'wave' && st === 'new' ? `<div class="note">${I.wave}<div>Le lien Wave s'affichera ici dès que la boutique aura confirmé.</div></div>` : ''}
+    <div class="note" style="margin-top:18px"><div style="flex:1">${o.items.map(i => `<div class="row" style="justify-content:space-between"><span>${i.qty} × ${esc(i.name)}</span></div>`).join('')}${o.zone ? `<div class="row" style="justify-content:space-between;margin-top:8px"><span>Livraison · ${esc(o.zone)}</span><span class="num">${o.fee === null || o.fee === undefined ? 'à confirmer' : o.fee ? money(o.fee) : 'offerte'}</span></div>` : ''}<div class="row" style="justify-content:space-between;margin-top:8px;font-weight:800"><span>Total</span><span class="num">${money(o.total + (o.fee || 0))}</span></div></div></div>
+    ${D.wave && o.pay === 'wave' && st === 'ok' ? `<a class="btn full" style="background:#1dc8f2;color:#00263a;margin-top:14px" target="_blank" rel="noopener" href="${esc(D.wave)}">${I.wave} Payer ${money(o.total + (o.fee || 0))} avec Wave</a>` : D.wave && o.pay === 'wave' && st === 'new' ? `<div class="note">${I.wave}<div>Le lien Wave s'affichera ici dès que la boutique aura confirmé.</div></div>` : ''}
     ${D.wa ? `<a class="btn ink full" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${D.wa.replace(/\D/g, '')}?text=${encodeURIComponent(waMsg(o))}">${I.chat} Écrire à la boutique</a>` : ''}
     <button class="btn ghost full" style="margin-top:10px" onclick="closeSheet()">Continuer mes achats</button></div>`);
   if (st === 'new' || st === 'ok') { clearTimeout(showDone.t); showDone.t = setTimeout(() => poll(o), fresh ? 15000 : 20000); }
