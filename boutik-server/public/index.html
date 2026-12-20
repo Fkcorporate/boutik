@@ -758,6 +758,7 @@ const FEATS = [
   ['momoCheck', 'Contrôle', 'Vérification Mobile Money', 'Comparer les ventes MoMo avec vos SMS de paiement', 1],
   ['depenses', 'Modules', 'Dépenses', 'Loyer, transport, électricité…', 1],
   ['fournisseurs', 'Modules', 'Fournisseurs et dettes', 'Achats à crédit chez vos fournisseurs', 1],
+  ['payLinks', 'Vente', 'Liens de paiement à distance', 'Le client reçoit un lien WhatsApp et paie à distance (Wave, Orange, MTN, Moov)', 1],
   ['printer', 'Modules', 'Imprimante Bluetooth', 'Reçus et étiquettes sur mini-imprimante 58 mm', 0],
   ['voice', 'Modules', 'Annonces vocales', 'Le téléphone dit le total et la monnaie à rendre', 0],
   ['multi', 'Modules', 'Plusieurs boutiques', 'Suivre plusieurs boutiques depuis ce téléphone', 0],
@@ -875,7 +876,7 @@ function ownerAuth(why) {
 }
 
 /* ================= Création & connexion ================= */
-function start() { setTimeout(() => pubCfg(), 1500); if (location.hash === '#connexion' && !db.settings) setTimeout(joinSheet, 300); if (db.settings) { const tz = -new Date().getTimezoneOffset(); if (db.settings.tz !== tz) { db.settings.tz = tz; saveLocal(); } } db.settings ? renderLogin() : renderSetup(); }
+function start() { setTimeout(() => pubCfg(), 1500); setTimeout(payReturn, 900); if (location.hash === '#connexion' && !db.settings) setTimeout(joinSheet, 300); if (db.settings) { const tz = -new Date().getTimezoneOffset(); if (db.settings.tz !== tz) { db.settings.tz = tz; saveLocal(); } } db.settings ? renderLogin() : renderSetup(); }
 function renderSetup() {
   document.getElementById('app').innerHTML = `<div class="login">
     <div class="av xl" style="background:var(--acc)">${ic('store', 'l')}</div>
@@ -1361,7 +1362,8 @@ function openCart() {
     <div class="paytot" ${t.total < 0 ? 'style="background:#4c1d95"' : ''}><div class="l">${t.total < 0 ? 'À rendre au client' : T('Total à payer')}</div><div class="v num">${nf(Math.abs(t.total))}<small>${esc(cur())}</small></div></div>
     <div class="seg" id="paySeg">${Object.entries(PAY).filter(([k]) => (k === 'cash' || (k === 'livraison' ? !!cart.liv : k === 'autre' ? payMethods('autre').length : F(k))) && !(t.total < 0 && (k === 'credit' || k === 'mixte'))).map(([k, l]) => `<button data-k="${k}" onclick="setPay('${k}')">${ic(PAYI[k], 's')}${T(l)}</button>`).join('')}</div>
     <div id="payExtra"></div>
-    <div class="g2" style="margin-top:16px"><button class="btn soft" onclick="viderPanier()">${T('Vider')}</button><button class="btn ok xl" onclick="checkout()">${ic('check')} ${T('Valider')}</button></div>`,
+    <div class="g2" style="margin-top:16px"><button class="btn soft" onclick="viderPanier()">${T('Vider')}</button><button class="btn ok xl" onclick="checkout()">${ic('check')} ${T('Valider')}</button></div>
+    ${SYNC.cfg && F('payLinks') && !cart.ret && !cart.vOrder && t.total > 0 ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeModal();preqNew(1)">${ic('send', 's')} Client à distance : envoyer un lien de paiement</button>` : ''}`,
     () => drawCartBar());
   setPay(payMode === 'livraison' ? (cart.liv ? 'livraison' : 'cash') : payMode === 'credit' || payMode === 'mixte' || (payMode === 'autre' ? !payMethods('autre').length : !F(payMode)) ? 'cash' : payMode);
 }
@@ -1498,7 +1500,7 @@ function checkout() { const _gs = !isOwner() && F('objectifs') ? goalSnap(me.id)
     if (q >= 0) { const al = moveOut(p, q, 'vente', 'Vente n°' + sale.no, i.lotPref); if (al) i.lots = al; else delete i.lots; }
     else { moveBack(p, -q, 'retour', 'Retour vente n°' + (cart.ret ? cart.ret.no : sale.no), i.lots); delete i.lots; } delete i.lotPref; });
   if (cart.ret) { const o = db.sales.find(x => x.id === cart.ret.sid); sale.retOf = cart.ret.no; if (o) { o.retQ = o.retQ || {}; cart.ret.lines.forEach(l => o.retQ[l.k] = (o.retQ[l.k] || 0) + l.q); o.returned = true; } }
-  if (cart.vOrder) { sale.web = cart.vOrder; vitAck(cart.vOrder, 'ok', '', sale.no); }
+  if (cart.vOrder) { sale.web = cart.vOrder; vitAck(cart.vOrder, 'ok', '', sale.no, sale.liv ? (sale.liv.fraisBy === 'client' ? sale.liv.frais : 0) : undefined); }
   db.sales.unshift(sale);
   if (sale.liv && sale.liv.frais && sale.liv.fraisBy !== 'client') db.expenses.unshift({ id: uid(), date: now(), cat: 'Livraison', detail: `Vente n°${sale.no} · ${livWho(sale)}`, amount: sale.liv.frais, method: sale.liv.fraisBy === 'cash' ? 'cash' : 'momo', user: me.id, liv: sale.id });
   if (acompte > 0) { db.payments.unshift({ id: uid(), date: now(), client: sale.client, amount: acompte, method: acM, user: me.id, sale: sale.id, acompte: true }); sale.acompte = acompte; }
@@ -1743,6 +1745,7 @@ VIEWS.controle = function () {
        <div style="margin:10px 0" class="mut">Motif : <b style="color:var(--ink)">${esc(s.cancelReq.reason)}</b></div>
        <div class="g3"><button class="btn soft sm" onclick="showReceipt(db.sales.find(x=>x.id==='${s.id}'))">Voir</button><button class="btn soft sm" onclick="refuseCancel('${s.id}')">Refuser</button><button class="btn bad sm" onclick="doCancel(db.sales.find(x=>x.id==='${s.id}'),'Validé par le propriétaire : '+db.sales.find(x=>x.id==='${s.id}').cancelReq.reason)">Accepter</button></div></div>`).join('')}` : ''}
     ${toCheck.length ? `<h3>Postes à vérifier</h3>${toCheck.map(shiftCard).join('')}` : ''}
+    ${preqHomeCard()}
     ${F('momoCheck') && momoPending().length ? `<div class="card row tap" style="cursor:pointer" onclick="go('momo')"><div class="ico warn">${ic('phone')}</div><div class="grow"><b>${momoPending().length} paiement(s) Mobile Money à vérifier</b><div class="mut">Comparez avec vos SMS en un clic</div></div>${ic('chev', 's')}</div>` : ''}
     ${counts.length ? `<h3>Comptages de stock à valider</h3>${counts.map(c => `<div class="card row tap" onclick="reviewCount('${c.id}')" style="cursor:pointer"><div class="ico ${c.by === 'inv' ? 'acc' : ''}">${ic('box')}</div><div class="grow"><b>${c.by === 'inv' ? 'Inventaire · ' : ''}${esc(userName(c.user))}</b><div class="mut">${fmtDate(c.date)} · ${c.lines.length} produit(s)</div></div>${ic('chev', 's')}</div>`).join('')}` : ''}
     ${open.length ? `<h3>En poste maintenant</h3>${open.map(s => { const c = shiftCalc(s); return `<div class="card row"><div class="av e">${esc(initial(s.user))}</div><div class="grow"><b>${esc(userName(s.user))}</b><div class="mut">Depuis ${fmtTime(s.start)} · ${c.n} vente(s) · ${money(c.ca)}</div><div style="margin-top:6px">${flagPills(c.flags)} ${geoOn() ? geoPill((c.sales.find(x => x.geo) || {}).geo || s.geoOpen, 'Dernière position') : ''}</div></div><button class="btn soft sm" onclick="shiftDetail('${s.id}')">Suivre</button></div>`; }).join('')}` : ''}
@@ -1834,7 +1837,7 @@ function easyHome() {
   const card = (k, bg, ink, icon, title, body, go2) => `<div class="ecard" style="background:${bg};color:${ink}" onclick="${go2}">
       <div class="row" style="align-items:center;gap:12px"><div class="eico">${ic(icon)}</div><div class="elbl grow">${title}</div>
       <button class="espk" onclick="event.stopPropagation();say(easySpeech('${k}'))" aria-label="Écouter">${ic('speaker')}</button></div><div style="margin-top:6px">${body}</div></div>`;
-  main().innerHTML = `${!db.settings.stepsDone && db.sales.length === 0 ? `<button class="ecard" style="background:var(--acc);color:#fff;width:100%;text-align:left;border:0;display:block" onclick="go('demarrage')"><div class="row"><div class="eico" style="background:rgba(255,255,255,.18)">${ic('flag')}</div><div class="grow"><div class="elbl" style="opacity:.85">Pour commencer</div><b style="font-size:22px">Je vous guide pas à pas</b></div>${ic('chev')}</div></button>` : ''}
+  main().innerHTML = `${preqHomeCard()}${!db.settings.stepsDone && db.sales.length === 0 ? `<button class="ecard" style="background:var(--acc);color:#fff;width:100%;text-align:left;border:0;display:block" onclick="go('demarrage')"><div class="row"><div class="eico" style="background:rgba(255,255,255,.18)">${ic('flag')}</div><div class="grow"><div class="elbl" style="opacity:.85">Pour commencer</div><b style="font-size:22px">Je vous guide pas à pas</b></div>${ic('chev')}</div></button>` : ''}
     ${card('a', 'var(--ink)', '#f5f1ea', 'trend', 'Aujourd\'hui', `<div class="ebig num">${nf(t.ca)} <small>${esc(cu)}</small></div><div class="erow"><span>${t.n} vente${t.n > 1 ? 's' : ''}</span><span>Bénéfice <b class="num">${nf(t.benef)}</b></span></div>`, "VIEWS.home.full()")}
     ${card('b', 'var(--card)', 'var(--ink)', 'users', 'Mes vendeuses', st.length ? `<div class="estaff">${st.map(x => `<div class="es"><div class="av ${x.sh ? '' : 'e'}" style="${x.sh ? 'background:var(--ok);color:#fff' : ''}">${esc(initial(x.e.id))}</div><div><b>${esc(x.e.name)}</b><div class="mut">${x.sh ? 'Là depuis ' + fmtTime(x.sh.start) + (x.late ? ` · <span style="color:var(--bad);font-weight:800">${x.late} min de retard</span>` : '') : 'Pas encore arrivée'}</div></div></div>`).join('')}</div>` : `<div class="mut" style="font-size:17px;margin-top:6px">Aucune vendeuse. Touchez pour en ajouter une.</div>`, st.length ? "go('controle')" : "go('equipe')")}
     ${card('c', td.length ? 'var(--badl)' : 'var(--okl)', 'var(--ink)', td.length ? 'alert' : 'check', 'À vérifier', td.length ? `<div class="etodo">${td.slice(0, 4).map(x => `<button onclick="event.stopPropagation();${x[1]}">${esc(x[0])} ${ic('chev', 's')}</button>`).join('')}</div>` : `<div style="font-size:22px;font-weight:800;margin-top:4px">Tout va bien</div>`, td.length ? td[0][1] : "go('controle')")}
@@ -1923,7 +1926,7 @@ VIEWS.home = function () {
   const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const k = dayOf(d.toISOString()); return { k, l: d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''), v: db.sales.filter(s => !s.cancelled && dayOf(s.date) === k).reduce((x, s) => x + s.total, 0) }; });
   const mx = Math.max(1, ...days.map(d => d.v));
   const staff = db.employees.filter(e => e.active);
-  main().innerHTML = `${vitHomeCard()}${firstSteps()}
+  main().innerHTML = `${vitHomeCard()}${preqHomeCard()}${firstSteps()}
     <div class="seg" style="margin:6px 0 12px">${[['jour', "Aujourd'hui"], ['semaine', '7 jours'], ['mois', 'Ce mois']].map(([k, l]) => `<button class="${ui.period === k ? 'on' : ''}" onclick="ui.period='${k}';VIEWS.home()">${l}</button>`).join('')}</div>
     <div class="hero"><div class="lbl">Chiffre d'affaires</div><div class="big num" data-count="${ca}">${money(ca)}</div>
       <div class="row2"><div>Marge<b class="num">${nf(ca - cost)}</b></div><div>Dépenses<b class="num">${nf(dep)}</b></div><div>Bénéfice net<b class="num" style="color:${ca - cost - dep >= 0 ? '#5ee39a' : '#ff8a80'}">${nf(ca - cost - dep)}</b></div><div>Ventes<b class="num">${sales.length}</b></div></div></div>
@@ -2978,7 +2981,7 @@ new MutationObserver(() => { try { if (!curD().dec) return; document.querySelect
 
 /* ================= AIDE (WhatsApp de l'assistance BoutikTak) ================= */
 const helpWa = () => String(((PUBC || {}).supportWa || (PUBC || {}).whatsapp || '')).replace(/\D/g, '');
-const VIEW_L = { home: 'Accueil', vendre: 'Caisse', stock: 'Stock', controle: 'Contrôle', plus: 'Plus', vitrine: 'Vitrine en ligne', livraisons: 'Livraisons', reglages: 'Paramètres', equipe: 'Équipe', inventaire: 'Inventaire', inventaires: 'Inventaires' };
+const VIEW_L = { liens: 'Liens de paiement', home: 'Accueil', vendre: 'Caisse', stock: 'Stock', controle: 'Contrôle', plus: 'Plus', vitrine: 'Vitrine en ligne', livraisons: 'Livraisons', reglages: 'Paramètres', equipe: 'Équipe', inventaire: 'Inventaire', inventaires: 'Inventaires' };
 function helpOpen() {
   const wa = helpWa(); if (!wa) { pubCfg().then(() => helpWa() ? helpOpen() : toast('Assistance indisponible pour le moment')); return; }
   const who = me ? (isOwner() ? 'propriétaire' : isInv() ? 'inventaire' : 'vendeur') : '', where = me ? (VIEW_L[view] || view) : 'écran de connexion';
@@ -2990,8 +2993,8 @@ const helpRow = () => `<div class="it tap" onclick="helpOpen()"><div class="ico"
 /* ================= PLUS ================= */
 VIEWS.plus = function () {
   if (!isOwner()) return go('vendre');
-  const items = [['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('livraison') && ['livraisons', 'truck', 'Livraisons', 'Commandes à livrer, livreurs, argent à récupérer'], F('vitrine') && ['vitrine', 'globe', 'Vitrine en ligne', 'Votre catalogue sur internet, les commandes des clients'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['inventaires', 'box', 'Inventaires', 'Comptages du stock, inventaire surprise, écarts'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
-  const G = [['Argent', ['ventes', 'livraisons', 'vitrine', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['boutiques', 'materiel', 'fonctions', 'reglages']]];
+  const items = [['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('livraison') && ['livraisons', 'truck', 'Livraisons', 'Commandes à livrer, livreurs, argent à récupérer'], F('vitrine') && ['vitrine', 'globe', 'Vitrine en ligne', 'Votre catalogue sur internet, les commandes des clients'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('payLinks') && ['liens', 'send', 'Liens de paiement', 'Faire payer un client à distance, par WhatsApp'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['inventaires', 'box', 'Inventaires', 'Comptages du stock, inventaire surprise, écarts'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
+  const G = [['Argent', ['ventes', 'livraisons', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['boutiques', 'materiel', 'fonctions', 'reglages']]];
   const byK = {}; items.filter(Boolean).forEach(x => byK[x[0]] = x);
   const simple = new Set(['ventes', 'livraisons', 'vitrine', 'inventaires', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages']), full = !!ui.plusAll;
   const row = ([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`;
@@ -3128,7 +3131,7 @@ async function vitFlush() { // confirmations en attente (téléphone hors ligne 
   for (const a of Q.slice()) { try { await api('/api/vitrine/ack', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, ...a }); SYNC.cfg.vack = SYNC.cfg.vack.filter(x => x !== a); } catch (e) { if (e.status === 404) SYNC.cfg.vack = SYNC.cfg.vack.filter(x => x !== a); else break; } }
   saveSyncState();
 }
-function vitAck(id, st, why, sale) { if (!SYNC.cfg) return; SYNC.cfg.vack = [...(SYNC.cfg.vack || []), { id, st, why: why || '', sale: sale ? String(sale) : '' }]; if (st !== 'liv') SYNC.vord = (SYNC.vord || []).filter(o => o.id !== id); saveSyncState(); vitFlush(); }
+function vitAck(id, st, why, sale, fee) { if (!SYNC.cfg) return; SYNC.cfg.vack = [...(SYNC.cfg.vack || []), { id, st, why: why || '', sale: sale ? String(sale) : '', ...(fee !== undefined ? { fee } : {}) }]; if (st !== 'liv') SYNC.vord = (SYNC.vord || []).filter(o => o.id !== id); saveSyncState(); vitFlush(); }
 function vitHomeCard() {
   if (!F('vitrine') || !isOwner()) return ''; const L = vitOrders(); if (!L.length) return '';
   return `<div class="card row tap" style="cursor:pointer;background:var(--ink);color:#fff" onclick="go('livraisons')"><div class="ico acc">${ic('globe')}</div><div class="grow"><b>${L.length} commande${L.length > 1 ? 's' : ''} en ligne à confirmer</b><div style="opacity:.7">${esc(L[0].name)} · ${money(L[0].total)}${L.length > 1 ? ' · …' : ''}</div></div>${ic('chev', 's')}</div>`;
@@ -3549,11 +3552,16 @@ VIEWS.reglages = function () {
     <h3>Apparence (ce téléphone)</h3><div class="card list" style="padding:4px 16px">${nightSwitch()}</div>
     <h3>Moyens de paiement</h3>${payCard()}
     ${F('waveQR') && F('momo') ? `<h3>Paiement Wave</h3>${waveCard()}` : ''}
+    ${isOwner() ? `<h3>Paiements à distance</h3>${payNumsCard()}${waveAutoCard()}` : ''}
     <h3>Suivi à distance</h3>${onlineCard()}${SYNC.cfg ? `<h3>Mon abonnement BoutikTak</h3>${subCard()}` : ''}
     ${F('printer') ? `<h3>Imprimante Bluetooth</h3><div class="card"><div class="row"><div class="ico ${PRN.ch ? 'ok' : ''}">${ic('print')}</div><div class="grow"><b>${PRN.ch ? 'Connectée : ' + esc(PRN.dev?.name || '') : 'Non connectée'}</b><div class="mut">Mini-imprimante de tickets 58 mm (Chrome sur Android)</div></div></div>
       <div class="g2" style="margin-top:12px"><button class="btn" onclick="connectPrinter()">Connecter</button><button class="btn ghost" onclick="testPrint()">Page de test</button></div>
       <button class="btn soft full" style="margin-top:8px" onclick="go('materiel')">${ic('print', 's')} Acheter une imprimante ou des étiquettes</button>
-      <label class="row" style="margin-top:12px;cursor:pointer"><span class="grow">Imprimer le reçu à chaque vente</span><span class="sw"><input type="checkbox" ${s.printerAuto ? 'checked' : ''} onchange="db.settings.printerAuto=this.checked;save()"><span></span></span></label></div>` : ''}
+      <label class="row" style="margin-top:12px;cursor:pointer"><span class="grow">Imprimer le reçu à chaque vente</span><span class="sw"><input type="checkbox" ${s.printerAuto ? 'checked' : ''} onchange="db.settings.printerAuto=this.checked;save()"><span></span></span></label>
+      <div class="row" style="margin-top:12px"><span class="grow">Largeur du papier</span><div class="seg" id="pw" style="flex:none;width:180px">${[58, 80].map(w => `<button style="white-space:nowrap" class="${(s.printerW === 80 ? 80 : 58) === w ? 'on' : ''}" onclick="db.settings.printerW=${w};save();render()">${w} mm</button>`).join('')}</div></div>
+      <div class="row" style="margin-top:12px;align-items:center"><div class="grow"><b>Logo sur le reçu</b><div class="mut">Imprimé en noir et blanc en haut du ticket</div></div>
+        ${s.rcptLogo ? `<img src="${s.rcptLogo}" alt="" style="height:44px;max-width:110px;object-fit:contain;filter:grayscale(1) contrast(1.6);background:#fff;border-radius:8px;padding:4px">` : ''}</div>
+      <div class="g2" style="margin-top:8px"><label class="btn soft" style="cursor:pointer">${ic('camera', 's')} ${s.rcptLogo ? 'Changer' : 'Ajouter un logo'}<input type="file" accept="image/*" hidden onchange="rcptLogoPick(this)"></label>${s.rcptLogo ? `<button class="btn ghost" onclick="rcptLogoDel()">Retirer</button>` : '<span></span>'}</div></div>` : ''}
     <h3>Sauvegarde & export</h3>
     <div class="card"><p class="mut" style="margin-top:0">Les données sont sur cet appareil. Sauvegardez chaque semaine (WhatsApp, e-mail, clé USB).</p>
       <div class="g2"><button class="btn ghost" onclick="exportCSV()">${ic('down', 's')} Ventes Excel</button><button class="btn ghost" onclick="exportStockCSV()">${ic('down', 's')} Stock Excel</button><button class="btn" onclick="backup()">${ic('down', 's')} Sauvegarder</button><label class="btn ghost" style="cursor:pointer">Restaurer<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div></div>
@@ -3649,7 +3657,7 @@ async function syncNow() {
     let changed = false;
     for (const { c, r } of j.pull) if (applyRemote(c, r)) { changed = true; SYNC.hashes[recKey(c, r)] = JSON.stringify(r); }
     const wasBlocked = SYNC.cfg.sub && SYNC.cfg.sub.blocked; SYNC.cfg.sub = j.sub || SYNC.cfg.sub;
-    SYNC.cfg.since = j.seq; SYNC.last = now(); vitFromSync(j); if (PUBC && Date.now() - PUBC_T > 3e5) pubCfg(); if ((j.rejected || []).length && isOwner()) toast('Vendeur non enregistré en ligne : votre formule ne le permet pas'); saveSyncState(); if (wasBlocked) softRender();
+    SYNC.cfg.since = j.seq; SYNC.last = now(); vitFromSync(j); if (j.wave) SYNC.cfg.wave = j.wave; if (Array.isArray(j.preqs)) SYNC.cfg.preqs = j.preqs; vitPaid(j.vpaid); setTimeout(preqAuto, 50); if (PUBC && Date.now() - PUBC_T > 3e5) pubCfg(); if ((j.rejected || []).length && isOwner()) toast('Vendeur non enregistré en ligne : votre formule ne le permet pas'); saveSyncState(); if (wasBlocked) softRender();
     if (changed) { sortAll(); recomputeStock(); saveLocal(); softRender(); }
     setSync('ok'); setTimeout(phSync, 300);
   } catch (e) { if (e.status === 402 && e.data && e.data.sub && SYNC.cfg === cfg0) { const was = SYNC.cfg.sub && SYNC.cfg.sub.blocked; SYNC.cfg.sub = e.data.sub; saveSyncState(); if (!was) softRender(); } setSync('err'); }
@@ -3705,6 +3713,7 @@ function subCard() {
       ${F('vitrine') && c.addons ? `<div class="row" style="margin-top:12px;gap:10px"><div class="ico" style="background:var(--ink);color:#c9b48a">${ic('spark')}</div><div class="grow"><b>Option Vitrine Pro</b><div class="mut">${sb.vitpro ? `Active · ${nf(t.vitpro || 0)} ${esc(cu)} / ${per} inclus` : `${nf(c.addons.vitpro[t.cycle === 'an' ? 'year' : t.cycle === 'semaine' ? 'week' : 'month'] || 0)} ${esc(cu)} / ${per}`}</div></div>${sb.vitpro ? '' : '<button class="btn soft sm" onclick="upsellVit()">Découvrir</button>'}</div>` : ''}
       ${(c.packs || []).length ? `<div class="mut" style="margin-top:10px">${c.packs.map(x => `<b style="color:var(--ink)">${esc(x.name)}</b> : ${esc(x.desc)} — ${nf(x.price)} ${esc(cu)}`).join('<br>')}</div>` : ''}
       <div class="mut" style="margin-top:4px">${sb.until ? `Valable jusqu'au ${new Date(sb.until).toLocaleDateString('fr-FR')}` : ''}</div>` : '<div class="mut">Synchronisez une fois pour voir votre tarif.</div>'}
+    ${c.waveSub && t && t.due > 0 && !IOS_APP() ? `<button class="btn full xl" style="background:#1dc8f2;color:#00263a;margin-top:14px" onclick="subPayWave(this)">${ic('phone')} Payer ${nf(t.due)} ${esc(cu)} avec Wave</button><div class="mut" style="text-align:center;font-size:13px;margin-top:6px">Votre abonnement se prolonge tout seul dès le paiement.</div>` : ''}
     <label class="f">Code promo</label><div class="row"><input id="promo" class="grow" style="text-transform:uppercase" placeholder="Ex : BIENVENUE" value=""><button class="btn sm" onclick="applyPromo()">Appliquer</button></div>
     ${(() => { const pt = c.payTo || {}, ref = 'BTK-' + String(SYNC.cfg.shop || '').slice(0, 6).toUpperCase(), L = [['Orange Money', pt.om], ['MTN MoMo', pt.mtn], ['Moov Money', pt.moov], ['Virement', pt.bank]].filter(x => x[1]);
       if (!pt.wave && !L.length) return '';
@@ -3854,11 +3863,17 @@ VIEWS.momo = function () {
   main().innerHTML = `<h1>Vérifier le Mobile Money</h1>
     <div class="card"><b>Collez vos SMS de paiement</b><div class="mut" style="margin:4px 0 10px">Ouvrez vos SMS Orange Money / MTN / Moov / Wave, copiez ceux des paiements reçus et collez-les ici. BoutikTak retrouve les ventes par n° de transaction ou par montant.</div>
       <textarea id="sms" rows="5" placeholder="Vous avez recu 3100 FCFA de 0700000000. Ref: MP241124.1530.A12345…"></textarea>
-      <button class="btn acc full" style="margin-top:10px" onclick="matchSms()">${ic('check', 's')} Comparer</button></div>
+      <div class="g2" style="margin-top:10px">${navigator.clipboard && navigator.clipboard.readText ? `<button class="btn soft" onclick="smsPaste()">Coller</button>` : '<span></span>'}<button class="btn acc" onclick="matchSms()">${ic('check', 's')} Comparer</button></div>
+      <div class="mut" style="font-size:12.5px;margin-top:8px">Astuce Android : dans vos SMS, appuyez longtemps sur un message → Partager → BoutikTak. Il est comparé tout seul.</div></div>
+    ${(() => { const D = preqs().filter(q => q.st === 'declared'); return D.length ? `<h3>Clients à distance (${D.length})</h3><div class="card list" style="padding:4px 16px">${D.map(q => `<div class="it"><div class="grow"><b>${money(q.amount)}</b> <span class="mut">· lien n°${q.no}${q.client ? ' · ' + esc(q.client) : ''}</span><div class="mut">${esc(q.decl.op)}${q.decl.ref ? ' · réf ' + esc(q.decl.ref) : ' · sans référence'}</div></div>
+      <button class="ib" style="box-shadow:none;color:var(--bad)" onclick="preqClose('${q.id}','reject')">${ic('x', 's')}</button><button class="ib" style="box-shadow:none;color:var(--ok)" onclick="preqClose('${q.id}','done','validé')">${ic('check', 's')}</button></div>`).join('')}</div>` : ''; })()}
     <h3>À vérifier (${list.length})</h3>
     <div class="card list" style="padding:4px 16px">${list.length ? list.map(s => `<div class="it"><div class="grow"><b>${money(payAmt(s, 'momo'))}</b> <span class="mut">· n°${s.no} · ${fmtDate(s.date)}</span><div class="mut">${esc(s.pay === 'mixte' ? (s.parts || []).filter(p => p.pay === 'momo').map(p => p.op).join(', ') + ' (mixte)' : s.op || '')}${s.ref ? ' · réf ' + esc(s.ref) : ' · sans référence'} · ${esc(userName(s.user))}</div></div>
       <button class="ib" style="box-shadow:none;color:var(--bad)" onclick="setMomo('${s.id}',false)">${ic('x', 's')}</button><button class="ib" style="box-shadow:none;color:var(--ok)" onclick="setMomo('${s.id}',true)">${ic('check', 's')}</button></div>`).join('') : emptyBox('check', 'Tous les paiements sont vérifiés')}</div>`;
+  let shared = ''; try { shared = sessionStorage.getItem('bt_sms') || ''; sessionStorage.removeItem('bt_sms'); } catch (e) {}
+  if (shared) { document.getElementById('sms').value = shared; setTimeout(matchSms, 200); }
 };
+async function smsPaste() { try { const t = await navigator.clipboard.readText(); if (!t) return toast('Rien à coller'); document.getElementById('sms').value = t; matchSms(); } catch (e) { toast('Collez avec un appui long dans la case'); } }
 function matchSms() {
   const txt = v('sms'); if (!txt) return toast('Collez au moins un SMS');
   const up = txt.toUpperCase(), flat = up.replace(/[^A-Z0-9]/g, '');
@@ -3867,9 +3882,172 @@ function matchSms() {
   const list = momoPending();
   list.forEach(s => { if (s.ref && s.ref.replace(/[^A-Za-z0-9]/g, '').length >= 5 && flat.includes(s.ref.toUpperCase().replace(/[^A-Z0-9]/g, ''))) { s.momoOk = true; s.momoHow = 'référence'; byRef++; } });
   list.filter(s => s.momoOk === undefined).forEach(s => { const k = amounts.findIndex((a, i) => a === payAmt(s, 'momo') && !used[i]); if (k >= 0) { used[k] = 1; s.momoOk = true; s.momoHow = 'montant'; byAmt++; } });
-  log('Vérification MoMo', `${byRef} par référence, ${byAmt} par montant`); save(); render();
-  toast(byRef + byAmt ? `${byRef + byAmt} paiement(s) retrouvé(s)` : 'Aucune vente retrouvée dans ces SMS');
+  const D = preqs().filter(q => q.st === 'declared'), hit = [];
+  D.forEach(q => { const r = String(q.decl.ref || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (r.length >= 5 && flat.includes(r)) hit.push([q, 'référence']); });
+  D.filter(q => !hit.some(h => h[0] === q)).forEach(q => { const k = amounts.findIndex((a, i) => a === q.amount && !used[i]); if (k >= 0) { used[k] = 1; hit.push([q, 'montant']); } });
+  log('Vérification MoMo', `${byRef} par référence, ${byAmt} par montant${hit.length ? ', ' + hit.length + ' lien(s) client' : ''}`); save(); render();
+  toast(byRef + byAmt + hit.length ? `${byRef + byAmt + hit.length} paiement(s) retrouvé(s)` : 'Aucune vente retrouvée dans ces SMS');
+  if (hit.length) (async () => { for (const [q] of hit) await preqClose(q.id, 'done', 'SMS'); })();
 }
+
+/* ================= PAIEMENTS À DISTANCE : Wave automatique, liens de paiement WhatsApp ================= */
+// Numéro WhatsApp : 10 chiffres en Côte d'Ivoire → indicatif 225 ajouté
+const waNum = tel => { let d = String(tel || '').replace(/\D/g, ''); if (d.length === 10 && (payCfg().country || 'CI') === 'CI') d = '225' + d; return d; };
+const openPay = u => { if (NATIVE) { window.open(u, '_blank'); toast('Payez dans Wave puis revenez dans BoutikTak'); } else location.href = u; };
+// --- Abonnement BoutikTak payé par Wave (si le fournisseur l'a activé dans la console)
+async function subPayWave(b) {
+  b.disabled = true; const t = b.innerHTML; b.textContent = 'Ouverture de Wave…';
+  try { const j = await api('/api/sub/pay', { shop: SYNC.cfg.shop, key: SYNC.cfg.key }); try { sessionStorage.setItem('bt_subpay', String(Date.now())); } catch (e) {} openPay(j.url); if (NATIVE) { b.disabled = false; b.innerHTML = t; subPayWatch(); } }
+  catch (e) { b.disabled = false; b.innerHTML = t; toast((e.data && e.data.error) || 'Pas de connexion internet'); }
+}
+async function subPayCheck() {
+  if (!SYNC.cfg) return false;
+  try { const j = await api('/api/sub/pay/check', { shop: SYNC.cfg.shop, key: SYNC.cfg.key }); if (j.sub) { SYNC.cfg.sub = Object.assign({}, SYNC.cfg.sub || {}, j.sub); saveSyncState(); }
+    if (j.paid) { try { sessionStorage.removeItem('bt_subpay'); } catch (e) {} modal('Abonnement payé', `<div style="text-align:center;padding:6px 0 4px"><svg class="okmark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M20 33l8 8 16-17"/></svg><div style="font-family:var(--serif);font-size:30px">Merci !</div><div class="mut">Paiement Wave de ${nf(j.paid.amount)} ${esc(((SYNC.cfg.sub || {}).tarif || {}).currency || 'FCFA')} reçu.<br>Abonnement valable jusqu'au <b style="color:var(--ink)">${new Date(j.sub.until).toLocaleDateString('fr-FR')}</b>.</div></div><button class="btn full xl" onclick="closeModal();render()">Continuer</button>`); syncNow && syncNow(); return true; } } catch (e) {}
+  return false;
+}
+function subPayWatch(n = 0) { clearTimeout(subPayWatch.t); if (n > 40) return; subPayWatch.t = setTimeout(async () => { if (!(await subPayCheck())) subPayWatch(n + 1); }, n < 10 ? 3000 : 8000); }
+addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; let t = 0; try { t = +sessionStorage.getItem('bt_subpay') || 0; } catch (e) {} if (t && Date.now() - t < 30 * 6e4) subPayCheck(); });
+// Retour de Wave (?wave=ok) et SMS partagé vers BoutikTak (?sms=…)
+function payReturn() {
+  const q = new URLSearchParams(location.search); if (!q.toString()) return;
+  const sms = q.get('sms') || q.get('text'); if (sms) { try { sessionStorage.setItem('bt_sms', sms.slice(0, 5000)); } catch (e) {} }
+  if (q.get('wave') === 'ok') subPayWatch(); if (q.get('wave') === 'ko') toast('Paiement Wave annulé');
+  history.replaceState(null, '', location.pathname + (sms ? '#momo' : location.hash));
+  if (sms && db.settings && me && isOwner()) go('momo');
+}
+// --- Clé Wave Business du commerçant (le serveur la garde chiffrée, elle ne revient jamais sur les téléphones)
+function waveAutoCard() {
+  if (!SYNC.cfg) return `<div class="card row"><div class="ico">${ic('globe')}</div><div class="grow mut">Mettez d'abord la boutique en ligne (Paramètres → Suivi à distance) pour encaisser automatiquement par Wave.</div></div>`;
+  if (!allowed('waveAuto')) return `<div class="card row tap" onclick="upsellFeat('waveAuto','Encaissez par Wave en ligne, confirmé automatiquement')"><div class="ico">${ic('lock')}</div><div class="grow"><b>Paiement Wave automatique</b><div class="mut">Pas inclus dans votre formule</div></div>${ic('chev', 's')}</div>`;
+  const w = SYNC.cfg.wave || {}, xof = (w.cur || curCode()) === 'XOF';
+  if (w.key) return `<div class="card"><div class="row"><div class="ico ok">${ic('check')}</div><div class="grow"><b>Wave automatique activé</b><div class="mut">Clé Wave Business …${esc(w.last4 || '')}. Les clients paient le montant exact, la commande ou le lien passe en « payé » tout seul, l'argent arrive sur votre compte Wave.</div></div></div>
+      ${xof ? '' : `<div class="note" style="margin-top:10px">Wave n'encaisse qu'en franc CFA (UEMOA) : changez la monnaie de la boutique pour l'utiliser.</div>`}
+      <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Notification instantanée (facultatif)</summary><div class="mut" style="font-size:13px;margin-top:6px">Sans rien faire, BoutikTak vérifie chaque paiement auprès de Wave en moins d'une minute. Pour une confirmation instantanée, ajoutez ce webhook dans business.wave.com → Développeurs, puis collez son secret ici.</div>
+        <div class="row" style="margin-top:8px"><input class="grow" readonly value="${esc(w.hook || '')}" onclick="this.select()"><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(w.hook || '')}');toast('Adresse copiée')">Copier</button></div>
+        <div class="row" style="margin-top:8px"><input id="wsec" class="grow" type="password" autocomplete="off" placeholder="Secret du webhook (wave_ci_WHS_…)"><button class="btn sm" onclick="waveKeySave()">OK</button></div></details>
+      <div class="g2" style="margin-top:12px"><button class="btn soft" onclick="waveKeyForm()">Changer la clé</button><button class="btn ghost" style="color:var(--bad)" onclick="waveKeySave(true)">Désactiver</button></div></div>`;
+  return `<div class="card"><div class="row" style="align-items:flex-start"><div class="ico" style="background:#1dc8f2;color:#00263a">${ic('phone')}</div><div class="grow"><b>Option : paiement Wave automatique</b><div class="mut">Le client paie le montant exact par Wave (vitrine ou lien WhatsApp) et la vente se confirme toute seule. Il faut un compte <b style="color:var(--ink)">Wave Business</b> (registre de commerce demandé par Wave).</div></div></div>
+    <ol class="mut" style="font-size:13.5px;margin:10px 0 0;padding-left:20px"><li>Sur <b style="color:var(--ink)">business.wave.com</b> → Développeurs → Clés API, créez une clé avec le droit « Checkout ».</li><li>Copiez-la et collez-la ci-dessous. Elle est gardée chiffrée sur le serveur.</li></ol>
+    <div id="wkf" style="${waveKeyForm.open ? '' : 'display:none'}"><label class="f">Clé API Wave</label><input id="wkey" type="password" autocomplete="off" placeholder="wave_ci_prod_…"></div>
+    <button class="btn full" style="margin-top:12px;background:#1dc8f2;color:#00263a" onclick="${waveKeyForm.open ? 'waveKeySave()' : 'waveKeyForm()'}">${waveKeyForm.open ? 'Activer le paiement Wave' : 'J\'ai une clé Wave Business'}</button></div>`;
+}
+function waveKeyForm() { waveKeyForm.open = true; if (SYNC.cfg.wave) SYNC.cfg.wave.key = false; render(); setTimeout(() => { const e = document.getElementById('wkey'); if (e) e.focus(); }, 50); }
+async function waveKeySave(clear) {
+  if (!isOwner()) return toast('Réservé au propriétaire');
+  if (clear && !(await ask('Désactiver le paiement Wave automatique ?', { ok: 'Désactiver', danger: true, sub: 'La clé est effacée du serveur. Les clients pourront toujours payer avec votre lien Wave habituel.' }))) return;
+  const k = (document.getElementById('wkey') || {}).value || '', sc = (document.getElementById('wsec') || {}).value || '';
+  if (!clear && !k.trim() && !sc.trim()) return toast('Collez la clé API Wave');
+  if (!(await ownerAuth())) return;
+  try { const j = await api('/api/wave/merchant', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, ...(clear ? { clear: true } : { apiKey: k.trim(), secret: sc.trim() }) }); SYNC.cfg.wave = Object.assign({}, SYNC.cfg.wave || {}, j); waveKeyForm.open = false; saveSyncState();
+    log(clear ? 'Wave automatique désactivé' : 'Wave automatique activé', clear ? '' : 'clé …' + (j.last4 || '')); save(); toast(clear ? 'Paiement Wave automatique désactivé' : 'Paiement Wave automatique activé'); syncNow && syncNow(); render(); }
+  catch (e) { toast((e.data && e.data.error) || 'Pas de connexion internet'); }
+}
+// --- Numéros affichés au client sur les liens de paiement (sans clé Wave)
+function payNumsCard() {
+  const n = db.settings.payNums || {}, wl = (db.settings.wave || {}).code || '';
+  return `<div class="card"><b>Vos numéros pour être payé à distance</b><div class="mut" style="margin:2px 0 6px">Affichés au client sur vos liens de paiement. Il paie, puis indique son n° de transaction : vous validez d'un geste.</div>
+    ${[['om', 'Orange Money'], ['mtn', 'MTN MoMo'], ['moov', 'Moov Money']].map(([k, l]) => `<label class="f">${l}</label><input id="pn_${k}" inputmode="tel" data-int value="${esc(n[k] || '')}" placeholder="Numéro ${l}">`).join('')}
+    <label class="f">Autre moyen (texte libre)</label><input id="pn_autre" value="${esc(n.autre || '')}" placeholder="Ex : virement Ecobank n°…">
+    <div class="mut" style="font-size:13px;margin-top:8px">${/^https:\/\/pay\.wave\.com\//.test(wl) ? 'Votre lien Wave (carte « Paiement Wave ») est aussi proposé.' : 'Ajoutez votre lien Wave dans la carte « Paiement Wave » pour le proposer aussi.'}</div>
+    <button class="btn full" style="margin-top:12px" onclick="payNumsSave()">Enregistrer</button></div>`;
+}
+function payNumsSave() { const g = k => (document.getElementById('pn_' + k) || {}).value || ''; db.settings.payNums = { om: g('om').trim().slice(0, 30), mtn: g('mtn').trim().slice(0, 30), moov: g('moov').trim().slice(0, 30), autre: g('autre').trim().slice(0, 120) }; log('Numéros de paiement modifiés'); save(); toast('Enregistré'); }
+// --- Liens de paiement
+const PQ_ST = { new: ['En attente', ''], declared: ['À vérifier', 'warn'], paid: ['Payé par Wave', 'ok'], done: ['Encaissé', 'ok'], cancel: ['Annulé', 'bad'], expired: ['Expiré', ''] };
+const preqs = () => (SYNC.cfg && SYNC.cfg.preqs) || [];
+const preqSt = q => q.st === 'new' && q.until && q.until < today() ? 'expired' : q.st;
+const preqHomeCard = () => { const n = preqs().filter(q => q.st === 'declared').length; return n ? `<div class="card row tap" style="cursor:pointer" onclick="go('liens')"><div class="ico warn">${ic('send')}</div><div class="grow"><b>${n} paiement${n > 1 ? 's' : ''} client à vérifier</b><div class="mut">Liens de paiement envoyés sur WhatsApp</div></div>${ic('chev', 's')}</div>` : ''; };
+const preqWait = () => preqs().filter(q => q.st === 'declared' || (q.st === 'paid' && !q.sale));
+function preqNew(fromCart) {
+  if (!SYNC.cfg) return toast('Mettez d\'abord la boutique en ligne (Paramètres)');
+  if (!allowed('payLinks')) return upsellFeat('payLinks', 'Faites payer vos clients à distance par un simple lien');
+  const useCart = fromCart && cart.items.length && !cart.ret, t = useCart ? cartTotal() : null;
+  modal('Faire payer à distance', `
+    ${useCart ? `<div class="card" style="font-size:14px">${cart.items.map(i => `<div class="row"><span class="grow">${qtyTxt(i)} × ${esc(i.name)}</span><b class="num">${nf(rm(i.qty * i.price))}</b></div>`).join('')}${cart.discount ? `<div class="row mut"><span class="grow">Remise</span><span>−${nf(cart.discount)}</span></div>` : ''}<div class="row" style="margin-top:6px;font-weight:800"><span class="grow">Total</span><span class="num">${money(t.total)}</span></div></div>
+      <label class="f">Frais de livraison (facultatif)</label><input id="pq_fee" inputmode="decimal" placeholder="0">`
+    : `<label class="f" style="margin-top:0">Montant</label><input id="pq_amt" inputmode="decimal" placeholder="Ex : 15 000" style="font-size:22px;font-weight:800"><label class="f">Pour quoi ?</label><input id="pq_lab" placeholder="Ex : Commande de Mme Bamba, acompte…">`}
+    <label class="f">Client</label><input id="pq_cli" placeholder="Nom du client">
+    <label class="f">WhatsApp du client (facultatif)</label><input id="pq_tel" inputmode="tel" data-int placeholder="07 00 00 00 00">
+    <label class="f">Valable</label><div class="seg" id="pq_days">${[[1, '1 jour'], [3, '3 jours'], [7, '7 jours']].map(([d, l]) => `<button class="${d === 3 ? 'on' : ''}" data-d="${d}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>
+    <div class="mut" style="font-size:13px;margin-top:10px">${(SYNC.cfg.wave || {}).on ? 'Le client pourra payer le montant exact par Wave : la vente s\'enregistrera toute seule.' : 'Le client paiera sur vos numéros puis indiquera son n° de transaction : vous validerez d\'un geste.'}${useCart ? ' Le stock ne baisse qu\'une fois le paiement reçu.' : ''}</div>
+    <button class="btn acc full xl" style="margin-top:14px" onclick="preqCreate(${useCart ? 1 : 0},this)">${ic('send')} Créer le lien</button>`);
+}
+async function preqCreate(useCart, b) {
+  const num = id => rm(+String((document.getElementById(id) || {}).value || '').replace(/\s/g, '').replace(',', '.') || 0);
+  const client = v('pq_cli').trim(), tel = v('pq_tel').trim(), days = +((document.querySelector('#pq_days .on') || {}).dataset || {}).d || 3;
+  const q = { client, tel, days, by: me ? me.id : 'owner' };
+  if (useCart) { q.items = cart.items.map(i => ({ pid: i.pid, name: i.name, qty: i.qty, price: rm(i.price * (i.mult && i.mode === 'pack' ? 1 : 1)) })); q.discount = cart.discount || 0; q.fee = num('pq_fee'); q.label = client ? 'Commande de ' + client : ''; }
+  else { q.amount = num('pq_amt'); q.label = v('pq_lab').trim(); if (!(q.amount > 0)) return toast('Indiquez le montant'); }
+  b.disabled = true;
+  try { const j = await api('/api/preq', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, q }); SYNC.cfg.preqs = [j.q, ...preqs().filter(x => x.id !== j.q.id)]; saveSyncState();
+    log('Lien de paiement créé', `n°${j.q.no} — ${money(j.q.amount)}${client ? ' — ' + client : ''}`); if (useCart) { cart = newCart(); drawCartBar && drawCartBar(); } save(); closeModal(); preqShare(j.q.id, j.url); if (view === 'liens') render(); }
+  catch (e) { b.disabled = false; toast((e.data && e.data.error) || 'Pas de connexion internet : le lien a besoin d\'internet'); }
+}
+const preqUrl = q => (SYNC.cfg.url || '').replace(/\/$/, '') + '/p/' + q.id;
+function preqMsg(q) { return `Bonjour${q.client ? ' ' + q.client : ''}, voici votre demande de paiement ${db.settings.shopName} :\n${q.items.length ? q.items.map(i => `• ${nq(i.qty)} × ${i.name}`).join('\n') + '\n' : (q.label ? q.label + '\n' : '')}*Total : ${money(q.amount)}*\n\nPayez ici en un geste : ${preqUrl(q)}`; }
+function preqShare(id) {
+  const q = preqs().find(x => x.id === id); if (!q) return;
+  modal('Lien prêt', `<div style="text-align:center;margin:-4px 0 12px"><svg class="okmark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M20 33l8 8 16-17"/></svg><b style="font-size:26px" class="num">${money(q.amount)}</b><div class="mut">Lien n°${q.no}${q.client ? ' · ' + esc(q.client) : ''}</div></div>
+    <a class="btn full xl" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="${waLink(waNum(q.tel), preqMsg(q))}" onclick="setTimeout(closeModal,400)">${ic('send')} Envoyer sur WhatsApp${q.tel ? '' : ' (choisir le contact)'}</a>
+    <div class="g2" style="margin-top:10px"><button class="btn soft" onclick="navigator.clipboard&&navigator.clipboard.writeText('${preqUrl(q)}');toast('Lien copié')">Copier le lien</button>${navigator.share ? `<button class="btn soft" onclick="navigator.share({text:preqMsg(preqs().find(x=>x.id==='${q.id}'))}).catch(()=>{})">Partager…</button>` : `<button class="btn ghost" onclick="closeModal()">Fermer</button>`}</div>`);
+}
+async function preqClose(id, st, how) {
+  const q = preqs().find(x => x.id === id); if (!q || preqClose.busy) return; preqClose.busy = true;
+  try {
+    if (st === 'cancel' && !(await ask(`Annuler le lien n°${q.no} (${money(q.amount)}) ?`, { ok: 'Annuler le lien', danger: true, sub: 'Le client verra que la demande est annulée.' }))) return;
+    if (st === 'done' && how !== 'wave' && !isOwner()) return toast('Seul le propriétaire valide un paiement');
+    if (st === 'done' && how !== 'wave' && !(await ownerAuth())) return;
+    const sid = uid(), no = Math.max(0, ...db.sales.map(x => x.no)) + 1;
+    let j; try { j = await api('/api/preq/close', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, id, st, sale: sid, saleNo: no, how }); }
+    catch (e) { if (e.status === 409 && e.data && e.data.q) { Object.assign(q, e.data.q); saveSyncState(); render(); return toast(e.data.error || 'Déjà traité'); } return toast('Pas de connexion internet'); }
+    Object.assign(q, j.q); saveSyncState();
+    if (st === 'done') { const s = remoteSale(q, sid, no, how); toast(`Vente n°${s.no} enregistrée`); }
+    else log(st === 'cancel' ? 'Lien de paiement annulé' : 'Paiement de lien refusé', `n°${q.no} — ${money(q.amount)}`), save();
+    render();
+  } finally { preqClose.busy = false; }
+}
+// Enregistre la vente d'un lien payé : stock, journal, paiement déjà vérifié
+function remoteSale(q, sid, no, how) {
+  const items = q.items.length ? q.items.map(i => { const p = prod(i.pid); return { pid: p ? p.id : '', mode: 'u', mult: 1, name: i.name, unit: p ? (UNITS[p.unit] || '') : '', price: i.price, basePrice: i.price, cost: p ? p.cost : 0, qty: i.qty, scan: 0, manuel: i.qty }; })
+    : [{ pid: '', mode: 'u', mult: 1, name: q.label || 'Paiement à distance', unit: '', price: q.amount, basePrice: q.amount, cost: 0, qty: 1, scan: 0, manuel: 1 }];
+  if (q.items.length && q.fee) items.push({ pid: '', mode: 'u', mult: 1, name: 'Frais de livraison', unit: '', price: q.fee, basePrice: q.fee, cost: 0, qty: 1, scan: 0, manuel: 1 });
+  const by = q.by && (q.by === 'owner' || emp(q.by)) ? q.by : 'owner', cash = how === 'cash';
+  const sale = { id: sid, no: db.sales.some(x => x.no === no) ? Math.max(0, ...db.sales.map(x => x.no)) + 1 : no, gros: false, date: now(), user: by, shift: null, items, sub: rm(items.reduce((a, i) => a + i.qty * i.price, 0)), discount: q.discount || 0, total: q.amount, pay: cash ? 'cash' : 'momo', auth: [], cancelled: false, verified: true, link: q.id };
+  if (!cash) { sale.op = q.paid ? 'Wave' : (q.decl && q.decl.op) || 'Mobile Money'; sale.ref = q.paid ? (q.paid.tx || '') : (q.decl && q.decl.ref) || ''; sale.momoOk = true; sale.momoHow = q.paid ? 'Wave automatique' : 'validé (lien)'; }
+  if (q.client) sale.client = q.client; if (q.tel) sale.tel = q.tel;
+  items.forEach(i => { const p = prod(i.pid); if (!p) return; p.stock -= i.qty; const al = moveOut(p, i.qty, 'vente', 'Vente n°' + sale.no); if (al) i.lots = al; });
+  db.sales.unshift(sale); log('Vente à distance', `n°${sale.no} — ${money(sale.total)} — lien n°${q.no}${q.paid ? ' payé par Wave' : ''}${q.client ? ' — ' + q.client : ''}`); save();
+  return sale;
+}
+// Automatique : un lien payé par Wave devient une vente sur le premier téléphone qui le voit
+async function preqAuto() { if (!db.settings || preqAuto.run) return; preqAuto.run = true; try { for (const q of preqs().filter(x => x.st === 'paid' && !x.sale)) await preqClose(q.id, 'done', 'wave'); } finally { preqAuto.run = false; } }
+// Commandes de la vitrine payées par Wave : l'argent n'est plus attendu du livreur
+function vitPaid(L) {
+  let n = 0; (L || []).forEach(x => { const s = db.sales.find(y => y.web === x.id); if (!s || s.wavePaid) return; s.wavePaid = { amount: x.amount, tx: x.tx, at: x.at };
+    if (s.pay === 'livraison' && livDue(s) > 0) db.payments.unshift({ id: uid(), date: now(), client: (s.liv || {}).client || '', amount: Math.min(x.amount, livDue(s)), method: 'momo', op: 'Wave', ref: x.tx, liv: s.id, user: 'owner', auto: true });
+    log('Commande payée par Wave', `n°${s.no} (${x.no}) — ${money(x.amount)}`); n++; });
+  if (n) { save(); toast(n > 1 ? `${n} commandes payées par Wave` : 'Commande payée par Wave'); if (['livraisons', 'home'].includes(view)) render(); }
+}
+VIEWS.liens = function () {
+  if (!SYNC.cfg) { main().innerHTML = `<h1>Liens de paiement</h1><div class="card">${emptyBox('globe', 'Mettez la boutique en ligne pour envoyer des liens de paiement.')}<button class="btn full" style="margin-top:12px" onclick="go('reglages')">Paramètres</button></div>`; return; }
+  const L = preqs(), row = q => { const st = preqSt(q), [lb, cl] = PQ_ST[st] || [st, ''];
+    return `<div class="card" style="padding:14px 16px"><div class="row"><div class="grow"><b class="num" style="font-size:18px">${money(q.amount)}</b> <span class="pill ${cl}">${lb}</span><div class="mut">n°${q.no} · ${fmtDate(q.date)}${q.client ? ' · ' + esc(q.client) : ''}${q.label && !q.items.length ? ' · ' + esc(q.label) : ''}</div>
+      ${q.items.length ? `<div class="mut" style="font-size:13px">${q.items.map(i => `${nq(i.qty)} × ${esc(i.name)}`).join(', ')}</div>` : ''}
+      ${q.decl && st === 'declared' ? `<div style="margin-top:6px;font-size:14px">Le client dit avoir payé par <b>${esc(q.decl.op)}</b>${q.decl.ref ? ` · réf. <b>${esc(q.decl.ref)}</b>` : ' · sans référence'}${q.decl.name ? ' · ' + esc(q.decl.name) : ''}</div>` : ''}
+      ${q.st === 'done' ? `<div class="mut" style="font-size:13px">Vente n°${q.saleNo || '?'} · ${q.how === 'wave' ? 'payé par Wave, vérifié automatiquement' : q.how === 'cash' ? 'payé en espèces' : 'paiement validé'}</div>` : ''}</div></div>
+      ${st === 'declared' && isOwner() ? `<div class="g2" style="margin-top:10px"><button class="btn soft" style="color:var(--bad)" onclick="preqClose('${q.id}','reject')">Pas reçu</button><button class="btn ok" onclick="preqClose('${q.id}','done','validé')">${ic('check', 's')} Reçu</button></div>` : ''}
+      ${st === 'new' ? `<div class="row" style="margin-top:10px;gap:8px"><button class="btn soft sm grow" onclick="preqShare('${q.id}')">${ic('send', 's')} Renvoyer</button>${isOwner() ? `<button class="btn ghost sm" onclick="preqClose('${q.id}','done','cash')">Payé en espèces</button><button class="ib" style="box-shadow:none;color:var(--bad)" onclick="preqClose('${q.id}','cancel')">${ic('x', 's')}</button>` : ''}</div>` : ''}
+      ${st === 'paid' && !q.sale ? `<div class="mut" style="margin-top:8px">Enregistrement de la vente…</div>` : ''}</div>`; };
+  const wait = L.filter(q => preqSt(q) === 'declared'), open = L.filter(q => ['new', 'paid'].includes(preqSt(q)) && !q.sale), past = L.filter(q => !wait.includes(q) && !open.includes(q)).slice(0, 30);
+  main().innerHTML = `<h1>Liens de paiement</h1><div class="mut" style="margin:-6px 0 14px">Faites payer un client qui n'est pas en boutique : il reçoit un lien sur WhatsApp et paie en un geste.</div>
+    <button class="btn acc full xl" onclick="preqNew(${cart.items.length ? 1 : 0})">${ic('plus')} Nouveau lien${cart.items.length ? ` (panier : ${money(cartTotal().total)})` : ''}</button>
+    ${(SYNC.cfg.wave || {}).on ? '' : `<div class="card row tap" style="margin-top:12px;cursor:pointer" onclick="go('reglages')"><div class="ico" style="background:#1dc8f2;color:#00263a">${ic('phone')}</div><div class="grow"><b>Option : Wave automatique</b><div class="mut">Avec une clé Wave Business, le paiement se confirme tout seul. Sinon, vous validez d'un geste.</div></div>${ic('chev', 's')}</div>`}
+    ${wait.length ? `<h3>À vérifier (${wait.length})</h3>${wait.map(row).join('')}` : ''}
+    ${open.length ? `<h3>En attente de paiement (${open.length})</h3>${open.map(row).join('')}` : ''}
+    ${past.length ? `<h3>Historique</h3>${past.map(row).join('')}` : ''}
+    ${!L.length ? `<div class="card" style="margin-top:14px">${emptyBox('send', 'Aucun lien pour l\'instant')}</div>` : ''}`;
+};
 
 /* ================= IMPRIMANTE BLUETOOTH (ESC/POS 58 mm) ================= */
 const PRN = { dev: null, ch: null };
@@ -3889,30 +4067,63 @@ async function btSend(bytes) {
   catch (e) { PRN.ch = null; toast('Impression interrompue : reconnectez l\'imprimante'); return false; }
 }
 function escpos() {
-  const b = []; const enc = s => { s = String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[  ]/g, ' ').replace(/[^\x20-\x7e\n]/g, '?'); for (const ch of s) b.push(ch.charCodeAt(0)); };
+  const b = []; const enc = s => { s = String(s).replace(/€/g, 'EUR').replace(/[·•–—]/g, '-').replace(/[‘’]/g, "'").replace(/[«»“”]/g, '"').replace(/…/g, '...').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[  ]/g, ' ').replace(/[^\x20-\x7e\n]/g, '?'); for (const ch of s) b.push(ch.charCodeAt(0)); };
   const o = {
-    init() { b.push(0x1b, 0x40); return o; }, center() { b.push(0x1b, 0x61, 1); return o; }, left() { b.push(0x1b, 0x61, 0); return o; },
+    init() { b.push(0x1b, 0x40); return o; }, center() { b.push(0x1b, 0x61, 1); return o; }, right() { b.push(0x1b, 0x61, 2); return o; }, left() { b.push(0x1b, 0x61, 0); return o; },
     bold(x) { b.push(0x1b, 0x45, x ? 1 : 0); return o; }, big(x) { b.push(0x1d, 0x21, x ? 0x11 : 0); return o; },
     line(s = '') { enc(s + '\n'); return o; }, cols(l, r, w = 32) { l = String(l); r = String(r); const sp = w - r.length; enc((l.length > sp - 1 ? l.slice(0, sp - 1) : l).padEnd(sp) + r + '\n'); return o; },
     qr(data, size = 6) { const d = [...new TextEncoder().encode(data)], L = d.length + 3; b.push(0x1d, 0x28, 0x6b, 4, 0, 0x31, 0x41, 0x32, 0, 0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x43, size, 0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x45, 0x31, 0x1d, 0x28, 0x6b, L & 255, L >> 8, 0x31, 0x50, 0x30, ...d, 0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x51, 0x30); return o; },
+    img(r) { if (!r) return o; const W = r.w / 8; for (let y0 = 0; y0 < r.h; y0 += 48) { const h = Math.min(48, r.h - y0); b.push(0x1d, 0x76, 0x30, 0, W & 255, W >> 8, h & 255, h >> 8); for (let i = y0 * W; i < (y0 + h) * W; i++) b.push(r.d[i]); } return o; },
     feed(n = 3) { b.push(0x1b, 0x64, n); return o; }, bytes() { return new Uint8Array(b); } };
   return o;
 }
-function printReceipt(s) {
-  const e = escpos().init().center().bold(1).big(1).line(db.settings.shopName).big(0).bold(0);
-  if (db.settings.contact) e.line(db.settings.contact);
-  e.line(`Recu n${s.no} - ${fmtDate(s.date)}`).left().line('-'.repeat(32));
-  s.items.forEach(i => e.line(i.name).cols(`  ${qtyTxt(i)} x ${nf(i.price)}`, nf(i.qty * i.price)));
-  if (s.discount) e.cols('Remise', '-' + nf(s.discount));
-  e.line('-'.repeat(32)).bold(1).big(1).cols('TOTAL', nf(s.total), 16).big(0).bold(0).line(`Paiement : ${payLabel(s)}`);
-  if (s.given > s.total) e.cols('Recu', nf(s.given)).cols('Rendu', nf(s.given - s.total));
-  e.line(`Vendeur : ${userName(s.user)}`).center().line('');
-  if (s.total > 0 && !s.retOf) e.qr(tkCode(s), 4).line(`Code ${tkHash(s)} - a presenter pour un retour`);
-  e.line('Merci de votre visite !').feed(4);
-  btSend(e.bytes());
+const prnCols = () => db.settings.printerW === 80 ? 48 : 32;
+const prnDots = () => db.settings.printerW === 80 ? 576 : 384;
+const tkCur = () => { const c = curD(), sy = c.s || ''; return /^[\x20-\x7e]+$/.test(sy) ? sy : curCode(); };
+const tkM = n => nf(n) + ' ' + tkCur();
+/* Logo du reçu : image réduite en noir et blanc (tramage), gardée dans les réglages */
+function rcptLogoPick(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => {
+    const W = 512, k = Math.min(1, W / im.width, 240 / im.height), w = Math.max(8, Math.round(im.width * k)), h = Math.max(8, Math.round(im.height * k));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+    db.settings.rcptLogo = cv.toDataURL('image/png'); save(); render(); toast('Logo ajouté au reçu');
+  }; im.onerror = () => toast('Image illisible'); im.src = rd.result; }; rd.readAsDataURL(f);
 }
-function printLabelsBT(list) { const e = escpos().init(); list.forEach(l => { e.center().qr(l.code, 6).bold(1).line(l.name.slice(0, 32)).bold(0); if (l.price) e.big(1).line(l.price).big(0); e.line(l.code).feed(2); }); btSend(e.bytes()).then(ok => ok && toast(list.length + ' étiquette(s) envoyée(s)')); }
-function testPrint() { btSend(escpos().init().center().bold(1).line('BoutikTak').bold(0).line('Imprimante OK').qr('P0001-0001', 5).feed(3).bytes()); }
+function rcptLogoDel() { delete db.settings.rcptLogo; save(); render(); }
+function rcptRaster(url, maxW) {
+  return new Promise(ok => { if (!url) return ok(null); const im = new Image(); im.onload = () => {
+    const w0 = Math.min(maxW, im.width), w = Math.ceil(w0 / 8) * 8, h = Math.round(im.height * w0 / im.width), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, Math.round((w - w0) / 2), 0, w0, h);
+    const px = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) { const a = px[i * 4 + 3] / 255; g[i] = 255 - a * (255 - (0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2])); }
+    const d = new Uint8Array(w / 8 * h);
+    for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) { const i = y * w + X, o = g[i], n = o < 128 ? 0 : 255, e = o - n; if (!n) d[y * w / 8 + (X >> 3)] |= 0x80 >> (X & 7);
+      if (X + 1 < w) g[i + 1] += e * 7 / 16; if (y + 1 < h) { if (X) g[i + w - 1] += e * 3 / 16; g[i + w] += e * 5 / 16; if (X + 1 < w) g[i + w + 1] += e / 16; } }
+    ok({ w, h, d });
+  }; im.onerror = () => ok(null); im.src = url; });
+}
+async function printReceipt(s) {
+  const C = prnCols(), logo = db.settings.rcptLogo ? await rcptRaster(db.settings.rcptLogo, Math.round(prnDots() * 0.55)) : null;
+  const e = escpos().init().center(); if (logo) e.img(logo).line('');
+  const wrap = (t, n) => { const L = []; let l = ''; String(t).split(/\s+/).forEach(w => { while (w.length > n) { if (l) { L.push(l); l = ''; } L.push(w.slice(0, n)); w = w.slice(n); } if (!w) return; if ((l + ' ' + w).trim().length > n) { L.push(l); l = w; } else l = (l + ' ' + w).trim(); }); if (l) L.push(l); return L; };
+  e.bold(1).big(1); wrap(db.settings.shopName, C / 2).slice(0, 3).forEach(l => e.line(l)); e.big(0).bold(0);
+  if (db.settings.contact) e.line(db.settings.contact);
+  e.line(`Recu n${s.no} - ${fmtDate(s.date)}`).left().line('-'.repeat(C));
+  s.items.forEach(i => e.line(i.name.slice(0, C)).cols(`  ${qtyTxt(i)} x ${nf(i.price)}`, nf(rm(i.qty * i.price)), C));
+  if (s.discount) e.cols('Remise', '-' + nf(s.discount), C);
+  e.line('-'.repeat(C)).bold(1); const T = tkM(s.total);
+  if (T.length + 6 <= C / 2) e.big(1).cols('TOTAL', T, C / 2).big(0); else if (T.length <= C / 2) e.line('TOTAL').right().big(1).line(T).big(0).left(); else e.cols('TOTAL', T, C);
+  e.bold(0).line(`Paiement : ${payLabel(s)}`);
+  if (s.given > s.total) e.cols('Recu', tkM(s.given), C).cols('Rendu', tkM(rm(s.given - s.total)), C);
+  e.line(`Vendeur : ${userName(s.user)}`).center().line('');
+  if (s.total > 0 && !s.retOf) e.qr(tkCode(s), C > 32 ? 5 : 4).line(C > 32 ? `Code ${tkHash(s)} - a presenter pour un retour` : `Code ${tkHash(s)} : pour un retour`);
+  e.line('Merci de votre visite !').feed(4);
+  return btSend(e.bytes());
+}
+function printLabelsBT(list) { const e = escpos().init(), C = prnCols(); list.forEach(l => { e.center().qr(l.code, C > 32 ? 8 : 6).bold(1).line(l.name.slice(0, C)).bold(0); if (l.price) e.big(1).line(l.price).big(0); e.line(l.code).feed(2); }); btSend(e.bytes()).then(ok => ok && toast(list.length + ' étiquette(s) envoyée(s)')); }
+async function testPrint() { const C = prnCols(), logo = db.settings.rcptLogo ? await rcptRaster(db.settings.rcptLogo, Math.round(prnDots() * 0.55)) : null, e = escpos().init().center(); if (logo) e.img(logo).line('');
+  btSend(e.bold(1).line('BoutikTak').bold(0).line(`Imprimante OK - papier ${C > 32 ? 80 : 58} mm`).line('-'.repeat(C)).left().cols('TOTAL', tkM(1950), C).center().qr('P0001-0001', 5).feed(3).bytes()); }
 
 /* ================= PLUSIEURS BOUTIQUES ================= */
 function switchShop(sid) {

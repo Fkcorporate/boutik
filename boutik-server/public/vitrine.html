@@ -121,8 +121,20 @@ a{color:inherit}
 .ov{position:fixed;inset:0;z-index:50;background:rgba(22,19,15,.45);opacity:0;pointer-events:none;transition:opacity .35s}
 .ov.on{opacity:1;pointer-events:auto}
 .sh{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:92vh;overflow:auto;background:var(--bg);border-radius:30px 30px 0 0;transform:translateY(105%);transition:transform .5s var(--ease);padding-bottom:env(safe-area-inset-bottom);overscroll-behavior:contain}
-@media(min-width:760px){.sh{left:50%;right:auto;width:560px;bottom:50%;transform:translate(-50%,60%) scale(.96);opacity:0;border-radius:30px;transition:transform .45s var(--ease),opacity .3s}.sh.on{transform:translate(-50%,50%) scale(1);opacity:1}}
-.sh.on{transform:none}
+@media(min-width:760px){
+  .sh{left:50%;right:auto;top:50%;bottom:auto;width:560px;max-height:min(86vh,820px);transform:translate(-50%,-46%) scale(.97);opacity:0;border-radius:28px;transition:transform .4s var(--ease),opacity .25s;pointer-events:none;box-shadow:0 40px 100px -30px rgba(22,19,15,.55)}
+  .sh.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+  .sh .grab{display:none}
+  .sh.wide{width:min(920px,92vw)}
+  .sh.wide .pgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:start;padding-bottom:28px}
+  .sh.wide .pgrid .pinf{position:sticky;top:0;padding-top:4px}
+  .sh.wide .pv,.sh.wide .gal{margin:0}
+  .sh.side{top:0;left:auto;right:0;width:440px;height:100vh;max-height:none;border-radius:28px 0 0 28px;transform:translateX(104%);opacity:1;transition:transform .45s var(--ease)}
+  .sh.side.on{transform:translateX(0)}
+}
+.li .th .ph small{display:none}
+.add.n{background:var(--acc);color:#fff;font:800 15px var(--sans)}
+@media(max-width:759.98px){.sh.on{transform:none}}
 .grab{width:44px;height:5px;border-radius:3px;background:#d5cab9;margin:10px auto 0}
 .shh{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 4px}
 .shh h3{font:400 32px/1 var(--serif);margin:0}
@@ -286,7 +298,7 @@ function draw() {
       <div class="cta"><a class="btn acc" href="#cat">Découvrir</a>${D.wa ? `<a class="btn lt" target="_blank" rel="noopener" href="${$('twa').href}">${I.chat}WhatsApp</a>` : ''}</div></div></section>
   <div class="wrap">
     ${D.closed ? `<div class="closed">${I.clock}<div>La boutique ne prend pas de commandes en ce moment.<div style="font-weight:600;color:var(--mut);font-size:13px">Vous pouvez regarder les articles et revenir plus tard.</div></div></div>` : ''}
-    <div class="prom"><div>${I.truck}<b>Livré chez vous</b>${D.delay ? esc(D.delay) : 'Par coursier'}</div><div>${I.hand}<b>${D.wave ? 'Wave ou cash' : 'Payez à la livraison'}</b>${D.wave ? 'À la livraison ou par Wave' : 'En espèces au livreur'}</div><div>${I.shield}<b>Confirmé par la boutique</b>Vous êtes rappelé(e)</div></div>
+    <div class="prom"><div>${I.truck}<b>Livré chez vous</b>${D.delay ? esc(D.delay) : 'Par coursier'}</div><div>${I.hand}<b>${D.wave || D.waveAuto ? 'Wave ou cash' : 'Payez à la livraison'}</b>${D.wave || D.waveAuto ? 'À la livraison ou par Wave' : 'En espèces au livreur'}</div><div>${I.shield}<b>Confirmé par la boutique</b>Vous êtes rappelé(e)</div></div>
     <div id="rails"></div>
     <div class="sec" id="cat"><h2 id="gh">La collection</h2><small class="num" id="cnt"></small></div>
     <div class="tools"><div class="srch">${I.srch}<input id="q" placeholder="Rechercher un article" value="${esc(Q)}" oninput="Q=this.value;drawGrid()" enterkeyhint="search"></div>
@@ -309,8 +321,8 @@ const inCat = (g, k) => k === 'Tout' || (k === '*promo' ? !!g.off : k === '*new'
 function card(g, i) {
   const q = g.vars.reduce((a, x) => a + x.q, 0), many = g.vars.length > 1 && g.vars.some(x => x.price !== g.from);
   const tag = !q ? '<span class="tag out">Épuisé</span>' : g.off ? `<span class="tag promo num">−${g.off} %</span>` : q <= 3 ? `<span class="tag low">Plus que ${q}</span>` : g.isNew ? '<span class="tag new">Nouveau</span>' : '';
-  return `<button class="pc ${q ? '' : 'so'}" style="animation-delay:${Math.min(i, 12) * 40}ms" onclick="openProd('${g.id}')"><div class="im"${g.pic ? ` style="background:url(${pic(g.pic)}) center/cover"` : ''}>${g.pic ? `<img loading="lazy" decoding="async" alt="${esc(g.name)}" src="${pic(g.pic, devicePixelRatio > 1.2)}" onload="imgOn(this)">` : phHTML(g)}
-      ${tag}${q && !D.closed ? `<span class="add">${I.plus}</span>` : ''}</div>
+  return `<button class="pc ${q ? '' : 'so'}" data-g="${g.id}" style="animation-delay:${Math.min(i, 12) * 40}ms" onclick="openProd('${g.id}')"><div class="im"${g.pic ? ` style="background:url(${pic(g.pic)}) center/cover"` : ''}>${g.pic ? `<img loading="lazy" decoding="async" alt="${esc(g.name)}" src="${pic(g.pic, devicePixelRatio > 1.2)}" onload="imgOn(this)">` : phHTML(g)}
+      ${tag}${q && !D.closed ? (n => `<span class="add${n ? ' n' : ''}" role="button" aria-label="Ajouter au panier" onclick="event.stopPropagation();quickAdd('${g.id}')">${n || I.plus}</span>`)(gQty(g)) : ''}</div>
       <div class="t">${esc(g.name)}</div><div class="p num">${many ? '<em>dès</em>' : ''}${nf(g.from)}<small>${esc(cur())}${g.unit ? ' / ' + esc(g.unit) : ''}</small>${g.was ? `<s>${nf(g.was)}</s>` : ''}</div></button>`;
 }
 function drawRails() {
@@ -331,7 +343,7 @@ function drawGrid() {
 }
 
 /* ---------- Feuilles ---------- */
-function sheet(html) { $('sh').innerHTML = `<div class="grab"></div>` + html; $('ov').classList.add('on'); $('sh').classList.add('on'); $('sh').scrollTop = 0; document.body.style.overflow = 'hidden'; }
+function sheet(html, kind) { $('sh').className = 'sh' + (kind ? ' ' + kind : '') + ($('sh').classList.contains('on') ? ' on' : ''); $('sh').innerHTML = `<div class="grab"></div>` + html; $('ov').classList.add('on'); $('sh').classList.add('on'); $('sh').scrollTop = 0; document.body.style.overflow = 'hidden'; }
 function closeSheet() { $('ov').classList.remove('on'); $('sh').classList.remove('on'); document.body.style.overflow = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
@@ -350,29 +362,39 @@ function drawProd() {
   const gk = x.id + P.join(); if (SEL.gk !== gk) { SEL.gk = gk; SEL.gi = 0; }
   SEL.qty = Math.max(1, Math.min(SEL.qty, Math.max(1, left)));
   sheet(`<div class="shh"><span class="kick" style="color:var(--mut)">${esc(g.cat)}</span><button class="x" onclick="closeSheet()" aria-label="Fermer">${I.x}</button></div>
-    <div class="shb">${P.length > 1 ? `<div class="gal" id="gal" onscroll="galDot(this)">${P.map(id => `<div><img alt="${esc(g.name)}" src="${pic(id)}" onload="this.src.includes('?b')||(this.src='${pic(id, 1)}')"></div>`).join('')}</div><div class="dots" id="dots">${P.map((_, i) => `<button aria-label="Photo ${i + 1}" class="${i === SEL.gi ? 'on' : ''}" onclick="galGo(${i})"></button>`).join('')}</div>`
-      : `<div class="pv">${im ? `<img alt="${esc(g.name)}" src="${pic(im)}" onload="this.src.includes('?b')||(this.src='${pic(im, 1)}')">` : phHTML(g)}</div>`}
+    <div class="shb pgrid"><div class="pmed">${P.length > 1 ? `<div class="gal" id="gal" onscroll="galDot(this)">${P.map(id => `<div><img alt="${esc(g.name)}" src="${pic(id)}" onload="this.src.includes('?b')||(this.src='${pic(id, 1)}')"></div>`).join('')}</div><div class="dots" id="dots">${P.map((_, i) => `<button aria-label="Photo ${i + 1}" class="${i === SEL.gi ? 'on' : ''}" onclick="galGo(${i})"></button>`).join('')}</div>`
+      : `<div class="pv">${im ? `<img alt="${esc(g.name)}" src="${pic(im)}" onload="this.src.includes('?b')||(this.src='${pic(im, 1)}')">` : phHTML(g)}</div>`}</div><div class="pinf">
       <h3 class="pn">${esc(g.name)}</h3><div class="row" style="justify-content:space-between"><div class="pp num">${nf(x.price)} <small>${esc(cur())}${g.unit ? ' / ' + esc(g.unit) : ''}</small>${x.was ? `<s>${nf(x.was)}</s><span class="off">−${Math.round((1 - x.price / x.was) * 100)} %</span>` : ''}</div>
       <div class="stk ${x.q && x.q <= 3 ? 'low' : ''}">${x.q ? (x.q <= 3 ? `Plus que ${x.q} en stock` : g.isNew ? 'Nouveau · en stock' : 'En stock') : 'Épuisé'}</div></div>
       ${colors.length ? `<div class="lab">Couleur${SEL.color ? ' · <span style="color:var(--ink)">' + esc(SEL.color) + '</span>' : ''}</div><div class="opts">${colors.map(c => `<button class="opt ${c === SEL.color ? 'on' : ''} ${has(c, null) ? '' : 'no'}" onclick="SEL.color=this.dataset.v;drawProd()" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       ${sizes.length ? `<div class="lab">Taille</div><div class="opts">${sizes.map(s => `<button class="opt ${s === SEL.size ? 'on' : ''} ${has(SEL.color || null, s) ? '' : 'no'}" onclick="SEL.size=this.dataset.v;drawProd()" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
       <div class="row" style="margin-top:24px"><div class="qty"><button onclick="SEL.qty=Math.max(1,SEL.qty-1);drawProd()" aria-label="Moins">−</button><span class="num">${SEL.qty}</span><button onclick="SEL.qty=Math.min(${Math.max(1, left)},SEL.qty+1);drawProd()" aria-label="Plus">+</button></div>
       <button class="btn acc" style="flex:1" ${left > 0 && !D.closed ? '' : 'disabled'} onclick="addCart('${x.id}',SEL.qty)">${D.closed ? 'Commandes fermées' : left > 0 ? 'Ajouter · ' + nf(x.price * SEL.qty) : x.q ? 'Déjà tout au panier' : 'Épuisé'}</button></div>
-    </div>`);
+    ${inCart ? `<button class="btn ghost full" style="margin-top:10px" onclick="openCart()">Voir le panier · ${CART.reduce((a, l) => a + l.qty, 0)} article${CART.reduce((a, l) => a + l.qty, 0) > 1 ? 's' : ''}</button>` : ''}
+    </div></div>`, 'wide');
   const ga = $('gal'); if (ga && SEL.gi) ga.scrollLeft = SEL.gi * ga.clientWidth;
 }
 function galDot(el) { const i = Math.round(el.scrollLeft / el.clientWidth); if (i === SEL.gi) return; SEL.gi = i; document.querySelectorAll('#dots button').forEach((b, j) => b.classList.toggle('on', j === i)); }
 function galGo(i) { const el = $('gal'); if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' }); }
+const gQty = g => g.vars.reduce((a, x) => a + ((CART.find(l => l.id === x.id) || {}).qty || 0), 0);
+// « + » d'une carte : ajoute directement un article sans choix (taille, couleur) ; sinon ouvre la fiche
+function quickAdd(gid) {
+  const g = D.items.find(x => x.id === gid); if (!g) return;
+  const av = g.vars.filter(x => x.q > 0); if (av.length !== 1 || g.vars.length !== 1) return openProd(gid);
+  const x = av[0], inC = (CART.find(l => l.id === x.id) || {}).qty || 0; if (inC >= x.q) return toast(`Plus que ${x.q} en stock`);
+  addCart(x.id, 1);
+}
+function cardsSync() { document.querySelectorAll('.pc[data-g]').forEach(el => { const g = D.items.find(x => x.id === el.dataset.g), a = el.querySelector('.add'); if (!g || !a) return; const n = gQty(g); a.classList.toggle('n', n > 0); a.innerHTML = n || I.plus; }); }
 function addCart(id, q) {
   const v = varOf(id); if (!v) return; const l = CART.find(x => x.id === id);
   if (l) l.qty = Math.min(v.x.q, l.qty + q); else CART.push({ id, qty: Math.min(v.x.q, q) });
-  saveCart(); drawBar(); closeSheet(); const b = $('cartb'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); toast('Ajouté au panier');
+  saveCart(); drawBar(); cardsSync(); closeSheet(); const b = $('cartb'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); toast('Ajouté au panier');
 }
 function saveCart() { jset(K, CART); }
 const cartTot = () => CART.reduce((a, l) => { const v = varOf(l.id); return a + (v ? v.x.price * l.qty : 0); }, 0), cartN = () => CART.reduce((a, l) => a + l.qty, 0);
 function drawBar() { const n = cartN(); $('cn').textContent = n; $('cn').classList.toggle('on', n > 0); $('bar').classList.toggle('on', n > 0 && !$('sh').classList.contains('on')); $('barn').textContent = `Panier · ${n} article${n > 1 ? 's' : ''}`; $('bart').textContent = money(cartTot()); }
 new MutationObserver(drawBar).observe($('sh'), { attributes: true, attributeFilter: ['class'] });
-function setQty(id, d) { const l = CART.find(x => x.id === id), v = varOf(id); if (!l || !v) return; l.qty = Math.max(0, Math.min(v.x.q, l.qty + d)); CART = CART.filter(x => x.qty > 0); saveCart(); drawBar(); CART.length ? openCart(true) : closeSheet(); }
+function setQty(id, d) { const l = CART.find(x => x.id === id), v = varOf(id); if (!l || !v) return; l.qty = Math.max(0, Math.min(v.x.q, l.qty + d)); CART = CART.filter(x => x.qty > 0); saveCart(); drawBar(); cardsSync(); CART.length ? openCart(true) : closeSheet(); }
 
 const zoneOf = k => (D.zl || []).find(z => z.n === k);
 function feeOf(k, tot) { const z = zoneOf(k); return z ? (D.free && tot >= D.free ? 0 : z.f) : null; }
@@ -385,7 +407,7 @@ function zoneHTML(tot) {
     ${D.free && left > 0 ? `<div class="note">${I.truck}<div>Livraison offerte dès ${money(D.free)} d'achat : encore <b>${money(left)}</b>.</div></div>` : D.free && ZONE && ZONE !== '*autre' ? `<div class="note">${I.truck}<div><b>Livraison offerte</b> pour cette commande.</div></div>` : ''}`;
 }
 function openCart(keep) {
-  if (!CART.length) { sheet(`<div class="shh"><h3>Panier</h3><button class="x" onclick="closeSheet()">${I.x}</button></div><div class="shb"><div class="empty" style="padding:30px 10px"><div class="big">Votre panier est vide</div>Touchez un article pour l'ajouter.</div><button class="btn ink full" onclick="closeSheet()">Voir la collection</button></div>`); return; }
+  if (!CART.length) { sheet(`<div class="shh"><h3>Panier</h3><button class="x" onclick="closeSheet()">${I.x}</button></div><div class="shb"><div class="empty" style="padding:30px 10px"><div class="big">Votre panier est vide</div>Touchez un article pour l'ajouter.</div><button class="btn ink full" onclick="closeSheet()">Voir la collection</button></div>`, 'side'); return; }
   const c = jget(KC, {}), f = keep && $('fn') ? { name: $('fn').value, tel: $('ft').value, adr: $('fa').value, note: $('fx').value, pay: (document.querySelector('.pay.on') || {}).dataset?.k } : { ...c, pay: 'livraison' };
   const tot = cartTot(), under = D.minOrder && tot < D.minOrder; if (!keep) ZONE = zoneOf(jget(KC, {}).zone) || (D.other && jget(KC, {}).zone === '*autre') ? jget(KC, {}).zone : ''; const fee = feeOf(ZONE, tot), all = tot + (fee || 0);
   sheet(`<div class="shh"><h3>Votre commande</h3><button class="x" onclick="closeSheet()" aria-label="Fermer">${I.x}</button></div><div class="shb">
@@ -401,11 +423,11 @@ function openCart(keep) {
     <label class="f">Quartier, adresse, repère</label><input class="in" id="fa" autocomplete="street-address" value="${esc(f.adr || '')}" placeholder="Ex : Cocody Angré, près de la pharmacie">
     <label class="f">Message (facultatif)</label><textarea class="in" id="fx" placeholder="Heure de livraison, précision…">${esc(f.note || '')}</textarea>
     <label class="f">Paiement</label><div class="pays">
-      <button class="pay ${f.pay !== 'wave' || !D.wave ? 'on' : ''}" data-k="livraison" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.hand}<b>À la livraison</b><small>Espèces ou Mobile Money au livreur</small></button>
-      ${D.wave ? `<button class="pay ${f.pay === 'wave' ? 'on' : ''}" data-k="wave" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.wave}<b>Wave</b><small>Après confirmation de la boutique</small></button>` : `<div class="pay" style="opacity:.55;pointer-events:none">${I.wave}<b>Paiement mobile</b><small>À voir avec la boutique</small></div>`}</div>
+      <button class="pay ${f.pay !== 'wave' || !(D.wave || D.waveAuto) ? 'on' : ''}" data-k="livraison" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.hand}<b>À la livraison</b><small>Espèces ou Mobile Money au livreur</small></button>
+      ${D.wave || D.waveAuto ? `<button class="pay ${f.pay === 'wave' ? 'on' : ''}" data-k="wave" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.wave}<b>Wave</b><small>${D.waveAuto ? 'En ligne, montant exact, dès que la boutique confirme' : 'Après confirmation de la boutique'}</small></button>` : `<div class="pay" style="opacity:.55;pointer-events:none">${I.wave}<b>Paiement mobile</b><small>À voir avec la boutique</small></div>`}</div>
     <div id="ferr"></div>
     <button class="btn acc full" id="fgo" style="margin-top:22px;height:60px;font-size:16px" ${under || D.closed ? 'disabled' : ''} onclick="send()">Envoyer ma commande · ${money(all)}</button>
-    <div style="text-align:center;font-size:12px;color:var(--mut);margin-top:12px">Aucun paiement maintenant. La boutique vous contacte pour confirmer.</div></div>`);
+    <div style="text-align:center;font-size:12px;color:var(--mut);margin-top:12px">Aucun paiement maintenant. La boutique vous contacte pour confirmer.</div></div>`, 'side');
 }
 async function send() {
   const name = $('fn').value.trim(), tel = $('ft').value.trim(), adr = $('fa').value.trim(), note = $('fx').value.trim(), pay = (document.querySelector('.pay.on') || {}).dataset?.k || 'livraison';
@@ -429,21 +451,33 @@ function showDone(o, st, fresh, why) {
     <h3>${S[0]}</h3><div style="color:var(--ink2)">${esc(S[1])}</div>
     ${st !== 'no' ? `<div class="steps"><div class="on">Envoyée</div><div class="${st === 'new' ? 'cur' : 'on'}">Confirmée</div><div class="${st === 'ok' ? 'cur' : st === 'liv' ? 'on' : ''}">Livrée</div></div>` : ''}</div>
     <div class="note" style="margin-top:18px"><div style="flex:1">${o.items.map(i => `<div class="row" style="justify-content:space-between"><span>${i.qty} × ${esc(i.name)}</span></div>`).join('')}${o.zone ? `<div class="row" style="justify-content:space-between;margin-top:8px"><span>Livraison · ${esc(o.zone)}</span><span class="num">${o.fee === null || o.fee === undefined ? 'à confirmer' : o.fee ? money(o.fee) : 'offerte'}</span></div>` : ''}<div class="row" style="justify-content:space-between;margin-top:8px;font-weight:800"><span>Total</span><span class="num">${money(o.total + (o.fee || 0))}</span></div></div></div>
-    ${D.wave && o.pay === 'wave' && st === 'ok' ? `<a class="btn full" style="background:#1dc8f2;color:#00263a;margin-top:14px" target="_blank" rel="noopener" href="${esc(D.wave)}">${I.wave} Payer ${money(o.total + (o.fee || 0))} avec Wave</a>` : D.wave && o.pay === 'wave' && st === 'new' ? `<div class="note">${I.wave}<div>Le lien Wave s'affichera ici dès que la boutique aura confirmé.</div></div>` : ''}
+    ${o.paid ? `<div class="note" style="background:var(--okl);color:var(--ok);margin-top:14px">${I.wave}<div><b>Payé par Wave</b> · ${money(o.paid.amount)}. Merci !</div></div>`
+      : D.waveAuto && o.pay === 'wave' && (st === 'ok' || st === 'liv') ? (o.zone && (o.fee === null || o.fee === undefined) ? `<div class="note">${I.wave}<div>La boutique confirme les frais de livraison, puis vous pourrez payer ici.</div></div>` : `<button class="btn full" id="wpay" style="background:#1dc8f2;color:#00263a;margin-top:14px" onclick="payOnline('${o.id}',this)">${I.wave} Payer ${money(o.total + (o.fee || 0))} avec Wave</button><div style="text-align:center;font-size:12.5px;color:var(--mut);margin-top:6px">Montant exact · confirmé automatiquement à la boutique</div>`)
+      : D.wave && o.pay === 'wave' && st === 'ok' ? `<a class="btn full" style="background:#1dc8f2;color:#00263a;margin-top:14px" target="_blank" rel="noopener" href="${esc(D.wave)}">${I.wave} Payer ${money(o.total + (o.fee || 0))} avec Wave</a>` : (D.wave || D.waveAuto) && o.pay === 'wave' && st === 'new' ? `<div class="note">${I.wave}<div>Le paiement Wave s'affichera ici dès que la boutique aura confirmé.</div></div>` : ''}
     ${D.wa ? `<a class="btn ink full" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${D.wa.replace(/\D/g, '')}?text=${encodeURIComponent(waMsg(o))}">${I.chat} Écrire à la boutique</a>` : ''}
     <button class="btn ghost full" style="margin-top:10px" onclick="closeSheet()">Continuer mes achats</button></div>`);
-  if (st === 'new' || st === 'ok') { clearTimeout(showDone.t); showDone.t = setTimeout(() => poll(o), fresh ? 15000 : 20000); }
+  if (st === 'new' || (st === 'ok' && !(o.pay === 'wave' && o.paid))) { clearTimeout(showDone.t); showDone.t = setTimeout(() => poll(o), showDone.fast ? 3000 : fresh ? 15000 : 20000); }
 }
 async function poll(o, silent) {
-  try { const r = await fetch(`/api/v/${SLUG}/order/${o.id}`, { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); o.st = j.st;
-    const O = jget(KO, []); const k = O.find(x => x.id === o.id); if (k) { k.st = j.st; jset(KO, O); }
+  try { const r = await fetch(`/api/v/${SLUG}/order/${o.id}`, { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); o.st = j.st; if (j.fee !== null && j.fee !== undefined) o.fee = j.fee; o.paid = j.paid || null;
+    const O = jget(KO, []); const k = O.find(x => x.id === o.id); if (k) { k.st = j.st; k.fee = o.fee; k.paid = o.paid; jset(KO, O); }
     if (silent) return j; if ($('sh').classList.contains('on') && $('sh').textContent.includes('Commande ' + o.no)) showDone(o, j.st, false, j.why); else if (j.st !== 'new') toast(j.st === 'no' ? `Commande ${o.no} non retenue` : `Commande ${o.no} confirmée`); } catch (e) {}
 }
+async function payOnline(id, b) {
+  b.disabled = true; const t = b.innerHTML; b.textContent = 'Ouverture de Wave…';
+  try { const r = await fetch(`/api/v/${SLUG}/order/${id}/pay`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); const j = await r.json(); if (r.ok && j.url) return location.href = j.url; toast(j.error || 'Wave indisponible'); } catch (e) { toast('Pas de connexion internet'); }
+  b.disabled = false; b.innerHTML = t;
+}
 async function pendingOrder() { // de retour sur la vitrine : la dernière commande des 3 derniers jours
+  const Q = new URLSearchParams(location.search), back = Q.get('o'), wv = Q.get('wave');
+  if (back) { history.replaceState(null, '', location.pathname); const o = jget(KO, []).find(x => x.id === back) || { id: back, no: '', items: [], total: 0, date: new Date().toISOString(), pay: 'wave' };
+    const j = await poll(o, true); if (j) { Object.assign(o, { no: j.no, total: j.total, zone: j.zone, fee: j.fee, items: o.items.length ? o.items : j.items, paid: j.paid }); if (wv === 'ko') toast('Paiement Wave annulé'); showDone.fast = wv === 'ok' && !j.paid; showDone(o, j.st, false, j.why); setTimeout(() => showDone.fast = false, 30000); } return; }
   const o = jget(KO, []).find(x => Date.now() - Date.parse(x.date) < 3 * 864e5 && x.st !== 'no' && x.st !== 'liv'); if (!o) return;
   const j = await poll(o, true); if (!j) return;
   const el = document.createElement('button'); el.className = 'closed'; el.style.cssText = 'width:100%;text-align:left;font:inherit;cursor:pointer';
-  el.innerHTML = `${j.st === 'ok' ? I.shield : I.clock}<div style="flex:1">Commande ${esc(o.no)} · ${j.st === 'ok' ? 'confirmée, en préparation' : j.st === 'liv' ? 'livrée' : j.st === 'no' ? 'non retenue' : 'en attente de confirmation'}<div style="font-weight:600;color:var(--mut);font-size:13px">${money(o.total)} · touchez pour voir</div></div>`;
+  const due = j.waveAuto && o.pay === 'wave' && !j.paid && (j.st === 'ok' || j.st === 'liv') && !(j.zone && (j.fee === null || j.fee === undefined)); o.fee = j.fee; o.paid = j.paid;
+  if (due) el.style.cssText += ';background:#e6f8fd;border-color:#9fe3f5';
+  el.innerHTML = `${due ? I.wave : j.st === 'ok' ? I.shield : I.clock}<div style="flex:1">Commande ${esc(o.no)} · ${due ? 'confirmée : payez maintenant' : j.st === 'ok' ? 'confirmée, en préparation' : j.st === 'liv' ? 'livrée' : j.st === 'no' ? 'non retenue' : 'en attente de confirmation'}<div style="font-weight:600;color:var(--mut);font-size:13px">${due ? `${money(j.total + (j.fee || 0))} avec Wave · touchez pour payer` : `${money(o.total)} · touchez pour voir`}</div></div>`;
   el.onclick = () => showDone(o, j.st, false, j.why); const w = document.querySelector('main .wrap'); if (w) w.prepend(el);
 }
 addEventListener('scroll', () => $('top').classList.toggle('sc', scrollY > 260), { passive: true });

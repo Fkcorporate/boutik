@@ -106,6 +106,8 @@ const CONTENT_DEF = [
   ['vitrine', 'Vitrine en ligne', 'En ligne', { solo: 1, controle: 1, extra: 1, vitpro: 1 }],
   ['vitZones', 'Vitrine : frais de livraison par quartier', 'En ligne', { solo: 1, controle: 1, extra: 1, vitpro: 1 }],
   ['vitStats', 'Vitrine : compteur de visites', 'En ligne', { solo: 1, controle: 1, extra: 1, vitpro: 1 }],
+  ['payLinks', 'Liens de paiement à distance (WhatsApp)', 'En ligne', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
+  ['waveAuto', 'Paiement Wave automatique (clé du commerçant)', 'En ligne', { solo: 1, controle: 1, extra: 1, vitpro: 1 }],
   ['vitIllimite', 'Vitrine : articles illimités', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
   ['vitStyle', 'Vitrine : couleur, logo et photo de couverture', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
   ['vitPromo', 'Vitrine : promos (prix barré) et étiquette Nouveau', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
@@ -209,6 +211,8 @@ function eventsFor(s, c, r, ex) {
     if (cfg.perte && lose.length) out.push({ title: `Vente à perte n°${r.no} (${who(r.user)})`, body: lose.map(i => `${i.name} vendu ${fmtM(i.price, cur)}, acheté ${fmtM(i.cost, cur)}`).join(' · ').slice(0, 180), tag: 'perte-' + r.id });
     if (cfg.remise && r.discount && r.discount >= (+cfg.remiseSeuil || 0)) out.push({ title: `Remise de ${fmtM(r.discount, cur)}`, body: `Vente n°${r.no} par ${who(r.user)} : ${fmtM(r.total, cur)}.`, tag: 'remise-' + r.id });
     if (cfg.retour && r.retOf) out.push({ title: `Retour / échange sur la vente n°${r.retOf}`, body: `${who(r.user)} · ${r.total < 0 ? 'remboursé ' + fmtM(-r.total, cur) : 'différence payée ' + fmtM(r.total, cur)}`, tag: 'retour-' + r.id });
+    const mo = r.pay === 'momo' ? [{ op: r.op, amount: r.total }] : r.pay === 'mixte' ? (r.parts || []).filter(x => x.pay === 'momo') : [];
+    if (cfg.momo !== false && mo.length && r.user !== 'owner' && can2(s, 'momoCheck') && !r.momoOk) out.push({ title: `${mo.map(x => x.op || 'Mobile Money').join(' + ')} à vérifier : ${fmtM(mo.reduce((a, x) => a + (+x.amount || 0), 0), cur)}`, body: `Vente n°${r.no} par ${who(r.user)} · ${r.ref ? 'réf. ' + String(r.ref).slice(0, 30) : 'sans référence'}. Comparez avec votre SMS.`, tag: 'momo-' + r.id, url: '/app/#momo' });
     if (cfg.horaires && r.date) { const hm = localHM(st, new Date(r.date)); if (hm < cfg.de || hm > cfg.a) out.push({ title: `Vente hors horaires à ${hm}`, body: `Vente n°${r.no} par ${who(r.user)} : ${fmtM(r.total, cur)}.`, tag: 'horaire-' + r.id }); }
   }
   if (c === 'sales' && cfg.livraison && r.liv && r.liv.st === 'echec' && !(ex && ex.r.liv && ex.r.liv.st === 'echec')) { const h = (r.liv.hist || []).slice(-1)[0] || {}; if (h.user !== 'owner') out.push({ title: `Colis revenu (commande n°${r.no})`, body: `${who(h.user)} · ${r.liv.client || ''} · ${String(r.cancelReason || '').slice(0, 120)}`, tag: 'liv-' + r.id }); }
@@ -292,7 +296,92 @@ function tariff(s) {
 const SITECUR_DEF = { XOF: 1000, XAF: 1000, EUR: 1.52449, GNF: 14500, CDF: 4600, RWF: 2300, BIF: 4700, DJF: 300, KMF: 750 };
 const siteCur = () => { const c = CFG.siteCur || {}, on = Array.isArray(c.on) ? c.on.filter(k => SITECUR_DEF[k]) : Object.keys(SITECUR_DEF), r = {}; Object.keys(SITECUR_DEF).forEach(k => r[k] = +(c.rates || {})[k] > 0 ? +(c.rates || {})[k] : SITECUR_DEF[k]); r.XOF = 1000; return { on: on.includes('XOF') ? on : ['XOF', ...on], rates: r }; };
 const publicCfg = () => ({ siteCur: siteCur(), plans: plans(), addons: addons(), content: content(), vitFree: content().vitFree, vitDomain: CFG.vitDomain || '', packs: (CFG.packs || []).filter(x => x.active && x.price > 0).map(({ id, name, desc, price, tier, months }) => ({ id, name, desc, price, tier, months })), payTo: CFG.payTo || {}, langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: trialDays(), playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, supportWa: CFG.supportWa || '', email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
-  promo: (CFG.promos || []).some(p => promoValid(p.code)), hardware: (CFG.hardware || []).filter(h => h.active).map(({ id, name, price, desc, img }) => ({ id, name, price, desc, img })) });
+  promo: (CFG.promos || []).some(p => promoValid(p.code)), waveSub: waveSubOn(), hardware: (CFG.hardware || []).filter(h => h.active).map(({ id, name, price, desc, img }) => ({ id, name, price, desc, img })) });
+
+
+/* ================= PAIEMENTS EN LIGNE : Wave Checkout (option) + liens de paiement =================
+   - Abonnements BoutikTak : clé Wave du fournisseur réglée dans la console ; l'abonnement s'active seul.
+   - Vitrine et liens de paiement : clé Wave Business du commerçant ; l'argent va directement sur SON compte Wave.
+   - Sans clé : lien de paiement avec les numéros du commerçant, le client déclare son paiement, le patron valide.
+   Un paiement n'est jamais cru sur parole : le serveur relit la session chez Wave (montant + statut) avant de valider. */
+const WAVE_API = (process.env.WAVE_API || 'https://api.wave.com').replace(/\/$/, '');
+const SEC_F = path.join(DATA, '_secret.key');
+const SEC = (() => { try { if (fs.existsSync(SEC_F)) return Buffer.from(fs.readFileSync(SEC_F, 'utf8').trim(), 'hex'); } catch (e) {} const k = crypto.randomBytes(32); fs.writeFileSync(SEC_F, k.toString('hex'), { mode: 0o600 }); return k; })();
+function seal(txt) { if (!txt) return ''; const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', SEC, iv), e = Buffer.concat([c.update(String(txt), 'utf8'), c.final()]); return [iv, c.getAuthTag(), e].map(x => x.toString('base64')).join('.'); }
+function unseal(x) { try { const [iv, tg, e] = String(x || '').split('.').map(y => Buffer.from(y, 'base64')); const d = crypto.createDecipheriv('aes-256-gcm', SEC, iv); d.setAuthTag(tg); return Buffer.concat([d.update(e), d.final()]).toString('utf8'); } catch (e) { return ''; } }
+const last4 = k => String(k || '').slice(-4);
+async function waveCall(apiKey, method, p, body) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(WAVE_API + p, { method, signal: ctl.signal, headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json', ...(body ? { 'Idempotency-Key': crypto.randomBytes(12).toString('hex') } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    let j = null; try { j = await r.json(); } catch (e) {} return { status: r.status, j: j || {} };
+  } catch (e) { return { status: 0, j: { message: 'Wave injoignable' } }; } finally { clearTimeout(t); }
+}
+const waveOk = j => j && j.payment_status === 'succeeded';
+async function waveCreate(apiKey, amount, ref, okUrl, koUrl) {
+  const r = await waveCall(apiKey, 'POST', '/v1/checkout/sessions', { amount: String(Math.round(amount)), currency: 'XOF', client_reference: ref, success_url: okUrl, error_url: koUrl });
+  if (r.status >= 200 && r.status < 300 && r.j.wave_launch_url && r.j.id) return { id: r.j.id, url: r.j.wave_launch_url };
+  return { error: r.status === 401 || r.status === 403 ? 'Clé Wave refusée : vérifiez-la dans les réglages.' : (r.j.message || r.j.code || 'Wave ne répond pas, réessayez.') };
+}
+// Abonnements : réglages dans la console
+const waveSubKey = () => unseal((CFG.waveSub || {}).key), waveSubOn = () => !!((CFG.waveSub || {}).on && waveSubKey());
+const waveSubView = () => { const w = CFG.waveSub || {}; return { on: !!w.on, hasKey: !!w.key, last4: w.last4 || '', hasSecret: !!w.secret }; };
+const cfgOut = x => Object.assign(x, { waveSub: waveSubView() });
+// Clé du commerçant (jamais renvoyée aux téléphones)
+const shopWaveKey = s => unseal((s.wave || {}).key);
+const shopCur = s => { try { return curOf(s.recs.settings.main.r).code || 'XOF'; } catch (e) { return 'XOF'; } };
+const shopWaveOn = s => !!(s.wave && s.wave.key) && ['XOF'].includes(shopCur(s)) && can2(s, 'waveAuto') && !subState(s).blocked;
+// Prolonger un abonnement (même règle que la console)
+function extendShop(s, months, days, amount, method, note) {
+  const base = Math.max(Date.now(), new Date(s.plan.until).getTime()), d = new Date(base);
+  if (months) d.setMonth(d.getMonth() + months); if (days) d.setDate(d.getDate() + days);
+  s.plan.until = d.toISOString(); s.plan.status = 'actif'; s.plan.suspended = false;
+  const pr = promoValid(s.plan.promo); if (pr) { pr.uses = (pr.uses || 0) + 1; saveCfg(); if (pr.per === 'once') s.plan.promo = ''; }
+  s.pays.unshift({ id: crypto.randomBytes(4).toString('hex'), date: nowIso(), amount, months, days, cycle: s.plan.cycle || 'mois', tier: TIERS.includes(s.plan.tier) ? s.plan.tier : 'controle', pack: '', promo: pr ? pr.code : '', method, note });
+}
+// Sessions en attente : index session → boutique (reconstruit au démarrage)
+const WSES = new Map();
+function wsIndex(id, s) { for (const sid in (s.wpay || {})) if (s.wpay[sid].st === 'pending') WSES.set(sid, id); }
+// Liens de paiement : index id → boutique
+const PREQ = new Map();
+try { for (const id of allShopIds()) { const s = getShop(id); if (!s) continue; wsIndex(id, s); for (const k in (s.preq || {})) PREQ.set(k, id); } } catch (e) {}
+async function waveVerify(shopId, sid) {
+  const s = getShop(shopId), w = s && (s.wpay || {})[sid]; if (!w) return null; if (w.st !== 'pending') return w;
+  const key = w.kind === 'sub' ? waveSubKey() : shopWaveKey(s); if (!key) return w;
+  const r = await waveCall(key, 'GET', '/v1/checkout/sessions/' + encodeURIComponent(sid));
+  if (r.status !== 200) return w;
+  if (r.j.checkout_status === 'expired' || r.j.payment_status === 'cancelled') { w.st = 'expired'; WSES.delete(sid); dirty.add(shopId); return w; }
+  if (!waveOk(r.j)) return w;
+  const paid = +r.j.amount; if (!(Math.abs(paid - w.amount) < 0.5)) { w.st = 'mismatch'; w.got = paid; WSES.delete(sid); dirty.add(shopId); console.error('Wave : montant différent', shopId, sid, paid, w.amount); return w; }
+  w.st = 'paid'; w.at = nowIso(); w.tx = String(r.j.transaction_id || '').slice(0, 60); WSES.delete(sid); dirty.add(shopId);
+  if (w.kind === 'sub') { extendShop(s, w.months, w.days, w.amount, 'Wave (automatique)', 'Session ' + sid); notifyShop(shopId, s, { title: 'Abonnement BoutikTak renouvelé', body: `Paiement Wave de ${fmtM(w.amount, CFG.currency)} reçu. Merci !`, tag: 'sub-' + sid }).catch(() => {}); }
+  if (w.kind === 'vo') { const o = (s.vorders || []).find(x => x.id === w.ref); if (o) { o.paid = { amount: w.amount, at: w.at, tx: w.tx, by: 'wave' }; notifyShop(shopId, s, { title: `Commande ${o.no} payée par Wave`, body: `${fmtM(w.amount, '')} · ${o.name}`, url: '/app/#livraisons', tag: 'vpay-' + o.id }).catch(() => {}); } }
+  if (w.kind === 'pr') { const q = (s.preq || {})[w.ref]; if (q && !['done', 'cancel'].includes(q.st)) { q.st = 'paid'; q.paid = { amount: w.amount, at: w.at, tx: w.tx, by: 'wave' }; notifyShop(shopId, s, { title: `Paiement reçu · ${q.label || 'lien n°' + q.no}`, body: `${fmtM(w.amount, '')} par Wave${q.client ? ' · ' + q.client : ''}`, url: '/app/#liens', tag: 'preq-' + q.id }).catch(() => {}); } }
+  return w;
+}
+async function waveStart(req, shopId, s, kind, ref, amount, extra, back) {
+  const key = kind === 'sub' ? waveSubKey() : shopWaveKey(s); if (!key) return { error: 'Paiement Wave non activé' };
+  for (const sid in (s.wpay || {})) { const x = s.wpay[sid]; if (x.kind === kind && x.ref === ref && x.st === 'pending' && x.amount === amount && Date.now() - Date.parse(x.created) < 20 * 6e4 && x.url) return { url: x.url, id: sid }; }
+  const o = origin(req), [bp, bh] = back.split('#'), sep = bp.includes('?') ? '&' : '?', U = x => o + bp + sep + 'wave=' + x + (bh ? '#' + bh : '');
+  const r = await waveCreate(key, amount, kind + '-' + ref, U('ok'), U('ko')); if (r.error) return r;
+  s.wpay = s.wpay || {}; s.wpay[r.id] = Object.assign({ kind, ref, amount, st: 'pending', created: nowIso(), url: r.url }, extra || {});
+  const ks = Object.keys(s.wpay); if (ks.length > 400) ks.sort((a, b) => Date.parse(s.wpay[a].created) - Date.parse(s.wpay[b].created)).slice(0, ks.length - 400).forEach(k => { if (s.wpay[k].st !== 'pending') delete s.wpay[k]; });
+  WSES.set(r.id, shopId); dirty.add(shopId); return { url: r.url, id: r.id };
+}
+// Relecture régulière des sessions en attente : ça marche même sans webhook
+setInterval(async () => { const now = Date.now(); for (const [sid, id] of [...WSES]) { const s = getShop(id), w = s && (s.wpay || {})[sid]; if (!w || w.st !== 'pending') { WSES.delete(sid); continue; } const age = now - Date.parse(w.created); if (age > 2 * 36e5) { w.st = 'expired'; WSES.delete(sid); dirty.add(id); continue; } try { await waveVerify(id, sid); } catch (e) {} } }, +process.env.WAVE_POLL_MS || 45000);
+function waveSigOk(raw, header, secret) {
+  if (!secret) return false; const parts = String(header || '').split(','), t = (parts.find(x => x.startsWith('t=')) || '').slice(2), v = parts.filter(x => x.startsWith('v1=')).map(x => x.slice(3));
+  if (!t || !v.length || Math.abs(Date.now() / 1000 - +t) > 600) return false;
+  const h = crypto.createHmac('sha256', secret).update(t + raw).digest('hex'); return v.some(x => same(x, h));
+}
+function readRaw(req, limit) { return new Promise((ok, ko) => { let n = 0; const ch = []; req.on('data', d => { n += d.length; if (n > limit) { ko(new Error('trop gros')); req.destroy(); } else ch.push(d); }); req.on('end', () => ok(Buffer.concat(ch).toString('utf8'))); req.on('error', ko); }); }
+// Lien de paiement : vue publique (sans données internes)
+function preqPublic(s, q) {
+  const st = (s.recs.settings || {}).main ? s.recs.settings.main.r : {}, c = curOf(st), nums = Object.assign({}, st.payNums || {}); if (!nums.wave && /^https:\/\/pay\.wave\.com\//.test((st.wave || {}).code || '')) nums.wave = st.wave.code;
+  return { id: q.id, no: q.no, shop: st.shopName || s.name || 'Boutique', logo: '', contact: st.contact || '', wa: String(st.vitrine && st.vitrine.wa || st.whatsapp || '').replace(/\D/g, ''), label: q.label, client: q.client, items: q.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })), amount: q.amount, st: q.st === 'new' && q.until && q.until < new Date().toISOString().slice(0, 10) ? 'expired' : q.st, cur: st.currency || 'FCFA', curCode: c.code, dec: c.dec, date: q.date, until: q.until,
+    wave: shopWaveOn(s), nums: { wave: /^https:\/\//.test(nums.wave || '') ? nums.wave : '', om: String(nums.om || '').slice(0, 30), mtn: String(nums.mtn || '').slice(0, 30), moov: String(nums.moov || '').slice(0, 30), autre: String(nums.autre || '').slice(0, 120) }, decl: q.decl ? { op: q.decl.op, at: q.decl.at } : null, paid: q.paid ? { at: q.paid.at, by: q.paid.by } : null };
+}
 
 /* ---------- utilitaires HTTP ---------- */
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
@@ -407,7 +496,7 @@ function vitPublic(c) {
     wave: /^https:\/\/pay\.wave\.com\//.test(w.code || '') ? w.code : '', currency: st.currency || 'FCFA', dec: curOf(st).dec, curCode: curOf(st).code, closed: !!sub.blocked || !!v.pause,
     zl: E('vitZones') ? vitZones(v) : [], free: E('vitZones') ? Math.max(0, +v.free || 0) : 0, other: v.other !== false,
     color: sty && /^#[0-9a-f]{6}$/i.test(v.color || '') ? v.color : '', logo: sty ? okPic(v.logo) : '', cover: sty ? okPic(v.cover) : '', og: E('vitOg') ? okPic(v.og) : '',
-    pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), cols, items };
+    pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), waveAuto: shopWaveOn(s), cols, items };
 }
 const vitZones = v => (Array.isArray(v.zl) ? v.zl : []).slice(0, 60).map(z => ({ n: String(z && z.n || '').trim().slice(0, 40), f: Math.max(0, Math.min(1e6, Math.round((+(z && z.f) || 0) * 100) / 100)) })).filter(z => z.n);
 /* Compteur de visites de la vitrine : visiteurs uniques par jour (empreinte anonyme), pages vues et provenance */
@@ -478,7 +567,7 @@ http.createServer(async (req, res) => {
     if (p.startsWith('/api/admin') || p === '/admin.html') return json(res, 404, { error: 'introuvable' });
     if (p.startsWith(ADMIN_PATH + '/api/')) p = '/api/admin/' + p.slice(ADMIN_PATH.length + 5);
     const og = req.headers.origin; CORS = null;
-    if (og && APP_ORIGINS.has(og) && /^\/api\/(ping|register|sync|public|assistant|promo|count|delete|delete-request|push\/subscribe|push\/unsubscribe|push\/test|pair\/start|pair\/claim|vitrine\/ack)$/.test(p)) CORS = { 'Access-Control-Allow-Origin': og, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
+    if (og && APP_ORIGINS.has(og) && /^\/api\/(ping|register|sync|public|assistant|promo|count|delete|delete-request|push\/subscribe|push\/unsubscribe|push\/test|pair\/start|pair\/claim|vitrine\/ack|sub\/pay|sub\/pay\/check|wave\/merchant|preq|preq\/close)$/.test(p)) CORS = { 'Access-Control-Allow-Origin': og, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
     if (req.method === 'OPTIONS') { res.writeHead(CORS ? 204 : 403, CORS || {}); return res.end(); }
     if (req.method === 'GET' && p === '/api/public') return json(res, 200, publicCfg());
     if (req.method === 'GET' && p === '/api/ping') return json(res, 200, { ok: true, app: 'boutik' });
@@ -514,9 +603,11 @@ http.createServer(async (req, res) => {
       if (s.recs.settings && s.recs.settings.main) s.name = s.recs.settings.main.r.shopName || s.name;
       const pull = [];
       for (const c in s.recs) for (const rid in s.recs[c]) { const e = s.recs[c][rid]; if (e.s > since && !mine.has(c + ':' + rid)) pull.push({ c, r: e.r }); }
-      if (evts.length) { const PR = ['caisse', 'annul', 'perte', 'remise', 'stock', 'sur', 'retour', 'horaire'], pr = e => { const i = PR.indexOf(String(e.tag).split('-')[0]); return i < 0 ? 9 : i; }; evts.sort((x, y) => pr(x) - pr(y)); const dev = String(b.device || ''); (evts.length > 4 ? [{ title: `${evts.length} alertes dans « ${s.name || 'la boutique'} »`, body: evts.slice(0, 4).map(e => e.title).join(' · '), tag: 'lot-' + Date.now() }] : evts).forEach(e => notifyShop(id, s, e, dev).catch(() => {})); }
+      if (evts.length) { const PR = ['caisse', 'annul', 'momo', 'perte', 'remise', 'stock', 'sur', 'retour', 'horaire'], pr = e => { const i = PR.indexOf(String(e.tag).split('-')[0]); return i < 0 ? 9 : i; }; evts.sort((x, y) => pr(x) - pr(y)); const dev = String(b.device || ''); (evts.length > 4 ? [{ title: `${evts.length} alertes dans « ${s.name || 'la boutique'} »`, body: evts.slice(0, 4).map(e => e.title).join(' · '), tag: 'lot-' + Date.now() }] : evts).forEach(e => notifyShop(id, s, e, dev).catch(() => {})); }
       const vslug = vitSlug(id, s), vorders = (s.vorders || []).filter(o => o.st === 'new');
-      return json(res, 200, { seq: s.seq, pull, sub, vslug, vurl: vitUrl(req, s), vorders, vstats: vslug && can2(s, 'vitStats') ? vitStats(s) : null, rejected });
+      const ago = Date.now() - 14 * DAY, vpaid = (s.vorders || []).filter(o => o.paid && Date.parse(o.paid.at) > ago).map(o => ({ id: o.id, no: o.no, sale: o.sale || '', amount: o.paid.amount, tx: o.paid.tx || '', at: o.paid.at }));
+      const preqs = Object.values(s.preq || {}).filter(q => Date.parse(q.date) > Date.now() - 60 * DAY).sort((a, b) => b.no - a.no).slice(0, 200);
+      return json(res, 200, { seq: s.seq, pull, sub, vslug, vurl: vitUrl(req, s), vorders, vpaid, preqs, wave: { on: shopWaveOn(s), key: !!(s.wave && s.wave.key), last4: (s.wave || {}).last4 || '', hook: origin(req) + '/api/wave/hook/' + id, cur: shopCur(s) }, waveSub: waveSubOn(), vstats: vslug && can2(s, 'vitStats') ? vitStats(s) : null, rejected });
     }
 
     if (req.method === 'POST' && /^\/api\/push\/(subscribe|unsubscribe|test)$/.test(p)) {
@@ -659,7 +750,7 @@ http.createServer(async (req, res) => {
       if (req.method === 'GET' && p === '/api/admin/shops') {
         if (!can(who, 'shops')) return deny();
         const list = allShopIds().map(id => { const x = shopSummary(id, getShop(id)); if (!can(who, 'money')) { x.pays = []; } return x; });
-        const conf = can(who, 'config') ? Object.assign({}, CFG, { siteCur: siteCur() }) : Object.assign({}, CFG, { promos: (CFG.promos || []).map(({ code, active, off, per, until }) => ({ code, active, off, per, until })) });
+        const conf = can(who, 'config') ? cfgOut(Object.assign({}, CFG, { siteCur: siteCur() })) : Object.assign({}, CFG, { promos: (CFG.promos || []).map(({ code, active, off, per, until }) => ({ code, active, off, per, until })) });
         conf.plans = plans(); conf.packs = CFG.packs || []; conf.addons = addons(); conf.content = content();
         return json(res, 200, { shops: list, config: conf, trialDays: trialDays(), graceDays: graceDays(), billing: billingOn(), support: SUPPORT, deletions: can(who, 'deletions') ? DELS.slice(0, 100) : [] });
       }
@@ -721,13 +812,16 @@ http.createServer(async (req, res) => {
           CFG.content = { inc, sellers: sel, vitFree: Math.min(5000, Math.max(0, Math.round(+b.content.vitFree || 0))) }; }
         if (b.addons && typeof b.addons === 'object') { const n = x => Math.max(0, Math.round(+x || 0)); CFG.addons = { vitpro: { week: n(b.addons.vitpro?.week), month: n(b.addons.vitpro?.month), year: n(b.addons.vitpro?.year) }, domaine: { setup: n(b.addons.domaine?.setup), year: n(b.addons.domaine?.year) } }; }
         if (b.vitDomain !== undefined) { const d = cleanHost(b.vitDomain); if (d && !/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(d)) return json(res, 400, { error: 'Domaine des vitrines invalide' }); CFG.vitDomain = d; }
+        if (b.waveSub && typeof b.waveSub === 'object') { const w = Object.assign({}, CFG.waveSub || {}); w.on = !!b.waveSub.on; const k = String(b.waveSub.key || '').trim(), sc = String(b.waveSub.secret || '').trim();
+          if (k) { if (!/^wave_[a-z]{2}_(prod|test|dev)_[\w-]{8,}$/i.test(k) && !/^[\w-]{20,}$/.test(k)) return json(res, 400, { error: 'Clé Wave invalide (elle commence par wave_ci_prod_…)' }); w.key = seal(k); w.last4 = last4(k); }
+          if (sc) w.secret = seal(sc); if (b.waveSub.clear) { delete w.key; delete w.secret; delete w.last4; w.on = false; } CFG.waveSub = w; }
         if (b.billing !== undefined) CFG.billing = !!b.billing;
         if (b.trialDays !== undefined) CFG.trialDays = Math.min(365, Math.max(0, Math.round(+b.trialDays || 0)));
         if (b.graceDays !== undefined && b.graceDays !== '') CFG.graceDays = Math.min(90, Math.max(0, Math.round(+b.graceDays || 0)));
         CFG.playUrl = url(b.playUrl); CFG.appStoreUrl = url(b.appStoreUrl);
         if (b.siteCur && typeof b.siteCur === 'object') { const on = (Array.isArray(b.siteCur.on) ? b.siteCur.on : []).filter(k => SITECUR_DEF[k]), rates = {}; Object.keys(SITECUR_DEF).forEach(k => { const x = +String((b.siteCur.rates || {})[k] || '').replace(',', '.'); if (x > 0 && x < 1e9) rates[k] = x; }); CFG.siteCur = { on, rates }; } CFG.whatsapp = String(b.whatsapp || '').replace(/[^\d+]/g, '').slice(0, 20); if (b.supportWa !== undefined) CFG.supportWa = String(b.supportWa || '').replace(/[^\d+]/g, '').slice(0, 20); CFG.email = String(b.email || '').slice(0, 120); CFG.editor = String(b.editor || '').slice(0, 120); saveCfg();
         audit(who, 'Réglages modifiés', '', `prix ${CFG.price} / an ${CFG.priceYear} · ${(CFG.promos || []).length} codes promo · ${(CFG.hardware || []).length} articles`);
-        return json(res, 200, { config: Object.assign({}, CFG, { plans: plans(), packs: CFG.packs || [], addons: addons(), content: content(), siteCur: siteCur() }), trialDays: trialDays(), graceDays: graceDays(), billing: billingOn() });
+        return json(res, 200, { config: cfgOut(Object.assign({}, CFG, { plans: plans(), packs: CFG.packs || [], addons: addons(), content: content(), siteCur: siteCur() })), trialDays: trialDays(), graceDays: graceDays(), billing: billingOn() });
       }
       if (req.method === 'POST' && p === '/api/admin/deletion-done') { if (!can(who, 'deletions')) return deny(); const b = await readBody(req, 1e4); audit(who, 'Demande de suppression traitée', '', b.id); const x = DELS.find(d => d.id === b.id); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } return json(res, 200, { deletions: DELS.slice(0, 100) }); }
       const dm = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/delete$/);
@@ -778,6 +872,11 @@ http.createServer(async (req, res) => {
         .replace(/__OG_IMG__/g, it ? `${origin(req)}/v/${d.slug}/p/${it.pic}.jpg?b=1` : `${origin(req)}/icon-512.png`).replace(/__SLUG__/g, d ? d.slug : '').replace(/__BRAND__/g, d && d.brand ? '1' : '');
       res.writeHead(c ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' }); return res.end(req.method === 'HEAD' ? '' : h);
     }
+    if ((req.method === 'GET' || req.method === 'HEAD') && (vm = p.match(/^\/p\/([a-f0-9]{10})\/?$/))) {
+      const sid0 = PREQ.get(vm[1]), s0 = sid0 && getShop(sid0), q = s0 && (s0.preq || {})[vm[1]], d = q ? preqPublic(s0, q) : null, ex = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const h = fs.readFileSync(path.join(PUB, 'pay.html'), 'utf8').replace(/__OG_TITLE__/g, ex(d ? `${d.shop} · ${fmtM(d.amount, d.cur, d.dec)}` : 'Lien de paiement')).replace(/__OG_DESC__/g, ex(d ? (d.label || 'Demande de paiement') + ' · payez en un geste' : 'Ce lien n\'existe pas ou a expiré.')).replace(/__OG_IMG__/g, origin(req) + '/icon-512.png');
+      res.writeHead(d ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' }); return res.end(req.method === 'HEAD' ? '' : h);
+    }
     if (req.method === 'GET' && (vm = p.match(/^\/v\/([a-z0-9-]{3,48})\/p\/([a-z0-9]{4,40})\.jpg$/i))) {
       const c = vitShop(vm[1]); if (!c || !vitPicOk(c, vm[2])) return json(res, 404, { error: 'introuvable' });
       const f = path.join(DATA, 'photos', c.id, vm[2] + (u.searchParams.get('b') ? '.b.jpg' : '.t.jpg'));
@@ -790,7 +889,18 @@ http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order\/([a-f0-9]{12})$/))) {
       const c = vitShop(vm[1]), o = c && (c.s.vorders || []).find(x => x.id === vm[2]); if (!o) return json(res, 404, { error: 'Commande introuvable' });
-      return json(res, 200, { id: o.id, no: o.no, st: o.st, date: o.date, total: o.total, zone: o.zone || '', fee: o.fee === undefined ? null : o.fee, items: o.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })), why: o.why || '' });
+      if (!o.paid) for (const sid in (c.s.wpay || {})) { const w = c.s.wpay[sid]; if (w.kind === 'vo' && w.ref === o.id && w.st === 'pending' && !limited('wv:' + sid, 20, 6e4)) await waveVerify(c.id, sid); }
+      return json(res, 200, { id: o.id, no: o.no, st: o.st, date: o.date, total: o.total, zone: o.zone || '', fee: o.fee === undefined ? null : o.fee, items: o.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })), why: o.why || '', pay: o.pay, paid: o.paid ? { at: o.paid.at, amount: o.paid.amount } : null, waveAuto: shopWaveOn(c.s) });
+    }
+    if (req.method === 'POST' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order\/([a-f0-9]{12})\/pay$/))) {
+      if (limited('vpay:' + ip, 20, 36e5)) return json(res, 429, { error: 'Trop d\'essais. Réessayez dans un moment.' });
+      const c = vitShop(vm[1]), o = c && (c.s.vorders || []).find(x => x.id === vm[2]); if (!o) return json(res, 404, { error: 'Commande introuvable' });
+      if (o.paid) return json(res, 409, { error: 'Cette commande est déjà payée.' });
+      if (!shopWaveOn(c.s)) return json(res, 409, { error: 'La boutique n\'accepte pas encore le paiement Wave en ligne.' });
+      if (!['ok', 'liv'].includes(o.st)) return json(res, 409, { error: 'Attendez que la boutique confirme votre commande.' });
+      if (o.zone && (o.fee === null || o.fee === undefined)) return json(res, 409, { error: 'La boutique doit d\'abord confirmer les frais de livraison.' });
+      const r = await waveStart(req, c.id, c.s, 'vo', o.id, rmD(o.total + (o.fee || 0), 0), {}, '/v/' + vm[1] + '?o=' + o.id);
+      return r.error ? json(res, 502, r) : json(res, 200, { url: r.url });
     }
     if (req.method === 'POST' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order$/))) {
       if (limited('vord:' + ip, 8, 36e5)) return json(res, 429, { error: 'Trop de commandes envoyées. Réessayez dans un moment ou écrivez à la boutique sur WhatsApp.' });
@@ -812,7 +922,7 @@ http.createServer(async (req, res) => {
       if (d.minOrder && total < d.minOrder) return json(res, 400, { error: `Commande minimum : ${fmtM(d.minOrder, d.currency)}.` });
       let zone = '', fee = null; if (d.zl.length) { const z = d.zl.find(x => x.n === T(b.zone)); if (z) { zone = z.n; fee = d.free && total >= d.free ? 0 : z.f; } else if (d.other && b.zone === '*autre') zone = 'Autre quartier'; else return json(res, 400, { error: 'Choisissez votre quartier.' }); }
       const s = c.s; s.vorders = s.vorders || []; s.vno = (s.vno || 0) + 1;
-      const o = { id: crypto.randomBytes(6).toString('hex'), no: 'W' + s.vno, date: nowIso(), items, total, zone, fee, name, tel, adr, note, pay: b.pay === 'wave' && d.wave ? 'wave' : 'livraison', st: 'new' };
+      const o = { id: crypto.randomBytes(6).toString('hex'), no: 'W' + s.vno, date: nowIso(), items, total, zone, fee, name, tel, adr, note, pay: b.pay === 'wave' && (d.wave || d.waveAuto) ? 'wave' : 'livraison', st: 'new' };
       s.vorders.unshift(o); s.vorders = s.vorders.filter((x, i) => i < 300 && (x.st === 'new' || Date.now() - Date.parse(x.date) < 60 * DAY)); dirty.add(c.id);
       notifyShop(c.id, s, { title: `Nouvelle commande en ligne · ${fmtM(total, d.currency)}`, body: `${name} · ${items.reduce((a, i) => a + i.qty, 0)} article(s) · ${zone ? zone + ' · ' : ''}${adr}`, url: '/app/#livraisons', tag: 'vitrine-' + o.id }).catch(() => {});
       return json(res, 200, { id: o.id, no: o.no, total, zone, fee, st: o.st });
@@ -822,8 +932,88 @@ http.createServer(async (req, res) => {
       if (!s || !same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
       const o = (s.vorders || []).find(x => x.id === String(b.id || '')); if (!o) return json(res, 404, { error: 'Commande introuvable' });
       if (b.st === 'liv' && o.st === 'ok') { o.st = 'liv'; o.done = nowIso(); dirty.add(id); }
-      else if (o.st === 'new') { o.st = b.st === 'ok' ? 'ok' : 'no'; o.why = String(b.why || '').slice(0, 160); o.sale = String(b.sale || '').slice(0, 20); o.done = nowIso(); dirty.add(id); }
+      else if (o.st === 'new') { if (b.st === 'ok' && (o.fee === null || o.fee === undefined) && o.zone && +b.fee >= 0 && b.fee !== '' && b.fee !== undefined && b.fee !== null) o.fee = Math.min(1e6, rmD(+b.fee, 2)); o.st = b.st === 'ok' ? 'ok' : 'no'; o.why = String(b.why || '').slice(0, 160); o.sale = String(b.sale || '').slice(0, 20); o.done = nowIso(); dirty.add(id); }
       return json(res, 200, { ok: true, st: o.st });
+    }
+
+    /* ===== Paiements en ligne ===== */
+    const shopAuth = async (lim) => { const b = await readBody(req, lim || 2e4), id = String(b.shop || ''), s = getShop(id); return s && same(s.key, b.key) ? { b, id, s } : null; };
+    if (req.method === 'POST' && p === '/api/sub/pay') {
+      const a = await shopAuth(); if (!a) return json(res, 403, { error: 'Accès refusé' });
+      if (!waveSubOn()) return json(res, 409, { error: 'Le paiement en ligne n\'est pas encore activé : payez comme indiqué.' });
+      if (!['FCFA', 'XOF', 'CFA'].includes(String(CFG.currency).toUpperCase())) return json(res, 409, { error: 'Wave encaisse seulement en FCFA.' });
+      if (limited('subpay:' + a.id, 10, 36e5)) return json(res, 429, { error: 'Trop d\'essais, réessayez plus tard.' });
+      const t = tariff(a.s); if (!(t.due > 0)) return json(res, 409, { error: 'Rien à payer.' });
+      const months = t.cycle === 'an' ? 12 : t.cycle === 'semaine' ? 0 : 1, days = t.cycle === 'semaine' ? 7 : 0;
+      const r = await waveStart(req, a.id, a.s, 'sub', a.id + '-' + t.cycle, Math.round(t.due), { months, days }, '/app/#reglages');
+      return r.error ? json(res, 502, r) : json(res, 200, { url: r.url, amount: Math.round(t.due) });
+    }
+    if (req.method === 'POST' && p === '/api/sub/pay/check') {
+      const a = await shopAuth(); if (!a) return json(res, 403, { error: 'Accès refusé' });
+      let paid = null; for (const sid in (a.s.wpay || {})) { const w = a.s.wpay[sid]; if (w.kind !== 'sub') continue; if (w.st === 'pending') await waveVerify(a.id, sid); if (w.st === 'paid' && Date.now() - Date.parse(w.at) < 36e5) paid = { amount: w.amount, at: w.at }; }
+      return json(res, 200, { paid, sub: subState(a.s) });
+    }
+    if (req.method === 'POST' && p === '/api/wave/merchant') {
+      const a = await shopAuth(); if (!a) return json(res, 403, { error: 'Accès refusé' });
+      if (a.b.clear) { delete a.s.wave; dirty.add(a.id); return json(res, 200, { on: false, key: false }); }
+      const k = String(a.b.apiKey || '').trim(), sc = String(a.b.secret || '').trim();
+      if (k && !/^[\w-]{20,200}$/.test(k)) return json(res, 400, { error: 'Clé Wave invalide : copiez-la depuis business.wave.com (Développeurs).' });
+      a.s.wave = Object.assign({}, a.s.wave || {}); if (k) { a.s.wave.key = seal(k); a.s.wave.last4 = last4(k); a.s.wave.at = nowIso(); } if (sc) a.s.wave.secret = seal(sc);
+      if (!a.s.wave.key) return json(res, 400, { error: 'Collez la clé API Wave.' });
+      dirty.add(a.id); return json(res, 200, { on: shopWaveOn(a.s), key: true, last4: a.s.wave.last4, cur: shopCur(a.s) });
+    }
+    if (req.method === 'POST' && (p === '/api/wave/hook' || /^\/api\/wave\/hook\/[a-f0-9]{16}$/.test(p))) {
+      const raw = await readRaw(req, 1e5); let j = {}; try { j = JSON.parse(raw); } catch (e) { return json(res, 400, { error: 'JSON' }); }
+      const sid = String((j.data && j.data.id) || '').slice(0, 80), shopId = p.length > 14 ? p.slice(15) : '';
+      const owner = WSES.get(sid); if (!owner) return json(res, 200, { ok: true });
+      const sh = getShop(owner), secret = shopId ? (shopId === owner ? unseal((sh.wave || {}).secret) : '') : unseal((CFG.waveSub || {}).secret);
+      if (secret && !waveSigOk(raw, req.headers['wave-signature'], secret)) return json(res, 401, { error: 'signature' });
+      if (!limited('hook:' + sid, 10, 6e4)) await waveVerify(owner, sid); // la session est toujours relue chez Wave
+      return json(res, 200, { ok: true });
+    }
+    if (req.method === 'POST' && p === '/api/preq') {
+      const a = await shopAuth(1e5); if (!a) return json(res, 403, { error: 'Accès refusé' });
+      if (!can2(a.s, 'payLinks')) return json(res, 402, { error: 'Les liens de paiement ne sont pas inclus dans votre formule.' });
+      if (subState(a.s).blocked) return json(res, 402, { error: 'Abonnement expiré' });
+      if (limited('preq:' + a.id, 300, DAY)) return json(res, 429, { error: 'Trop de liens aujourd\'hui.' });
+      const q0 = a.b.q || {}, dec = curOf(((a.s.recs.settings || {}).main || { r: {} }).r).dec, T = (x, n) => String(x || '').trim().slice(0, n);
+      const items = (Array.isArray(q0.items) ? q0.items : []).slice(0, 60).map(i => ({ pid: T(i.pid, 64), name: T(i.name, 80), qty: Math.max(0.001, Math.min(1e5, +i.qty || 1)), price: Math.max(0, rmD(+i.price || 0, dec)) })).filter(i => i.name);
+      let amount = items.length ? rmD(items.reduce((x, i) => x + i.qty * i.price, 0) - Math.max(0, +q0.discount || 0) + Math.max(0, +q0.fee || 0), dec) : rmD(+q0.amount || 0, dec);
+      if (!(amount > 0) || amount > 1e9) return json(res, 400, { error: 'Montant invalide' });
+      const id = crypto.randomBytes(5).toString('hex'); a.s.prno = (a.s.prno || 0) + 1; a.s.preq = a.s.preq || {};
+      const days = Math.min(30, Math.max(1, Math.round(+q0.days || 3))), q = { id, no: a.s.prno, date: nowIso(), until: new Date(Date.now() + days * DAY).toISOString().slice(0, 10), label: T(q0.label, 80), client: T(q0.client, 60), tel: T(q0.tel, 25), note: T(q0.note, 200), items, discount: Math.max(0, +q0.discount || 0), fee: Math.max(0, +q0.fee || 0), amount, st: 'new', by: T(q0.by, 40), liv: q0.liv ? { adr: T(q0.liv.adr, 160) } : null };
+      a.s.preq[id] = q; PREQ.set(id, a.id);
+      const ks = Object.keys(a.s.preq); if (ks.length > 400) ks.map(k => a.s.preq[k]).filter(x => ['done', 'cancel'].includes(x.st)).sort((x, y) => x.no - y.no).slice(0, ks.length - 400).forEach(x => { delete a.s.preq[x.id]; PREQ.delete(x.id); });
+      dirty.add(a.id); return json(res, 200, { q, url: origin(req) + '/p/' + id });
+    }
+    if (req.method === 'POST' && p === '/api/preq/close') {
+      const a = await shopAuth(); if (!a) return json(res, 403, { error: 'Accès refusé' });
+      const q = (a.s.preq || {})[String(a.b.id || '')]; if (!q) return json(res, 404, { error: 'Lien introuvable' });
+      if (a.b.st === 'cancel') { if (q.st === 'done') return json(res, 409, { error: 'Déjà encaissé', q }); if (q.st === 'paid') return json(res, 409, { error: 'Déjà payé par Wave : remboursez le client depuis Wave avant d\'annuler.', q }); q.st = 'cancel'; q.done = nowIso(); }
+      else if (a.b.st === 'done') { if (q.sale) return json(res, 409, { error: 'Déjà encaissé', q }); if (q.st === 'cancel') return json(res, 409, { error: 'Lien annulé', q }); q.sale = String(a.b.sale || '').slice(0, 40); q.saleNo = +a.b.saleNo || 0; q.st = 'done'; q.done = nowIso(); q.how = q.paid ? 'wave' : String(a.b.how || 'validé').slice(0, 30); }
+      else if (a.b.st === 'reject') { if (q.st !== 'declared') return json(res, 409, { error: 'Rien à refuser', q }); q.st = 'new'; q.rejected = Object.assign({}, q.decl, { at2: nowIso() }); delete q.decl; }
+      else return json(res, 400, { error: 'Action inconnue' });
+      dirty.add(a.id); return json(res, 200, { q });
+    }
+    if ((vm = p.match(/^\/api\/p\/([a-f0-9]{10})(\/wave|\/declare)?$/))) {
+      const sid0 = PREQ.get(vm[1]), s0 = sid0 && getShop(sid0), q = s0 && (s0.preq || {})[vm[1]]; if (!q) return json(res, 404, { error: 'Lien de paiement introuvable ou expiré' });
+      if (req.method === 'GET' && !vm[2]) { if (q.st === 'new' || q.st === 'declared') for (const sid in (s0.wpay || {})) { const w = s0.wpay[sid]; if (w.kind === 'pr' && w.ref === q.id && w.st === 'pending' && !limited('wv:' + sid, 20, 6e4)) await waveVerify(sid0, sid); } return json(res, 200, preqPublic(s0, q)); }
+      if (req.method === 'POST' && vm[2] === '/wave') {
+        if (limited('ppay:' + ip, 20, 36e5)) return json(res, 429, { error: 'Trop d\'essais.' });
+        const v0 = preqPublic(s0, q); if (!['new', 'declared'].includes(v0.st)) return json(res, 409, { error: v0.st === 'expired' ? 'Ce lien a expiré : demandez-en un nouveau à la boutique.' : 'Ce lien n\'attend plus de paiement.' });
+        if (!shopWaveOn(s0)) return json(res, 409, { error: 'Paiement Wave en ligne non activé par la boutique.' });
+        const r = await waveStart(req, sid0, s0, 'pr', q.id, rmD(q.amount, 0), {}, '/p/' + q.id); return r.error ? json(res, 502, r) : json(res, 200, { url: r.url });
+      }
+      if (req.method === 'POST' && vm[2] === '/declare') {
+        if (limited('pdecl:' + ip, 10, 36e5)) return json(res, 429, { error: 'Trop d\'envois.' });
+        const b = await readBody(req, 4e3), v0 = preqPublic(s0, q); if (!['new', 'declared'].includes(v0.st)) return json(res, 409, { error: 'Ce lien n\'attend plus de paiement.' });
+        const op = String(b.op || '').slice(0, 30), ref = String(b.ref || '').trim().slice(0, 60), who = String(b.name || '').trim().slice(0, 60);
+        if (!op) return json(res, 400, { error: 'Choisissez comment vous avez payé.' });
+        q.decl = { op, ref, name: who, at: nowIso() }; q.st = 'declared'; dirty.add(sid0);
+        notifyShop(sid0, s0, { title: `Paiement à vérifier · ${fmtM(q.amount, '')}`, body: `${who || q.client || 'Un client'} dit avoir payé par ${op}${ref ? ' (réf. ' + ref + ')' : ''}. Vérifiez puis validez.`, url: '/app/#liens', tag: 'preq-' + q.id }).catch(() => {});
+        return json(res, 200, preqPublic(s0, q));
+      }
+      return json(res, 405, { error: 'Méthode' });
     }
 
     /* ===== fichiers ===== */

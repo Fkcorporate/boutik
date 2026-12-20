@@ -199,3 +199,27 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - 71 cas testés de bout en bout, 71 conformes (dossier `recette/`, relancer avec `python3 recette/recette.py`).
 - Correction : un article retiré de la vitrine pendant une commande bloque désormais la commande avec un message clair et est retiré du panier (avant : commande envoyée sans l'article).
 - Correction : quantité > 99 pour un article → message « Maximum 99 pièces » (avant : « panier vide »).
+
+## Reçu papier amélioré (option « Imprimante Bluetooth »)
+- Montants du ticket avec la monnaie de la boutique (FCFA, EUR, GNF…).
+- Choix du papier 58 mm ou 80 mm (Paramètres → Imprimante Bluetooth) ; étiquettes QR adaptées.
+- Logo de la boutique imprimé en noir et blanc en haut du ticket (ajout, changement, retrait).
+- Nom de boutique long réparti sur 2 lignes, total en gros caractères, caractères spéciaux (·, «, €) convertis pour l'imprimante.
+- Simulateur de ticket pour vérifier sans imprimante : `recette/imprimante/render.py`.
+
+## Paiements à distance (options)
+**1. Abonnements BoutikTak payés par Wave** — Console /fabio → Réglages → « Paiement automatique des abonnements par Wave » : collez votre clé API Wave Business (droit Checkout) et cochez « Activer ». Dans l'appli du commerçant, Paramètres → abonnement : bouton « Payer … avec Wave ». L'abonnement se prolonge tout seul (paiement enregistré dans la fiche client, méthode « Wave (automatique) »).
+**2. Wave automatique pour le commerçant** — Paramètres → Paiements à distance : le commerçant colle SA clé Wave Business. L'argent va directement sur son compte Wave, jamais chez vous. La clé est chiffrée sur le serveur et ne revient jamais sur les téléphones.
+- Vitrine : une fois la commande confirmée, le client paie le montant exact (articles + livraison). La commande passe « payée », plus rien à récupérer chez le livreur.
+**3. Liens de paiement WhatsApp (sans vitrine, sans clé)** — Caisse → panier → « Client à distance : envoyer un lien de paiement », ou Plus → Liens de paiement (montant libre). Le client ouvre le lien : Wave automatique si activé, sinon les numéros Orange/MTN/Moov du commerçant ; il indique son n° de transaction. Le stock ne baisse qu'au paiement.
+**4. Valider à distance** — Les paiements déclarés par les clients et les ventes Mobile Money des vendeuses arrivent en notification ; la propriétaire valide « Reçu / Pas reçu » depuis chez elle (Plus → Liens de paiement ou Vérifier le Mobile Money).
+**5. SMS de paiement** — Vérifier le Mobile Money : bouton « Coller », ou sur Android (appli installée depuis Chrome) appui long sur le SMS → Partager → BoutikTak : les ventes et liens correspondants sont validés par n° de transaction ou montant.
+- Sécurité : chaque paiement Wave est relu chez Wave (statut + montant exact) avant validation ; vérification toutes les 45 s même sans webhook ; webhook signé facultatif ; un lien ne peut créer qu'une seule vente.
+- Réglable : « Liens de paiement » et « Paiement Wave automatique » dans Contenu des formules (console) et dans Fonctions de l'appli.
+- Test sans argent réel : `recette/wave-mock/mock.js` (faux Wave) + `recette/paiements.py` (24 cas).
+
+## Vitrine : ajout rapide et version ordinateur
+- Le « + » d'une carte ajoute l'article directement au panier (sans ouvrir la fiche) quand il n'a ni taille ni couleur à choisir ; la carte affiche alors la quantité au panier. On remplit son panier en quelques touches.
+- Fiche article : bouton « Voir le panier » quand l'article y est déjà.
+- Ordinateur : la fiche article s'ouvre au centre de l'écran en deux colonnes (photo / infos) ; le panier s'ouvre en volet à droite sur toute la hauteur. Corrige un défaut : sur ordinateur, la fenêtre sortait en partie de l'écran.
+- Téléphone : inchangé (feuille qui monte du bas).
