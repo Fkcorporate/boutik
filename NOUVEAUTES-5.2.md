@@ -117,3 +117,26 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - **Vérifié par le serveur** : nombre de vendeurs (un vendeur de trop n'est pas enregistré en ligne), vitrine (activation, nombre d'articles, mention, adresse), notifications de badge.
 - **Site** : la liste « ce qui est inclus » de chaque formule suit le tableau.
 - Valeurs de départ : Solo sans vendeur ni badge, position, objectifs, comptage à l'aveugle ; Contrôle avec tout cela et vendeurs illimités ; Multi avec en plus plusieurs boutiques ; Vitrine Pro : articles illimités, photos embellies, sans mention, adresse à son nom.
+
+## Console à une adresse secrète
+
+- La console n'est plus sur `/admin` : elle est sur **`/fabio`** (identifiant `admin`, mot de passe `ADMIN_PASSWORD`).
+- `/admin`, `/admin.html` et `/api/admin/…` répondent « introuvable » : les robots qui testent ces adresses ne trouvent rien.
+- L'API de la console a aussi déménagé (`/fabio/api/…`).
+- Pour une autre adresse : variable `ADMIN_PATH` sur Render (ex. `ADMIN_PATH=espace-k7r2x9`). Elle n'apparaît alors nulle part dans le code.
+
+## Compte Inventaire
+
+- **Équipe & droits → Ajouter**, rôle **Inventaire** : une personne de confiance qui compte le stock. Elle ne vend pas, n'ouvre pas de caisse, ne voit ni l'argent, ni les prix, ni les quantités prévues (comptage à l'aveugle), et n'a pas accès à l'assistant.
+- À la connexion, elle voit seulement l'écran **Inventaire** : tout le stock, une catégorie, ou l'inventaire demandé par le patron. Elle scanne les étiquettes ou tape les quantités ; le brouillon est gardé si l'appli se ferme. Elle envoie au patron en un geste (les produits non trouvés peuvent compter pour zéro).
+- **Patron (Plus → Inventaires)** : notification « Inventaire terminé par… », écarts produit par produit, valeur manquante au prix d'achat, vendeurs en poste depuis le dernier inventaire, validation des corrections ligne par ligne, historique.
+- Les écarts sont calculés **au moment du comptage** : une vente faite après le comptage ne fausse pas le résultat.
+- **Inventaire surprise** : le patron demande 10, 20 ou 40 produits tirés au hasard (surtout les plus chers et les plus vendus), pour un inventoriste ou n'importe lequel.
+- Compris dans la formule Contrôle (réglable dans la console). Le serveur refuse un compte Inventaire si la formule ne le comprend pas ; un inventoriste ne compte pas dans le nombre de vendeurs.
+
+## Propriétaire facile (mode facile côté patron)
+
+- **Accueil simple** quand le mode facile est activé : trois grandes cartes, **Aujourd'hui** (ventes, nombre, bénéfice), **Mes vendeuses** (arrivée, retard, pas encore là) et **À vérifier** (caisses, commandes en ligne, annulations, inventaires, alertes graves), avec de gros boutons Vendre, Produit et Bilan WhatsApp. « Voir tous les chiffres » ouvre l'accueil complet.
+- **Voix** : à l'ouverture, l'appli dit le résumé du jour ; chaque carte a son bouton « écouter » ; une nouvelle commande en ligne est annoncée à voix haute.
+- **Produit dicté** : dans « Nouveau produit », bouton **Dire le produit** : « Savon noir, 1 500, acheté 900, j'en ai 20 » remplit le nom, le prix de vente, le prix d'achat et le stock (chiffres dits en lettres compris, tailles comme « 1 L » ou « 25 kg » gardées dans le nom). Il faut internet pour la dictée ; sinon, le micro du clavier reste possible.
+- **Démarrage pas à pas** : photo du premier produit, vendeuse, vente d'essai, bilan WhatsApp. Une étape par écran, grande image, lue à voix haute, bouton « Plus tard ».

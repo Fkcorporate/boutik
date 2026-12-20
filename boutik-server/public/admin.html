@@ -191,7 +191,7 @@ function applyPerms(root) { root && root.querySelectorAll('[data-perm]').forEach
 const ROLE_INFO = { super: ['Super admin', 'Tout : tarifs, codes promo, matériel, suppressions, équipe et journal'], commercial: ['Commercial', 'Voit les boutiques et l\'argent encaissé, enregistre les paiements, relance, change la formule et le code promo'], support: ['Support', 'Voit les boutiques (sans les paiements), aide les clients, crée un nouveau code de connexion, traite les demandes de suppression'], lecture: ['Lecture seule', 'Consulte les boutiques et les chiffres, sans rien modifier'] };
 function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2400); }
 async function api(path, body, method) {
-  const r = await fetch('/api/admin/' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (TOKEN || '') }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(location.pathname.replace(/\/+$/, '') + '/api/' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (TOKEN || '') }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== 'login') { TOKEN = null; ME = null; try { sessionStorage.removeItem('bk_admin'); sessionStorage.removeItem('bk_me'); } catch (e) {} loginView(j.error); throw new Error('auth'); }
   if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status);

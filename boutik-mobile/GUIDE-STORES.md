@@ -77,7 +77,7 @@ npm run build && npx cap sync
      - biométrie : connexion du propriétaire.
    - **Captures d'écran** du téléphone (Caisse, Contrôle, Stock), une icône 512×512 (`boutik-server/public/icon-512.png`) et une bannière 1024×500.
    - **Public cible :** adultes (application professionnelle).
-6. Une fois publiée, collez le lien Google Play dans **/admin → Réglages** : le bouton du site devient « Disponible sur Google Play ».
+6. Une fois publiée, collez le lien Google Play dans **console (`/fabio`) → Réglages** : le bouton du site devient « Disponible sur Google Play ».
 
 ## 4. iPhone : tester puis publier sur l'App Store
 
@@ -90,7 +90,7 @@ npm run build && npx cap sync
    - pour la revue d'Apple, donnez un **compte de démonstration** : une boutique de test, le code du propriétaire et celui d'un vendeur.
    - **Pour éviter un refus**, expliquez dans les notes que l'appli fonctionne hors connexion, scanne plusieurs codes avec la caméra native, imprime en Bluetooth et utilise Face ID.
    - **Suppression de compte (règle 5.1.1(v)) :** indiquez dans les notes où elle se trouve : « Plus → Paramètres → Compte → Supprimer mon compte ». Elle efface la boutique du serveur et du téléphone.
-6. Une fois publiée, collez le lien App Store dans **/admin → Réglages**.
+6. Une fois publiée, collez le lien App Store dans **console (`/fabio`) → Réglages**.
 
 ## 4 bis. Notifications sur le téléphone du patron (Firebase, gratuit)
 

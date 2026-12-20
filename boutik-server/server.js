@@ -1,6 +1,6 @@
 // BoutikTak — serveur de synchronisation + console super-admin (Node 18+, aucune dépendance)
 // Démarrage : node server.js
-// Variables : PORT, DATA_DIR, ADMIN_PASSWORD (obligatoire pour /admin, 10 caractères min.),
+// Variables : PORT, DATA_DIR, ADMIN_PASSWORD (obligatoire pour la console, 10 caractères min.), ADMIN_PATH (adresse de la console, défaut /fabio),
 //             TRIAL_DAYS (essai gratuit, défaut 14), GRACE_DAYS (délai après expiration, défaut 7),
 //             SUPPORT_CONTACT (affiché aux commerçants, ex. "Egalyx — WhatsApp +225 07 00 00 00")
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -8,6 +8,8 @@ const PORT = process.env.PORT || 3000;
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PUB = path.join(__dirname, 'public');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+// Adresse de la console : jamais /admin (testée par tous les robots). Réglable sur le serveur avec ADMIN_PATH.
+const ADMIN_PATH = '/' + (String(process.env.ADMIN_PATH || 'fabio').replace(/[^a-zA-Z0-9_-]/g, '') || 'fabio');
 const TRIAL_DAYS = +process.env.TRIAL_DAYS || 14;
 const GRACE_DAYS = process.env.GRACE_DAYS !== undefined ? +process.env.GRACE_DAYS : 7;
 // Réglables dans la console (priorité sur les variables d'environnement)
@@ -90,6 +92,7 @@ const CONTENT_DEF = [
   ['shifts', 'Ouverture et fermeture de caisse', 'Équipe', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
   ['badge', 'Badge d\'entrée et de sortie', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
   ['geo', 'Position des vendeurs', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
+  ['inventaire', 'Compte Inventaire (comptage à l\'aveugle)', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
   ['objectifs', 'Objectifs et primes', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
   ['blind', 'Comptage à l\'aveugle', 'Équipe', { solo: 0, controle: 1, extra: 1, vitpro: 0 }],
   ['credit', 'Vente à crédit', 'Vente', { solo: 1, controle: 1, extra: 1, vitpro: 0 }],
@@ -187,6 +190,7 @@ const minHm = n => String(Math.floor(((n % 1440) + 1440) % 1440 / 60)).padStart(
 const localWeekday = (st, d = new Date()) => new Date(localDay(st, d) + 'T12:00:00Z').getUTCDay();
 function eventsFor(s, c, r, ex) {
   const { cfg, st } = shopPrefs(s), cur = st.currency, out = [], who = u => u === 'owner' ? (st.ownerName || 'Le patron') : ((s.recs.employees || {})[u] || { r: {} }).r.name || 'Un vendeur';
+  if (c === 'counts' && r.by === 'inv' && r.status === 'attente' && !(ex && ex.r.status === 'attente')) out.push({ title: `Inventaire terminé par ${who(r.user)}`, body: `${(r.lines || []).length} produit(s) compté(s)${r.scope ? ' · ' + r.scope : ''}. Ouvrez BoutikTak pour voir les écarts et valider.`, tag: 'stock-inv-' + r.id, url: '/app/#inventaires' });
   if (c === 'shifts' && !ex && r.status === 'ouvert' && cfg.badge && cfg.badgeInfo && can2(s, 'badge') && r.user !== 'owner') { const hm = localHM(st, new Date(r.start)); out.push({ title: `${who(r.user)} a badgé à ${hm}`, body: r.late ? `En retard de ${r.late} min (ouverture prévue à ${cfg.heureOuverture}).` : `À l'heure. Caisse ouverte avec ${fmtM(r.fund, cur)}.`, tag: 'badge-' + r.id, url: '/app/#presences' }); }
   if (c === 'shifts' && r.status === 'fermé' && !(ex && ex.r.status === 'fermé') && cfg.badge && cfg.badgeInfo && can2(s, 'badge') && r.user !== 'owner' && r.end) { const hm = localHM(st, new Date(r.end)); out.push({ title: `${who(r.user)} a badgé sa sortie à ${hm}`, body: (r.early ? `Partie ${r.early} min avant l'heure (fin prévue à ${cfg.heureFin}). ` : '') + `Caisse : ${r.diff < 0 ? 'manque ' + fmtM(-r.diff, cur) : r.diff > 0 ? 'surplus ' + fmtM(r.diff, cur) : 'juste'}.`, tag: 'sortie-' + r.id, url: '/app/#presences' }); }
   if (c === 'shifts' && r.status === 'fermé' && !(ex && ex.r.status === 'fermé') && cfg.ecart && r.diff < 0 && -r.diff >= (+cfg.ecartSeuil || 0)) out.push({ title: `Caisse de ${who(r.user)} : manque ${fmtM(-r.diff, cur)}`, body: `Attendu ${fmtM(r.expected, cur)}, compté ${fmtM(r.counted, cur)}.`, tag: 'caisse-' + r.id });
@@ -413,7 +417,6 @@ function vitUrl(req, s) {
 const STATIC = {
   '/': ['site.html', 'text/html; charset=utf-8'], '/confidentialite': ['confidentialite.html', 'text/html; charset=utf-8'], '/suppression-compte': ['suppression.html', 'text/html; charset=utf-8'],
   '/app': ['index.html', 'text/html; charset=utf-8'], '/app/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'],
-  '/admin': ['admin.html', 'text/html; charset=utf-8'], '/admin/': ['admin.html', 'text/html; charset=utf-8'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'], '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'], '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/boutik.mp4': ['boutik.mp4', 'video/mp4'], '/boutik-poster.jpg': ['boutik-poster.jpg', 'image/jpeg']
 };
@@ -422,7 +425,10 @@ const STATIC = {
 
 http.createServer(async (req, res) => {
   try {
-    const u = new URL(req.url, 'http://local'), p = u.pathname, ip = ipOf(req);
+    const u = new URL(req.url, 'http://local'), ip = ipOf(req); let p = u.pathname;
+    // Console : seulement à son adresse secrète ; /admin et /api/admin répondent « introuvable »
+    if (p.startsWith('/api/admin') || p === '/admin.html') return json(res, 404, { error: 'introuvable' });
+    if (p.startsWith(ADMIN_PATH + '/api/')) p = '/api/admin/' + p.slice(ADMIN_PATH.length + 5);
     const og = req.headers.origin; CORS = null;
     if (og && APP_ORIGINS.has(og) && /^\/api\/(ping|register|sync|public|assistant|promo|count|delete|delete-request|push\/subscribe|push\/unsubscribe|push\/test|pair\/start|pair\/claim|vitrine\/ack)$/.test(p)) CORS = { 'Access-Control-Allow-Origin': og, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
     if (req.method === 'OPTIONS') { res.writeHead(CORS ? 204 : 403, CORS || {}); return res.end(); }
@@ -447,14 +453,14 @@ http.createServer(async (req, res) => {
       dirty.add(id);
       if (sub.blocked) return json(res, 402, { error: 'Abonnement', sub });
       const since = +b.since || 0, mine = new Set(), evts = [], selMax = sub.lim.sellers, rejected = [];
-      const actEmp = () => Object.values(s.recs.employees || {}).filter(e => e.r.active !== false).length;
+      const actEmp = () => Object.values(s.recs.employees || {}).filter(e => e.r.active !== false && e.r.role !== 'inv').length;
       for (const it of Array.isArray(b.push) ? b.push : []) {
         const c = it && it.c, r = it && it.r;
         if (!COLS.has(c) || !r || typeof r !== 'object' || Array.isArray(r)) continue;
         const rid = c === 'settings' ? 'main' : String(r.id || '');
         if (!rid || rid.length > 64) continue;
         const col = s.recs[c] || (s.recs[c] = {}), ex = col[rid];
-        if (c === 'employees' && selMax >= 0 && r.active !== false && !(ex && ex.r.active !== false) && actEmp() >= selMax) { rejected.push(rid); continue; }
+        if (c === 'employees' && r.active !== false && !(ex && ex.r.active !== false && ex.r.role === r.role) && (r.role === 'inv' ? !sub.ent.includes('inventaire') : selMax >= 0 && actEmp() >= selMax)) { rejected.push(rid); continue; }
         if (!ex || String(r._u || '') >= String(ex.r._u || '')) { try { if ((s.push || []).length) evts.push(...eventsFor(s, c, r, ex)); } catch (e) {} col[rid] = { r, s: ++s.seq }; mine.add(c + ':' + rid); }
       }
       if (s.recs.settings && s.recs.settings.main) s.name = s.recs.settings.main.r.shopName || s.name;
@@ -768,7 +774,7 @@ http.createServer(async (req, res) => {
     }
 
     /* ===== fichiers ===== */
-    const st = (req.method === 'GET' || req.method === 'HEAD') && STATIC[p];
+    const st = (req.method === 'GET' || req.method === 'HEAD') && (p === ADMIN_PATH || p === ADMIN_PATH + '/' ? ['admin.html', 'text/html; charset=utf-8'] : STATIC[p]);
     if (st) {
       const f = path.join(PUB, st[0]); if (!fs.existsSync(f)) return json(res, 404, { error: 'introuvable' });
       const headers = { 'Content-Type': st[1], 'Cache-Control': /html|sw\.js/.test(st[0]) ? 'no-cache' : 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' };
@@ -790,4 +796,4 @@ http.createServer(async (req, res) => {
     }
     json(res, 404, { error: 'introuvable' });
   } catch (e) { json(res, 400, { error: 'Requête invalide' }); }
-}).listen(PORT, () => console.log('BoutikTak en ligne sur le port ' + PORT + (ADMIN_PASSWORD.length >= 10 ? ' · console /admin active' : ' · console /admin désactivée (ADMIN_PASSWORD manquant)')));
+}).listen(PORT, () => console.log('BoutikTak en ligne sur le port ' + PORT + (ADMIN_PASSWORD.length >= 10 ? ' · console ' + ADMIN_PATH + ' active' : ' · console désactivée (ADMIN_PASSWORD manquant)')));

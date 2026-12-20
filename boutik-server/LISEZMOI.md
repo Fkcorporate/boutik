@@ -22,7 +22,7 @@ BoutikTak est une caisse, un stock et un contrôle des vendeurs, dans une seule 
 6. Adresses :
    - `https://votre-adresse/` : le **site vitrine** de BoutikTak (tarif, contact, liens des stores) ;
    - `https://votre-adresse/app/` : l'**appli web**, à ouvrir dans Chrome sur le téléphone puis « Installer l'appli » ;
-   - `https://votre-adresse/admin` : votre **console éditeur** ;
+   - `https://votre-adresse/fabio` : votre **console éditeur** (adresse secrète, réglable avec `ADMIN_PATH`) ;
    - `https://votre-adresse/confidentialite` : la **politique de confidentialité**, demandée par Google et Apple.
 
 ## Premier démarrage
@@ -53,7 +53,9 @@ Sur iPhone, l'impression Bluetooth n'est pas possible : le navigateur ne le perm
 
 ## Console éditeur (super-admin)
 
-Elle se trouve à l'adresse `https://votre-adresse/admin`, protégée par `ADMIN_PASSWORD`. Après 4 mots de passe faux, l'accès est bloqué 15 minutes.
+Elle se trouve à l'adresse `https://votre-adresse/fabio`, protégée par `ADMIN_PASSWORD` (identifiant `admin`). Après 6 mots de passe faux, l'accès est bloqué 15 minutes.
+
+**Adresse secrète** : `/admin` n'existe pas (les robots la testent partout). Pour changer l'adresse, ajoutez sur Render la variable `ADMIN_PATH` (lettres, chiffres, - et _), par exemple `ADMIN_PATH=espace-k7r2x9` → `https://votre-adresse/espace-k7r2x9`. Ne la publiez nulle part.
 
 - **Liste de toutes les boutiques clientes :** activité, ventes des 30 derniers jours, téléphones connectés, fiche client.
 - **Abonnements :**
@@ -72,7 +74,7 @@ Dans Plus → Paramètres → Sécurité → « Activer sur ce téléphone ». L
 
 ## Site vitrine
 
-Les textes sont dans `public/site.html`. Le prix, le WhatsApp commercial, l'e-mail, le nom de l'éditeur et les liens Google Play et App Store se règlent dans **/admin → Réglages**, sans toucher au code.
+Les textes sont dans `public/site.html`. Le prix, le WhatsApp commercial, l'e-mail, le nom de l'éditeur et les liens Google Play et App Store se règlent dans **la console → Réglages**, sans toucher au code.
 
 ## Application mobile (stores)
 
@@ -97,7 +99,7 @@ Les questions en ligne sont facturées par Anthropic sur votre compte : gardez u
 
 ## Tarifs, codes promo et facturation
 
-Tout se règle dans la console `/admin` → **Réglages**, et s'applique partout : site, appli, relances WhatsApp.
+Tout se règle dans la console (`/fabio`) → **Réglages**, et s'applique partout : site, appli, relances WhatsApp.
 - **Prix catalogue** : il s'affiche barré (défaut 25 000).
 - **Prix actuel** : 20 000 par mois.
 - **Prix annuel** : défaut 200 000.
