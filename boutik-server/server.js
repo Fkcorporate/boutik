@@ -173,7 +173,7 @@ async function sendOne(sub, msg) { // renvoie false si l'abonnement est mort
     if (sub.kind === 'fcm') {
       if (!FCM) return true;
       const r = await fetch(`https://fcm.googleapis.com/v1/projects/${FCM.sa.project_id}/messages:send`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await fcmToken() },
-        body: JSON.stringify({ message: { token: sub.token, notification: { title: msg.title, body: msg.body }, data: { url: msg.url || '/app/#alertes', tag: msg.tag || '' }, android: { priority: 'high', notification: { tag: msg.tag || undefined } }, apns: { payload: { aps: { sound: 'default' } } } } }) });
+        body: JSON.stringify({ message: { token: sub.token, notification: { title: msg.title, body: msg.body }, data: { url: msg.url || '/app/#alertes', tag: msg.tag || '', badge: String(msg.badge || '') }, android: { priority: 'high', notification: { tag: msg.tag || undefined, notification_count: msg.badge || undefined } }, apns: { payload: { aps: { sound: 'default', ...(msg.badge ? { badge: msg.badge } : {}) } } } } }) });
       return !(r.status === 404 || r.status === 400 && /UNREGISTERED|INVALID_ARGUMENT/.test(await r.text()));
     }
     const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: vapidAuth(sub.endpoint), TTL: '86400', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' }, body: encryptPush(sub, JSON.stringify(msg)) });
@@ -183,7 +183,7 @@ async function sendOne(sub, msg) { // renvoie false si l'abonnement est mort
 async function notifyShop(id, s, msg, exceptDevice) {
   const subs = (s.push || []).filter(x => x.device !== exceptDevice || !exceptDevice); if (!subs.length) return 0;
   (s.notifs = s.notifs || []).unshift({ date: nowIso(), title: msg.title, body: msg.body }); s.notifs = s.notifs.slice(0, 50); dirty.add(id);
-  const dead = []; await Promise.all(subs.map(async x => { if (!(await sendOne(x, msg))) dead.push(x.id); }));
+  const dead = []; await Promise.all(subs.map(async x => { x.unread = Math.min(99, (x.unread || 0) + 1); if (!(await sendOne(x, Object.assign({}, msg, { badge: x.unread })))) dead.push(x.id); }));
   if (dead.length) { s.push = s.push.filter(x => !dead.includes(x.id)); dirty.add(id); }
   return subs.length - dead.length;
 }
@@ -587,6 +587,7 @@ http.createServer(async (req, res) => {
       if (!s || !same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
       const sub = subState(s);
       s.lastSeen = nowIso(); if (b.device && String(b.device).length < 40) s.devices[String(b.device)] = { seen: s.lastSeen, ua: String(req.headers['user-agent'] || '').slice(0, 120) };
+      if (b.device) (s.push || []).forEach(x => { if (x.device === String(b.device) && x.unread) x.unread = 0; }); // appli ouverte : compteur de l'icône remis à zéro
       dirty.add(id);
       if (sub.blocked) return json(res, 402, { error: 'Abonnement', sub });
       const since = +b.since || 0, mine = new Set(), evts = [], selMax = sub.lim.sellers, rejected = [];

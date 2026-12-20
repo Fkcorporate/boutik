@@ -1056,7 +1056,7 @@ const CAT_IDEAS = ['Vêtements femme', 'Vêtements homme', 'Vêtements enfant', 
 // Petite étiquette de rayon quand le produit n'a pas encore de photo (ALI, BOI, HYG…)
 const catTag = p => (String((p && p.cat) || 'Divers').normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3) || 'DIV').toUpperCase();
 function catSuggest() { return [...new Set([...db.products.map(x => x.cat).filter(Boolean), ...CAT_IDEAS])]; }
-function render() { setTimeout(countUp, 0); try { promoTick(); } catch (e) {} document.documentElement.classList.remove('easyh');
+function render() { setTimeout(countUp, 0); appBadge(); try { promoTick(); } catch (e) {} document.documentElement.classList.remove('easyh');
   setDir(); applyLayout(); _rz = isWide(); document.documentElement.classList.add('in'); document.documentElement.classList.toggle('facile', F('facile'));
   document.documentElement.className = document.documentElement.className.replace(/\bv-\S+/g, '').trim(); document.documentElement.classList.add('v-' + view);
   const pc = pendingCount();
@@ -2602,11 +2602,20 @@ function computeAlerts() {
   if (c.fermeture && hmOf(now()) >= c.heureFermeture) db.shifts.filter(s => s.status === 'ouvert').forEach(s => add('warn', 'Caisses', `Caisse de ${userName(s.user)} pas fermée`, `Ouverte depuis ${fmtDate(s.start)} ; fermeture prévue à ${c.heureFermeture}`, `go('controle')`));
   if (c.badge && F('shifts') && !isClosedDay() && hmMin(hmOf(now())) >= hmMin(c.heureOuverture) + (+c.retardMin || 0) && !badgedToday()) add('bad', 'Caisses', `Personne n'a badgé aujourd'hui`, `Ouverture prévue à ${c.heureOuverture} ; aucune caisse ouverte`, `go('presences')`);
   if (F('momo') && F('momoCheck')) { const n = momoPending().length; if (n) add('warn', 'Ventes', `${n} paiement(s) Mobile Money à vérifier`, 'Comparez avec vos SMS', `go('momo')`); }
+  { const n = typeof vitOrders === 'function' && SYNC.cfg ? vitOrders().length : 0; if (n) add('bad', 'Ventes', `${n} commande${n > 1 ? 's' : ''} en ligne à confirmer`, 'Des clients attendent votre réponse sur la vitrine', `go('livraisons')`); }
+  { const n = typeof preqs === 'function' ? preqs().filter(q => q.st === 'declared').length : 0; if (n) add('warn', 'Ventes', `${n} paiement${n > 1 ? 's' : ''} client à vérifier`, 'Liens de paiement envoyés sur WhatsApp', `go('liens')`); }
   if (F('credit') && c.credits !== false) clientBalances().filter(x => x.bal > 0).forEach((x, k) => { const p = x.plan; if (p.late > 0) add('bad', 'Crédits', `${x.n} : ${money(p.late)} en retard`, `${p.lateDays > 0 ? 'Depuis ' + p.lateDays + ' jour(s)' : "Échéance aujourd'hui"} · ${p.lastRel ? 'relancé le ' + fmtDate(p.lastRel) : 'jamais relancé'}`, `go('credits')`); else if (p.next && p.next.d <= addDays(today(), 2)) add('info', 'Crédits', `${x.n} : échéance le ${fmtD(p.next.d)}`, `${money(p.next.a - p.next.paid)} à recevoir · pensez à un petit rappel`, `go('credits')`); });
   const sb = SYNC.cfg && SYNC.cfg.sub; if (sb && (sb.blocked || sb.daysLeft <= 7)) add(sb.blocked ? 'bad' : 'warn', 'Abonnement', sb.blocked ? 'Synchronisation arrêtée' : `Abonnement : plus que ${sb.daysLeft} jour(s)`, 'Paramètres → Mon abonnement', `go('reglages')`);
   return out;
 }
-const alertCount = () => { try { return isOwner() ? computeAlerts().filter(a => a.lvl !== 'info').length : 0; } catch (e) { return 0; } };
+// Alertes « vues » : la cloche et l'icône de l'appli ne comptent que les nouvelles ; une alerte réglée puis revenue redevient nouvelle
+const akey = a => a.grp + '|' + a.title;
+const aSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(kf('aseen')) || '[]')); } catch (e) { return new Set(); } };
+function aSeenSave(A) { try { localStorage.setItem(kf('aseen'), JSON.stringify(A.map(akey).slice(0, 500))); } catch (e) {} }
+const alertCount = () => { try { if (!isOwner()) return 0; const S = aSeen(); return computeAlerts().filter(a => a.lvl !== 'info' && !S.has(akey(a))).length; } catch (e) { return 0; } };
+// Pastille sur l'icône de l'appli (téléphone et ordinateur)
+function appBadge() { clearTimeout(appBadge.t); appBadge.t = setTimeout(() => { const n = db && db.settings && me ? alertCount() : 0; if (n === appBadge.n) return; appBadge.n = n;
+  try { if (NATIVE && NATIVE.badge) NATIVE.badge.set(n); else if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {} }, 300); }
 /* ================= Objectifs (fonction « objectifs », désactivée par défaut) =================
    Types : ca (chiffre d'affaires), ventes (nombre de ventes), produit (quantité d'un produit), marge (patron seulement)
    Pour : 'boutique' (toute la boutique), 'tous' (chaque vendeur), ou l'id d'un vendeur. Période : jour, semaine (lundi→dimanche), mois. */
@@ -2730,11 +2739,11 @@ VIEWS.presences = function () {
 VIEWS.theme = function () { view = 'plus'; VIEWS.plus(); };
 VIEWS.alertes = function () {
   if (!isOwner()) return go('vendre');
-  const A = computeAlerts(), c = alertCfg(), groups = [...new Set(A.map(a => a.grp))], col = { bad: 'bad', warn: 'warn', info: '' };
+  const A = computeAlerts(), c = alertCfg(), groups = [...new Set(A.map(a => a.grp))], col = { bad: 'bad', warn: 'warn', info: '' }, S0 = aSeen();
   const sw = (k, t, d, extra) => `<label class="it" style="cursor:pointer;flex-wrap:wrap"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${c[k] ? 'checked' : ''} onchange="setAlert('${k}',this.checked)"><span></span></span>${extra ? `<div style="flex-basis:100%;display:${c[k] ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">${extra}</div>` : ''}</label>`;
   const inp = (k, type, w) => `<input type="${type}" value="${esc(c[k])}" style="width:${w || 110}px;min-height:40px" ${type === 'number' ? 'inputmode="numeric"' : ''} onchange="setAlert('${k}',this.type==='number'?+this.value:this.value)">`;
   main().innerHTML = `<h1>Alertes</h1>
-    ${A.length ? groups.map(g => `<h3>${g}</h3><div class="card list" style="padding:4px 16px">${A.filter(a => a.grp === g).map(a => `<div class="it tap" onclick="${a.fn}"><div class="ico ${col[a.lvl]}">${ic(a.lvl === 'bad' ? 'alert' : a.lvl === 'warn' ? 'clock' : 'eye')}</div><div class="grow"><b>${esc(a.title)}</b><div class="mut">${esc(a.detail)}</div></div>${ic('chev', 's')}</div>`).join('')}</div>`).join('')
+    ${A.length ? groups.map(g => `<h3>${g}</h3><div class="card list" style="padding:4px 16px">${A.filter(a => a.grp === g).map(a => `<div class="it tap" onclick="${a.fn}"><div class="ico ${col[a.lvl]}">${ic(a.lvl === 'bad' ? 'alert' : a.lvl === 'warn' ? 'clock' : 'eye')}</div><div class="grow"><b>${esc(a.title)}</b>${a.lvl !== 'info' && !S0.has(akey(a)) ? ' <span class="pill acc">Nouveau</span>' : ''}<div class="mut">${esc(a.detail)}</div></div>${ic('chev', 's')}</div>`).join('')}</div>`).join('')
       : `<div class="card row"><div class="ico ok">${ic('check')}</div><div class="grow"><b>Aucune alerte</b><div class="mut">Tout va bien dans la boutique.</div></div></div>`}
     <h3>Sur ce téléphone</h3>${pushCard()}
     <h3>Vos règles</h3>
@@ -2755,6 +2764,7 @@ VIEWS.alertes = function () {
       ${sw('dormant', 'Produits qui ne se vendent plus', 'Sans vente depuis (jours) :', inp('dormantJours', 'number', 90))}
       ${sw('matin', 'Point du matin', 'Chaque matin vers 8 h sur le téléphone : ruptures, stock bas, péremptions')}
     </div>`;
+  aSeenSave(A); document.querySelectorAll('[title="Alertes"] .dot').forEach(e => e.remove()); appBadge();
 };
 function setAlert(k, val) { db.settings.alerts = Object.assign(alertCfg(), { [k]: val }); if (k === 'badge' && val) db.settings.alerts.badgeSince = today(); log('Règle d\'alerte modifiée', k + ' = ' + val); save(); VIEWS.alertes(); }
 /* Notifications : Web Push (version web installée) ou Firebase (application des stores) */

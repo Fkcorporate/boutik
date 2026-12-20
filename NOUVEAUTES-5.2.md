@@ -223,3 +223,9 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - Fiche article : bouton « Voir le panier » quand l'article y est déjà.
 - Ordinateur : la fiche article s'ouvre au centre de l'écran en deux colonnes (photo / infos) ; le panier s'ouvre en volet à droite sur toute la hauteur. Corrige un défaut : sur ordinateur, la fenêtre sortait en partie de l'écran.
 - Téléphone : inchangé (feuille qui monte du bas).
+
+## Alertes qui bougent + pastille sur l'icône de l'appli
+- La cloche ne compte plus que les NOUVELLES alertes. En ouvrant Alertes, elles passent « vues » (étiquette « Nouveau » sur celles qu'on n'avait pas vues) et la cloche se vide. Une alerte réglée puis revenue redevient nouvelle.
+- Nouvelles alertes : commandes en ligne à confirmer, paiements clients à vérifier (liens).
+- Pastille avec le nombre sur l'icône : appli Android/iPhone (module @capawesome/capacitor-badge, à installer avec « npm install » avant « npx cap sync »), appli installée depuis Chrome/Edge sur ordinateur, iPhone (raccourci écran d'accueil, iOS 16.4+). Sur Android installé depuis Chrome : point de notification géré par Android.
+- Notifications : le nombre affiché sur l'icône suit les alertes reçues appli fermée, remis à zéro à l'ouverture.

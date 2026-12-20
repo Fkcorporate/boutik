@@ -8,6 +8,7 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+import { Badge } from '@capawesome/capacitor-badge';
 
 const FORMATS = [BarcodeFormat.QrCode, BarcodeFormat.Ean13, BarcodeFormat.Ean8, BarcodeFormat.Code128, BarcodeFormat.UpcA, BarcodeFormat.UpcE, BarcodeFormat.Code39];
 let scanListener = null;
@@ -15,6 +16,11 @@ let scanListener = null;
 window.BoutikNative = {
   isNative: Capacitor.isNativePlatform(),
   platform: Capacitor.getPlatform(),
+
+  // Pastille sur l'icône de l'appli (nombre de nouvelles alertes)
+  badge: {
+    async set(n) { try { if (!(await Badge.isSupported()).isSupported) return; if (n > 0) await Badge.set({ count: n }); else await Badge.clear(); } catch (e) {} }
+  },
 
   // Barre d'état (heure, batterie) : texte foncé sur le thème Jour, clair en mode nuit
   statusBar(night) { return StatusBar.setStyle({ style: night ? Style.Dark : Style.Light }).catch(() => {}); },
