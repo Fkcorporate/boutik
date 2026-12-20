@@ -456,6 +456,7 @@ html.nuit .sw input:checked+span{background:linear-gradient(135deg,#e9cf94,#c49a
 .vz{display:grid;grid-template-columns:1fr 104px 42px;gap:6px;margin-bottom:6px}.vz input{min-width:0}
 .vst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vst div{background:var(--line2);border-radius:14px;padding:10px 12px}.vst span{display:block;font-size:11px;font-weight:700;color:var(--mut)}.vst b{display:block;font:400 30px/1.1 var(--serif)}.vst small{display:block;font-size:11px;font-weight:700;color:var(--mut)}
 .vbars{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:14px}.vbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.vbars i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--ink);position:relative;min-height:3px}.vbars i b{position:absolute;top:-9px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--acc)}.vbars span{font-size:10px;font-weight:700;color:var(--mut);flex:none}
+.biol{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:22px}.biol .btn{min-width:260px}
 .helpb{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px auto 0;padding:10px 18px;border-radius:99px;border:1px solid rgba(127,127,127,.3);background:transparent;color:inherit;opacity:.75;font-weight:700;font-size:14px;cursor:pointer}
 .vsw{display:flex;flex-wrap:wrap;gap:10px}.vsw button{width:40px;height:40px;border-radius:50%;background:var(--c);border:3px solid var(--card,#fff);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;transition:transform .15s}.vsw button.on{box-shadow:0 0 0 2.5px var(--ink);transform:scale(1.08)}
 .vimg{position:relative;height:118px;border-radius:18px;border:1.5px dashed var(--line);background:var(--line2) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);text-align:center;font-size:12px;padding:8px;overflow:hidden}.vimg.sq{width:118px}.vimg[style*=url]{border-style:solid}.vimg input{position:absolute;inset:0;opacity:0;cursor:pointer}.vimg .px{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;background:rgba(22,19,15,.7);color:#fff;border:0;font-size:17px;line-height:1}
@@ -854,18 +855,18 @@ function ownerAuth(why) {
     const d = document.createElement('div'); d.className = 'ov'; d.id = 'auth'; d.style.zIndex = 46; d.style.alignItems = 'center';
     d.innerHTML = `<div class="dlg" style="text-align:center"><div class="ico acc" style="margin:0 auto 10px">${ic('lock')}</div>
       <div style="font-size:17px;font-weight:800">Autorisation du propriétaire</div><div class="mut" style="margin-top:4px">${why}</div>
-      ${bioReady() ? `<button class="btn acc" id="abio" style="margin:14px auto 0;min-width:220px">${ic('finger')} Visage ou empreinte</button>` : ''}
+      ${bioReady('owner') ? `<button class="btn acc" id="abio" style="margin:14px auto 0;min-width:220px">${ic('finger')} Visage ou empreinte</button>` : ''}
       <div class="pin" id="apin"></div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="x">${ic('x')}</button><button data-k="0">0</button><button data-k="c">⌫</button></div></div>`;
     document.body.appendChild(d);
-    const draw = () => d.querySelector('#apin').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < buf.length ? 'f' : ''}"></i>`).join('');
+    const L = pinLen('owner'), draw = () => d.querySelector('#apin').innerHTML = [...Array(L).keys()].map(i => `<i class="${i < buf.length ? 'f' : ''}"></i>`).join('');
     draw();
-    const ab = d.querySelector('#abio'); if (ab) ab.onclick = async () => { if (await bioCheck()) { d.remove(); log('Autorisation propriétaire (biométrie)', why); res(true); } };
+    const ab = d.querySelector('#abio'); if (ab) ab.onclick = async () => { if (await bioCheck('owner')) { d.remove(); log('Autorisation propriétaire (biométrie)', why); res(true); } };
     d.querySelectorAll('.pad button').forEach(b => b.onclick = () => {
       const k = b.dataset.k;
       if (k === 'x') { d.remove(); res(false); return; }
-      if (k === 'c') buf = buf.slice(0, -1); else if (buf.length < 4) buf += k;
+      if (k === 'c') buf = buf.slice(0, -1); else if (buf.length < L) buf += k;
       draw();
-      if (buf.length === 4) {
+      if (buf.length === L) {
         if (buf === db.settings.ownerPin) { d.remove(); log('Autorisation propriétaire', why); res(true); }
         else { const p = d.querySelector('.dlg'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); buf = ''; setTimeout(draw, 200); log('Code propriétaire erroné', why); save(); }
       }
@@ -882,7 +883,7 @@ function renderSetup() {
     <div class="card" style="color:var(--ink);margin-top:22px">
       <label class="f">Nom de la boutique</label><input id="s_shop" placeholder="Ex : Alimentation Chez Awa">
       <label class="f">Votre prénom (propriétaire)</label><input id="s_owner" placeholder="Ex : Konan">
-      <div class="g2"><div><label class="f">Votre code secret</label><input id="s_pin" inputmode="numeric" maxlength="4" placeholder="4 chiffres"></div>
+      <div class="g2"><div><label class="f">Votre code secret</label><input id="s_pin" inputmode="numeric" maxlength="6" placeholder="4 ou 6 chiffres" data-int></div>
       <div><label class="f">Monnaie</label><select id="s_cur">${curOpts(/^Europe\//.test((Intl.DateTimeFormat().resolvedOptions().timeZone) || '') ? 'EUR' : /Douala|Libreville|Brazzaville|Ndjamena|Bangui|Malabo/.test((Intl.DateTimeFormat().resolvedOptions().timeZone) || '') ? 'XAF' : 'XOF')}</select></div></div>
       <label class="f">Votre numéro WhatsApp (pour recevoir les bilans)</label><input id="s_wa" inputmode="tel" placeholder="Ex : 225 07 00 00 00 00">
       <label class="f">Adresse / téléphone (sur les reçus)</label><input id="s_tel" placeholder="Ex : Abidjan, Yopougon — 07 00 00 00 00">
@@ -894,7 +895,7 @@ function renderSetup() {
 }
 function doSetup() {
   const pin = v('s_pin');
-  if (!/^\d{4}$/.test(pin)) return toast('Le code secret doit avoir 4 chiffres');
+  if (!/^\d{4}(\d{2})?$/.test(pin)) return toast('Le code secret doit avoir 4 ou 6 chiffres');
   db = blank();
   db.settings = { shopName: v('s_shop') || 'Ma boutique', ownerName: v('s_owner') || 'Patron', ownerPin: pin, curCode: CURS[v('s_cur')] ? v('s_cur') : 'XOF', currency: (CURS[v('s_cur')] || CURS.XOF).s, contact: v('s_tel'), lowDefault: 5, manualAllowed: true, defaultFund: 10000, ownerPhone: v('s_wa'), features: {}, lang: 'fr', customT: {} };
   me = { id: 'owner', role: 'owner' };
@@ -921,9 +922,9 @@ function renderLogin() {
     <div class="row"><div class="av" style="background:var(--acc)">${ic('store', 's')}</div><b style="font-size:17px">${esc(db.settings.shopName)}</b></div>
     <h1>${T('Qui travaille ?')}</h1><div style="opacity:.6">Chacun son code : chaque action est enregistrée à son nom.</div>
     <div id="pinzone"><div class="users">
-      <button class="ub own" onclick="askPin('owner')"><div class="av">${esc(initial('owner'))}</div><b>${esc(db.settings.ownerName)}</b><small>Propriétaire</small></button>
-      ${emps.map(e => `<button class="ub" onclick="askPin('${e.id}')"><div class="av">${esc(e.name[0].toUpperCase())}</div><b>${esc(e.name)}</b><small>${openShift(e.id) ? '● En poste' : 'Vendeur'}</small></button>`).join('')}
-    </div></div>${SHOPS.list.length > 1 ? `<button class="btn soft full" style="margin-top:18px" onclick="shopPicker()">${ic('store', 's')} Changer de boutique</button>` : ''}${installBtn()}
+      <button class="ub own" onclick="askPin('owner')"><div class="av">${esc(initial('owner'))}</div><b>${esc(db.settings.ownerName)}</b><small>${bioReady('owner') ? ic('finger', 's') + ' ' : ''}Propriétaire</small></button>
+      ${emps.map(e => `<button class="ub" onclick="askPin('${e.id}')"><div class="av">${esc(e.name[0].toUpperCase())}</div><b>${esc(e.name)}</b><small>${bioReady(e.id) ? ic('finger', 's') + ' ' : ''}${openShift(e.id) ? '● En poste' : 'Vendeur'}</small></button>`).join('')}
+    </div>${(() => { const L = [['owner', db.settings.ownerName], ...emps.map(e => [e.id, e.name])].filter(([id]) => bioReady(id)); return L.length ? `<div class="biol">${L.map(([id, n]) => `<button class="btn acc" onclick="pinUser='${id}';bioLogin('${id}')">${ic('finger')} ${L.length > 1 ? esc(n) + ' · ' : ''}Entrer avec mon visage ou mon empreinte</button>`).join('')}</div>` : ''; })()}</div>${SHOPS.list.length > 1 ? `<button class="btn soft full" style="margin-top:18px" onclick="shopPicker()">${ic('store', 's')} Changer de boutique</button>` : ''}${installBtn()}
     <button class="helpb" onclick="helpOpen()">${ic('send', 's')} Besoin d'aide ?</button></div>`;
 }
 function askPin(id) {
@@ -931,17 +932,18 @@ function askPin(id) {
   document.getElementById('pinzone').innerHTML = `<div style="text-align:center;margin-top:30px">
     <div class="av xl" style="margin:0 auto 10px;background:${id === 'owner' ? 'var(--acc)' : '#fff'};color:${id === 'owner' ? '#fff' : 'var(--ink)'}">${esc(initial(id))}</div>
     <b style="font-size:18px">${esc(userName(id))}</b><div style="opacity:.6;font-size:13px">${T('Entrez votre code')}</div>
-    ${id === 'owner' && bioReady() ? `<button class="btn acc" style="margin:16px auto 0;min-width:240px" onclick="bioLogin()">${ic('finger')} Visage ou empreinte</button>` : ''}
+    ${bioReady(id) ? `<button class="btn acc" style="margin:16px auto 0;min-width:240px" onclick="bioLogin('${id}')">${ic('finger')} Visage ou empreinte</button>` : ''}
     <div class="pin" id="pindots"></div>
     <div class="pad" id="ppad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="pinKey('${n}')">${n}</button>`).join('')}<button onclick="renderLogin()">${ic('x')}</button><button onclick="pinKey('0')">0</button><button onclick="pinKey('C')">⌫</button></div></div>`;
   drawPin();
-  if (id === 'owner' && bioReady()) bioLogin();
+  if (bioReady(id)) bioLogin(id);
 }
-function drawPin() { document.getElementById('pindots').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < pinBuf.length ? 'f' : ''}"></i>`).join(''); }
+const pinLen = id => String(id === 'owner' ? db.settings.ownerPin : (emp(id) || {}).pin || '').length === 6 ? 6 : 4;
+function drawPin() { document.getElementById('pindots').innerHTML = [...Array(pinLen(pinUser)).keys()].map(i => `<i class="${i < pinBuf.length ? 'f' : ''}"></i>`).join(''); }
 function pinKey(k) {
-  if (k === 'C') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += k;
+  const L = pinLen(pinUser); if (k === 'C') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < L) pinBuf += k;
   drawPin();
-  if (pinBuf.length < 4) return;
+  if (pinBuf.length < L) return;
   const ok = pinUser === 'owner' ? pinBuf === db.settings.ownerPin : emp(pinUser)?.pin === pinBuf;
   if (!ok) { const p = document.getElementById('ppad'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); log('Code erroné', userName(pinUser), pinUser); save(); pinBuf = ''; setTimeout(drawPin, 200); return; }
   me = pinUser === 'owner' ? { id: 'owner', role: 'owner' } : { id: pinUser, role: 'emp' };
@@ -1685,10 +1687,10 @@ function shiftCalc(sh) {
 }
 VIEWS.poste = function () {
   const links = `<div class="g2" style="margin-bottom:12px">${F('credit') ? `<button class="btn ghost" onclick="go('credits')">${ic('card', 's')} ${T('Crédit client')}</button>` : ''}${F('depenses') ? `<button class="btn ghost" onclick="go('depenses')">${ic('money', 's')} ${T('Dépense')}</button>` : ''}${F('livraison') ? `<button class="btn ghost" onclick="go('livraisons')">${ic('truck', 's')} Livraisons${(n => n ? ` · ${n}` : '')(livOpen().length)}</button>` : ''}</div>`;
-  if (!F('shifts')) { main().innerHTML = `<h1>${T('Plus')}</h1>${links}`; return; }
+  if (!F('shifts')) { main().innerHTML = `<h1>${T('Plus')}</h1>${links}${bioEmpCard()}`; return; }
   const sh = openShift(me.id);
   const mine = db.shifts.filter(s => s.user === me.id && s.status !== 'ouvert').slice(0, 8);
-  if (!sh) { main().innerHTML = `<h1>${T('Ma caisse')}</h1><button class="btn acc full xl" onclick="openShiftSheet()">${ic('cash')} ${T('Ouvrir ma caisse')}</button>${shiftHistory(mine)}`; return; }
+  if (!sh) { main().innerHTML = `<h1>${T('Ma caisse')}</h1><button class="btn acc full xl" onclick="openShiftSheet()">${ic('cash')} ${T('Ouvrir ma caisse')}</button>${shiftHistory(mine)}${bioEmpCard()}`; return; }
   const c = shiftCalc(sh);
   main().innerHTML = `<h1>${T('Ma caisse')}</h1>
     <div class="hero"><div class="lbl">Poste ouvert depuis ${fmtTime(sh.start)}</div><div class="big">${c.n} vente${c.n > 1 ? 's' : ''}</div>
@@ -1696,7 +1698,7 @@ VIEWS.poste = function () {
     ${!F('blind') && c.n ? `<h3>Par moyen de paiement</h3><div class="card list" style="padding:4px 16px">${methodRows(c.ok)}</div>` : ''}
     <div class="card row"><div class="ico">${ic('shield')}</div><div class="grow mut">À la fin, vous compterez l'argent du tiroir. Le propriétaire compare avec les ventes enregistrées.</div></div>
     ${links}
-    <button class="btn full xl" onclick="closeShiftSheet()">${ic(alertCfg().badge ? 'clock' : 'lock')} ${alertCfg().badge ? 'Badger ma sortie' : T('Fermer ma caisse')}</button>${shiftHistory(mine)}`;
+    <button class="btn full xl" onclick="closeShiftSheet()">${ic(alertCfg().badge ? 'clock' : 'lock')} ${alertCfg().badge ? 'Badger ma sortie' : T('Fermer ma caisse')}</button>${shiftHistory(mine)}${bioEmpCard()}`;
 };
 function shiftHistory(list) { return list.length ? `<h3>Mes derniers postes</h3><div class="card list" style="padding:4px 16px">${list.map(s => `<div class="it"><div class="grow"><b>${fmtDay(dayOf(s.start))}</b><div class="mut">${fmtTime(s.start)} – ${fmtTime(s.end)}</div></div>${s.status === 'vérifié' ? '<span class="pill ok">Vérifié</span>' : '<span class="pill">En attente</span>'}</div>`).join('')}</div>` : ''; }
 function closeShiftSheet() {
@@ -1888,7 +1890,7 @@ function dictFill(txt) {
 function demSteps() {
   return [
     { k: 'photo', icon: 'camera', t: 'Prenez en photo votre premier produit', d: 'Touchez le bouton, prenez la photo, puis dites le nom, le prix et combien vous en avez.', ok: () => db.products.some(p => p.active && !p.demo && (p.pics || []).length), go: "editProduct()", btn: 'Prendre la photo' },
-    { k: 'vend', icon: 'users', t: 'Ajoutez votre vendeuse', d: 'Écrivez son prénom et choisissez un code secret de 4 chiffres pour elle.', ok: () => db.employees.some(e => e.active !== false && e.role !== 'inv'), go: "go('equipe');setTimeout(()=>{const e=document.getElementById('en');e&&(e.scrollIntoView({block:'center'}),e.focus())},200)", btn: 'Ajouter ma vendeuse', skip: true },
+    { k: 'vend', icon: 'users', t: 'Ajoutez votre vendeuse', d: 'Écrivez son prénom et choisissez un code secret de 4 ou 6 chiffres pour elle.', ok: () => db.employees.some(e => e.active !== false && e.role !== 'inv'), go: "go('equipe');setTimeout(()=>{const e=document.getElementById('en');e&&(e.scrollIntoView({block:'center'}),e.focus())},200)", btn: 'Ajouter ma vendeuse', skip: true },
     { k: 'vente', icon: 'cart', t: 'Faites une vente d\'essai', d: 'Touchez un produit, puis Encaisser. Vous pourrez l\'annuler ensuite.', ok: () => db.sales.length > 0, go: "go('vendre')", btn: 'Faire une vente' },
     { k: 'wa', icon: 'send', t: 'Recevez votre bilan sur WhatsApp', d: 'Chaque soir, envoyez-vous le bilan du jour en un geste.', ok: () => !!db.settings.demWa, go: "db.settings.demWa=1;save();window.open(waLink(db.settings.ownerPhone, dayReport()),'_blank');VIEWS.demarrage()", btn: 'Envoyer mon bilan' }];
 }
@@ -3506,7 +3508,7 @@ VIEWS.equipe = function () {
   main().innerHTML = `<h1>Équipe & droits</h1>${geoCard()}${geoOn() ? '<h3>Vendeurs</h3>' : ''}
     <div class="card list" style="padding:4px 16px">${db.employees.map(e => `<div class="it wrap"><div class="av e">${esc(e.name[0].toUpperCase())}</div><div class="grow tap" onclick="empProfile('${e.id}')" style="cursor:pointer"><b>${esc(e.name)}</b> ${e.role === 'inv' ? '<span class="pill acc">Inventaire</span>' : ''} ${e.active ? '' : '<span class="pill">Désactivé</span>'}<div class="mut">${e.role === 'inv' ? 'Voir ses inventaires' : 'Voir son suivi'}</div></div>
       <div class="row empctl" style="gap:8px;width:100%;padding-left:52px"><select class="grow" style="width:auto;min-height:44px;padding:6px 8px;font-size:14px" onchange="emp('${e.id}').lang=this.value;save()"><option value="">Langue boutique</option><option value="fr" ${e.lang === 'fr' ? 'selected' : ''}>Français</option>${Object.entries(LANGS).map(([k, x]) => `<option value="${k}" ${e.lang === k ? 'selected' : ''}>${x.name}</option>`).join('')}${s.customName ? `<option value="custom" ${e.lang === 'custom' ? 'selected' : ''}>${esc(s.customName)}</option>` : ''}</select><button class="btn ghost sm" onclick="resetPin('${e.id}')">Code</button><button class="btn sm ${e.active ? 'soft' : 'ok'}" onclick="toggleEmp('${e.id}')">${e.active ? 'Bloquer' : 'Activer'}</button></div></div>`).join('') || emptyBox('users', 'Aucun vendeur')}</div>
-    <div class="card"><div class="g2"><div><label class="f" style="margin-top:0">Prénom</label><input id="en"></div><div><label class="f" style="margin-top:0">Code (4 chiffres)</label><input id="ep" inputmode="numeric" maxlength="4"></div></div><label class="f">Rôle</label><div class="seg" id="erole"><button type="button" class="on" data-r="" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Vendeur</button><button type="button" data-r="inv" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${allowed('inventaire') ? '' : ic('lock', 's') + ' '}Inventaire</button></div>
+    <div class="card"><div class="g2"><div><label class="f" style="margin-top:0">Prénom</label><input id="en"></div><div><label class="f" style="margin-top:0">Code (4 ou 6 chiffres)</label><input id="ep" data-int inputmode="numeric" maxlength="4"></div></div><label class="f">Rôle</label><div class="seg" id="erole"><button type="button" class="on" data-r="" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Vendeur</button><button type="button" data-r="inv" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${allowed('inventaire') ? '' : ic('lock', 's') + ' '}Inventaire</button></div>
       <div class="mut" style="margin-top:6px;font-size:13px">Inventaire : compte le stock à l'aveugle, ne vend pas et ne voit ni l'argent ni les prix.</div>
       <button class="btn full" style="margin-top:12px" onclick="addEmp()">${ic('plus', 's')} Ajouter</button></div>
     <h3>Ce que les vendeurs peuvent faire</h3>
@@ -3517,8 +3519,8 @@ VIEWS.equipe = function () {
     <div class="card row"><div class="ico">${ic('lock')}</div><div class="grow mut">Toujours protégé par votre code : remises, changement de prix, annulation, dépense payée avec la caisse. Un vendeur ne voit jamais les prix d'achat, les marges, l'argent attendu dans sa caisse, ni les ventes des autres.</div></div>`;
 };
 function addEmp() { const role = document.querySelector('#erole .on')?.dataset.r || ''; if (role === 'inv' && !allowed('inventaire')) return upsellFeat('inventaire');
-  const sb = subNow(), lim = sb && sb.lim ? sb.lim.sellers : -1, nAct = db.employees.filter(e => e.active !== false && e.role !== 'inv').length; if (role !== 'inv' && (!allowed('vendeurs') || (lim >= 0 && nAct >= lim))) return upsellFeat('vendeurs', lim > 0 ? `Votre formule comprend ${lim} vendeur${lim > 1 ? 's' : ''} au plus` : 'Ajouter un vendeur demande une formule avec vendeurs'); const n = v('en'), p = v('ep'); if (!n) return toast('Prénom ?'); if (!/^\d{4}$/.test(p)) return toast('Code de 4 chiffres'); if (p === db.settings.ownerPin || db.employees.some(e => e.pin === p)) return toast('Ce code est déjà pris'); db.employees.push(Object.assign({ id: uid(), name: n, pin: p, active: true }, role ? { role } : {})); log(role === 'inv' ? 'Compte inventaire ajouté' : 'Vendeur ajouté', n); save(); render(); }
-async function resetPin(id) { const e = emp(id); const p = await ask('Nouveau code pour ' + esc(e.name), { input: 1, num: 1, ok: 'Enregistrer' }); if (p === null) return; if (!/^\d{4}$/.test(p)) return toast('Code de 4 chiffres'); e.pin = p; log('Code modifié', e.name); save(); toast('Code modifié'); }
+  const sb = subNow(), lim = sb && sb.lim ? sb.lim.sellers : -1, nAct = db.employees.filter(e => e.active !== false && e.role !== 'inv').length; if (role !== 'inv' && (!allowed('vendeurs') || (lim >= 0 && nAct >= lim))) return upsellFeat('vendeurs', lim > 0 ? `Votre formule comprend ${lim} vendeur${lim > 1 ? 's' : ''} au plus` : 'Ajouter un vendeur demande une formule avec vendeurs'); const n = v('en'), p = v('ep'); if (!n) return toast('Prénom ?'); if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (p === db.settings.ownerPin || db.employees.some(e => e.pin === p)) return toast('Ce code est déjà pris'); db.employees.push(Object.assign({ id: uid(), name: n, pin: p, active: true }, role ? { role } : {})); log(role === 'inv' ? 'Compte inventaire ajouté' : 'Vendeur ajouté', n); save(); render(); }
+async function resetPin(id) { const e = emp(id); const p = await ask('Nouveau code pour ' + esc(e.name), { input: 1, num: 1, ok: 'Enregistrer' }); if (p === null) return; if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); e.pin = p; log('Code modifié', e.name); save(); toast('Code modifié'); }
 function toggleEmp(id) { const e = emp(id); e.active = !e.active; log(e.active ? 'Vendeur activé' : 'Vendeur bloqué', e.name); save(); render(); }
 
 /* Journal */
@@ -3541,7 +3543,7 @@ VIEWS.reglages = function () {
       <label class="f">Adresse / téléphone (reçus)</label><input id="gt" value="${esc(s.contact)}">
       <div class="g2"><div><label class="f">N° contribuable (NCC)</label><input id="gncc" value="${esc(s.ncc || '')}" placeholder="Facultatif"></div><div><label class="f">Mention en bas du reçu</label><input id="gnote" value="${esc(s.receiptNote || '')}" placeholder="Ex : échange sous 7 jours"></div></div>
       <div class="g2"><div><label class="f">Monnaie</label><select id="gc">${curOpts(curCode())}</select></div><div><label class="f">Alerte stock bas</label><input id="gl" inputmode="numeric" value="${s.lowDefault}"></div></div>
-      <label class="f">Nouveau code secret (vide = inchangé)</label><input id="gp" inputmode="numeric" maxlength="4">
+      <label class="f">Nouveau code secret (vide = inchangé)</label><input id="gp" data-int inputmode="numeric" maxlength="6" placeholder="4 ou 6 chiffres — 6 recommandé">
       <button class="btn full" style="margin-top:14px" onclick="saveSettings()">Enregistrer</button></div>
     <h3>Sécurité</h3>${bioCard()}
     <h3>Apparence (ce téléphone)</h3><div class="card list" style="padding:4px 16px">${nightSwitch()}</div>
@@ -3561,7 +3563,7 @@ VIEWS.reglages = function () {
       <button class="btn full" style="background:var(--bad);color:#fff" onclick="deleteAccount()">${ic('trash', 's')} Supprimer mon compte</button>
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>`;
 };
-function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}$/.test(p)) return toast('Code de 4 chiffres'); s.ownerPin = p; } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
+function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (db.employees.some(e => e.pin === p)) return toast('Ce code est déjà pris'); s.ownerPin = p; } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
 function exportCSV() { const rows = [['N°', 'Date', 'Vendeur', 'Produit', 'Qté', 'Prix', 'Coût', 'Total ligne', 'Saisi main', 'Paiement', 'Réf MoMo', 'Client', 'Remise vente', 'Annulée', 'Vérifiée']]; db.sales.forEach(s => s.items.forEach(i => rows.push([s.no, new Date(s.date).toLocaleString('fr-FR'), userName(s.user), i.name, i.qty, i.price, i.cost, i.qty * i.price, i.manuel || 0, payLabel(s), s.ref || '', s.client || '', s.discount || 0, s.cancelled ? 'oui' : '', s.verified ? 'oui' : '']))); download(`ventes-${today()}.csv`, csv(rows), 'text/csv'); }
@@ -3956,48 +3958,57 @@ setInterval(() => { if (SHOPS.list.length > 1) refreshOtherShops(); }, 60000);
 /* ================= CONNEXION PAR VISAGE OU EMPREINTE (propriétaire) =================
    Le téléphone vérifie lui-même (Face ID, empreinte, visage Android ou code du téléphone).
    Rien de biométrique n'est stocké par BoutikTak : seul l'identifiant de la clé, sur CET appareil. */
-const BIO_K = () => kf('boutik_bio');
+const BIO_K = (id = 'owner') => kf(id === 'owner' ? 'boutik_bio' : 'boutik_bio_' + id);
 let BIO_OK = false;
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-function bioSaved() { try { return JSON.parse(localStorage.getItem(BIO_K())); } catch (e) { return null; } }
-function bioReady() { return BIO_OK && !!bioSaved(); }
+const bioEmpOk = () => db.settings.bioEmp !== false; // la propriétaire peut l'interdire aux vendeuses
+function bioSaved(id = 'owner') { if (id !== 'owner' && (!bioEmpOk() || !emp(id) || emp(id).active === false)) return null; try { return JSON.parse(localStorage.getItem(BIO_K(id))); } catch (e) { return null; } }
+function bioReady(id = 'owner') { return BIO_OK && !!bioSaved(id); }
 async function bioInit() { try { BIO_OK = NATIVE && NATIVE.bio ? await NATIVE.bio.available() : !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { BIO_OK = false; } }
+const bioWarn = who => `<div class="card row" style="background:var(--warnl);box-shadow:none;margin:12px 0 0"><div class="ico warn">${ic('alert', 's')}</div><div class="grow mut">À activer seulement sur <b style="color:var(--ink)">${who}</b> téléphone : toute personne dont le visage ou l'empreinte est enregistré dans ce téléphone pourra entrer à ce nom.</div></div>`;
 function bioCard() {
-  if (!BIO_OK) return `<div class="card row"><div class="ico">${ic('finger')}</div><div class="grow"><b>Visage ou empreinte</b><div class="mut">Non disponible sur ce téléphone ou ce navigateur (il faut Chrome ou Safari, sur une adresse https).</div></div></div>`;
-  const on = bioSaved();
-  return `<div class="card"><div class="row"><div class="ico ${on ? 'ok' : 'acc'}">${ic('finger')}</div><div class="grow"><b>Connexion par visage ou empreinte</b><div class="mut">${on ? 'Activée sur ce téléphone depuis le ' + new Date(on.date).toLocaleDateString('fr-FR') + '.' : 'Entrez sans taper votre code, et validez les remises ou annulations d\'un geste.'}</div></div></div>
-    ${on ? `<div class="g2" style="margin-top:12px"><button class="btn ghost" onclick="bioCheck().then(ok=>toast(ok?'Reconnu ✓':'Non reconnu'))">Tester</button><button class="btn soft" onclick="bioOff()">Désactiver</button></div>`
-    : `<div class="card row" style="background:var(--warnl);box-shadow:none;margin:12px 0 0"><div class="ico warn">${ic('alert', 's')}</div><div class="grow mut">À activer seulement sur <b style="color:var(--ink)">votre</b> téléphone : toute personne dont le visage ou l'empreinte est enregistré dans ce téléphone pourra entrer comme propriétaire.</div></div>
-       <button class="btn acc full" style="margin-top:12px" onclick="bioOn()">${ic('finger', 's')} Activer sur ce téléphone</button>`}
-    <div class="mut" style="margin-top:10px">Votre code secret reste toujours valable, en secours.</div></div>`;
+  if (!BIO_OK) return `<div class="card row"><div class="ico">${ic('finger')}</div><div class="grow"><b>Visage ou empreinte</b><div class="mut">Non disponible sur ce téléphone ou ce navigateur (il faut un téléphone avec visage ou empreinte enregistré, et Chrome ou Safari sur une adresse https).</div></div></div>${bioEmpRow()}`;
+  const on = bioSaved('owner');
+  return `<div class="card"><div class="row"><div class="ico ${on ? 'ok' : 'acc'}">${ic('finger')}</div><div class="grow"><b>Connexion par visage ou empreinte</b><div class="mut">${on ? 'Activée sur ce téléphone depuis le ' + new Date(on.date).toLocaleDateString('fr-FR') + '.' : 'Entrez sans taper votre code, et validez les remises ou annulations d\'un geste. Face ID, empreinte ou reconnaissance du visage : selon ce que votre téléphone propose.'}</div></div></div>
+    ${on ? `<div class="g2" style="margin-top:12px"><button class="btn ghost" onclick="bioCheck('owner').then(ok=>toast(ok?'Reconnu ✓':'Non reconnu'))">Tester</button><button class="btn soft" onclick="bioOff('owner')">Désactiver</button></div>`
+    : `${bioWarn('votre')}<button class="btn acc full" style="margin-top:12px" onclick="bioOn('owner')">${ic('finger', 's')} Activer sur ce téléphone</button>`}
+    <div class="mut" style="margin-top:10px">Votre code secret reste toujours valable, en secours.</div></div>${bioEmpRow()}`;
 }
-async function bioOn() {
-  if (!(await ownerAuth('Activer la connexion par visage ou empreinte'))) return;
-  if (NATIVE && NATIVE.bio) { if (!(await NATIVE.bio.auth('Activer la connexion de ' + (db.settings.ownerName || 'propriétaire')))) return toast('Activation annulée'); localStorage.setItem(BIO_K(), JSON.stringify({ native: true, date: now() })); log('Connexion biométrique activée', 'sur ce téléphone'); save(); render(); return toast('Activé : vous entrerez avec votre visage ou votre empreinte'); }
+function bioEmpRow() { return `<div class="card list" style="padding:2px 16px;margin-top:10px"><label class="it" style="cursor:pointer"><div class="grow"><b>Vendeuses : visage ou empreinte</b><div class="mut">Chacune peut l'activer depuis « Ma caisse », sur son propre téléphone.</div></div><span class="sw"><input type="checkbox" ${bioEmpOk() ? 'checked' : ''} onchange="db.settings.bioEmp=this.checked;log(this.checked?'Biométrie vendeuses autorisée':'Biométrie vendeuses interdite');save()"><span></span></span></label></div>`; }
+function bioEmpCard() { // dans « Ma caisse » de la vendeuse
+  if (!BIO_OK || !bioEmpOk() || !me || isOwner()) return '';
+  const on = bioSaved(me.id);
+  return `<h3>${T('Connexion rapide')}</h3><div class="card"><div class="row"><div class="ico ${on ? 'ok' : 'acc'}">${ic('finger')}</div><div class="grow"><b>${T('Visage ou empreinte')}</b><div class="mut">${on ? 'Activé sur ce téléphone.' : 'Entrez sans taper votre code.'}</div></div></div>
+    ${on ? `<button class="btn soft full" style="margin-top:12px" onclick="bioOff('${me.id}')">Désactiver</button>` : `${bioWarn('votre')}<button class="btn acc full" style="margin-top:12px" onclick="bioOn('${me.id}')">${ic('finger', 's')} Activer sur ce téléphone</button>`}</div>`;
+}
+async function bioOn(id = 'owner') {
+  if (id === 'owner' ? !(await ownerAuth('Activer la connexion par visage ou empreinte')) : (!me || me.id !== id)) return;
+  const label = id === 'owner' ? (db.settings.ownerName || 'Propriétaire') : userName(id);
+  if (NATIVE && NATIVE.bio) { if (!(await NATIVE.bio.auth('Activer la connexion de ' + label))) return toast('Activation annulée'); localStorage.setItem(BIO_K(id), JSON.stringify({ native: true, date: now() })); log('Connexion biométrique activée', label + ' · sur ce téléphone'); save(); render(); return toast('Activé : vous entrerez avec votre visage ou votre empreinte'); }
   try {
     const c = await navigator.credentials.create({ publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'BoutikTak' },
-      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: (db.settings.shopName + ' — ' + db.settings.ownerName).slice(0, 60), displayName: db.settings.ownerName || 'Propriétaire' },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: (db.settings.shopName + ' — ' + label).slice(0, 60), displayName: label },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } });
-    localStorage.setItem(BIO_K(), JSON.stringify({ id: b64(c.rawId), date: now() }));
-    log('Connexion biométrique activée', 'sur ce téléphone'); save(); render(); toast('Activé : vous entrerez avec votre visage ou votre empreinte');
+    localStorage.setItem(BIO_K(id), JSON.stringify({ id: b64(c.rawId), date: now() }));
+    log('Connexion biométrique activée', label + ' · sur ce téléphone'); save(); render(); toast('Activé : vous entrerez avec votre visage ou votre empreinte');
   } catch (e) { toast(/NotAllowed|abort/i.test(e.name + e.message) ? 'Activation annulée' : 'Activation impossible sur ce téléphone'); }
 }
-async function bioCheck() {
-  const sv = bioSaved(); if (!sv) return false;
-  if (sv.native) return NATIVE && NATIVE.bio ? NATIVE.bio.auth('Connexion propriétaire') : false;
+async function bioCheck(id = 'owner') {
+  const sv = bioSaved(id); if (!sv) return false;
+  if (sv.native) return NATIVE && NATIVE.bio ? NATIVE.bio.auth('Connexion de ' + userName(id)) : false;
   try {
     const a = await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: 'public-key', id: unb64(sv.id), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } });
     return !!(a && b64(a.rawId) === sv.id && a.response && a.response.authenticatorData);
   } catch (e) { return false; }
 }
-async function bioLogin() {
-  if (!(await bioCheck())) return;
-  me = { id: 'owner', role: 'owner' }; log('Connexion', 'visage / empreinte'); save(); cart = newCart(); view = 'home'; render();
+async function bioLogin(id = 'owner') {
+  if (!(await bioCheck(id))) return;
+  me = id === 'owner' ? { id: 'owner', role: 'owner' } : { id, role: 'emp' }; log('Connexion', 'visage / empreinte'); save(); cart = newCart(); view = isOwner() ? 'home' : 'vendre'; render(); if (!isOwner()) geoNotice(me.id);
 }
-async function bioOff() { if (!(await ask('Désactiver la connexion par visage ou empreinte sur ce téléphone ?', { ok: 'Désactiver' }))) return; try { localStorage.removeItem(BIO_K()); } catch (e) {} log('Connexion biométrique désactivée'); save(); render(); }
+async function bioOff(id = 'owner') { if (!(await ask('Désactiver la connexion par visage ou empreinte sur ce téléphone ?', { ok: 'Désactiver' }))) return; try { localStorage.removeItem(BIO_K(id)); } catch (e) {} log('Connexion biométrique désactivée', userName(id)); save(); render(); }
 
 /* ================= ASSISTANT =================
    Répond hors connexion aux questions sur la boutique (ventes, stock, vendeurs, crédits…)
@@ -4049,7 +4060,7 @@ const HOWTO = [
   [/(ouvr|commenc|demarr).*(caisse|poste)/, 'Ouvrir sa caisse', () => 'Dans ' + B('Ma caisse → Ouvrir ma caisse') + ', comptez l\'argent déjà dans le tiroir (fond de caisse) et validez. Toutes vos ventes seront rattachées à ce poste.', () => isOwner() ? [] : [act('Ma caisse', () => go('poste'))]],
   [/(ferm|clotur|fin).*(caisse|poste|journee)/, 'Fermer sa caisse', () => 'Dans ' + B('Ma caisse → Fermer ma caisse') + ', comptez les billets et pièces (le fond de départ compris) et validez. ' + (isOwner() ? 'Vous verrez ensuite l\'écart dans Contrôle.' : 'Le patron vérifie ensuite votre caisse.'), () => isOwner() ? [act('Contrôle', () => go('controle'))] : [act('Ma caisse', () => go('poste'))]],
   [/scan|camera/, 'Scanner', () => 'Touchez ' + B('Scanner les articles') + ' sur l\'écran Vendre et visez les étiquettes : plusieurs à la fois, c\'est possible. Si la caméra ne s\'ouvre pas, autorisez-la dans les réglages du téléphone.', () => [act('Vendre', () => go('vendre'))]],
-  [/(ajout|nouveau|creer).*(vendeur|employe|vendeuse)|(vendeur|employe).*(ajout|nouveau)/, 'Ajouter un vendeur', () => 'Allez dans ' + B('Plus → Équipe & droits') + ' : prénom et code à 4 chiffres. Vous choisissez aussi ce que les vendeurs ont le droit de faire.', () => isOwner() ? [act('Équipe', () => go('equipe'))] : []],
+  [/(ajout|nouveau|creer).*(vendeur|employe|vendeuse)|(vendeur|employe).*(ajout|nouveau)/, 'Ajouter un vendeur', () => 'Allez dans ' + B('Plus → Équipe & droits') + ' : prénom et code à 4 ou 6 chiffres. Vous choisissez aussi ce que les vendeurs ont le droit de faire.', () => isOwner() ? [act('Équipe', () => go('equipe'))] : []],
   [/code|pin|mot de passe/, 'Codes', () => isOwner() ? 'Votre code se change dans ' + B('Paramètres') + ', celui d\'un vendeur dans ' + B('Équipe & droits → Code') + '. Vous pouvez aussi entrer avec votre visage ou votre empreinte (Paramètres → Sécurité).' : 'Seul le patron peut changer votre code. Ne le donnez à personne : chaque vente est enregistrée à votre nom.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
   [/en ligne|synchro|autre telephone|a distance|jumel|rejoindre/, 'Suivi à distance', () => 'Dans ' + B('Paramètres → Mettre ma boutique en ligne') + ', puis « Connecter un autre téléphone » : un QR code s\'affiche. Sur l\'autre téléphone, touchez « Rejoindre ma boutique » et scannez-le.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
   [/remise|reduction|rabais/, 'Remise', () => 'Dans le panier, touchez ' + B('Remise') + ' et entrez le montant. Le code du patron est demandé : la remise apparaît ensuite dans le contrôle.', () => []],

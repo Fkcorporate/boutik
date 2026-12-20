@@ -1,0 +1,641 @@
+[
+ {
+  "id": "A01",
+  "module": "Installation",
+  "scenario": "Monnaie proposée selon le pays du téléphone (Abidjan)",
+  "attendu": "Franc CFA UEMOA",
+  "obtenu": "XOF",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "A02",
+  "module": "Installation",
+  "scenario": "Code secret de 5 chiffres refusé",
+  "attendu": "Refus",
+  "obtenu": "refusé",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "A03",
+  "module": "Installation",
+  "scenario": "Création de la boutique (code à 6 chiffres, démo)",
+  "attendu": "Boutique créée, produits et vendeuse de démo",
+  "obtenu": "['Alimentation Chez Awa', '246810', 15, 'Awa']",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "A04",
+  "module": "Accès",
+  "scenario": "Mauvais code propriétaire refusé et tracé",
+  "attendu": "Pas de connexion, « Code erroné » au journal",
+  "obtenu": "[None, '{\"id\":\"mxvxtsjfm85mb\",\"date\":\"2026-12-20T14:24:55.995Z\",\"user\":\"owner\",\"action\":']",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "A05",
+  "module": "Accès",
+  "scenario": "Connexion propriétaire avec code à 6 chiffres",
+  "attendu": "Accueil propriétaire",
+  "obtenu": "['owner', 'home']",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "A06",
+  "module": "Accès",
+  "scenario": "Connexion vendeuse avec code à 4 chiffres",
+  "attendu": "Écran Caisse vendeuse",
+  "obtenu": "['mxvxtqwpa6040', 'vendre', 4]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "A07",
+  "module": "Accès",
+  "scenario": "Connexion propriétaire par visage ou empreinte",
+  "attendu": "Bouton sur l'écran de connexion, connexion réussie",
+  "obtenu": "[['Entrer avec mon visage ou mon empreinte'], 'owner']",
+  "statut": "OK",
+  "capture": "A07_bio"
+ },
+ {
+  "id": "A08",
+  "module": "Accès",
+  "scenario": "Interdire la biométrie aux vendeuses",
+  "attendu": "Réglage enregistré",
+  "obtenu": "False",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "B01",
+  "module": "Stock",
+  "scenario": "Créer un produit avec photo (formulaire)",
+  "attendu": "Prix 650, coût 480, 1 photo, code article",
+  "obtenu": "[650, 480, 1, 'P0016']",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "B02",
+  "module": "Stock",
+  "scenario": "Produit dicté à voix haute",
+  "attendu": "Nom, prix, coût et stock remplis",
+  "obtenu": "[['Savon de Marseille', '500', '350'], 24]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "B03",
+  "module": "Stock",
+  "scenario": "Réception de marchandise",
+  "attendu": "Stock = 48",
+  "obtenu": "48",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "B04",
+  "module": "Stock",
+  "scenario": "Préparer les étiquettes QR",
+  "attendu": "Feuille d'étiquettes proposée",
+  "obtenu": "Étiquettes QR\nChaque étiquette a un code unique : elle ne peut jamais être scann",
+  "statut": "OK",
+  "capture": "B04_etiquettes"
+ },
+ {
+  "id": "B05",
+  "module": "Stock",
+  "scenario": "Alerte de stock bas calculée",
+  "attendu": "Au moins un article sous le seuil après ventes",
+  "obtenu": "2",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "C01",
+  "module": "Caisse",
+  "scenario": "Ouvrir sa caisse avec fond de caisse",
+  "attendu": "Poste ouvert",
+  "obtenu": "True",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "C02",
+  "module": "Caisse",
+  "scenario": "Vente en espèces avec billets et monnaie",
+  "attendu": "Total 1 950 + 650 (scan), monnaie affichée, reçu",
+  "obtenu": "['Monnaie à rendre 50', 'Vente enregistrée 1 950 FCFA Rendre 50 FCFA Alimentation Chez Awa n°1 20 déc., 14:25 · Awa']",
+  "statut": "OK",
+  "capture": "C02_monnaie"
+ },
+ {
+  "id": "C03",
+  "module": "Caisse",
+  "scenario": "Vente enregistrée au nom de la vendeuse, stock décrémenté",
+  "attendu": "user = vendeuse, stock baissé",
+  "obtenu": "[True, 45]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "C04",
+  "module": "Caisse",
+  "scenario": "Vente Mobile Money avec référence",
+  "attendu": "pay = momo, opérateur, référence",
+  "obtenu": "['momo', 'Wave', 'MP241220.1234.A12345']",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "C05",
+  "module": "Caisse",
+  "scenario": "Vente à crédit (client, échéance)",
+  "attendu": "pay = credit, client enregistré",
+  "obtenu": "['credit', 'Mme Bamba', 1950]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "C06",
+  "module": "Caisse",
+  "scenario": "Remise par une vendeuse = code de la propriétaire",
+  "attendu": "Pavé d'autorisation, remise appliquée après code",
+  "obtenu": "[True, 100]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "C07",
+  "module": "Caisse",
+  "scenario": "Demande d'annulation envoyée à la propriétaire",
+  "attendu": "Demande en attente",
+  "obtenu": "True",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "C08",
+  "module": "Caisse",
+  "scenario": "Vente sans internet",
+  "attendu": "Vente enregistrée hors connexion",
+  "obtenu": "[4, 5]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "D01",
+  "module": "Contrôle",
+  "scenario": "Fermeture de caisse comptée à l'aveugle",
+  "attendu": "La vendeuse ne voit pas le montant attendu",
+  "obtenu": "montant caché",
+  "statut": "OK",
+  "capture": "D01_fermeture"
+ },
+ {
+  "id": "D02",
+  "module": "Contrôle",
+  "scenario": "Écart calculé à la fermeture",
+  "attendu": "Manque de 500",
+  "obtenu": "['fermé', -500]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "D03",
+  "module": "Contrôle",
+  "scenario": "La propriétaire voit le manque",
+  "attendu": "« Manque 500 » sur Contrôle",
+  "obtenu": "True",
+  "statut": "OK",
+  "capture": "D03_controle"
+ },
+ {
+  "id": "D04",
+  "module": "Contrôle",
+  "scenario": "Valider le poste",
+  "attendu": "Statut vérifié",
+  "obtenu": "vérifié",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "D05",
+  "module": "Contrôle",
+  "scenario": "Annulation validée, stock remis",
+  "attendu": "Vente annulée",
+  "obtenu": "True",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "D06",
+  "module": "Pilotage",
+  "scenario": "Chiffres du jour sur l'accueil",
+  "attendu": "Chiffre d'affaires, marge, ventes",
+  "obtenu": "True",
+  "statut": "OK",
+  "capture": "D06_accueil"
+ },
+ {
+  "id": "E01",
+  "module": "Inventaire",
+  "scenario": "Créer un compte Inventaire (code 6 chiffres)",
+  "attendu": "Compte rôle inv",
+  "obtenu": "['mxvxuj6buh5ht', 'inv']",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "E02",
+  "module": "Inventaire",
+  "scenario": "L'inventoriste ne voit que l'inventaire",
+  "attendu": "Un seul onglet, accès stock redirigé",
+  "obtenu": "[['Inventaire'], 'inventaire']",
+  "statut": "OK",
+  "capture": "E02_inventaire"
+ },
+ {
+  "id": "E03",
+  "module": "Inventaire",
+  "scenario": "Comptage à l'aveugle envoyé à la propriétaire",
+  "attendu": "Comptage en attente de validation",
+  "obtenu": "['attente', 'inv', 17]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F01",
+  "module": "Synchro",
+  "scenario": "Mettre la boutique en ligne",
+  "attendu": "Boutique créée sur le serveur",
+  "obtenu": "baf2f21bb3cd433d",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "K01",
+  "module": "Sécurité",
+  "scenario": "Synchro refusée avec une mauvaise clé",
+  "attendu": "Refus 401/403",
+  "obtenu": "403",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F02",
+  "module": "Synchro",
+  "scenario": "Rejoindre la boutique avec le code à 6 chiffres",
+  "attendu": "Même boutique, produits et ventes",
+  "obtenu": "['Alimentation Chez Awa', 17, 5]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F03",
+  "module": "Synchro",
+  "scenario": "Vente faite sur le 2e téléphone visible chez la propriétaire",
+  "attendu": "Vente reçue",
+  "obtenu": "True",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F04",
+  "module": "Vitrine",
+  "scenario": "Publier la vitrine",
+  "attendu": "Page publique avec les articles en stock",
+  "obtenu": "[200, 17]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F05",
+  "module": "Vitrine",
+  "scenario": "Aperçu de partage (balises og)",
+  "attendu": "og:title présent",
+  "obtenu": "200",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F06",
+  "module": "Vitrine",
+  "scenario": "Commande en ligne avec frais du quartier",
+  "attendu": "Total 1300, frais 1 000",
+  "obtenu": "[200, 1300, 1000]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F07",
+  "module": "Vitrine",
+  "scenario": "Quartier inconnu refusé",
+  "attendu": "Refus 400",
+  "obtenu": "400",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F08",
+  "module": "Vitrine",
+  "scenario": "Commande au-delà du stock refusée",
+  "attendu": "Refus 409",
+  "obtenu": "409",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F09",
+  "module": "Vitrine",
+  "scenario": "« Autre quartier » : frais à confirmer",
+  "attendu": "fee = null",
+  "obtenu": "[200, None]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F10",
+  "module": "Vitrine",
+  "scenario": "Accepter la commande → vente à livrer, stock mis à jour",
+  "attendu": "Panier rempli, quartier et frais repris, stock -2",
+  "obtenu": "[[1, 'Cocody · Angré 8e tranche', '1000'], 40, 38]",
+  "statut": "OK",
+  "capture": "F10_commandes"
+ },
+ {
+  "id": "F11",
+  "module": "Vitrine",
+  "scenario": "La cliente voit sa commande acceptée",
+  "attendu": "Statut ok ou liv",
+  "obtenu": "ok",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F12",
+  "module": "Vitrine",
+  "scenario": "Refuser une commande",
+  "attendu": "Statut no",
+  "obtenu": "no",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F13",
+  "module": "Vitrine",
+  "scenario": "Compteur de visites (robots et aperçus exclus)",
+  "attendu": "≥ 5 visiteurs, aperçus WhatsApp non comptés",
+  "obtenu": "{'d': '2026-12-20', 'v': 5, 'p': 5, 'o': 2}",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F14",
+  "module": "Vitrine",
+  "scenario": "Promo (prix barré) et collection visibles pendant l'essai",
+  "attendu": "was présent, collection « Essentiels »",
+  "obtenu": "[20, ['Essentiels']]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "F15",
+  "module": "Vitrine",
+  "scenario": "Panier client : quartier et frais ajoutés au total",
+  "attendu": "Total = article + 1 500",
+  "obtenu": "2 020 FCFA",
+  "statut": "OK",
+  "capture": "F15_panier"
+ },
+ {
+  "id": "F16",
+  "module": "Vitrine",
+  "scenario": "Article retiré de la vitrine pendant que la cliente commande",
+  "attendu": "Commande bloquée, message clair, panier nettoyé",
+  "obtenu": "[1, True]",
+  "statut": "OK",
+  "capture": "F16_article_retire"
+ },
+ {
+  "id": "F17",
+  "module": "Vitrine",
+  "scenario": "Quantité de 150 pour un article",
+  "attendu": "Refus avec message « Maximum 99 »",
+  "obtenu": "[400, 'Maximum 99 pièces par article : contacte']",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "K02",
+  "module": "Sécurité",
+  "scenario": "Nom de produit piégé (HTML) neutralisé sur la vitrine",
+  "attendu": "Aucun code exécuté",
+  "obtenu": "0",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "K03",
+  "module": "Sécurité",
+  "scenario": "Limite anti-spam des commandes (8 par heure et par adresse)",
+  "attendu": "Refus 429 au-delà",
+  "obtenu": "[200, 200, 429, 429, 429, 429, 429, 429]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "G01",
+  "module": "Monnaies",
+  "scenario": "Boutique en euros (proposé en France), démo convertie",
+  "attendu": "EUR, prix de démo en euros",
+  "obtenu": "['EUR', 'EUR', '€', 2.15, 15]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "G02",
+  "module": "Monnaies",
+  "scenario": "Vente en euros au centime, monnaie rendue",
+  "attendu": "4,05 €, rendre 0,95",
+  "obtenu": "[[4.05, True], 'Monnaie à rendre 0,95']",
+  "statut": "OK",
+  "capture": "G02_euro"
+ },
+ {
+  "id": "G03",
+  "module": "Monnaies",
+  "scenario": "Billets et comptage de caisse adaptés à l'euro",
+  "attendu": "Billets €, comptage au centime",
+  "obtenu": "[6, True]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "I01",
+  "module": "Console",
+  "scenario": "Ancienne adresse /admin cachée",
+  "attendu": "404",
+  "obtenu": "404",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "I02",
+  "module": "Console",
+  "scenario": "Console sur /fabio",
+  "attendu": "200",
+  "obtenu": "200",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "I03",
+  "module": "Console",
+  "scenario": "Mot de passe faux refusé",
+  "attendu": "Refus",
+  "obtenu": "401",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "I04",
+  "module": "Console",
+  "scenario": "Connexion à la console",
+  "attendu": "Jeton reçu",
+  "obtenu": "200",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "I05",
+  "module": "Console",
+  "scenario": "Liste des boutiques en ligne",
+  "attendu": "La boutique de la recette apparaît",
+  "obtenu": "1",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "I06",
+  "module": "Console",
+  "scenario": "Activer un abonnement payé",
+  "attendu": "Abonnement prolongé",
+  "obtenu": "200",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "I07",
+  "module": "Console",
+  "scenario": "Sans Vitrine Pro : promos et collections masquées",
+  "attendu": "Pas de prix barré ni collection",
+  "obtenu": "[None, []]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "I08",
+  "module": "Console",
+  "scenario": "Activer Vitrine Pro → options visibles",
+  "attendu": "Promo et collection de retour",
+  "obtenu": "[200, 20, 1]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "I09",
+  "module": "Console",
+  "scenario": "Monnaies du site et WhatsApp assistance réglables",
+  "attendu": "Taux GNF 15 000, numéro enregistré",
+  "obtenu": "[15000, '2250700000001']",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "J01",
+  "module": "Site",
+  "scenario": "Tarifs dans la monnaie du visiteur (Abidjan)",
+  "attendu": "FCFA",
+  "obtenu": "20 000 FCFA / mois",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "J02",
+  "module": "Site",
+  "scenario": "Tarifs dans la monnaie du visiteur (Paris)",
+  "attendu": "€",
+  "obtenu": "30 € / mois",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "J03",
+  "module": "Site",
+  "scenario": "Tarifs dans la monnaie du visiteur (Conakry)",
+  "attendu": "GNF",
+  "obtenu": "300 000 GNF / mois",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "J04",
+  "module": "Site",
+  "scenario": "Vidéos servies en lecture partielle (iPhone)",
+  "attendu": "206",
+  "obtenu": "206",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "J05",
+  "module": "Site",
+  "scenario": "Tutoriel en plein écran sur téléphone, pas de débordement",
+  "attendu": "Lecteur ouvert, largeur 390",
+  "obtenu": "[True, 4, 390]",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "K04",
+  "module": "Sécurité",
+  "scenario": "Données conservées après redémarrage du serveur",
+  "attendu": "Vitrine toujours là",
+  "obtenu": "200",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "L01",
+  "module": "Simplicité",
+  "scenario": "Accueil simple pour la propriétaire (mode facile)",
+  "attendu": "Cartes simples + voix",
+  "obtenu": "True",
+  "statut": "OK",
+  "capture": "L01_facile"
+ },
+ {
+  "id": "L02",
+  "module": "Simplicité",
+  "scenario": "Bouton « Besoin d'aide ? » sur l'écran de connexion",
+  "attendu": "Présent",
+  "obtenu": "True",
+  "statut": "OK",
+  "capture": ""
+ },
+ {
+  "id": "Z01",
+  "module": "Qualité",
+  "scenario": "Aucune erreur JavaScript pendant toute la recette",
+  "attendu": "0 erreur",
+  "obtenu": "[]",
+  "statut": "OK",
+  "capture": ""
+ }
+]

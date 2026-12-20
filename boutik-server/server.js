@@ -801,7 +801,9 @@ http.createServer(async (req, res) => {
       if (name.length < 2 || tel.replace(/\D/g, '').length < 8 || adr.length < 3) return json(res, 400, { error: 'Indiquez votre nom, votre numéro et votre quartier.' });
       const V = {}; d.items.forEach(g => g.vars.forEach(x => V[x.id] = { ...x, g }));
       const items = []; for (const l of (Array.isArray(b.items) ? b.items : []).slice(0, 40)) {
-        const x = V[String(l && l.id || '')], q = Math.floor(+(l && l.qty) || 0); if (!x || q < 1 || q > 99) continue;
+        const x = V[String(l && l.id || '')], q = Math.floor(+(l && l.qty) || 0); if (q < 1) continue;
+        if (!x) return json(res, 409, { error: 'Un article de votre panier n\'est plus disponible. Le panier a été mis à jour.', refresh: true });
+        if (q > 99) return json(res, 400, { error: 'Maximum 99 pièces par article : contactez la boutique pour une grosse quantité.' });
         if (q > x.q) return json(res, 409, { error: `Il ne reste que ${x.q} « ${x.g.name}${x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : ''} ».`, refresh: true });
         items.push({ pid: x.id, name: x.g.name + (x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : ''), price: x.price, qty: q });
       }

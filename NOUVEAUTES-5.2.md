@@ -187,3 +187,15 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 
 - **Tarifs dans la monnaie du visiteur** : proposée selon son pays (fuseau horaire), il peut changer ; mémorisée. Console → Réglages → **Monnaies du site** : monnaies affichées et valeur de 1 000 FCFA dans chacune (euro fixe).
 - **Phrase qui s'allume mot à mot** pendant le défilement ; **écrans de l'appli qui défilent à l'horizontale** ; **ordinateur dont l'écran s'ouvre** au défilement avec le téléphone qui le rejoint. Sur téléphone, ces moments deviennent simples et fluides.
+
+## Codes à 6 chiffres et visage / empreinte pour tous
+
+- **Codes secrets de 4 ou 6 chiffres** pour la propriétaire et chaque vendeuse (6 recommandé pour la propriétaire). Le pavé affiche autant de points que le code de la personne ; l'autorisation de la propriétaire (remises, annulations) suit la même longueur.
+- **Visage ou empreinte pour chacune** : la propriétaire l'active dans Paramètres → Sécurité, chaque vendeuse dans « Ma caisse ». Face ID, empreinte ou reconnaissance du visage, selon le téléphone ; l'option n'apparaît que si le téléphone sait le faire.
+- **Sur l'écran de connexion**, un bouton « Entrer avec mon visage ou mon empreinte » par personne qui l'a activé sur ce téléphone, et une petite empreinte sur sa carte ; la reconnaissance se lance aussi quand on touche son nom. Le code reste toujours valable en secours.
+- La propriétaire peut **interdire la biométrie aux vendeuses** (Paramètres → Sécurité). Avertissement affiché : à n'activer que sur son propre téléphone, car toute personne enregistrée dans le téléphone pourrait entrer à ce nom.
+
+## Recette complète (20/12/2026)
+- 71 cas testés de bout en bout, 71 conformes (dossier `recette/`, relancer avec `python3 recette/recette.py`).
+- Correction : un article retiré de la vitrine pendant une commande bloque désormais la commande avec un message clair et est retiré du panier (avant : commande envoyée sans l'article).
+- Correction : quantité > 99 pour un article → message « Maximum 99 pièces » (avant : « panier vide »).
