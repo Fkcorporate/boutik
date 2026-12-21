@@ -104,12 +104,14 @@ label.f{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12p
 .chip{flex:none;border:0;background:var(--card);box-shadow:var(--sh);border-radius:30px;padding:9px 15px;white-space:nowrap;cursor:pointer;font-weight:600;font-size:14px}
 .chip.on{background:var(--ink);color:#fff}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
+details.moreopt>summary::-webkit-details-marker{display:none}
 .pc{background:var(--card);border:0;box-shadow:var(--sh);border-radius:18px;padding:12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:10px;position:relative}
 .pc:active{transform:scale(.97)}
 .pc .ph{height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff}
 .pc .n{font-weight:700;font-size:14px;line-height:1.25;min-height:2.5em}
 .pc .p{font-weight:800;font-size:15px}
-.pc .q{position:absolute;top:8px;right:8px;background:var(--acc);color:#fff;border-radius:20px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;padding:0 7px}
+.pc .q{position:absolute;top:6px;right:6px;background:var(--acc);color:#fff;border-radius:20px;min-width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;padding:0 7px}
 .pc.out{opacity:.5}
 .cartbar{position:fixed;left:0;right:0;bottom:84px;z-index:6;max-width:780px;margin:0 auto;padding:0 16px}
 .cartbar .btn{width:100%;justify-content:space-between;box-shadow:0 10px 30px rgba(13,15,18,.3)}
@@ -453,6 +455,35 @@ html.nuit .sw input:checked+span{background:linear-gradient(135deg,#e9cf94,#c49a
 .backhint{position:fixed;left:6px;top:50%;z-index:80;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
 /* Photos produit */
 .pslots{display:flex;gap:10px;flex-wrap:wrap}
+/* Mode Ultra simple */
+.ubar{display:flex;align-items:center;gap:10px;margin:4px 0 14px}.ub-n{font-weight:800;font-size:22px}
+.ub-ic{width:54px;height:54px;border-radius:18px;border:0;background:var(--card);box-shadow:0 0 0 1.5px var(--line) inset;display:grid;place-items:center;color:var(--ink);flex:none;cursor:pointer}.ub-ic.acc{background:var(--acc);color:#fff;box-shadow:none}.ub-ic.dk{background:var(--ink);color:#fff;box-shadow:none}.ub-ic svg{width:26px;height:26px}
+.uxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.utile{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer;color:var(--ink);font:inherit}
+.utile.on{border:4px solid var(--acc);padding:7.5px}.utile.out{opacity:.45}
+.uph{display:block;height:118px;border-radius:18px;background:#F3E3CF center/cover no-repeat}.uph.tag{display:grid;place-items:center;font:800 22px var(--sans);letter-spacing:.12em;color:#9a6a2f}
+.upr{font-family:var(--serif);font-size:32px;line-height:1.1}.unm{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uq[hidden]{display:none!important}
+.uq{position:absolute;top:-12px;right:-10px;min-width:46px;height:46px;padding:0 6px;box-sizing:border-box;border-radius:23px;background:var(--acc);color:#fff;font:800 22px var(--sans);display:grid;place-items:center;border:4px solid var(--bg);z-index:2}
+.ufoot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;margin-top:16px;padding-top:6px;background:linear-gradient(transparent,var(--bg) 22%);box-shadow:0 40px 0 var(--bg)}
+.ubig{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;border:0;border-radius:28px;padding:18px;font:800 20px var(--sans);cursor:pointer;color:#fff;background:var(--acc)}.ubig.ok{background:var(--ok)}.ubig.ghost{background:var(--card);color:var(--mut);box-shadow:0 0 0 1.5px var(--line) inset;font-size:17px}
+.ubig .num{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1}.ubig svg{width:32px;height:32px}
+.upay .utot{background:var(--ink);color:#F5F1EA;border-radius:28px;padding:18px;text-align:center;font-family:var(--serif);font-size:68px;line-height:1}
+.ubills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ubill{position:relative;height:76px;border:0;border-radius:20px;font:800 24px var(--sans);cursor:pointer}.ubill .uq{min-width:38px;height:38px;font-size:17px;top:-10px;right:-8px;background:var(--ink)}
+.urend{margin-top:12px;border-radius:24px;padding:14px;text-align:center}.urend b{display:block}.urend .num{font-family:var(--serif);font-size:54px;line-height:1}.urend.ok{background:var(--okl);color:#1f5c3d}.urend.bad{background:var(--badl);color:var(--bad)}
+.ubtn{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;border-radius:24px;padding:18px 10px;font:800 18px var(--sans);cursor:pointer;color:#fff}.ubtn svg{width:30px;height:30px}.ubtn.ok{background:var(--ok)}.ubtn.wave{background:#1dc8f2;color:#00263a}.ubtn.acc{background:var(--acc)}.ubtn.ink{background:var(--ink)}
+.uhero{background:var(--ink);color:#F5F1EA;border-radius:28px;padding:18px 20px}.ucard{background:var(--card);border:1.5px solid var(--line);border-radius:28px;padding:16px 20px;margin-top:12px}
+.ulb{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#C9B48A}.ucard .ulb{color:var(--mut)}.ulb2{color:#cfc6b8;font-size:14px}
+.uval{font-family:var(--serif);font-size:64px;line-height:1}.uval.sm{font-size:48px}.uval.box{background:var(--card);border:3px solid var(--ink);border-radius:24px;padding:12px;text-align:center;font-size:58px;margin:14px 0 10px}
+.ulight{border-radius:28px;padding:16px 18px;margin-top:12px;display:flex;flex-direction:column;gap:10px}.ulight.ok{background:var(--okl)}.ulight.warn{background:#fff1cf}
+.ulh{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}.udot{width:16px;height:16px;border-radius:50%;background:#1f7a4d}.ulight.warn .udot{background:#e0a000}.ulight.warn .ulh{color:#6b4700}.ulight.ok .ulh{color:#1f5c3d}
+.uto{display:flex;align-items:center;gap:10px;border:0;border-radius:18px;background:var(--card);padding:14px 16px;font:800 16px var(--sans);text-align:left;cursor:pointer;color:var(--ink)}
+.utitle{font-family:var(--serif);font-size:36px;line-height:1.05}.udots{width:30px;height:8px;border-radius:4px;background:var(--line)}.udots.d{background:var(--ok)}.udots.c{background:var(--acc)}
+.ushot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:240px;border-radius:28px;border:2px dashed #cdbfa9;background:var(--card) center/cover no-repeat;margin-top:12px;cursor:pointer;font-size:18px}.ushot svg{width:46px;height:46px}
+.upad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.upad button{height:62px;border:0;border-radius:18px;background:var(--card);box-shadow:0 0 0 1.5px var(--line) inset;font:800 26px var(--sans);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.umode{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:16px;margin-bottom:10px;cursor:pointer;font:inherit;color:var(--ink)}.umode.on{border:3px solid var(--acc);padding:14.5px}.umode .grow{display:flex;flex-direction:column;gap:3px}.umode b{font-size:18px}
+.uradio{width:26px;height:26px;border-radius:50%;border:2px solid #cdbfa9;flex:none}.umode.on .uradio{border:0;background:var(--acc);box-shadow:0 0 0 5px #fbe4da}
+
 .vz{display:grid;grid-template-columns:1fr 104px 42px;gap:6px;margin-bottom:6px}.vz input{min-width:0}
 .vst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vst div{background:var(--line2);border-radius:14px;padding:10px 12px}.vst span{display:block;font-size:11px;font-weight:700;color:var(--mut)}.vst b{display:block;font:400 30px/1.1 var(--serif)}.vst small{display:block;font-size:11px;font-weight:700;color:var(--mut)}
 .vbars{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:14px}.vbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.vbars i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--ink);position:relative;min-height:3px}.vbars i b{position:absolute;top:-9px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--acc)}.vbars span{font-size:10px;font-weight:700;color:var(--mut);flex:none}
@@ -771,7 +802,10 @@ const FEATS = [
 /* Droits venant de l'abonnement (contenu des formules réglé dans la console). Sans abonnement connu : tout est permis. */
 const subNow = () => { try { return SYNC.cfg && SYNC.cfg.sub; } catch (e) { return null; } };
 const allowed = k => { const sb = subNow(); return !sb || !sb.ent || !(sb.gated || []).includes(k) || sb.ent.includes(k); };
-const F = k => { if (!allowed(k)) return false; const f = (db.settings && db.settings.features) || {}; if (k in f) return !!f[k]; const d = FEATS.find(x => x[0] === k); return d ? !!d[4] : true; };
+/* Mode Essentiel : l'appli démarre avec le strict nécessaire ; chaque autre fonction s'ajoute quand la boutique en a besoin */
+const ESS_OFF = ['credit', 'livraison', 'carton', 'gros', 'nego', 'variantes', 'retours', 'peremption', 'lots', 'objectifs', 'geo', 'momoRef', 'momoCheck', 'fournisseurs', 'payLinks', 'printer', 'voice', 'multi', 'mixte', 'waveQR', 'compteIA', 'assistantIA', 'assistant'];
+const ESS = () => !!(db && db.settings && db.settings.essentiel);
+const F = k => { if (!allowed(k)) return false; const f = (db.settings && db.settings.features) || {}; if (k in f) return !!f[k]; if (ESS() && ESS_OFF.includes(k)) return false; const d = FEATS.find(x => x[0] === k); return d ? !!d[4] : true; };
 const EN = { 'Vendre': 'Sell', 'Stock': 'Stock', 'Mes ventes': 'My sales', 'Ma caisse': 'My till', 'Scanner les articles': 'Scan items', 'Chercher un produit': 'Search a product', 'Tout': 'All', 'Encaisser': 'Checkout', 'Total à payer': 'Total to pay', 'Espèces': 'Cash', 'Mobile Money': 'Mobile Money', 'Crédit': 'Credit', 'Valider': 'Confirm', 'Vider': 'Clear', 'Le client donne': 'Customer gives', 'Monnaie à rendre': 'Change to give', 'Il manque': 'Missing', 'Vente enregistrée': 'Sale recorded', 'Vente suivante': 'Next sale', 'Rendre': 'Give back', 'Ouvrir ma caisse': 'Open my till', 'Fermer ma caisse': 'Close my till', 'Fond de caisse': 'Opening cash', 'Commencer mon poste': 'Start my shift', 'Total compté': 'Total counted', 'Valider et fermer': 'Confirm and close', 'Caisse fermée': 'Till closed', 'Terminer': 'Finish', 'Négocier un prix': 'Negotiate a price', 'Remise': 'Discount', 'Client grossiste': 'Wholesale customer', 'Qui travaille ?': 'Who is working?', 'Entrez votre code': 'Enter your code', 'Rupture': 'Out of stock', 'Pour combien ?': 'For how much?', 'Ajouter': 'Add', 'Opérateur': 'Operator', 'N° de transaction': 'Transaction ID', 'Nom du client': 'Customer name', 'Bonjour': 'Hello', 'Ouvrez votre caisse pour commencer à vendre': 'Open your till to start selling', 'Crédit client': 'Customer credit', 'Dépense': 'Expense', 'Prévenir le patron sur WhatsApp': 'Tell the boss on WhatsApp', 'Comptez tout l\'argent du tiroir (le fond de départ compris).': 'Count all the money in the drawer (including the opening cash).', 'Annuler': 'Cancel', 'Plus': 'More', 'Accueil': 'Home', 'Caisse': 'Till', 'Contrôle': 'Control' };
 const TKEYS = Object.keys(EN);
 const LANGS = { en: { name: 'English', t: EN }, ar: { name: 'العربية (arabe)', t: {"Vendre": "بيع", "Stock": "المخزون", "Mes ventes": "مبيعاتي", "Ma caisse": "صندوقي", "Scanner les articles": "مسح المنتجات", "Chercher un produit": "ابحث عن منتج", "Tout": "الكل", "Encaisser": "تحصيل", "Total à payer": "المبلغ المطلوب", "Espèces": "نقدًا", "Mobile Money": "الدفع عبر الهاتف", "Crédit": "دَين", "Valider": "تأكيد", "Vider": "إفراغ", "Le client donne": "الزبون يدفع", "Monnaie à rendre": "الباقي للزبون", "Il manque": "ينقص", "Vente enregistrée": "تم تسجيل البيع", "Vente suivante": "البيع التالي", "Rendre": "إرجاع", "Ouvrir ma caisse": "افتح صندوقي", "Fermer ma caisse": "أغلق صندوقي", "Fond de caisse": "رصيد البداية", "Commencer mon poste": "ابدأ عملي", "Total compté": "المجموع المعدود", "Valider et fermer": "تأكيد وإغلاق", "Caisse fermée": "الصندوق مغلق", "Terminer": "إنهاء", "Négocier un prix": "التفاوض على السعر", "Remise": "خصم", "Client grossiste": "زبون بالجملة", "Qui travaille ?": "من يعمل؟", "Entrez votre code": "أدخل رمزك", "Rupture": "نفد", "Pour combien ?": "بكم؟", "Ajouter": "إضافة", "Opérateur": "المشغّل", "N° de transaction": "رقم العملية", "Nom du client": "اسم الزبون", "Bonjour": "مرحبًا", "Ouvrez votre caisse pour commencer à vendre": "افتح صندوقك لتبدأ البيع", "Crédit client": "دَين الزبون", "Dépense": "مصروف", "Prévenir le patron sur WhatsApp": "أخبر صاحب المحل عبر واتساب", "Comptez tout l'argent du tiroir (le fond de départ compris).": "عُدّ كل المال في الدرج (مع رصيد البداية).", "Annuler": "إلغاء", "Plus": "المزيد", "Accueil": "الرئيسية", "Caisse": "الصندوق", "Contrôle": "المراقبة"} }, bci: { name: 'Baoulé', t: {"Vendre": "Yo", "Espèces": "Sika", "Crédit": "Kalɛ", "Crédit client": "Kalɛ", "Accueil": "Akwaba", "Bonjour": "Akwaba"} }, bet: { name: 'Bété', t: {} }, sw: { name: "Kiswahili", t: {"Vendre": "Uza", "Stock": "Bidhaa", "Mes ventes": "Mauzo yangu", "Ma caisse": "Kasha langu", "Scanner les articles": "Skani bidhaa", "Chercher un produit": "Tafuta bidhaa", "Tout": "Zote", "Encaisser": "Pokea malipo", "Total à payer": "Jumla ya kulipa", "Espèces": "Pesa taslimu", "Mobile Money": "Pesa kwa simu", "Crédit": "Mkopo", "Valider": "Thibitisha", "Vider": "Futa yote", "Le client donne": "Mteja anatoa", "Monnaie à rendre": "Chenji ya kurudisha", "Il manque": "Imepungua", "Vente enregistrée": "Mauzo yamehifadhiwa", "Vente suivante": "Mauzo yanayofuata", "Rendre": "Rudisha", "Ouvrir ma caisse": "Fungua kasha langu", "Fermer ma caisse": "Funga kasha langu", "Fond de caisse": "Pesa ya kuanzia", "Commencer mon poste": "Anza kazi", "Total compté": "Jumla iliyohesabiwa", "Valider et fermer": "Thibitisha na funga", "Caisse fermée": "Kasha limefungwa", "Terminer": "Maliza", "Négocier un prix": "Patana bei", "Remise": "Punguzo", "Client grossiste": "Mteja wa jumla", "Qui travaille ?": "Nani anafanya kazi?", "Entrez votre code": "Weka namba yako ya siri", "Rupture": "Imeisha", "Pour combien ?": "Kwa kiasi gani?", "Ajouter": "Ongeza", "Opérateur": "Mtandao", "N° de transaction": "Namba ya muamala", "Nom du client": "Jina la mteja", "Bonjour": "Habari", "Ouvrez votre caisse pour commencer à vendre": "Fungua kasha lako uanze kuuza", "Crédit client": "Mkopo wa mteja", "Dépense": "Matumizi", "Prévenir le patron sur WhatsApp": "Mjulishe bosi kwa WhatsApp", "Comptez tout l'argent du tiroir (le fond de départ compris).": "Hesabu pesa zote za kasha (pamoja na pesa ya kuanzia).", "Annuler": "Ghairi", "Plus": "Zaidi", "Accueil": "Mwanzo", "Caisse": "Kasha", "Contrôle": "Ukaguzi"} }, ha: { name: "Hausa", t: {"Vendre": "Sayarwa", "Stock": "Kaya", "Mes ventes": "Cinikina", "Ma caisse": "Akwatin kuɗina", "Scanner les articles": "Sikanin kaya", "Chercher un produit": "Nemi kaya", "Tout": "Duka", "Encaisser": "Karɓi kuɗi", "Total à payer": "Jimlar kuɗin biya", "Espèces": "Tsabar kuɗi", "Mobile Money": "Mobile Money", "Crédit": "Bashi", "Valider": "Tabbatar", "Vider": "Share duka", "Le client donne": "Abokin ciniki ya bayar", "Monnaie à rendre": "Canjin da za a mayar", "Il manque": "Ya rage", "Vente enregistrée": "An adana ciniki", "Vente suivante": "Ciniki na gaba", "Rendre": "Mayar", "Ouvrir ma caisse": "Buɗe akwatin kuɗina", "Fermer ma caisse": "Rufe akwatin kuɗina", "Fond de caisse": "Kuɗin farko", "Commencer mon poste": "Fara aiki", "Total compté": "Jimlar da aka ƙirga", "Valider et fermer": "Tabbatar ka rufe", "Caisse fermée": "An rufe akwati", "Terminer": "Gama", "Négocier un prix": "Yi ciniki", "Remise": "Ragi", "Client grossiste": "Mai sayen jumla", "Qui travaille ?": "Wa ke aiki?", "Entrez votre code": "Shigar da lambar sirrinka", "Rupture": "Ya ƙare", "Pour combien ?": "Na nawa?", "Ajouter": "Ƙara", "Opérateur": "Kamfanin waya", "N° de transaction": "Lambar ciniki", "Nom du client": "Sunan abokin ciniki", "Bonjour": "Sannu", "Ouvrez votre caisse pour commencer à vendre": "Buɗe akwatin kuɗinka don fara sayarwa", "Crédit client": "Bashin abokin ciniki", "Dépense": "Kashe kuɗi", "Prévenir le patron sur WhatsApp": "Sanar da maigida ta WhatsApp", "Comptez tout l'argent du tiroir (le fond de départ compris).": "Ƙirga duk kuɗin akwati (har da kuɗin farko).", "Annuler": "Soke", "Plus": "Ƙari", "Accueil": "Gida", "Caisse": "Akwati", "Contrôle": "Bincike"} }, wo: { name: "Wolof", t: {"Vendre": "Jaay", "Stock": "Stock", "Mes ventes": "Sama jaay yi", "Ma caisse": "Sama kees", "Scanner les articles": "Scanner marsandiis yi", "Chercher un produit": "Seet benn marsandiis", "Tout": "Lépp", "Encaisser": "Jot xaalis bi", "Total à payer": "Lépp lay fay", "Espèces": "Xaalis", "Mobile Money": "Mobile Money", "Crédit": "Bor", "Valider": "Dëggal", "Vider": "Far lépp", "Le client donne": "Kiliyaan bi dafa jox", "Monnaie à rendre": "Weccit bi", "Il manque": "Ñàkk na", "Vente enregistrée": "Jaay bi bind nañu ko", "Vente suivante": "Jaay bu ci topp", "Rendre": "Delloo", "Ouvrir ma caisse": "Ubbi sama kees", "Fermer ma caisse": "Tëj sama kees", "Fond de caisse": "Xaalis bu njëkk", "Commencer mon poste": "Tàmbali liggéey", "Total compté": "Lépp lu ñu waññ", "Valider et fermer": "Dëggal te tëj", "Caisse fermée": "Kees bi tëj na", "Terminer": "Jeexal", "Négocier un prix": "Waxaale", "Remise": "Wàññi", "Client grossiste": "Kiliyaan bu jënd ci gros", "Qui travaille ?": "Kan moo liggéey?", "Entrez votre code": "Bindal sa kod", "Rupture": "Jeex na", "Pour combien ?": "Ñaata?", "Ajouter": "Yokk", "Opérateur": "Opérateur", "N° de transaction": "Nimero transaction", "Nom du client": "Turu kiliyaan bi", "Bonjour": "Na nga def", "Ouvrez votre caisse pour commencer à vendre": "Ubbil sa kees ngir tàmbali jaay", "Crédit client": "Bor kiliyaan", "Dépense": "Dépense", "Prévenir le patron sur WhatsApp": "Yégal patron bi ci WhatsApp", "Comptez tout l'argent du tiroir (le fond de départ compris).": "Waññ xaalis bi ci kees bi lépp (ak xaalis bu njëkk bi).", "Annuler": "Neenal", "Plus": "Yeneen", "Accueil": "Kër", "Caisse": "Kees", "Contrôle": "Saytu"} }, bm: { name: "Bambara", t: {"Vendre": "Feere", "Stock": "Stɔki", "Mes ventes": "N ka feereliw", "Ma caisse": "N ka kɛsu", "Scanner les articles": "Fɛnw sikani", "Chercher un produit": "Fɛn ɲini", "Tout": "Bɛɛ", "Encaisser": "Wari minɛ", "Total à payer": "A bɛɛ sɔngɔ", "Espèces": "Wari", "Mobile Money": "Mobile Money", "Crédit": "Juru", "Valider": "Ayiwa", "Vider": "A bɛɛ bɔ", "Le client donne": "Sannikɛla ka wari", "Monnaie à rendre": "Wari kɔsegin", "Il manque": "A ma dafa", "Vente enregistrée": "Feereli sɛbɛnna", "Vente suivante": "Feereli nata", "Rendre": "Segin", "Ouvrir ma caisse": "N ka kɛsu da yɛlɛ", "Fermer ma caisse": "N ka kɛsu da tugu", "Fond de caisse": "Wari fɔlɔ", "Commencer mon poste": "Baara daminɛ", "Total compté": "Wari jatelen bɛɛ", "Valider et fermer": "Ayiwa, a datugu", "Caisse fermée": "Kɛsu datugura", "Terminer": "A ban", "Négocier un prix": "Sɔngɔ dɔgɔya", "Remise": "Dɔgɔyali", "Client grossiste": "Sannikɛla belebele", "Qui travaille ?": "Jɔn bɛ baara la?", "Entrez votre code": "I ka kodi sɛbɛn", "Rupture": "A banna", "Pour combien ?": "Joli?", "Ajouter": "Fara a kan", "Opérateur": "Opérateur", "N° de transaction": "Nimɔrɔ", "Nom du client": "Sannikɛla tɔgɔ", "Bonjour": "I ni ce", "Ouvrez votre caisse pour commencer à vendre": "I ka kɛsu da yɛlɛ ka feereli daminɛ", "Crédit client": "Sannikɛla juru", "Dépense": "Musaka", "Prévenir le patron sur WhatsApp": "Patɔrɔn kunnafoni WhatsApp kan", "Comptez tout l'argent du tiroir (le fond de départ compris).": "Wari min bɛ kɛsu kɔnɔ, i k'o bɛɛ jate (wari fɔlɔ fana).", "Annuler": "A dabila", "Plus": "Wɛrɛw", "Accueil": "So", "Caisse": "Kɛsu", "Contrôle": "Lajɛ"} }, ln: { name: "Lingala", t: {"Vendre": "Kotɛ́ka", "Stock": "Stock", "Mes ventes": "Mitɛ́ki na ngai", "Ma caisse": "Kɛsi na ngai", "Scanner les articles": "Kosikana biloko", "Chercher un produit": "Koluka eloko", "Tout": "Nyonso", "Encaisser": "Kozwa mbongo", "Total à payer": "Mbongo nyonso ya kofuta", "Espèces": "Mbongo", "Mobile Money": "Mobile Money", "Crédit": "Nyongo", "Valider": "Ndima", "Vider": "Longola nyonso", "Le client donne": "Mosombi apesi", "Monnaie à rendre": "Mbongo ya kozongisa", "Il manque": "Ezangi", "Vente enregistrée": "Koteka ekomami", "Vente suivante": "Koteka oyo elandi", "Rendre": "Zongisa", "Ouvrir ma caisse": "Fungola kɛsi na ngai", "Fermer ma caisse": "Kanga kɛsi na ngai", "Fond de caisse": "Mbongo ya ebandeli", "Commencer mon poste": "Kobanda mosala", "Total compté": "Mbongo nyonso etangami", "Valider et fermer": "Ndima mpe kanga", "Caisse fermée": "Kɛsi ekangami", "Terminer": "Kosilisa", "Négocier un prix": "Kokitisa ntalo", "Remise": "Kokitisa", "Client grossiste": "Mosombi ya gros", "Qui travaille ?": "Nani azali mosala?", "Entrez votre code": "Koma kode na yo", "Rupture": "Esili", "Pour combien ?": "Ntalo boni?", "Ajouter": "Bakisa", "Opérateur": "Opérateur", "N° de transaction": "N° transaction", "Nom du client": "Nkombo ya mosombi", "Bonjour": "Mbote", "Ouvrez votre caisse pour commencer à vendre": "Fungola kɛsi na yo mpo obanda koteka", "Crédit client": "Nyongo ya mosombi", "Dépense": "Kobimisa mbongo", "Prévenir le patron sur WhatsApp": "Yebisa patron na WhatsApp", "Comptez tout l'argent du tiroir (le fond de départ compris).": "Tanga mbongo nyonso ya kɛsi (elongo na mbongo ya ebandeli).", "Annuler": "Kolongola", "Plus": "Mosusu", "Accueil": "Ebandeli", "Caisse": "Kɛsi", "Contrôle": "Kotala"} }, dyu: { name: "Dioula", t: {"Vendre": "Feere", "Stock": "Stɔki", "Mes ventes": "N ka feereliw", "Ma caisse": "N ka kɛsu", "Scanner les articles": "Fɛnw sikani", "Chercher un produit": "Fɛn ɲini", "Tout": "Bɛɛ", "Encaisser": "Wari minɛ", "Total à payer": "A bɛɛ sɔngɔ", "Espèces": "Wari", "Mobile Money": "Mobile Money", "Crédit": "Juru", "Valider": "Ayiwa", "Vider": "A bɛɛ bɔ", "Le client donne": "Sannikɛla ka wari", "Monnaie à rendre": "Wari kɔsegin", "Il manque": "A ma dafa", "Vente enregistrée": "Feereli sɛbɛnna", "Vente suivante": "Feereli nata", "Rendre": "Segin", "Ouvrir ma caisse": "N ka kɛsu da yɛlɛ", "Fermer ma caisse": "N ka kɛsu da tugu", "Fond de caisse": "Wari fɔlɔ", "Commencer mon poste": "Baara daminɛ", "Total compté": "Wari jatelen bɛɛ", "Valider et fermer": "Ayiwa, a datugu", "Caisse fermée": "Kɛsu datugura", "Terminer": "A ban", "Négocier un prix": "Sɔngɔ dɔgɔya", "Remise": "Dɔgɔyali", "Client grossiste": "Sannikɛla belebele", "Qui travaille ?": "Jɔn bɛ baara la?", "Entrez votre code": "I ka kodi sɛbɛn", "Rupture": "A banna", "Pour combien ?": "Joli?", "Ajouter": "Fara a kan", "Opérateur": "Opérateur", "N° de transaction": "Nimɛrɔ", "Nom du client": "Sannikɛla tɔgɔ", "Bonjour": "I ni sɔgɔma", "Ouvrez votre caisse pour commencer à vendre": "I ka kɛsu da yɛlɛ ka feereli daminɛ", "Crédit client": "Sannikɛla juru", "Dépense": "Musaka", "Prévenir le patron sur WhatsApp": "Patɔrɔn kunnafoni WhatsApp kan", "Comptez tout l'argent du tiroir (le fond de départ compris).": "Wari min bɛ kɛsu kɔnɔ, i k'o bɛɛ jate (wari fɔlɔ fana).", "Annuler": "A dabila", "Plus": "Wɛrɛw", "Accueil": "So", "Caisse": "Kɛsu", "Contrôle": "Lajɛ"} } };
@@ -898,7 +932,7 @@ function doSetup() {
   const pin = v('s_pin');
   if (!/^\d{4}(\d{2})?$/.test(pin)) return toast('Le code secret doit avoir 4 ou 6 chiffres');
   db = blank();
-  db.settings = { shopName: v('s_shop') || 'Ma boutique', ownerName: v('s_owner') || 'Patron', ownerPin: pin, curCode: CURS[v('s_cur')] ? v('s_cur') : 'XOF', currency: (CURS[v('s_cur')] || CURS.XOF).s, contact: v('s_tel'), lowDefault: 5, manualAllowed: true, defaultFund: 10000, ownerPhone: v('s_wa'), features: {}, lang: 'fr', customT: {} };
+  db.settings = { shopName: v('s_shop') || 'Ma boutique', ownerName: v('s_owner') || 'Patron', ownerPin: pin, curCode: CURS[v('s_cur')] ? v('s_cur') : 'XOF', currency: (CURS[v('s_cur')] || CURS.XOF).s, contact: v('s_tel'), lowDefault: 5, manualAllowed: true, defaultFund: 10000, ownerPhone: v('s_wa'), features: {}, essentiel: true, lang: 'fr', customT: {} };
   me = { id: 'owner', role: 'owner' };
   db.settings.defaultFund = demoP(10000); if (document.getElementById('s_demo').checked) seedDemo(); recomputeStock();
   log('Création de la boutique', db.settings.shopName); save(); view = 'home'; render();
@@ -911,7 +945,7 @@ function seedDemo() {
     .forEach(([name, cat, cost, price, stock]) => { const p = newProduct({ name, cat, cost: demoP(cost), price: demoP(price), stock, min: 5 }); db.products.push(p); move(p.id, stock, 'entrée', 'Stock initial'); });
   const coca = db.products.find(p => p.name.startsWith('Coca')); coca.pack = { name: 'Casier', qty: 24, price: demoP(11000) }; coca.wholesale = demoP(450); coca.minPrice = demoP(450);
   const riz = newProduct({ name: 'Riz brisé (vrac)', cat: 'Alimentation', cost: demoP(420), price: demoP(500), unit: 'kg', min: 10 }); riz.pack = { name: 'Sac 50 kg', qty: 50, price: demoP(23500) }; riz.wholesale = demoP(470); db.products.push(riz); move(riz.id, 150, 'entrée', 'Stock initial');
-  db.employees.push({ id: uid(), name: 'Awa', pin: '1111', active: true });
+  db.employees.push({ id: uid(), name: 'Awa', pin: '1111', active: true, ui: 'ultra' });
 }
 function newProduct(o) { const n = Math.max(0, ...db.products.map(p => +p.code.slice(1) || 0)) + 1; return { id: uid(), code: 'P' + String(n).padStart(4, '0'), name: o.name, cat: o.cat || 'Divers', cost: +o.cost || 0, price: +o.price || 0, stock: +o.stock || 0, min: +o.min || 0, barcode: o.barcode || '', labelSeq: 0, active: true, unit: o.unit || 'pièce', pack: o.pack || null, wholesale: +o.wholesale || 0, minPrice: +o.minPrice || 0, pics: o.pics || [], attrs: o.attrs || null, sub: o.sub || '', exp: o.exp || '', max: +o.max || 0, born: today() }; }
 
@@ -1061,8 +1095,9 @@ function render() { setTimeout(countUp, 0); appBadge(); try { promoTick(); } cat
   document.documentElement.className = document.documentElement.className.replace(/\bv-\S+/g, '').trim(); document.documentElement.classList.add('v-' + view);
   const pc = pendingCount();
   if (isInv() && view !== 'inventaire') view = 'inventaire';
-  const tabs = isInv() ? [['inventaire', 'box', 'Inventaire']] : isOwner()
+  const tabs = isInv() ? [['inventaire', 'box', 'Inventaire']] : ULTRA() ? (isOwner() ? [['home', 'home', 'Accueil'], ['vendre', 'cart', 'Vendre'], ['plus', 'grid', 'Plus']] : [['vendre', 'cart', 'Vendre'], ['poste', 'cash', F('shifts') ? 'Ma caisse' : 'Plus']]) : isOwner()
     ? [['home', 'home', 'Accueil'], ['vendre', 'cart', 'Caisse'], ['controle', 'shield', 'Contrôle', pc], ['stock', 'box', 'Stock'], ['plus', 'grid', 'Plus']]
+    : ESS() ? [['vendre', 'cart', 'Vendre'], ['ventes', 'receipt', 'Mes ventes'], ['poste', 'cash', F('shifts') ? 'Ma caisse' : 'Plus']]
     : [['vendre', 'cart', 'Vendre'], ['stock', 'box', 'Stock'], ['ventes', 'receipt', 'Mes ventes'], ['poste', 'cash', F('shifts') ? 'Ma caisse' : 'Plus']];
   const sh = !isOwner() && openShift(me.id);
   document.getElementById('app').innerHTML = `
@@ -1264,12 +1299,14 @@ VIEWS.vendre = function () {
       <button class="btn acc full xl" onclick="openShiftSheet()">${ic(ac.badge ? 'clock' : 'cash')} ${ac.badge ? 'Badger et ouvrir ma caisse' : T('Ouvrir ma caisse')}</button></div>`;
     return;
   }
+  if (ULTRA()) return ultraVendre();
   const cats = ['Tout', ...new Set(db.products.filter(p => p.active).map(p => p.cat))];
   const q = ui.q.toLowerCase(), canManual = isOwner() || db.settings.manualAllowed;
   const subs = ui.cat === 'Tout' ? [] : [...new Set(db.products.filter(p => p.active && p.cat === ui.cat && p.sub).map(p => p.sub))];
   if (!subs.includes(ui.sub)) ui.sub = '';
   let list = db.products.filter(p => p.active && (ui.cat === 'Tout' || p.cat === ui.cat) && (!ui.sub || p.sub === ui.sub) && (!q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || attrSearch(p).includes(q)));
   if (F('variantes')) { const seen = new Set(); list = list.filter(p => { if (!p.model) return true; if (seen.has(p.model)) return false; seen.add(p.model); return true; }).map(p => p.model ? { ...p, _m: true, name: p.mName, stock: modelVars(p.model).reduce((a, x) => a + x.stock, 0) } : p); }
+  if (!q && ui.cat === 'Tout' && !ui.sub) { const d30 = new Date(Date.now() - 30 * 864e5).toISOString(), sold = {}; if (!VIEWS.vendre._t || Date.now() - VIEWS.vendre._t > 6e4) { db.sales.forEach(x => { if (x.date >= d30 && !x.cancelled) x.items.forEach(i => { sold[i.pid] = (sold[i.pid] || 0) + 1; }); }); VIEWS.vendre._s = sold; VIEWS.vendre._t = Date.now(); } const S = VIEWS.vendre._s || {}; list = list.map((p, k) => [p, k]).sort((a, b) => (S[b[0].id] || 0) - (S[a[0].id] || 0) || a[1] - b[1]).map(x => x[0]); }
   const inCart = {}; cart.items.forEach(i => inCart[i.pid] = (inCart[i.pid] || 0) + (i.mode === 'pack' ? 1 : (isDec(prod(i.pid) || {}) ? 1 : i.qty)));
   main().innerHTML = `${!isOwner() ? goalStrip(me.id) : ''}
     <button class="btn acc full xl" style="margin:6px 0 12px" onclick="scanToCart()">${ic('scan', 'l')} ${T('Scanner les articles')}</button>
@@ -1277,7 +1314,7 @@ VIEWS.vendre = function () {
     <div class="chips">${cats.map(c => `<button class="chip ${c === ui.cat ? 'on' : ''}" data-c="${esc(c)}">${c === 'Tout' ? T('Tout') : esc(c)}</button>`).join('')}</div>
     ${subs.length ? `<div class="chips subchips">${['', ...subs].map(x => `<button class="chip ${x === ui.sub ? 'on' : ''}" data-s="${esc(x)}">${x ? esc(x) : 'Tout le rayon'}</button>`).join('')}</div>` : ''}
     ${list.length ? `<div class="pgrid">${list.map(p => `<button class="pc ${p.stock <= 0 ? 'out' : ''} ${(p._m ? modelVars(p.model).some(x => inCart[x.id]) : inCart[p.id]) ? 'on' : ''}" onclick="${p._m ? `pickVariant('${p.model}')` : `tapProduct('${p.id}')`}">
-       ${p._m ? (n => n ? `<span class="q">${n}</span>` : '')(modelVars(p.model).reduce((a, x) => a + (inCart[x.id] || 0), 0)) : inCart[p.id] ? `<span class="q">${inCart[p.id]}</span>` : ''}
+       ${p._m ? (n => n ? `<span class="q">${n}</span>` : '')(modelVars(p.model).reduce((a, x) => a + (inCart[x.id] || 0), 0)) : inCart[p.id] ? `<span class="q" role="button" aria-label="Retirer un" onclick="event.stopPropagation();tapLess('${p.id}')">${inCart[p.id]}</span>` : ''}
        ${picOf(p) ? `<div class="ph img" style="background-image:url(${picOf(p)})"></div>` : `<div class="ph tag">${esc(catTag(p))}</div>`}
        <div class="n">${esc(p.name)}</div>
        <div class="row"><span class="p grow">${nf(p.price)}${UNITS[p.unit] ? `<span class="mut"> /${UNITS[p.unit]}</span>` : ''}</span><span class="mut ${p.stock > 0 && p.stock <= p.min ? 'low' : ''}">${p.stock <= 0 ? T('Rupture') : p.stock <= p.min ? 'Plus que ' + nq(p.stock) : nq(p.stock) + ' en stock'}</span></div></button>`).join('')}</div>`
@@ -1289,6 +1326,7 @@ VIEWS.vendre = function () {
   document.querySelectorAll('.chip[data-s]').forEach(b => b.onclick = () => { ui.sub = b.dataset.s; VIEWS.vendre(); });
   drawCartBar();
 };
+function tapLess(pid) { const k = cart.items.findIndex(i => i.pid === pid && !i.ret); if (k < 0) return; const it = cart.items[k]; if (it.mode === 'pack' || isDec(prod(pid) || {}) || it.qty <= 1) cart.items.splice(k, 1); else it.qty = rm(it.qty - 1); VIEWS.vendre(); }
 function tapProduct(pid) { const p = prod(pid); if (F('carton') && (p.pack || isDec(p))) return chooser(pid, 'manuel'); addToCart(pid, 1, 'manuel', 'u'); VIEWS.vendre(); }
 function chooser(pid, how) {
   const p = prod(pid), u = UNITS[p.unit] || 'pièce';
@@ -1304,7 +1342,7 @@ function pick(pid, q, mode, how) { closeModal(); if (!(q > 0)) return; addToCart
 function pickCustom(pid, how) { const p = prod(pid), q = parseFloat(v('cqty').replace(',', '.')), a = +v('camt'); pick(pid, q > 0 ? q : (a > 0 ? Math.round(a / p.price * 1000) / 1000 : 0), 'u', how); }
 function cartTotal() { const s = cart.items.reduce((a, i) => a + rm(i.qty * i.price), 0); return { sub: s, total: cart.ret ? s - (cart.discount || 0) : Math.max(0, s - (cart.discount || 0)), n: cart.items.reduce((a, i) => a + Math.abs(i.qty), 0) }; }
 function drawCartBar() {
-  const el = document.getElementById('cartbar'); if (!el) return;
+  const el = document.getElementById('cartbar'); if (!el) return; if (ULTRA()) { el.innerHTML = ''; return; }
   const t = cartTotal();
   const side = view === 'vendre' ? `<aside class="cartside" aria-label="Panier"><div class="row"><h2 class="grow">Panier</h2>${cart.items.length ? `<button class="btn ghost sm" onclick="viderPanier()">${T('Vider')}</button>` : ''}</div>
     <div class="lines">${cart.items.length ? cart.items.map((i, k) => `<div class="ln"><div class="grow"><b style="display:block;font-size:14px">${esc(i.name)}</b><span class="mut num">${money(i.price)}</span></div>${i.ret ? `<span class="pill">rendu</span>` : `<div class="qty"><button onclick="sideQty(${k},-1)" aria-label="Retirer un">${ic('minus', 's')}</button><span class="num">${qtyTxt(i)}</span><button onclick="sideQty(${k},1)" aria-label="Ajouter un">${ic('plus', 's')}</button></div>`}<b class="num" style="width:72px;text-align:right">${nf(rm(i.qty * i.price))}</b></div>`).join('') : emptyBox('cart', 'Scannez ou touchez un produit')}</div>
@@ -1350,20 +1388,23 @@ function scanToCart() {
 }
 let payMode = 'cash';
 function openCart() {
+  if (ULTRA() && cart.items.length && !cart.ret && !cart.vOrder) return ultraPay();
   const t = cartTotal();
   say('Total à payer', t.total);
   modal(T('Encaisser'), `
     ${cart.ret ? `<div class="card row" style="background:#f1ebff"><div class="ico" style="background:#7c3aed;color:#fff">${ic('history')}</div><div class="grow"><b>Retour sur la vente n°${cart.ret.no}</b><div class="mut">${cart.items.some(i => !i.ret) ? 'Échange : articles rendus et nouveaux articles' : 'Ajoutez d\'autres articles pour un échange, ou validez pour rembourser'}</div></div></div>` : ''}
     <div class="card list" style="padding:4px 16px">${cart.items.map((i, k) => i.ret ? `<div class="it"><div class="grow"><b>${esc(i.name)}</b><div class="mut"><span class="pill" style="background:#f1ebff;color:#7c3aed">rendu</span> · <b style="color:var(--ink)">${money(rm(i.qty * i.price))}</b></div></div><div class="qty"><span>${nq(-i.qty)}</span></div></div>` : `<div class="it"><div class="grow"><b>${esc(i.name)}</b><div class="mut">${money(i.price)}${i.unit ? ' / ' + i.unit : ''}${i.price < i.basePrice ? (i.nego ? ' · <span class="pill">négocié</span>' : ' · <span class="pill warn">prix baissé</span>') : ''} · <b style="color:var(--ink)">${money(rm(i.qty * i.price))}</b></div></div>
        <div class="qty"><button onclick="cartQty(${k},-1)">${ic('minus', 's')}</button><span>${qtyTxt(i)}</span><button onclick="cartQty(${k},1)">${ic('plus', 's')}</button></div></div>`).join('')}</div>
-    ${F('gros') && cart.items.some(i => i.mode === 'u' && prod(i.pid)?.wholesale) ? `<label class="card row" style="padding:12px 16px;cursor:pointer"><span class="grow"><b>${T('Client grossiste')}</b><div class="mut">Applique les prix de gros fixés par le patron</div></span><span class="sw"><input type="checkbox" ${cart.gros ? 'checked' : ''} onchange="setGros(this.checked)"><span></span></span></label>` : ''}
-    <div class="row" style="gap:8px">${F('nego') || isOwner() ? `<button class="btn ghost sm grow" onclick="askPrice()">${ic('hand', 's')} ${T('Négocier un prix')}</button>` : ''}${F('remise') ? `<button class="btn ghost sm grow" onclick="askDiscount()">${ic('tag', 's')} ${cart.discount ? T('Remise') + ' : ' + money(cart.discount) : T('Remise')}</button>` : ''}</div>
-    ${F('livraison') && !cart.ret ? `<label class="card row" style="padding:12px 16px;cursor:pointer;margin-top:12px"><div class="ico ${cart.liv ? 'acc' : ''}">${ic('truck')}</div><span class="grow"><b>À livrer</b><div class="mut">Commande WhatsApp, TikTok… livrée par Yango, un moto-taxi</div></span><span class="sw"><input type="checkbox" ${cart.liv ? 'checked' : ''} onchange="livToggle(this.checked)"><span></span></span></label>${cart.liv ? livForm() : ''}` : ''}
     <div class="paytot" ${t.total < 0 ? 'style="background:#4c1d95"' : ''}><div class="l">${t.total < 0 ? 'À rendre au client' : T('Total à payer')}</div><div class="v num">${nf(Math.abs(t.total))}<small>${esc(cur())}</small></div></div>
     <div class="seg" id="paySeg">${Object.entries(PAY).filter(([k]) => (k === 'cash' || (k === 'livraison' ? !!cart.liv : k === 'autre' ? payMethods('autre').length : F(k))) && !(t.total < 0 && (k === 'credit' || k === 'mixte'))).map(([k, l]) => `<button data-k="${k}" onclick="setPay('${k}')">${ic(PAYI[k], 's')}${T(l)}</button>`).join('')}</div>
     <div id="payExtra"></div>
-    <div class="g2" style="margin-top:16px"><button class="btn soft" onclick="viderPanier()">${T('Vider')}</button><button class="btn ok xl" onclick="checkout()">${ic('check')} ${T('Valider')}</button></div>
-    ${SYNC.cfg && F('payLinks') && !cart.ret && !cart.vOrder && t.total > 0 ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeModal();preqNew(1)">${ic('send', 's')} Client à distance : envoyer un lien de paiement</button>` : ''}`,
+    <div class="g2 paybar" style="margin-top:16px;position:sticky;bottom:-1px;z-index:3;background:var(--bg);padding:10px 0 4px;box-shadow:0 -14px 18px -12px var(--bg)"><button class="btn soft" onclick="viderPanier()">${T('Vider')}</button><button class="btn ok xl" onclick="checkout()">${ic('check')} ${T('Valider')}</button></div>
+    ${(() => { const any = (F('gros') && cart.items.some(i => i.mode === 'u' && prod(i.pid)?.wholesale)) || F('nego') || isOwner() || F('remise') || (F('livraison') && !cart.ret) || (SYNC.cfg && F('payLinks') && !cart.ret && !cart.vOrder && t.total > 0); return any; })() ? `<details class="moreopt" ${cart.gros || cart.discount || cart.liv || cart.items.some(i => i.price < i.basePrice) ? 'open' : ''} style="margin-top:14px"><summary class="btn ghost full" style="list-style:none;justify-content:flex-start">${ic('plus', 's')} <span class="grow" style="text-align:left">Plus d'options</span><span class="mut" style="font-size:13px;font-weight:600">${[F('remise') && 'remise', (F('nego') || isOwner()) && 'prix', F('livraison') && 'à livrer', F('payLinks') && SYNC.cfg && 'lien'].filter(Boolean).join(', ')}</span></summary><div style="margin-top:10px">
+    ${F('gros') && cart.items.some(i => i.mode === 'u' && prod(i.pid)?.wholesale) ? `<label class="card row" style="padding:12px 16px;cursor:pointer"><span class="grow"><b>${T('Client grossiste')}</b><div class="mut">Applique les prix de gros fixés par le patron</div></span><span class="sw"><input type="checkbox" ${cart.gros ? 'checked' : ''} onchange="setGros(this.checked)"><span></span></span></label>` : ''}
+    <div class="row" style="gap:8px">${F('nego') || isOwner() ? `<button class="btn ghost sm grow" onclick="askPrice()">${ic('hand', 's')} ${T('Négocier un prix')}</button>` : ''}${F('remise') ? `<button class="btn ghost sm grow" onclick="askDiscount()">${ic('tag', 's')} ${cart.discount ? T('Remise') + ' : ' + money(cart.discount) : T('Remise')}</button>` : ''}</div>
+    ${F('livraison') && !cart.ret ? `<label class="card row" style="padding:12px 16px;cursor:pointer;margin-top:12px"><div class="ico ${cart.liv ? 'acc' : ''}">${ic('truck')}</div><span class="grow"><b>À livrer</b><div class="mut">Commande WhatsApp, TikTok… livrée par Yango, un moto-taxi</div></span><span class="sw"><input type="checkbox" ${cart.liv ? 'checked' : ''} onchange="livToggle(this.checked)"><span></span></span></label>${cart.liv ? livForm() : ''}` : ''}
+    ${SYNC.cfg && F('payLinks') && !cart.ret && !cart.vOrder && t.total > 0 ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeModal();preqNew(1)">${ic('send', 's')} Client à distance : envoyer un lien de paiement</button>` : ''}
+    </div></details>` : ''}`,
     () => drawCartBar());
   setPay(payMode === 'livraison' ? (cart.liv ? 'livraison' : 'cash') : payMode === 'credit' || payMode === 'mixte' || (payMode === 'autre' ? !payMethods('autre').length : !F(payMode)) ? 'cash' : payMode);
 }
@@ -1623,14 +1664,20 @@ async function flagSale(id) {
 
 /* ================= POSTE DU VENDEUR (ouverture / fermeture à l'aveugle) ================= */
 function openShiftSheet() {
+  const last = db.shifts.find(x => x.status !== 'ouvert' && x.end), f0 = db.settings.defaultFund || 0, ref = last && last.keep !== undefined ? last.keep : f0;
   modal(T('Ouvrir ma caisse'), `<p class="mut" style="margin-top:0">Comptez les billets et pièces déjà dans le tiroir avant la première vente.</p>
-    <label class="f">${T('Fond de caisse')}</label><input id="fund" inputmode="numeric" value="${db.settings.defaultFund || 0}" style="font-size:22px;font-weight:800">
-    <button class="btn acc full xl" style="margin-top:16px" onclick="doOpenShift()">${ic('check')} ${T('Commencer mon poste')}</button>`);
+    <div id="fq"><div class="card" style="text-align:center;padding:18px"><div class="mut">Il doit y avoir dans le tiroir</div><div class="num" style="font-family:var(--serif);font-size:44px;line-height:1.1">${money(ref)}</div></div>
+    <button class="btn acc full xl" onclick="document.getElementById('fund').value=${ref};doOpenShift()">${ic('check')} Il y a bien ${money(ref)}</button>
+    <button class="btn ghost full" style="margin-top:10px" onclick="document.getElementById('fq').style.display='none';document.getElementById('fo').style.display='block';document.getElementById('fund').focus()">Ce n'est pas le même montant</button></div>
+    <div id="fo" style="display:none"><label class="f">${T('Fond de caisse')} : combien comptez-vous ?</label><input id="fund" inputmode="numeric" value="${ref}" style="font-size:22px;font-weight:800">
+    <button class="btn acc full xl" style="margin-top:16px" onclick="doOpenShift()">${ic('check')} ${T('Commencer mon poste')}</button></div>`);
+  if (F('facile') || ESS()) setTimeout(() => say(`Comptez l'argent du tiroir. S'il y a ${nf(ref)} ${curD().say || ''}, touchez le bouton orange.`), 300);
 }
 function doOpenShift() {
   const f = +v('fund') || 0;
   const s = { id: uid(), user: me.id, start: now(), fund: f, status: 'ouvert' }; const lt = lateOf(s.start); if (lt) s.late = lt;
-  db.shifts.unshift(s); log('Ouverture de caisse', `Fond ${money(f)}`); save(); closeModal(); view = 'vendre'; render(); toast(alertCfg().badge ? `Arrivée badgée à ${hmOf(s.start)}. Bon travail !` : 'Bon travail ! Votre poste est ouvert'); geoCapture(s, 'geoOpen');
+  const last = db.shifts.find(x => x.status !== 'ouvert' && x.end), ref = last && last.keep !== undefined ? last.keep : (db.settings.defaultFund || 0); if (f !== ref) s.fundDiff = f - ref;
+  db.shifts.unshift(s); log('Ouverture de caisse', `Fond ${money(f)}${f !== ref ? ` (attendu ${money(ref)})` : ''}`); save(); closeModal(); view = 'vendre'; render(); toast(alertCfg().badge ? `Arrivée badgée à ${hmOf(s.start)}. Bon travail !` : 'Bon travail ! Votre poste est ouvert'); geoCapture(s, 'geoOpen');
 }
 /* Position des vendeurs (fonction « geo ») : uniquement à l'ouverture de caisse, à chaque vente et à la fermeture.
    Jamais de suivi en continu ni en dehors du poste ; le vendeur est prévenu à sa première connexion. */
@@ -1821,7 +1868,9 @@ function todoList() {
   if (web) L.push([`${web} commande${web > 1 ? 's' : ''} en ligne`, "go('livraisons')"]);
   if (ann) L.push([`${ann} annulation${ann > 1 ? 's' : ''} demandée${ann > 1 ? 's' : ''}`, "go('controle')"]);
   if (cnt) L.push([`${cnt} inventaire${cnt > 1 ? 's' : ''} à valider`, "go('inventaires')"]);
-  try { computeAlerts().filter(a => a.lvl === 'bad' && !(fermes && /^Caisse de /.test(a.title))).slice(0, 3).forEach(a => L.push([a.title, a.fn || "go('alertes')"])); } catch (e) {}
+  { const n = typeof preqs === 'function' ? preqs().filter(q => q.st === 'declared').length : 0; if (n) L.push([`${n} paiement${n > 1 ? 's' : ''} client à vérifier`, "go('liens')"]); }
+  if (F('momo') && F('momoCheck')) { const n = momoPending().length; if (n) L.push([`${n} Mobile Money à vérifier`, "go('momo')"]); }
+  try { computeAlerts().filter(a => a.lvl !== 'info' && !(fermes && /^Caisse de /.test(a.title)) && !L.some(x => x[0] === a.title)).sort((a, b) => (a.lvl === 'bad' ? 0 : 1) - (b.lvl === 'bad' ? 0 : 1)).slice(0, 4).forEach(a => L.push([a.title, a.fn || "go('alertes')"])); } catch (e) {}
   return L;
 }
 function easySpeech(which) {
@@ -1843,6 +1892,8 @@ function easyHome() {
     ${card('c', td.length ? 'var(--badl)' : 'var(--okl)', 'var(--ink)', td.length ? 'alert' : 'check', 'À vérifier', td.length ? `<div class="etodo">${td.slice(0, 4).map(x => `<button onclick="event.stopPropagation();${x[1]}">${esc(x[0])} ${ic('chev', 's')}</button>`).join('')}</div>` : `<div style="font-size:22px;font-weight:800;margin-top:4px">Tout va bien</div>`, td.length ? td[0][1] : "go('controle')")}
     <div class="g2" style="margin-top:4px"><button class="btn acc xl" onclick="go('vendre')">${ic('cart')} Vendre</button><button class="btn xl" onclick="editProduct()">${ic('camera')} Produit</button></div>
     <a class="btn ok full xl" style="margin-top:10px" target="_blank" href="${waLink(db.settings.ownerPhone, dayReport())}">${ic('send')} Bilan sur WhatsApp</a>
+    ${!F('vitrine') || !vitCfg().on ? `<button class="ecard" style="background:var(--card);color:var(--ink);width:100%;text-align:left;border:1.5px dashed var(--line);display:block;margin-top:12px" onclick="vitQuick()"><div class="row" style="align-items:center;gap:12px"><div class="eico" style="background:var(--accl,#fbe4da);color:var(--acc)">${ic('globe')}</div><div class="grow"><div class="elbl">Ma boutique sur internet</div><div class="mut" style="font-size:14px">Un lien à partager sur WhatsApp : vos clients voient vos produits et commandent. Prêt en 1 geste.</div></div>${ic('chev', 's')}</div></button>` : ''}
+    ${ESS() ? `<button class="btn ghost full" style="margin-top:10px" onclick="go('fonctions')">${ic('plus', 's')} Ajouter une fonction (crédit, livraison, inventaire…)</button>` : ''}
     <button class="btn soft full" style="margin-top:10px" onclick="VIEWS.home.full()">Voir tous les chiffres</button>
     <button class="helpb" onclick="helpOpen()">${ic('send', 's')} Besoin d'aide ?</button>`;
 }
@@ -1912,7 +1963,8 @@ VIEWS.demarrage = function () {
 
 VIEWS.home = function () {
   if (!isOwner()) return VIEWS.vendre();
-  if (F('facile') && !ui.fullHome) return easyHome();
+  if (ULTRA()) return ultraHome();
+  if ((F('facile') || ESS()) && !ui.fullHome) return easyHome();
   const [a, b] = periodRange(ui.period);
   const sales = db.sales.filter(s => !s.cancelled && s.date >= a && s.date <= b);
   const ca = sales.reduce((x, s) => x + s.total, 0), cost = sales.reduce((x, s) => x + s.items.reduce((y, i) => y + i.qty * i.cost, 0), 0);
@@ -2601,6 +2653,7 @@ function computeAlerts() {
   if (c.ecart) db.shifts.filter(s => s.end && s.end >= d7 && s.diff < 0 && -s.diff >= (+c.ecartSeuil || 0)).forEach(s => add('bad', 'Caisses', `Caisse de ${userName(s.user)} : manque ${money(-s.diff)}`, `Fermée le ${fmtDate(s.end)}`, `go('controle')`));
   if (c.fermeture && hmOf(now()) >= c.heureFermeture) db.shifts.filter(s => s.status === 'ouvert').forEach(s => add('warn', 'Caisses', `Caisse de ${userName(s.user)} pas fermée`, `Ouverte depuis ${fmtDate(s.start)} ; fermeture prévue à ${c.heureFermeture}`, `go('controle')`));
   if (c.badge && F('shifts') && !isClosedDay() && hmMin(hmOf(now())) >= hmMin(c.heureOuverture) + (+c.retardMin || 0) && !badgedToday()) add('bad', 'Caisses', `Personne n'a badgé aujourd'hui`, `Ouverture prévue à ${c.heureOuverture} ; aucune caisse ouverte`, `go('presences')`);
+  db.shifts.filter(x => x.fundDiff && x.start >= d7).forEach(x => add('warn', 'Caisses', `Fond de caisse différent : ${userName(x.user)}`, `${x.fundDiff < 0 ? 'Manque' : 'En plus'} ${money(Math.abs(x.fundDiff))} à l'ouverture du ${fmtDate(x.start)}`, `go('controle')`));
   if (F('momo') && F('momoCheck')) { const n = momoPending().length; if (n) add('warn', 'Ventes', `${n} paiement(s) Mobile Money à vérifier`, 'Comparez avec vos SMS', `go('momo')`); }
   { const n = typeof vitOrders === 'function' && SYNC.cfg ? vitOrders().length : 0; if (n) add('bad', 'Ventes', `${n} commande${n > 1 ? 's' : ''} en ligne à confirmer`, 'Des clients attendent votre réponse sur la vitrine', `go('livraisons')`); }
   { const n = typeof preqs === 'function' ? preqs().filter(q => q.st === 'declared').length : 0; if (n) add('warn', 'Ventes', `${n} paiement${n > 1 ? 's' : ''} client à vérifier`, 'Liens de paiement envoyés sur WhatsApp', `go('liens')`); }
@@ -2991,7 +3044,7 @@ new MutationObserver(() => { try { if (!curD().dec) return; document.querySelect
 
 /* ================= AIDE (WhatsApp de l'assistance BoutikTak) ================= */
 const helpWa = () => String(((PUBC || {}).supportWa || (PUBC || {}).whatsapp || '')).replace(/\D/g, '');
-const VIEW_L = { liens: 'Liens de paiement', home: 'Accueil', vendre: 'Caisse', stock: 'Stock', controle: 'Contrôle', plus: 'Plus', vitrine: 'Vitrine en ligne', livraisons: 'Livraisons', reglages: 'Paramètres', equipe: 'Équipe', inventaire: 'Inventaire', inventaires: 'Inventaires' };
+const VIEW_L = { mode: 'Mode de l\'appli', liens: 'Liens de paiement', home: 'Accueil', vendre: 'Caisse', stock: 'Stock', controle: 'Contrôle', plus: 'Plus', vitrine: 'Vitrine en ligne', livraisons: 'Livraisons', reglages: 'Paramètres', equipe: 'Équipe', inventaire: 'Inventaire', inventaires: 'Inventaires' };
 function helpOpen() {
   const wa = helpWa(); if (!wa) { pubCfg().then(() => helpWa() ? helpOpen() : toast('Assistance indisponible pour le moment')); return; }
   const who = me ? (isOwner() ? 'propriétaire' : isInv() ? 'inventaire' : 'vendeur') : '', where = me ? (VIEW_L[view] || view) : 'écran de connexion';
@@ -3003,8 +3056,8 @@ const helpRow = () => `<div class="it tap" onclick="helpOpen()"><div class="ico"
 /* ================= PLUS ================= */
 VIEWS.plus = function () {
   if (!isOwner()) return go('vendre');
-  const items = [['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('livraison') && ['livraisons', 'truck', 'Livraisons', 'Commandes à livrer, livreurs, argent à récupérer'], F('vitrine') && ['vitrine', 'globe', 'Vitrine en ligne', 'Votre catalogue sur internet, les commandes des clients'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('payLinks') && ['liens', 'send', 'Liens de paiement', 'Faire payer un client à distance, par WhatsApp'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['inventaires', 'box', 'Inventaires', 'Comptages du stock, inventaire surprise, écarts'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
-  const G = [['Argent', ['ventes', 'livraisons', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['boutiques', 'materiel', 'fonctions', 'reglages']]];
+  const items = [['mode', 'spark', 'Mode de l\'appli', 'Ultra simple, Essentiel ou Complet, pour vous et chaque vendeuse'], ['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('livraison') && ['livraisons', 'truck', 'Livraisons', 'Commandes à livrer, livreurs, argent à récupérer'], ['vitrine', 'globe', 'Vitrine en ligne', F('vitrine') && vitCfg().on ? 'Votre catalogue sur internet, les commandes des clients' : 'Votre boutique sur internet en 1 geste'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('payLinks') && ['liens', 'send', 'Liens de paiement', 'Faire payer un client à distance, par WhatsApp'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['inventaires', 'box', 'Inventaires', 'Comptages du stock, inventaire surprise, écarts'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
+  const G = [['Argent', ['ventes', 'livraisons', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['mode', 'boutiques', 'materiel', 'fonctions', 'reglages']]];
   const byK = {}; items.filter(Boolean).forEach(x => byK[x[0]] = x);
   const simple = new Set(['ventes', 'livraisons', 'vitrine', 'inventaires', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages']), full = !!ui.plusAll;
   const row = ([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`;
@@ -3173,6 +3226,29 @@ async function vitRefuse(id) {
   if (why === false || why === null || why === undefined) return;
   vitAck(id, 'no', typeof why === 'string' ? why : ''); log('Commande en ligne refusée', `${o.no} — ${o.name} — ${money(o.total)}${why && typeof why === 'string' ? ' — ' + why : ''}`); save(); render();
   if (await ask(`Prévenir ${esc(o.name)} sur WhatsApp ?`, { ok: 'Envoyer' })) window.open(waLink(o.tel, `Bonjour ${o.name}, ici ${db.settings.shopName}. Désolé, nous ne pouvons pas honorer votre commande ${o.no}${why && typeof why === 'string' ? ' : ' + why : ''}. N'hésitez pas à revenir sur notre vitrine.`), '_blank');
+}
+async function vitQuick() {
+  if (!isOwner()) return toast('Réservé au propriétaire');
+  if (!allowed('vitrine')) return upsellFeat('vitrine', 'Votre boutique sur internet');
+  const step = t => modal('Votre vitrine', `<div style="text-align:center;padding:26px 6px"><div class="spin" style="margin:0 auto 14px"></div><b>${t}</b><div class="mut" style="margin-top:6px">Quelques secondes…</div></div>`);
+  if (!SYNC.cfg) { const url = defaultServer(); if (!url) { toast('Indiquez d\'abord l\'adresse du serveur'); return go('reglages'); }
+    step('Mise en ligne de votre boutique');
+    try { SYNC.cfg = { url, since: 0 }; const j = await api('/api/register', { name: db.settings.shopName }); SYNC.cfg = { url, shop: j.shop, key: j.key, since: 0, device: uid(), sub: j.sub }; SYNC.hashes = {}; saveSyncState(); log('Boutique mise en ligne', url); save(); }
+    catch (e) { SYNC.cfg = null; saveSyncState(); closeModal(); return toast('Pas de connexion internet : réessayez dans un instant'); } }
+  step('Création de votre vitrine');
+  db.settings.features = Object.assign({}, db.settings.features || {}, { vitrine: true });
+  const c = vitCfg(), wa = c.wa || waNum(db.settings.ownerPhone || db.settings.contact || '');
+  db.settings.vitrine = Object.assign({}, c, { wa }); vitSet('on', true);
+  try { await syncNow(); if (!SYNC.cfg.vslug) await syncNow(); if (typeof phSync === 'function') phSync(); } catch (e) {}
+  const u = vitURL(), n = db.products.filter(p => p.active && p.price > 0 && p.stock > 0).length;
+  if (!u) { closeModal(); toast('Vitrine créée : elle apparaîtra dès que internet revient'); return go('vitrine'); }
+  modal('Votre vitrine est en ligne', `<div style="text-align:center;margin:-4px 0 12px"><svg class="okmark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M20 33l8 8 16-17"/></svg>
+      <div class="mut">${n} article${n > 1 ? 's' : ''} visible${n > 1 ? 's' : ''}${n ? '' : ' : ajoutez vos produits avec un prix et du stock'}</div>
+      <div class="card" style="margin:10px 0 0;font-weight:800;word-break:break-all">${esc(u.replace(/^https?:\/\//, ''))}</div></div>
+    <button class="btn full xl" style="background:#25d366;color:#fff" onclick="vitShare('wa')">${ic('send')} Partager sur WhatsApp</button>
+    <div class="g2" style="margin-top:10px"><a class="btn soft" target="_blank" rel="noopener" href="${esc(u)}">${ic('globe', 's')} La voir</a><button class="btn soft" onclick="vitShare('copy')">Copier le lien</button></div>
+    <button class="btn ghost full" style="margin-top:10px" onclick="closeModal();go('vitrine')">Embellir plus tard : photos, couleurs, quartiers…</button>`);
+  if (view === 'vitrine' || view === 'home') render();
 }
 function vitSet(k, val) { db.settings.vitrine = Object.assign(vitCfg(), { [k]: val }); if (k === 'on') { log(val ? 'Vitrine en ligne activée' : 'Vitrine en ligne retirée'); if (val) ogSoon(); } save(); }
 function vitSave() {
@@ -3391,8 +3467,10 @@ VIEWS.vitrine = function () {
   if (!isOwner()) return go('vendre');
   const c = vitCfg(), on = !!c.on, u = vitURL(), hide = new Set(c.hide || []);
   if (!SYNC.cfg) { main().innerHTML = `<h1>Vitrine en ligne</h1><div class="hero"><div class="lbl">Votre boutique sur internet</div><div style="font-family:var(--serif);font-size:30px;line-height:1.1;margin:8px 0">Un lien à partager, des commandes qui arrivent toutes seules.</div></div>
-    <div class="card row"><div class="ico warn">${ic('alert')}</div><div class="grow"><b>Connectez d'abord la boutique en ligne</b><div class="mut">La vitrine a besoin de la sauvegarde en ligne pour publier vos produits et recevoir les commandes.</div></div></div>
-    <button class="btn full xl" onclick="go('reglages')">${ic('sliders')} Ouvrir les réglages</button>`; return; }
+    <div class="card list" style="padding:6px 16px">${[['globe', 'Un lien rien qu\'à vous', 'À mettre dans votre statut WhatsApp, sur TikTok, Facebook'], ['cart', 'Les clients commandent', 'Vous recevez la commande ici, vous confirmez d\'un geste'], ['truck', 'Livré ou retiré en boutique', 'Paiement à la livraison ou par Wave']].map(([i, t, d]) => `<div class="it"><div class="ico">${ic(i)}</div><div class="grow"><b>${t}</b><div class="mut">${d}</div></div></div>`).join('')}</div>
+    <button class="btn acc full xl" onclick="vitQuick()">${ic('globe')} Créer ma vitrine maintenant</button><div class="mut" style="text-align:center;margin-top:8px">Vos produits en stock y apparaissent tout seuls. Rien à régler.</div>`; return; }
+  if (!c.on || !F('vitrine')) { main().innerHTML = `<h1>Vitrine en ligne</h1><div class="hero"><div class="lbl">Votre boutique sur internet</div><div style="font-family:var(--serif);font-size:30px;line-height:1.1;margin:8px 0">Un lien à partager, des commandes qui arrivent toutes seules.</div></div>
+    <button class="btn acc full xl" onclick="vitQuick()">${ic('globe')} Mettre ma vitrine en ligne</button><div class="mut" style="text-align:center;margin-top:8px">Vos produits en stock y apparaissent tout seuls. Vous pourrez l'embellir ensuite.</div>`; return; }
   const act = db.products.filter(p => p.active && p.price > 0), shown = act.filter(p => !hide.has(p.id) && p.stock > 0), noPic = shown.filter(p => !(p.pics || []).length).length;
   const mo = today().slice(0, 7), web = db.sales.filter(s => s.web && !s.cancelled && s.date.slice(0, 7) === mo), q = (ui.vq || '').toLowerCase();
   const list = act.filter(p => !q || p.name.toLowerCase().includes(q)).sort((a, b) => (hide.has(a.id) ? 1 : 0) - (hide.has(b.id) ? 1 : 0) || a.name.localeCompare(b.name)).slice(0, 80);
@@ -3519,10 +3597,11 @@ VIEWS.equipe = function () {
   const s = db.settings;
   const sw = (k, t, d) => `<label class="it" style="cursor:pointer"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${s[k] ? 'checked' : ''} onchange="db.settings['${k}']=this.checked;log('Droit modifié','${t} : '+(this.checked?'oui':'non'));save()"><span></span></span></label>`;
   main().innerHTML = `<h1>Équipe & droits</h1>${geoCard()}${geoOn() ? '<h3>Vendeurs</h3>' : ''}
-    <div class="card list" style="padding:4px 16px">${db.employees.map(e => `<div class="it wrap"><div class="av e">${esc(e.name[0].toUpperCase())}</div><div class="grow tap" onclick="empProfile('${e.id}')" style="cursor:pointer"><b>${esc(e.name)}</b> ${e.role === 'inv' ? '<span class="pill acc">Inventaire</span>' : ''} ${e.active ? '' : '<span class="pill">Désactivé</span>'}<div class="mut">${e.role === 'inv' ? 'Voir ses inventaires' : 'Voir son suivi'}</div></div>
+    <div class="card list" style="padding:4px 16px">${db.employees.map(e => `<div class="it wrap"><div class="av e">${esc(e.name[0].toUpperCase())}</div><div class="grow tap" onclick="empProfile('${e.id}')" style="cursor:pointer"><b>${esc(e.name)}</b> ${e.role === 'inv' ? '<span class="pill acc">Inventaire</span>' : ''} ${e.ui === 'ultra' ? '<span class="pill ok">Ultra simple</span>' : ''} ${e.active ? '' : '<span class="pill">Désactivé</span>'}<div class="mut">${e.role === 'inv' ? 'Voir ses inventaires' : 'Voir son suivi'}</div></div>
       <div class="row empctl" style="gap:8px;width:100%;padding-left:52px"><select class="grow" style="width:auto;min-height:44px;padding:6px 8px;font-size:14px" onchange="emp('${e.id}').lang=this.value;save()"><option value="">Langue boutique</option><option value="fr" ${e.lang === 'fr' ? 'selected' : ''}>Français</option>${Object.entries(LANGS).map(([k, x]) => `<option value="${k}" ${e.lang === k ? 'selected' : ''}>${x.name}</option>`).join('')}${s.customName ? `<option value="custom" ${e.lang === 'custom' ? 'selected' : ''}>${esc(s.customName)}</option>` : ''}</select><button class="btn ghost sm" onclick="resetPin('${e.id}')">Code</button><button class="btn sm ${e.active ? 'soft' : 'ok'}" onclick="toggleEmp('${e.id}')">${e.active ? 'Bloquer' : 'Activer'}</button></div></div>`).join('') || emptyBox('users', 'Aucun vendeur')}</div>
     <div class="card"><div class="g2"><div><label class="f" style="margin-top:0">Prénom</label><input id="en"></div><div><label class="f" style="margin-top:0">Code (4 ou 6 chiffres)</label><input id="ep" data-int inputmode="numeric" maxlength="4"></div></div><label class="f">Rôle</label><div class="seg" id="erole"><button type="button" class="on" data-r="" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Vendeur</button><button type="button" data-r="inv" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${allowed('inventaire') ? '' : ic('lock', 's') + ' '}Inventaire</button></div>
       <div class="mut" style="margin-top:6px;font-size:13px">Inventaire : compte le stock à l'aveugle, ne vend pas et ne voit ni l'argent ni les prix.</div>
+      <label class="row" style="margin-top:12px;cursor:pointer"><span class="grow"><b>Elle préfère les photos et les gros chiffres ?</b><span class="mut" style="display:block">Mode Ultra simple : se change dans Plus → Mode de l'appli</span></span><span class="sw"><input type="checkbox" id="eultra" checked><span></span></span></label>
       <button class="btn full" style="margin-top:12px" onclick="addEmp()">${ic('plus', 's')} Ajouter</button></div>
     <h3>Ce que les vendeurs peuvent faire</h3>
     <div class="card list" style="padding:4px 16px">
@@ -3532,7 +3611,7 @@ VIEWS.equipe = function () {
     <div class="card row"><div class="ico">${ic('lock')}</div><div class="grow mut">Toujours protégé par votre code : remises, changement de prix, annulation, dépense payée avec la caisse. Un vendeur ne voit jamais les prix d'achat, les marges, l'argent attendu dans sa caisse, ni les ventes des autres.</div></div>`;
 };
 function addEmp() { const role = document.querySelector('#erole .on')?.dataset.r || ''; if (role === 'inv' && !allowed('inventaire')) return upsellFeat('inventaire');
-  const sb = subNow(), lim = sb && sb.lim ? sb.lim.sellers : -1, nAct = db.employees.filter(e => e.active !== false && e.role !== 'inv').length; if (role !== 'inv' && (!allowed('vendeurs') || (lim >= 0 && nAct >= lim))) return upsellFeat('vendeurs', lim > 0 ? `Votre formule comprend ${lim} vendeur${lim > 1 ? 's' : ''} au plus` : 'Ajouter un vendeur demande une formule avec vendeurs'); const n = v('en'), p = v('ep'); if (!n) return toast('Prénom ?'); if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (p === db.settings.ownerPin || db.employees.some(e => e.pin === p)) return toast('Ce code est déjà pris'); db.employees.push(Object.assign({ id: uid(), name: n, pin: p, active: true }, role ? { role } : {})); log(role === 'inv' ? 'Compte inventaire ajouté' : 'Vendeur ajouté', n); save(); render(); }
+  const sb = subNow(), lim = sb && sb.lim ? sb.lim.sellers : -1, nAct = db.employees.filter(e => e.active !== false && e.role !== 'inv').length; if (role !== 'inv' && (!allowed('vendeurs') || (lim >= 0 && nAct >= lim))) return upsellFeat('vendeurs', lim > 0 ? `Votre formule comprend ${lim} vendeur${lim > 1 ? 's' : ''} au plus` : 'Ajouter un vendeur demande une formule avec vendeurs'); const n = v('en'), p = v('ep'); if (!n) return toast('Prénom ?'); if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (p === db.settings.ownerPin || db.employees.some(e => e.pin === p)) return toast('Ce code est déjà pris'); db.employees.push(Object.assign({ id: uid(), name: n, pin: p, active: true }, role ? { role } : {}, !role && (document.getElementById('eultra') || {}).checked ? { ui: 'ultra' } : {})); log(role === 'inv' ? 'Compte inventaire ajouté' : 'Vendeur ajouté', n); save(); render(); }
 async function resetPin(id) { const e = emp(id); const p = await ask('Nouveau code pour ' + esc(e.name), { input: 1, num: 1, ok: 'Enregistrer' }); if (p === null) return; if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); e.pin = p; log('Code modifié', e.name); save(); toast('Code modifié'); }
 function toggleEmp(id) { const e = emp(id); e.active = !e.active; log(e.active ? 'Vendeur activé' : 'Vendeur bloqué', e.name); save(); render(); }
 
@@ -3579,8 +3658,10 @@ VIEWS.reglages = function () {
     <h3>Compte</h3>
     <div class="card"><b>Supprimer mon compte BoutikTak</b><div class="mut" style="margin:4px 0 12px">Efface définitivement la boutique${SYNC.cfg ? ' sur notre serveur (ventes, stock, vendeurs, réglages) et sur ce téléphone. Les autres téléphones de la boutique ne pourront plus se synchroniser' : ' et toutes ses données sur ce téléphone'}. Irréversible.</div>
       <button class="btn full" style="background:var(--bad);color:#fff" onclick="deleteAccount()">${ic('trash', 's')} Supprimer mon compte</button>
-      ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>`;
+      ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>
+    <div class="mut" style="text-align:center;font-size:12px;margin:22px 0 6px">BoutikTak ${APP_BUILD}</div>`;
 };
+const APP_BUILD = '5.2 · mise à jour du 21/12/2026 (Ultra simple, mode Essentiel, vitrine en 1 geste)';
 function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (db.employees.some(e => e.pin === p)) return toast('Ce code est déjà pris'); s.ownerPin = p; } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
@@ -3812,16 +3893,28 @@ VIEWS.fonctions = function () {
   if (!isOwner()) return go('vendre');
   if (!PUBC && SYNC.cfg) pubCfg().then(x => x && view === 'fonctions' && VIEWS.fonctions());
   const s = db.settings, groups = [...new Set(FEATS.map(f => f[1]))];
-  main().innerHTML = `<h1>Fonctions de l'appli</h1>
-    <div class="card row"><div class="ico acc">${ic('sliders')}</div><div class="grow mut">Activez seulement ce dont votre boutique a besoin : les boutons inutiles disparaissent pour vos vendeurs.</div></div>
+  const off = FEATS.filter(([k]) => !F(k) && allowed(k) && k !== 'facile'), onF = FEATS.filter(([k]) => F(k));
+  main().innerHTML = `<h1>${ESS() ? 'Ajouter une fonction' : 'Fonctions de l\'appli'}</h1>
+    ${ESS() ? `<div class="card row"><div class="ico ok">${ic('check')}</div><div class="grow"><b>Mode Essentiel</b><div class="mut">Votre appli ne montre que l'essentiel : vendre, le stock, la caisse. Ajoutez une fonction seulement quand vous en avez besoin, d'un geste.</div></div></div>
+      <div class="mut" style="margin:14px 4px 6px;font-weight:700">Déjà dans votre appli : ${onF.map(f => esc(f[2])).join(', ') || '—'}</div>
+      <h3>À ajouter quand vous en avez besoin</h3>
+      ${off.map(([k, , t, d]) => `<div class="card row" style="align-items:center"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><button class="btn acc sm" style="flex:none" onclick="${k === 'vitrine' ? 'vitQuick()' : `setFeat('${k}',true);VIEWS.fonctions()`}">${ic('plus', 's')} Ajouter</button></div>`).join('') || '<div class="card mut">Toutes les fonctions sont déjà ajoutées.</div>'}
+      <details style="margin-top:16px"><summary class="btn ghost full" style="list-style:none">Tous les réglages des fonctions</summary>`
+    : `<div class="card row"><div class="ico acc">${ic('sliders')}</div><div class="grow mut">Activez seulement ce dont votre boutique a besoin : les boutons inutiles disparaissent pour vos vendeurs.</div></div>
+      <div class="card row tap" style="cursor:pointer" onclick="essSet(true)"><div class="ico ok">${ic('spark')}</div><div class="grow"><b>Passer en mode Essentiel</b><div class="mut">L'appli ne montre que l'essentiel ; les fonctions que vous avez réglées vous-même restent. Idéal pour démarrer ou pour des vendeuses qui découvrent.</div></div>${ic('chev', 's')}</div>`}
     ${groups.map(g => `<h3>${g}</h3><div class="card list" style="padding:4px 16px">${FEATS.filter(f => f[1] === g).map(([k, , t, d]) => allowed(k) ? `<label class="it" style="cursor:pointer"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${F(k) ? 'checked' : ''} onchange="setFeat('${k}',this.checked)"><span></span></span></label>`
       : `<div class="it tap" style="cursor:pointer" onclick="upsellFeat('${k}')"><div class="grow"><b>${t} <span class="pill" style="font-size:11px">${ic('lock', 's')} ${esc(featWhere(k))}</span></b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`).join('')}</div>`).join('')}
     <h3>Langue</h3><div class="card"><label class="f" style="margin-top:0">Langue de la boutique (vendeurs)</label>
       <select onchange="db.settings.lang=this.value;log('Langue modifiée',this.value);save()"><option value="fr" ${s.lang === 'fr' ? 'selected' : ''}>Français</option>${Object.entries(LANGS).map(([k, x]) => `<option value="${k}" ${s.lang === k ? 'selected' : ''}>${x.name}</option>`).join('')}<option value="custom" ${s.lang === 'custom' ? 'selected' : ''}>${esc(s.customName || 'Autre langue (à écrire)')}</option></select>
       <div class="card row" style="background:var(--warnl);margin:10px 0 0;box-shadow:none"><div class="ico warn">${ic('alert', 's')}</div><div class="grow mut">Arabe, kiswahili, hausa, wolof, bambara, dioula et lingala : traductions proposées, à faire relire par un vendeur. Baoulé et bété : seuls quelques mots sont traduits, le reste s'affiche en français ; un vendeur qui parle la langue complète chaque phrase dans « Traductions ».</div></div>
       <div class="mut" style="margin-top:8px">Chaque vendeur peut aussi avoir sa propre langue (Plus → Équipe).</div>
-      <button class="btn ghost full" style="margin-top:12px" onclick="go('traductions')">${ic('edit', 's')} Traductions : corriger ou ajouter une langue</button></div>`;
+      <button class="btn ghost full" style="margin-top:12px" onclick="go('traductions')">${ic('edit', 's')} Traductions : corriger ou ajouter une langue</button></div>
+    ${ESS() ? `</details><button class="btn soft full" style="margin-top:12px" onclick="essSet(false)">Quitter le mode Essentiel (tout afficher)</button>` : ''}`;
 };
+async function essSet(on) {
+  if (!on && !(await ask('Quitter le mode Essentiel ?', { ok: 'Tout afficher', sub: 'Toutes les fonctions habituelles réapparaissent (crédit, livraison, retours…). Vous pourrez revenir au mode Essentiel ici.' }))) return;
+  db.settings.essentiel = on; log(on ? 'Mode Essentiel activé' : 'Mode Essentiel quitté'); save(); toast(on ? 'Mode Essentiel : l\'appli est allégée' : 'Toutes les fonctions sont affichées'); render();
+}
 function setFeat(k, on) { db.settings.features = db.settings.features || {}; db.settings.features[k] = on; const f = FEATS.find(x => x[0] === k); log('Fonction ' + (on ? 'activée' : 'désactivée'), f ? f[2] : k); save(); toast((on ? 'Activé : ' : 'Désactivé : ') + (f ? f[2] : k)); }
 VIEWS.traductions = function () {
   if (!isOwner()) return go('vendre');
@@ -3899,6 +3992,116 @@ function matchSms() {
   toast(byRef + byAmt + hit.length ? `${byRef + byAmt + hit.length} paiement(s) retrouvé(s)` : 'Aucune vente retrouvée dans ces SMS');
   if (hit.length) (async () => { for (const [q] of hit) await preqClose(q.id, 'done', 'SMS'); })();
 }
+
+/* ================= MODE ULTRA SIMPLE : photos, gros chiffres, presque pas de mots =================
+   Choisi pour chaque personne : vendeuse (emp.ui = 'ultra') ou patronne (settings.ownerUi = 'ultra').
+   L'écran est simplifié, pas la sécurité : caisse, comptage à l'aveugle, codes et journal restent les mêmes. */
+const uBack = () => `<span style="display:inline-flex;transform:rotate(180deg)">${ic('chev')}</span>`;
+const ULTRA = () => { try { if (!me || !db.settings || isInv()) return false; return me.id === 'owner' ? db.settings.ownerUi === 'ultra' : (emp(me.id) || {}).ui === 'ultra'; } catch (e) { return false; } };
+function uSay(t) { if (!window.speechSynthesis || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/FCFA/g, 'francs')); u.lang = 'fr-FR'; u.rate = .93; speechSynthesis.speak(u); } catch (e) {} }
+const uSpk = (t, dark) => `<button class="ub-ic ${dark ? 'dk' : ''}" aria-label="Écouter" onclick="uSay(${esc(JSON.stringify(t))})">${ic('speaker')}</button>`;
+function uSold() { const now_ = Date.now(); if (uSold.t && now_ - uSold.t < 6e4) return uSold.s; const d30 = new Date(now_ - 30 * 864e5).toISOString(), s = {}; db.sales.forEach(x => { if (x.date >= d30 && !x.cancelled) x.items.forEach(i => { s[i.pid] = (s[i.pid] || 0) + i.qty; }); }); uSold.t = now_; uSold.s = s; return s; }
+function ultraVendre() {
+  const S = uSold(), inC = {}; cart.items.forEach(i => { if (!i.ret) inC[i.pid] = (inC[i.pid] || 0) + (i.mode === 'pack' || isDec(prod(i.pid) || {}) ? 1 : i.qty); });
+  const list = db.products.filter(p => p.active && !p.model).sort((a, b) => (b.stock > 0) - (a.stock > 0) || (S[b.id] || 0) - (S[a.id] || 0) || a.name.localeCompare(b.name));
+  const t = cart.items.length ? cartTotal() : null, canManual = isOwner() || db.settings.manualAllowed;
+  main().innerHTML = `<div class="ubar"><div class="grow ub-n">${esc(userName(me.id))}</div>${uSpk('Touchez la photo du produit vendu. Puis touchez le bouton vert pour encaisser.')}<button class="ub-ic acc" aria-label="Scanner" onclick="scanToCart()">${ic('scan')}</button></div>
+    ${canManual ? `<div class="uxgrid">${list.map(p => `<button class="utile ${inC[p.id] ? 'on' : ''} ${p.stock <= 0 ? 'out' : ''}" onclick="tapProduct('${p.id}')">
+        ${inC[p.id] ? `<span class="uq" role="button" aria-label="Retirer un" onclick="event.stopPropagation();tapLess('${p.id}');VIEWS.vendre()">${nq(inC[p.id])}</span>` : ''}
+        ${picOf(p) ? `<span class="uph" style="background-image:url(${picOf(p)})"></span>` : `<span class="uph tag">${esc(catTag(p))}</span>`}
+        <span class="upr num">${nf(p.price)}</span><span class="unm">${esc(p.name)}</span></button>`).join('')}</div>
+      ${list.length ? '' : emptyBox('box', isOwner() ? 'Aucun produit : touchez « Produit » sur l\'accueil.' : 'Aucun produit')}
+      <div class="mut" style="text-align:center;margin:14px 0 4px">Toucher = 1 de plus · toucher le chiffre = 1 de moins</div>`
+    : `<button class="btn acc full xl" style="margin-top:20px" onclick="scanToCart()">${ic('scan', 'l')} Scanner</button>`}
+    <div class="ufoot">${t ? `<button class="ubig ok" onclick="ultraPay()">${ic('cash', 'l')}<span class="num">${nf(t.total)}</span></button>` : `<div class="ubig ghost">Touchez un produit</div>`}
+      <div class="g2"><button class="btn soft" onclick="ultraClear()">Effacer tout</button><button class="btn" style="background:var(--ink);color:#fff" onclick="go('${isOwner() ? 'home' : 'poste'}')">${isOwner() ? 'Accueil' : 'Ma caisse'}</button></div></div>`;
+}
+async function ultraClear() { if (!cart.items.length) return; if (!(await ask('Effacer tous les articles ?', { ok: 'Effacer', danger: true }))) return; cart = newCart(); VIEWS.vendre(); }
+let UGIV = {};
+function ultraPay() {
+  if (!cart.items.length) return; UGIV = {}; const t = cartTotal(); payMode = 'cash';
+  modal('', `<div class="upay"><div class="row" style="margin:-6px 0 10px"><div class="grow"></div>${uSpk(`À payer : ${nSay(t.total)} francs. Touchez les billets que le client vous donne.`)}</div>
+    <div class="utot num">${nf(t.total)}</div><div class="mut" style="text-align:center;font-weight:800;margin:10px 0 8px">Touchez les billets reçus</div>
+    <div class="ubills">${billsNow().filter(b => !b[3]).slice(0, 6).map(([n, bg, fg]) => `<button class="ubill" style="background:${bg};color:${fg}" onclick="ultraGive(${n})"><span class="num">${nf(n)}</span><span class="uq" id="ug${String(n).replace('.', '_')}" hidden></span></button>`).join('')}</div>
+    <div id="urend"></div><input type="hidden" id="given" value="0"><input type="hidden" id="pmSel" value=""><input type="hidden" id="momoRef" value="">
+    <div class="g2" style="margin-top:14px"><button class="ubtn wave" onclick="ultraPhone()">${ic('phone', 'l')}Téléphone</button><button class="ubtn ok" onclick="ultraCash()">${ic('check', 'l')}C'est payé</button></div>
+    <button class="btn ghost full" style="margin-top:8px" onclick="UGIV={};ultraRend()">Recommencer les billets</button></div>`);
+  ultraRend();
+}
+function ultraGive(n) { UGIV[n] = (UGIV[n] || 0) + 1; ultraRend(); }
+function ultraRend() {
+  const t = cartTotal(), g = rm(Object.entries(UGIV).reduce((a, [n, k]) => a + n * k, 0)), r = rm(g - t.total), el = document.getElementById('urend'); if (!el) return;
+  billsNow().forEach(([n]) => { const b = document.getElementById('ug' + String(n).replace('.', '_')); if (b) { b.hidden = !UGIV[n]; b.textContent = UGIV[n] || ''; } });
+  document.getElementById('given').value = g;
+  el.innerHTML = !g ? '' : r >= 0 ? `<div class="urend ok"><b>À rendre</b><span class="num">${nf(r)}</span></div>` : `<div class="urend bad"><b>Il manque</b><span class="num">${nf(-r)}</span></div>`;
+  if (g && r >= 0) uSay(r ? `Rendez ${nSay(r)} francs` : 'Compte juste');
+}
+function ultraCash() { const t = cartTotal(), g = +v('given') || 0; if (g && g < t.total) return toast('Il manque ' + money(t.total - g)); payMode = 'cash'; checkout(); }
+function ultraPhone() {
+  const ms = payMethods('momo'); if (!ms.length) return toast('Aucun Mobile Money activé');
+  const el = document.querySelector('.upay'); if (!el) return;
+  el.innerHTML = `<div class="row" style="margin:-6px 0 10px"><button class="ub-ic" aria-label="Retour" onclick="ultraPay()">${uBack()}</button><div class="grow"></div>${uSpk('Le client a payé avec quel téléphone ? Touchez le bon.')}</div>
+    <div class="utot num">${nf(cartTotal().total)}</div><div class="mut" style="text-align:center;font-weight:800;margin:12px 0 8px">Le client a payé avec</div>
+    <div class="ubills">${ms.map(m => `<button class="ubill" style="background:${m.bg};color:${m.fg}" onclick="ultraMomo(${esc(JSON.stringify(m.name))})"><span>${esc(m.name)}</span></button>`).join('')}</div>
+    ${F('momoRef') ? `<label class="f">N° de transaction (sur le SMS)</label><input id="momoRef" style="font-size:20px">` : '<input type="hidden" id="momoRef" value="">'}
+    <input type="hidden" id="pmSel" value=""><input type="hidden" id="given" value="0">
+    <div class="mut" style="text-align:center;margin-top:12px">La patronne vérifiera le paiement.</div>`;
+}
+function ultraMomo(name) { document.getElementById('pmSel').value = name; payMode = 'momo'; checkout(); }
+// Accueil de la patronne : deux chiffres et un voyant
+function ultraHome() {
+  const t = todayNums(), open = db.shifts.filter(s => s.status === 'ouvert'), inBox = open.reduce((a, s) => a + (shiftCalc(s).expected || 0), 0), td = todoList();
+  main().innerHTML = `<div class="ubar"><div class="grow ub-n">Aujourd'hui</div>${uSpk(`Aujourd'hui, vous avez vendu ${nSay(t.ca)} francs. ${open.length ? `Dans la caisse : ${nSay(inBox)} francs.` : ''} ${td.length ? `${td.length} chose${td.length > 1 ? 's' : ''} à voir : ${td.map(x => x[0]).join('. ')}.` : 'Tout va bien.'}`, 1)}</div>
+    <div class="uhero"><div class="ulb">${ic('trend', 's')} Vendu</div><div class="uval num">${nf(t.ca)}</div><div class="ulb2">${t.n} vente${t.n > 1 ? 's' : ''}</div></div>
+    ${open.length ? `<div class="ucard"><div class="ulb">${ic('cash', 's')} Dans la caisse</div><div class="uval sm num">${nf(inBox)}</div></div>` : ''}
+    <div class="ulight ${td.length ? 'warn' : 'ok'}"><div class="ulh"><span class="udot"></span>${td.length ? `${td.length} chose${td.length > 1 ? 's' : ''} à voir` : 'Tout va bien'}</div>
+      ${td.slice(0, 4).map(x => `<button class="uto" onclick="${x[1]}"><span class="grow">${esc(x[0])}</span>${ic('chev', 's')}</button>`).join('')}</div>
+    <div class="g2" style="margin-top:14px"><button class="ubtn acc" onclick="go('vendre')">${ic('cart', 'l')}Vendre</button><button class="ubtn ink" onclick="ultraProd()">${ic('camera', 'l')}Produit</button></div>
+    <div class="g2" style="margin-top:10px"><button class="btn soft" onclick="go('stock')">${ic('box', 's')} Stock</button><button class="btn soft" onclick="go('mode')">${ic('grid', 's')} Mode de l'appli</button></div>`;
+}
+// Ajouter un produit en 3 étapes : photo, prix, quantité (le nom est facultatif)
+let UP = null;
+function ultraProd() { UP = { step: 1, price: '', qty: '', name: '' }; window._pics = []; window._picNew = {}; ultraProdDraw(); }
+function ultraProdDraw() {
+  const s = UP.step, dots = [1, 2, 3].map(k => `<span class="udots ${k < s ? 'd' : k === s ? 'c' : ''}"></span>`).join(''), pic = (window._pics || [])[0], img = pic && window._picNew[pic] ? window._picNew[pic].t : '';
+  const head = `<div class="row" style="margin:-6px 0 12px"><button class="ub-ic" aria-label="Retour" onclick="${s > 1 ? 'UP.step--;ultraProdDraw()' : 'closeModal()'}">${uBack()}</button><div class="grow" style="display:flex;justify-content:center;gap:8px">${dots}</div>${uSpk(s === 1 ? 'Prenez le produit en photo.' : s === 2 ? 'Tapez le prix de vente.' : 'Combien en avez-vous ?')}</div>`;
+  const pad = k => `<div class="upad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '000', 0, 'x'].map(d => `<button onclick="ultraKey('${k}','${d}')" ${d === 'x' ? 'aria-label="Effacer"' : ''}>${d === 'x' ? ic('x') : d}</button>`).join('')}</div>`;
+  const thumb = img ? `<span class="uph" style="background-image:url(${img});width:84px;height:84px;flex:none;border-radius:20px"></span>` : `<span class="uph tag" style="width:84px;height:84px;flex:none;border-radius:20px">${ic('camera')}</span>`;
+  modal('', `<div class="upay">${head}${s === 1 ? `<div class="utitle">La photo</div>
+      <label class="ushot" style="${img ? `background-image:url(${img})` : ''}">${img ? '' : `${ic('camera', 'l')}<b>Prendre la photo</b>`}<input type="file" accept="image/*" capture="environment" hidden onchange="picAdd(this).then(()=>ultraProdDraw())"></label>
+      <label class="f">Nom (facultatif)</label><input id="upn" value="${esc(UP.name)}" placeholder="Ex : Riz 25 kg" oninput="UP.name=this.value">
+      <button class="ubig acc" style="margin-top:16px" onclick="UP.name=v('upn');UP.step=2;ultraProdDraw()">${img ? 'Suivant' : 'Sans photo'} ${ic('chev')}</button>`
+    : s === 2 ? `<div class="row" style="gap:14px;align-items:center">${thumb}<div><div class="utitle">Combien ?</div><div class="mut">Le prix de vente</div></div></div>
+      <div class="uval box num" id="upv">${UP.price ? nf(+UP.price) : '0'}</div>${pad('price')}
+      <button class="ubig acc" style="margin-top:12px" onclick="if(!(+UP.price>0))return toast('Tapez le prix');UP.step=3;ultraProdDraw()">Suivant ${ic('chev')}</button>`
+    : `<div class="row" style="gap:14px;align-items:center">${thumb}<div><div class="utitle">Combien en stock ?</div><div class="mut">Prix : ${nf(+UP.price)}</div></div></div>
+      <div class="uval box num" id="upv">${UP.qty ? nf(+UP.qty) : '0'}</div>${pad('qty')}
+      <button class="ubig ok" style="margin-top:12px" onclick="ultraProdSave()">${ic('check')} Enregistrer</button>`}</div>`);
+}
+function ultraKey(k, d) { let x = String(UP[k] || ''); if (d === 'x') x = x.slice(0, -1); else if ((x + d).length <= 9) x = (x === '0' ? '' : x) + d; UP[k] = x.replace(/^0+(?=\d)/, ''); const e = document.getElementById('upv'); if (e) e.textContent = UP[k] ? nf(+UP[k]) : '0'; }
+async function ultraProdSave() {
+  const n = (UP.name || '').trim() || 'Produit ' + (db.products.length + 1), qty = Math.max(0, +UP.qty || 0);
+  const p = newProduct({ name: n, cat: 'Divers', price: rm(+UP.price), cost: 0, stock: 0 }); p.born = today(); db.products.push(p);
+  const ids = (window._pics || []).slice(0, 1); if (ids.length) { await picCommit(ids); p.pics = ids; }
+  if (qty) move(p.id, qty, 'entrée', 'Stock de départ'); recomputeStock(); log('Produit ajouté', `${n} — ${money(p.price)}${qty ? ' — ' + nq(qty) + ' en stock' : ''}`); save();
+  window._pics = []; window._picNew = {}; closeModal(); toast(`${n} ajouté`); uSay(`${n} ajouté. Prix ${nSay(p.price)} francs.`); render();
+}
+// Choisir le mode : pour soi, et pour chaque vendeuse
+VIEWS.mode = function () {
+  if (!isOwner()) { main().innerHTML = `<h1>Mon appli</h1><div class="card list" style="padding:4px 16px">${modeRow(me.id)}</div>`; return; }
+  const cur = db.settings.ownerUi === 'ultra' ? 'ultra' : ESS() ? 'ess' : 'full';
+  const opt = (k, t, d, i) => `<button class="umode ${cur === k ? 'on' : ''}" onclick="modeSet('${k}')"><span class="ico">${ic(i)}</span><span class="grow"><b>${t}</b><span class="mut">${d}</span></span><span class="uradio"></span></button>`;
+  main().innerHTML = `<h1>Comment voulez-vous votre appli ?</h1><div class="mut" style="margin:-6px 0 14px">Changez quand vous voulez. Rien n'est effacé.</div>
+    ${opt('ultra', 'Ultra simple', 'Photos et gros chiffres : vendre, encaisser, voir sa journée. Lu à voix haute.', 'check')}
+    ${opt('ess', 'Essentiel', 'L\'appli normale, allégée. Vous ajoutez les fonctions une par une.', 'grid')}
+    ${opt('full', 'Complet', 'Toutes les fonctions : crédit, livraison, vitrine, inventaire, rapports…', 'grid')}
+    <div class="card" style="background:#fff1cf;border:0;margin-top:12px"><b>Sécurité gardée</b> dans les 3 modes : codes, contrôle de la caisse, journal.</div>
+    ${db.employees.some(e => e.role !== 'inv') ? `<h3>Vos vendeuses</h3><div class="card list" style="padding:4px 16px">${db.employees.filter(e => e.role !== 'inv').map(e => modeRow(e.id)).join('')}</div>` : ''}`;
+};
+function modeRow(id) { const e = emp(id), on = id === 'owner' ? db.settings.ownerUi === 'ultra' : (e || {}).ui === 'ultra';
+  return `<label class="it" style="cursor:pointer"><div class="grow"><b>${esc(userName(id))}</b><div class="mut">Ultra simple : photos et gros chiffres</div></div><span class="sw"><input type="checkbox" ${on ? 'checked' : ''} onchange="uiSet('${id}',this.checked)"><span></span></span></label>`; }
+function uiSet(id, on) { if (id === 'owner') db.settings.ownerUi = on ? 'ultra' : ''; else { const e = emp(id); if (!e) return; e.ui = on ? 'ultra' : ''; } log('Mode de l\'appli', `${userName(id)} : ${on ? 'Ultra simple' : 'normal'}`); save(); toast(on ? 'Ultra simple activé' : 'Ultra simple désactivé'); if (id === me.id) render(); }
+function modeSet(k) { db.settings.ownerUi = k === 'ultra' ? 'ultra' : ''; if (k !== 'ultra') db.settings.essentiel = k === 'ess'; log('Mode de l\'appli', k === 'ultra' ? 'Ultra simple' : k === 'ess' ? 'Essentiel' : 'Complet'); save(); toast(k === 'ultra' ? 'Ultra simple' : k === 'ess' ? 'Mode Essentiel' : 'Mode Complet'); go(k === 'ultra' ? 'home' : 'mode'); }
 
 /* ================= PAIEMENTS À DISTANCE : Wave automatique, liens de paiement WhatsApp ================= */
 // Numéro WhatsApp : 10 chiffres en Côte d'Ivoire → indicatif 225 ajouté

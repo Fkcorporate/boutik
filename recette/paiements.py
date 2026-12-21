@@ -19,7 +19,7 @@ async def main():
         async def shot(n, pg=None): pg = pg or m; await pg.evaluate("document.querySelectorAll('.toast').forEach(t=>t.id?t.classList.remove('on'):t.remove())"); await pg.screenshot(path=f'{OUT}/{n}.png')
         await m.goto(B + '/app/'); await m.wait_for_timeout(900)
         await m.fill('#s_shop', 'Alimentation Chez Awa'); await m.fill('#s_owner', 'Konan'); await E("document.getElementById('s_pin').value='246810';doSetup()"); await m.wait_for_timeout(600)
-        await E("me={id:'owner',role:'owner'};go('reglages')"); await m.wait_for_timeout(300)
+        await E("db.settings.essentiel=false;save();me={id:'owner',role:'owner'};go('reglages')"); await m.wait_for_timeout(300)
         await E(f"document.getElementById('srv').value='{B}';enableOnline()"); await m.wait_for_timeout(2500); await E("closeModal&&closeModal();1")
         sh = await E("SYNC.cfg.shop"); rec('En ligne', bool(sh), sh)
         # Numéros de paiement

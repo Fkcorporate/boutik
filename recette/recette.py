@@ -53,6 +53,7 @@ async def run():
         r = await E("[db.settings.shopName, db.settings.ownerPin, db.products.length, db.employees.map(e=>e.name).join(',')]")
         rec('A03', 'Installation', 'Création de la boutique (code à 6 chiffres, démo)', 'Boutique créée, produits et vendeuse de démo', r, r[1] == '246810' and r[2] >= 10)
         await shot('A03_accueil')
+        await E("db.employees.forEach(e=>e.ui='');save();1")  # la recette déroule l'écran normal ; l'Ultra simple a sa propre recette (ultra.py)
         await pin('owner', '111111'); r = await E("me&&me.id"); log = await E("db.log.slice(0,3).map(l=>l.what||l.a||JSON.stringify(l)).join(' | ')")
         rec('A04', 'Accès', 'Mauvais code propriétaire refusé et tracé', 'Pas de connexion, « Code erroné » au journal', [r, log[:80]], r is None and 'rron' in log)
         await pin('owner', '246810'); r = await E("[me&&me.id, view]")

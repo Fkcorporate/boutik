@@ -229,3 +229,26 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - Nouvelles alertes : commandes en ligne à confirmer, paiements clients à vérifier (liens).
 - Pastille avec le nombre sur l'icône : appli Android/iPhone (module @capawesome/capacitor-badge, à installer avec « npm install » avant « npx cap sync »), appli installée depuis Chrome/Edge sur ordinateur, iPhone (raccourci écran d'accueil, iOS 16.4+). Sur Android installé depuis Chrome : point de notification géré par Android.
 - Notifications : le nombre affiché sur l'icône suit les alertes reçues appli fermée, remis à zéro à l'ouverture.
+
+## Mode Essentiel (par défaut pour les nouvelles boutiques)
+- La boutique démarre avec le strict nécessaire : vendre, stock, caisse, Mobile Money, remises, dépenses. Le reste (crédit, livraison, vitrine, inventaire, liens de paiement, imprimante…) s'ajoute d'un bouton : Plus → « Ajouter une fonction ».
+- Vendeuse : 3 onglets seulement (Vendre, Mes ventes, Ma caisse).
+- Caisse : toucher un produit = +1, la quantité s'affiche en badge sur la case ; barre « Panier · Encaisser » toujours visible.
+- Encaisser : total, mode de paiement, billets ; remise, marchandage, livraison, mixte rangés sous « Plus d'options ».
+- Ouvrir sa caisse : « Il y a bien 10 000 F » en un geste (fond d'hier), lu à voix haute ; sinon « Ce n'est pas le même montant ».
+- Accueil patronne : chiffres du jour, vendeuses, « À vérifier » (alertes importantes et stock bas, avec bouton direct).
+- Les boutiques existantes ne changent pas ; on peut passer en mode Essentiel ou le quitter dans Plus → Fonctions.
+
+## Vitrine en un geste
+- « Créer ma vitrine maintenant » (accueil, Plus → Vitrine ou Ajouter une fonction) : met la boutique en ligne si besoin, active la vitrine avec les réglages par défaut et affiche le lien à partager sur WhatsApp. Aucun réglage obligatoire ; « Embellir plus tard » pour les photos, couleurs, quartiers.
+- La vitrine elle-même (la page vue par les clients) ne change pas.
+
+## Mode Ultra simple (activable / désactivable par personne)
+- Plus → « Mode de l'appli » : Ultra simple, Essentiel ou Complet pour la patronne, et un interrupteur « Ultra simple » par vendeuse. Rien n'est effacé en changeant.
+- Nouvelles vendeuses : Ultra simple par défaut (« Elle préfère les photos et les gros chiffres ? » à la création, décochable). La vendeuse de démo aussi.
+- Vendeuse : grandes cases photo + prix (nom en petit), toucher = 1 de plus, toucher le chiffre = 1 de moins ; énorme bouton vert avec le total ; « Effacer tout » (avec confirmation) et « Ma caisse ». Deux onglets seulement.
+- Payer : total géant, on touche les billets reçus, « À rendre » en vert (dit à voix haute), puis « C'est payé » ; ou « Téléphone » → Wave / Orange / MTN / Moov : le paiement part dans « À vérifier » chez la patronne.
+- Patronne : « Vendu », « Dans la caisse », un voyant vert ou orange avec les choses à voir (boutons directs), Vendre / Produit.
+- Ajouter un produit en 3 étapes : photo, prix (gros clavier), quantité ; le nom est facultatif.
+- Bouton haut-parleur sur chaque écran. Sécurité inchangée : ouverture/fermeture de caisse, comptage à l'aveugle, codes, journal.
+- Recette : `recette/ultra.py`.
