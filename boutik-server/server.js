@@ -584,7 +584,8 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/sync') {
       const b = await readBody(req, 40e6);
       const id = String(b.shop || ''), s = getShop(id);
-      if (!s || !same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
+      if (!s) return json(res, 404, { error: 'Boutique inconnue du serveur', lost: true }); // ex. données du serveur effacées : l'appli de la patronne la recrée
+      if (!same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
       const sub = subState(s);
       s.lastSeen = nowIso(); if (b.device && String(b.device).length < 40) s.devices[String(b.device)] = { seen: s.lastSeen, ua: String(req.headers['user-agent'] || '').slice(0, 120) };
       if (b.device) (s.push || []).forEach(x => { if (x.device === String(b.device) && x.unread) x.unread = 0; }); // appli ouverte : compteur de l'icône remis à zéro
@@ -822,7 +823,7 @@ http.createServer(async (req, res) => {
         CFG.playUrl = url(b.playUrl); CFG.appStoreUrl = url(b.appStoreUrl);
         if (b.siteCur && typeof b.siteCur === 'object') { const on = (Array.isArray(b.siteCur.on) ? b.siteCur.on : []).filter(k => SITECUR_DEF[k]), rates = {}; Object.keys(SITECUR_DEF).forEach(k => { const x = +String((b.siteCur.rates || {})[k] || '').replace(',', '.'); if (x > 0 && x < 1e9) rates[k] = x; }); CFG.siteCur = { on, rates }; } CFG.whatsapp = String(b.whatsapp || '').replace(/[^\d+]/g, '').slice(0, 20); if (b.supportWa !== undefined) CFG.supportWa = String(b.supportWa || '').replace(/[^\d+]/g, '').slice(0, 20); CFG.email = String(b.email || '').slice(0, 120); CFG.editor = String(b.editor || '').slice(0, 120); saveCfg();
         audit(who, 'Réglages modifiés', '', `prix ${CFG.price} / an ${CFG.priceYear} · ${(CFG.promos || []).length} codes promo · ${(CFG.hardware || []).length} articles`);
-        return json(res, 200, { config: cfgOut(Object.assign({}, CFG, { plans: plans(), packs: CFG.packs || [], addons: addons(), content: content(), siteCur: siteCur() })), trialDays: trialDays(), graceDays: graceDays(), billing: billingOn() });
+        return json(res, 200, { storageWarn: !!process.env.RENDER && !process.env.DATA_DIR, config: cfgOut(Object.assign({}, CFG, { plans: plans(), packs: CFG.packs || [], addons: addons(), content: content(), siteCur: siteCur() })), trialDays: trialDays(), graceDays: graceDays(), billing: billingOn() });
       }
       if (req.method === 'POST' && p === '/api/admin/deletion-done') { if (!can(who, 'deletions')) return deny(); const b = await readBody(req, 1e4); audit(who, 'Demande de suppression traitée', '', b.id); const x = DELS.find(d => d.id === b.id); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } return json(res, 200, { deletions: DELS.slice(0, 100) }); }
       const dm = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/delete$/);

@@ -252,3 +252,9 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - Ajouter un produit en 3 étapes : photo, prix (gros clavier), quantité ; le nom est facultatif.
 - Bouton haut-parleur sur chaque écran. Sécurité inchangée : ouverture/fermeture de caisse, comptage à l'aveugle, codes, journal.
 - Recette : `recette/ultra.py`.
+
+## « Vitrine introuvable » après un redéploiement : reconnexion automatique
+- Cause : sur Render sans disque, chaque redéploiement efface les données du serveur (boutiques, vitrines). Le téléphone gardait l'ancien lien → « Vitrine introuvable ».
+- Désormais, quand le serveur ne connaît plus la boutique, le téléphone de la patronne la recrée tout seul et renvoie tout (produits, ventes, photos, vitrine). Message « Boutique reconnectée » ; les autres téléphones la rejoignent avec un code. Test : `recette/reconnexion.py`.
+- La console /fabio affiche une alerte rouge tant que le disque n'est pas branché (Render sans DATA_DIR).
+- À faire une fois : Render → Disks → Mount path /var/data, puis Environment → DATA_DIR=/var/data.

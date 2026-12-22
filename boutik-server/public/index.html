@@ -2219,7 +2219,9 @@ async function phSync() {
   if (!SYNC.cfg || PH.busy || navigator.onLine === false) return; PH.busy = true;
   try {
     const ids = allPicIds(); let got = false;
-    for (const id of ids) { const r = await phGet(id); if (r && r.up === 0 && r.t) { try { await api('/api/photo/put', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, id, t: r.t, b: r.b || r.t }); r.up = 1; await phPut(id, r); } catch (e) { break; } } }
+    const all = SYNC.cfg.phAll; let fail = false;
+    for (const id of ids) { const r = await phGet(id); if (r && (r.up === 0 || all) && r.t) { try { await api('/api/photo/put', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, id, t: r.t, b: r.b || r.t }); r.up = 1; await phPut(id, r); } catch (e) { fail = true; break; } } }
+    if (all && !fail) { delete SYNC.cfg.phAll; saveSyncState(); }
     const miss = ids.filter(id => !PH.t[id]).slice(0, 40);
     if (miss.length) { const j = await api('/api/photo/get', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, ids: miss }); for (const [id, t] of Object.entries(j.photos || {})) { PH.t[id] = t; await phPut(id, { t, b: null, up: 1 }); got = true; } }
     if (got) softRender();
@@ -3661,7 +3663,7 @@ VIEWS.reglages = function () {
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>
     <div class="mut" style="text-align:center;font-size:12px;margin:22px 0 6px">BoutikTak ${APP_BUILD}</div>`;
 };
-const APP_BUILD = '5.2 · mise à jour du 21/12/2026 (Ultra simple, mode Essentiel, vitrine en 1 geste)';
+const APP_BUILD = '5.2 · mise à jour du 22/12/2026 (Ultra simple, reconnexion automatique)';
 function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (db.employees.some(e => e.pin === p)) return toast('Ce code est déjà pris'); s.ownerPin = p; } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
@@ -3751,7 +3753,7 @@ async function syncNow() {
     SYNC.cfg.since = j.seq; SYNC.last = now(); vitFromSync(j); if (j.wave) SYNC.cfg.wave = j.wave; if (Array.isArray(j.preqs)) SYNC.cfg.preqs = j.preqs; vitPaid(j.vpaid); setTimeout(preqAuto, 50); if (PUBC && Date.now() - PUBC_T > 3e5) pubCfg(); if ((j.rejected || []).length && isOwner()) toast('Vendeur non enregistré en ligne : votre formule ne le permet pas'); saveSyncState(); if (wasBlocked) softRender();
     if (changed) { sortAll(); recomputeStock(); saveLocal(); softRender(); }
     setSync('ok'); setTimeout(phSync, 300);
-  } catch (e) { if (e.status === 402 && e.data && e.data.sub && SYNC.cfg === cfg0) { const was = SYNC.cfg.sub && SYNC.cfg.sub.blocked; SYNC.cfg.sub = e.data.sub; saveSyncState(); if (!was) softRender(); } setSync('err'); }
+  } catch (e) { if (e.status === 404 && e.data && e.data.lost && SYNC.cfg === cfg0) { syncRecover(); setSync('err'); return; } if (e.status === 402 && e.data && e.data.sub && SYNC.cfg === cfg0) { const was = SYNC.cfg.sub && SYNC.cfg.sub.blocked; SYNC.cfg.sub = e.data.sub; saveSyncState(); if (!was) softRender(); } setSync('err'); }
   finally { SYNC.busy = false; if (SYNC.again) { SYNC.again = false; scheduleSync(); } }
 }
 function applyRemote(c, r, d = db) {
@@ -3833,6 +3835,19 @@ VIEWS.materiel = function () {
         <div class="mut" style="margin-top:8px">${serverURL() ? 'Votre fournisseur BoutikTak n\'a pas encore mis de matériel en vente.' : 'Mettez votre boutique en ligne pour voir le matériel proposé par votre fournisseur BoutikTak.'}</div></div>`}
     ${!wa && hw.length ? '<div class="mut">Contactez votre fournisseur BoutikTak pour commander.</div>' : ''}`;
 };
+// Le serveur ne connaît plus la boutique (ses données ont été effacées, ex. hébergement sans disque) :
+// le téléphone de la patronne la recrée et renvoie tout ce qu'il a ; les autres téléphones attendent puis la rejoignent avec un code.
+async function syncRecover() {
+  if (syncRecover.busy || !SYNC.cfg || !db.settings) return;
+  if (!me || !isOwner()) { if (!SYNC.cfg.lost) { SYNC.cfg.lost = 1; saveSyncState(); toast('Suivi à distance coupé : la patronne doit ouvrir l\'appli sur son téléphone'); } return; }
+  syncRecover.busy = true;
+  try { const url = SYNC.cfg.url, dev = SYNC.cfg.device || uid(), j = await api('/api/register', { name: db.settings.shopName });
+    SYNC.cfg = { url, shop: j.shop, key: j.key, since: 0, device: dev, sub: j.sub, phAll: 1 }; SYNC.hashes = {}; saveSyncState();
+    log('Boutique reconnectée au serveur', 'Le serveur avait perdu ses données : tout a été renvoyé depuis ce téléphone'); save();
+    await syncNow(); phSync(); toast('Boutique reconnectée : vitrine et suivi à distance rétablis'); render();
+    setTimeout(() => modal('Boutique reconnectée', `<p style="margin-top:0">Le serveur ne connaissait plus votre boutique. Elle a été recréée avec tout ce qui est sur ce téléphone : produits, ventes, vitrine.</p><div class="note">Vos autres téléphones doivent la rejoindre à nouveau avec un code (Paramètres → Connecter un téléphone). Le lien de votre vitrine a peut-être changé : repartagez-le.</div><button class="btn full xl" style="margin-top:14px" onclick="closeModal();showPair()">Connecter un téléphone</button>`), 600);
+  } catch (e) {} finally { syncRecover.busy = false; }
+}
 async function enableOnline() {
   let url = v('srv').replace(/\/+$/, ''); if (!url) return toast('Indiquez l\'adresse du serveur');
   if (!/^https?:\/\//.test(url)) url = 'https://' + url;

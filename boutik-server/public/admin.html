@@ -218,7 +218,7 @@ function pass(sh) {
   const t = q.toLowerCase().trim().replace(/^btk-/, ''); if (t && !(sh.stats.shopName + ' ' + sh.stats.owner + ' ' + (sh.info.client || '') + ' ' + (sh.info.phone || '') + ' ' + (sh.info.city || '') + ' ' + sh.id).toLowerCase().includes(t)) return false;
   return true;
 }
-function main() { mainRaw(); applyPerms($('app')); }
+function main() { mainRaw(); applyPerms($('app')); if (D.storageWarn) $('app').insertAdjacentHTML('afterbegin', `<div class="card" style="background:#fdecec;border-color:#f5c2c2;color:#8a1f1f;margin-bottom:14px"><b>Attention : les données sont effacées à chaque redéploiement.</b> Sur Render, ajoutez un disque (Disks → chemin /var/data) et la variable DATA_DIR=/var/data, sinon boutiques et vitrines disparaissent (« Vitrine introuvable »).</div>`); }
 function mainRaw() {
   const L = D.shops, ms = monthStart(), cur = D.config.currency;
   const rev = L.flatMap(s => s.pays), revM = rev.filter(p => p.date >= ms).reduce((a, p) => a + p.amount, 0), revT = rev.reduce((a, p) => a + p.amount, 0);
