@@ -258,3 +258,58 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - Désormais, quand le serveur ne connaît plus la boutique, le téléphone de la patronne la recrée tout seul et renvoie tout (produits, ventes, photos, vitrine). Message « Boutique reconnectée » ; les autres téléphones la rejoignent avec un code. Test : `recette/reconnexion.py`.
 - La console /fabio affiche une alerte rouge tant que le disque n'est pas branché (Render sans DATA_DIR).
 - À faire une fois : Render → Disks → Mount path /var/data, puis Environment → DATA_DIR=/var/data.
+
+## Vitrine : description et infos de base des articles
+- Fiche produit (appli) : champ « Description (pour la vitrine) », 600 caractères, retours à la ligne gardés.
+- Les infos déjà saisies selon le rayon (marque, taille, pointure, contenance, matière, origine, modèle, mémoire…) s'affichent sur la vitrine dans un encadré « Infos », avec le rayon.
+- Tailles et couleurs des modèles : toujours en boutons de choix sur la fiche.
+- Plusieurs photos (jusqu'à 3) : galerie de la Vitrine Pro ; pour l'offrir à toutes les formules : console → Contenu des formules → « Galerie ».
+
+## 5.3 — Fidélité, codes promo, correction de vente, sécurité (22/12/2026)
+
+**Sécurité**
+- Les codes secrets (patronne, vendeuses) ne sont plus gardés en clair : empreinte salée. Les anciens codes sont convertis tout seuls au premier démarrage, rien à refaire.
+- Console : **double vérification** (Google Authenticator / Microsoft Authenticator) dans « Sécurité », et liste des connexions depuis une nouvelle adresse.
+- **Sauvegarde de nuit** de tout le serveur (14 gardées dans `_sauvegardes/`) + bouton « Faire et télécharger une sauvegarde » dans la console.
+- Remettre une sauvegarde : serveur arrêté, `node outils/restaurer.js boutiktak-....json.gz`.
+
+**Ventes**
+- **Fidélité** (Fonctions → Fidélité et codes promo) : le client donne son numéro, cadeau au Nᵉ achat (montant ou %). Page « Fidélité et promos » avec les meilleurs clients.
+- **Codes promo** : %, montant, minimum, date de fin, nombre d'utilisations ; en caisse, et sur la vitrine avec Vitrine Pro.
+- **Corriger une vente** (ou modifier une commande pas encore partie) : la vente revient dans le panier ; à l'encaissement l'ancienne est annulée, stock remis, journal « avant → après ». Une vendeuse a besoin du code de la patronne.
+- Les remises de fidélité/codes ne déclenchent pas l'alerte « remise » (seules les remises manuelles comptent).
+
+**Gestion**
+- **Bilan du soir** automatique (Alertes → Bilan du soir, heure réglable) : la notification ouvre le bilan prêt à envoyer sur WhatsApp.
+- **Commande fournisseur** : Stock → Stock bas → « Commander au fournisseur sur WhatsApp », quantités proposées selon 2 semaines de ventes.
+- **Vitrine** : articles les plus regardés et ajouts au panier (7 jours), avec un conseil quand un article est vu sans être acheté.
+
+## 5.3.1 — Mode nuit lisible et bouton voix (23/12/2026)
+- Mode nuit : les cartes foncées (Aujourd'hui, Vendu, total à payer, bouton Produit, Accueil) devenaient blanches avec un texte blanc. Elles sont maintenant ardoise avec un filet or. Texte foncé sur les boutons dorés et verts. Vérifié automatiquement : plus aucun texte illisible sur les écrans simples et Ultra simple.
+- Voix : un seul bouton haut-parleur fixe en haut de l'écran (doré = voix allumée, barré = coupée), présent sur toutes les pages en Essentiel, mode facile et Ultra simple. Il remplace la bulle flottante qui apparaissait et disparaissait selon la page. Le choix est gardé par téléphone. Aussi dans Plus → Mode de l'appli et dans Affichage.
+- Les petits boutons « Écouter » d'une carte parlent toujours, même voix coupée.
+- Correction : le montant n'était plus lu (« Total à payer » sans le chiffre, monnaie à rendre muette). Le chiffre est de nouveau lu. En Ultra simple, le total est annoncé à l'ouverture du paiement.
+
+## 5.3.2 — La voix parle la langue de l'appli (23/12/2026)
+- La voix suit la langue de la personne connectée (langue de la boutique, ou celle du vendeur dans Équipe). Chaque téléphone peut aussi choisir une autre langue : Plus → Mode de l'appli → Langue de la voix.
+- **Lues par le téléphone** quand il a la voix : français, anglais, arabe ; kiswahili et haoussa sur les téléphones qui ont ces voix (traductions à faire relire). Phrases traduites : total, monnaie à rendre, compte juste, il manque, consignes de l'Ultra simple, vendu aujourd'hui, ajout de produit.
+- **Langues sans voix sur les téléphones** (dioula, baoulé, bété, wolof, bambara, lingala, langue ajoutée) : la patronne enregistre les 12 phrases avec sa voix (5 s chacune). Elles passent sur tous les téléphones de la boutique. Les montants sont dits en français à la suite. Sans enregistrement, la voix parle français.
+- « Écouter un essai » pour vérifier la langue sur le téléphone.
+- En Ultra simple, la voix dit aussi « Il manque… » quand les billets ne suffisent pas.
+- Appli mobile : autorisation du micro ajoutée (relancer `node scripts/native-setup.mjs` après `npx cap add`).
+
+## 5.3.3 — Voix plus naturelle (23/12/2026)
+- **Appli Android/iPhone** : la voix passe par la synthèse du téléphone (voix Google sur Android, voix Apple sur iPhone) grâce au module `@capacitor-community/text-to-speech`, au lieu du navigateur intégré. Faire `npm install` puis `npx cap sync`.
+- **Meilleure voix choisie toute seule** : les voix « naturelles », « réseau », Google ou Apple améliorées passent devant ; les voix robot (eSpeak, Pico…) sont écartées.
+- **Réglages de la voix** (Plus → Mode de l'appli → Langue de la voix) : choisir la voix du téléphone, la vitesse (lente, normale, rapide), « Écouter un essai ».
+- **« La voix fait robot ? »** : sur Android, ouvre l'installation des voix Google ; ailleurs, explique comment télécharger une voix de haute qualité (Android et iPhone).
+- **Votre propre voix aussi en français** : la patronne peut enregistrer les 12 phrases avec sa voix (ou celle d'une vendeuse) ; seuls les montants sont dits par le téléphone.
+- Texte plus fluide à l'oral (pauses, montants groupés), vitesse normale à 1 au lieu de 0,93.
+- La monnaie tapée à la main est annoncée une seule fois, après la frappe.
+
+## 5.4 — Prêt pour le pilote (23/12/2026)
+- **Correction importante** : au-delà d'environ 15 000 ventes, le téléphone n'enregistrait plus (mémoire « localStorage » pleine, vers 5 millions de caractères). Les données vont maintenant aussi dans IndexedDB (des centaines de Mo). La copie la plus récente est reprise au démarrage. Les empreintes de synchronisation sont 10 fois plus petites.
+- **Téléphones modestes et grandes boutiques** : la caisse, le stock et l'Ultra simple affichent 60 produits, puis « Afficher plus ». La sauvegarde se fait juste après l'affichage, et tout de suite si l'appli passe en arrière-plan. Mesures (processeur ralenti 6×, 2 000 produits, 20 000 ventes) : caisse 1,7 s → 0,17 s, encaisser 2,0 s → 0,17 s, stock 2,3 s → 0,16 s.
+- **Relevé pilote** (console → Pilote) : par boutique et sur 28 jours, temps médian d'une vente de 3 articles, ventes corrigées ou annulées, jours utilisés, jours où le patron regarde, erreurs de l'appli, écrans jamais ouverts. En vert, le seuil du plan pilote est tenu. Compteurs anonymes : aucun client, montant ni produit.
+- **Erreurs de l'appli** remontées automatiquement au serveur (20 au plus par jour et par téléphone).
+- **Page de santé** `/healthz` pour la surveillance (UptimeRobot) : 200 si le serveur écrit bien ses données, 503 sinon. Indique aussi l'âge de la dernière sauvegarde et si le disque est configuré.

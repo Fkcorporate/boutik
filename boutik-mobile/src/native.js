@@ -9,6 +9,7 @@ import { Share } from '@capacitor/share';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 import { Badge } from '@capawesome/capacitor-badge';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
 
 const FORMATS = [BarcodeFormat.QrCode, BarcodeFormat.Ean13, BarcodeFormat.Ean8, BarcodeFormat.Code128, BarcodeFormat.UpcA, BarcodeFormat.UpcE, BarcodeFormat.Code39];
 let scanListener = null;
@@ -16,6 +17,14 @@ let scanListener = null;
 window.BoutikNative = {
   isNative: Capacitor.isNativePlatform(),
   platform: Capacitor.getPlatform(),
+
+  // Voix : la synthèse du téléphone (voix Google sur Android, voix Apple sur iPhone), bien plus naturelle que celle du navigateur intégré
+  tts: {
+    async voices() { try { return (await TextToSpeech.getSupportedVoices()).voices || []; } catch (e) { return []; } },
+    speak(o) { return TextToSpeech.speak(Object.assign({ volume: 1, queueStrategy: 0 }, o)); },
+    stop() { return TextToSpeech.stop().catch(() => {}); },
+    install() { return TextToSpeech.openInstall(); }
+  },
 
   // Pastille sur l'icône de l'appli (nombre de nouvelles alertes)
   badge: {

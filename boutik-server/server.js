@@ -3,7 +3,7 @@
 // Variables : PORT, DATA_DIR, ADMIN_PASSWORD (obligatoire pour la console, 10 caractères min.), ADMIN_PATH (adresse de la console, défaut /fabio),
 //             TRIAL_DAYS (essai gratuit, défaut 14), GRACE_DAYS (délai après expiration, défaut 7),
 //             SUPPORT_CONTACT (affiché aux commerçants, ex. "Egalyx — WhatsApp +225 07 00 00 00")
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const PORT = process.env.PORT || 3000;
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PUB = path.join(__dirname, 'public');
@@ -188,7 +188,7 @@ async function notifyShop(id, s, msg, exceptDevice) {
   return subs.length - dead.length;
 }
 /* Règles d'alerte : réglées par le patron dans l'appli (settings.alerts), lues ici dans la copie synchronisée */
-const ALERT_DEF = { livraison: true, stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', matin: true, badge: false, heureOuverture: '08:00', heureFin: '20:00', retardMin: 15, fermes: [0], badgeInfo: true };
+const ALERT_DEF = { livraison: true, stockBas: true, surstock: true, perte: true, remise: true, remiseSeuil: 2000, ecart: true, ecartSeuil: 500, annulation: true, retour: true, horaires: false, de: '07:00', a: '21:00', fermeture: false, heureFermeture: '21:30', matin: true, soir: true, heureSoir: '20:30', badge: false, heureOuverture: '08:00', heureFin: '20:00', retardMin: 15, fermes: [0], badgeInfo: true };
 function shopPrefs(s) { const st = s.recs.settings && s.recs.settings.main && s.recs.settings.main.r || {}; return { cfg: Object.assign({}, ALERT_DEF, st.alerts || {}), st }; }
 const CUR_DEC = { EUR: 2, GHS: 2, MAD: 2 }, CUR_OLD = { FCFA: 'XOF', CFA: 'XOF', '€': 'EUR', EURO: 'EUR', FC: 'CDF' };
 const curOf = st => { const c = String((st && (st.curCode || st.currency)) || 'XOF').trim().toUpperCase(), k = CUR_OLD[c] || c; return { code: k, dec: CUR_DEC[k] || 0 }; };
@@ -209,7 +209,7 @@ function eventsFor(s, c, r, ex) {
   if (c === 'sales' && !ex && !r.cancelled) {
     const lose = (r.items || []).filter(i => i.qty > 0 && i.cost > 0 && i.price < i.cost);
     if (cfg.perte && lose.length) out.push({ title: `Vente à perte n°${r.no} (${who(r.user)})`, body: lose.map(i => `${i.name} vendu ${fmtM(i.price, cur)}, acheté ${fmtM(i.cost, cur)}`).join(' · ').slice(0, 180), tag: 'perte-' + r.id });
-    if (cfg.remise && r.discount && r.discount >= (+cfg.remiseSeuil || 0)) out.push({ title: `Remise de ${fmtM(r.discount, cur)}`, body: `Vente n°${r.no} par ${who(r.user)} : ${fmtM(r.total, cur)}.`, tag: 'remise-' + r.id });
+    const dm = r.disc0 != null ? r.disc0 : r.discount; if (cfg.remise && dm && dm >= (+cfg.remiseSeuil || 0)) out.push({ title: `Remise de ${fmtM(dm, cur)}`, body: `Vente n°${r.no} par ${who(r.user)} : ${fmtM(r.total, cur)}.`, tag: 'remise-' + r.id });
     if (cfg.retour && r.retOf) out.push({ title: `Retour / échange sur la vente n°${r.retOf}`, body: `${who(r.user)} · ${r.total < 0 ? 'remboursé ' + fmtM(-r.total, cur) : 'différence payée ' + fmtM(r.total, cur)}`, tag: 'retour-' + r.id });
     const mo = r.pay === 'momo' ? [{ op: r.op, amount: r.total }] : r.pay === 'mixte' ? (r.parts || []).filter(x => x.pay === 'momo') : [];
     if (cfg.momo !== false && mo.length && r.user !== 'owner' && can2(s, 'momoCheck') && !r.momoOk) out.push({ title: `${mo.map(x => x.op || 'Mobile Money').join(' + ')} à vérifier : ${fmtM(mo.reduce((a, x) => a + (+x.amount || 0), 0), cur)}`, body: `Vente n°${r.no} par ${who(r.user)} · ${r.ref ? 'réf. ' + String(r.ref).slice(0, 30) : 'sans référence'}. Comparez avec votre SMS.`, tag: 'momo-' + r.id, url: '/app/#momo' });
@@ -234,6 +234,17 @@ function creditLate(s, day) {
   let n = 0, amt = 0;
   for (const c in by) { let pool = pays.filter(p => p.client === c && !p.acompte).reduce((a, p) => a + (+p.amount || 0), 0), late = 0; by[c].sort((a, b) => a.d < b.d ? -1 : 1).forEach(e => { const paid = Math.min(pool, e.a); pool -= paid; if (paid < e.a && e.d < day) late += e.a - paid; }); if (late > 0) { n++; amt += late; } }
   return { n, amt };
+}
+function eveningRecap(s, st, day) {
+  const { code } = curOf(st), cur = st.currency || 'FCFA', dec = (CUR_DEC[code] || 0);
+  const all = Object.values(s.recs.sales || {}).map(x => x.r).filter(x => x.date && localDay(st, new Date(x.date)) === day), ss = all.filter(x => !x.cancelled);
+  const ca = ss.reduce((a, x) => a + (+x.total || 0), 0), cost = ss.reduce((a, x) => a + (x.items || []).reduce((b, i) => b + (+i.qty || 0) * (+i.cost || 0), 0), 0);
+  const dep = Object.values(s.recs.expenses || {}).map(x => x.r).filter(x => !x.deleted && x.date && localDay(st, new Date(x.date)) === day).reduce((a, x) => a + (+x.amount || 0), 0);
+  const top = {}; ss.forEach(x => (x.items || []).forEach(i => { top[i.name] = (top[i.name] || 0) + (+i.qty || 0); })); const best = Object.entries(top).sort((a, b) => b[1] - a[1])[0];
+  const gaps = Object.values(s.recs.shifts || {}).map(x => x.r).filter(x => x.end && localDay(st, new Date(x.end)) === day && x.diff < 0);
+  const low = Object.values(s.recs.products || {}).map(x => x.r).filter(p => p.active !== false && p.min > 0 && p.stock <= p.min).length;
+  const parts = [`${ss.length} vente${ss.length > 1 ? 's' : ''}`, cost ? `bénéfice ${fmtM(ca - cost - dep, cur, dec)}` : '', best ? `top : ${best[0]} (${best[1]})` : '', gaps.length ? `manque en caisse : ${fmtM(-gaps.reduce((a, x) => a + x.diff, 0), cur, dec)}` : '', all.filter(x => x.cancelled && !x.corrBy).length ? `${all.filter(x => x.cancelled && !x.corrBy).length} annulée(s)` : '', low ? `${low} à racheter` : ''].filter(Boolean);
+  return { ca: fmtM(ca, cur, dec), n: ss.length, body: (ss.length ? parts.join(' · ') : 'Aucune vente aujourd\u2019hui.') + ' Touchez pour l\u2019envoyer sur WhatsApp.' };
 }
 async function timedChecks() {
   for (const id of allShopIds()) {
@@ -260,6 +271,11 @@ async function timedChecks() {
       const cred = (cfg.credits !== false && (st.features || {}).credit !== false) ? creditLate(s, day) : { n: 0, amt: 0 };
       const parts = [out && `${out} en rupture`, low && `${low} en stock bas`, exp && `${exp} à vendre vite (péremption)`, cred.n && `${cred.n} client(s) en retard de paiement (${cred.amt.toLocaleString('fr-FR')})`].filter(Boolean);
       if (parts.length) await notifyShop(id, s, { title: `Bonjour ${st.ownerName || ''} : point du matin`.replace(' :', ' :').trim(), body: parts.join(' · ') + '.', tag: 'matin-' + day });
+    }
+    // Bilan du soir : à l'heure choisie, le résumé de la journée ; la notification ouvre le bilan prêt à envoyer sur WhatsApp
+    if (cfg.soir && hm >= (cfg.heureSoir || '20:30') && hm < '23:59' && ps.soir !== day) {
+      ps.soir = day; dirty.add(id); const r = eveningRecap(s, st, day);
+      await notifyShop(id, s, { title: `Bilan du jour : ${r.ca}`, body: r.body, tag: 'soir-' + day, url: '/app/#bilan' });
     }
   }
 }
@@ -298,6 +314,66 @@ const siteCur = () => { const c = CFG.siteCur || {}, on = Array.isArray(c.on) ? 
 const publicCfg = () => ({ siteCur: siteCur(), plans: plans(), addons: addons(), content: content(), vitFree: content().vitFree, vitDomain: CFG.vitDomain || '', packs: (CFG.packs || []).filter(x => x.active && x.price > 0).map(({ id, name, desc, price, tier, months }) => ({ id, name, desc, price, tier, months })), payTo: CFG.payTo || {}, langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: trialDays(), playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, supportWa: CFG.supportWa || '', email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
   promo: (CFG.promos || []).some(p => promoValid(p.code)), waveSub: waveSubOn(), hardware: (CFG.hardware || []).filter(h => h.active).map(({ id, name, price, desc, img }) => ({ id, name, price, desc, img })) });
 
+
+
+
+/* ================= RELEVÉ PILOTE =================
+   Compteurs anonymes envoyés par chaque téléphone (durée des ventes, écrans ouverts, jours où le patron regarde, erreurs).
+   Les 8 indicateurs du pilote sont calculés ici pour la console. */
+function pilotStore(s, dev, P) {
+  const D = {}, src = P.d && typeof P.d === 'object' ? P.d : {};
+  Object.keys(src).filter(k => /^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-35).forEach(k => { const x = src[k] || {};
+    D[k] = { ms: (Array.isArray(x.ms) ? x.ms : []).slice(0, 400).filter(a => Array.isArray(a) && a[0] > 0 && a[0] < 600).map(a => [+a[0], Math.min(99, +a[1] || 1)]),
+      v: Object.fromEntries(Object.entries(x.v || {}).slice(0, 80).filter(([k2, n]) => /^[\w-]{1,24}$/.test(k2) && n > 0).map(([k2, n]) => [k2, Math.min(9999, +n)])),
+      own: x.own ? 1 : 0, err: (Array.isArray(x.err) ? x.err : []).slice(0, 20).map(e => (Array.isArray(e) ? e : []).slice(0, 4).map(t => String(t).slice(0, 160))) }; });
+  s.pilot = s.pilot || {}; s.pilot[dev] = { at: nowIso(), d: D, menu: (Array.isArray(P.menu) ? P.menu : []).slice(0, 60).map(x => String(x).slice(0, 24)), build: String(P.build || '').slice(0, 90) };
+  const ks = Object.keys(s.pilot); if (ks.length > 30) ks.sort((a, b) => (s.pilot[a].at < s.pilot[b].at ? -1 : 1)).slice(0, ks.length - 30).forEach(k => delete s.pilot[k]);
+}
+const median = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+function pilotReport(id, s) {
+  const st = (s.recs.settings && s.recs.settings.main && s.recs.settings.main.r) || {}, today = localDay(st), days = [];
+  for (let i = 27; i >= 0; i--) days.push(localDay(st, new Date(Date.now() - i * DAY)));
+  const D28 = new Set(days), D7 = new Set(days.slice(-7)), sales = Object.values(s.recs.sales || {}).map(x => x.r).filter(r => r && r.date && D28.has(localDay(st, new Date(r.date))));
+  const ok = sales.filter(r => !r.cancelled), bad = sales.filter(r => r.cancelled).length; // une correction = 1 vente annulée, remplacée
+  const sold = new Set(ok.map(r => localDay(st, new Date(r.date)))), first = sales.length ? sales.reduce((a, r) => r.date < a ? r.date : a, sales[0].date) : null;
+  const span = first ? days.filter(d => d >= localDay(st, new Date(first))) : [];
+  const closed = new Set((st.alerts && st.alerts.fermes) || [0]), open = span.filter(d => !closed.has(new Date(d + 'T12:00:00Z').getUTCDay()));
+  const ms = [], ms3 = [], views = {}, own = new Set(), errs = [], menu = new Set(); let build = '';
+  Object.values(s.pilot || {}).forEach(dv => { (dv.menu || []).forEach(m => menu.add(m)); if (dv.build) build = dv.build;
+    Object.entries(dv.d || {}).forEach(([d, x]) => { if (!D28.has(d)) return; x.ms.forEach(([sec, n]) => { ms.push(sec); if (n <= 3) ms3.push(sec); }); Object.entries(x.v).forEach(([k, n]) => views[k] = (views[k] || 0) + n); if (x.own) own.add(d); x.err.forEach(e => errs.push([d, ...e])); }); });
+  const never = [...menu].filter(m => !views[m]);
+  return { id, name: st.shopName || id, build, sales: ok.length, perDay: sold.size ? Math.round(ok.length / sold.size) : 0,
+    saleSec: median(ms), sale3Sec: median(ms3), nTimed: ms.length, badPct: ok.length ? Math.round(bad / ok.length * 1000) / 10 : null,
+    usedPct: open.length ? Math.round(open.filter(d => sold.has(d)).length / open.length * 100) : null, ownerDays7: [...own].filter(d => D7.has(d)).length,
+    never, errors: errs.length, lastErrors: errs.sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? 1 : -1)).slice(0, 8), top: Object.entries(views).sort((a, b) => b[1] - a[1]).slice(0, 8) };
+}
+
+/* ================= SAUVEGARDES DE NUIT ================= */
+// Chaque nuit, tout le dossier de données (boutiques, vitrines, console, photos) est compressé dans _sauvegardes/ ; on garde les 14 dernières.
+// La console permet de télécharger la dernière pour la garder ailleurs (ordinateur, Google Drive…).
+const BK_DIR = path.join(DATA, '_sauvegardes');
+function backupNow() {
+  try { fs.mkdirSync(BK_DIR, { recursive: true }); persist(); } catch (e) {}
+  const files = {}, walk = (dir, rel) => { for (const n of fs.readdirSync(dir)) { if (n === '_sauvegardes' || n.startsWith('.')) continue; const f = path.join(dir, n), r = rel ? rel + '/' + n : n, st = fs.statSync(f); if (st.isDirectory()) walk(f, r); else if (st.size < 50e6) files[r] = fs.readFileSync(f).toString('base64'); } };
+  walk(DATA, '');
+  const name = 'boutiktak-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json.gz', out = path.join(BK_DIR, name);
+  fs.writeFileSync(out + '.tmp', zlib.gzipSync(JSON.stringify({ v: 1, at: nowIso(), files }))); fs.renameSync(out + '.tmp', out);
+  const L = fs.readdirSync(BK_DIR).filter(x => x.endsWith('.json.gz')).sort(); L.slice(0, Math.max(0, L.length - 14)).forEach(x => { try { fs.unlinkSync(path.join(BK_DIR, x)); } catch (e) {} });
+  return { name, size: fs.statSync(out).size, files: Object.keys(files).length };
+}
+const backupList = () => { try { return fs.readdirSync(BK_DIR).filter(x => x.endsWith('.json.gz')).sort().reverse().map(n => ({ name: n, size: fs.statSync(path.join(BK_DIR, n)).size })); } catch (e) { return []; } };
+setInterval(() => { const L = backupList(), last = L[0] ? L[0].name.slice(10, 20) : ''; if (last !== new Date().toISOString().slice(0, 10) && new Date().getUTCHours() >= 2) { try { const r = backupNow(); console.log('Sauvegarde', r.name, Math.round(r.size / 1024) + ' Ko'); } catch (e) { console.error('Sauvegarde impossible', e.message); } } }, 30 * 6e4);
+
+/* ================= DOUBLE VÉRIFICATION DE LA CONSOLE (codes à 6 chiffres type Google Authenticator) ================= */
+const TFA_F = path.join(DATA, '_2fa.json'); let TFA = {}; try { TFA = JSON.parse(fs.readFileSync(TFA_F, 'utf8')); } catch (e) {}
+const saveTfa = () => fs.writeFileSync(TFA_F, JSON.stringify(TFA));
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const b32enc = buf => { let bits = '', out = ''; for (const x of buf) bits += x.toString(2).padStart(8, '0'); for (let i = 0; i + 5 <= bits.length; i += 5) out += B32[parseInt(bits.slice(i, i + 5), 2)]; return out; };
+const b32dec = str => { let bits = ''; for (const c of String(str).replace(/=+$/, '').toUpperCase()) { const v = B32.indexOf(c); if (v < 0) continue; bits += v.toString(2).padStart(5, '0'); } const o = []; for (let i = 0; i + 8 <= bits.length; i += 8) o.push(parseInt(bits.slice(i, i + 8), 2)); return Buffer.from(o); };
+function totp(secret, step) { const b = Buffer.alloc(8); b.writeUInt32BE(Math.floor(step / 4294967296), 0); b.writeUInt32BE(step >>> 0, 4); const h = crypto.createHmac('sha1', b32dec(secret)).update(b).digest(), o = h[h.length - 1] & 15; return String(((h.readUInt32BE(o) & 0x7fffffff) % 1e6)).padStart(6, '0'); }
+function totpOk(secret, code, login) { code = String(code || '').replace(/\D/g, ''); if (code.length !== 6) return false; const t = Math.floor(Date.now() / 30000); for (const d of [-1, 0, 1]) if (same(totp(secret, t + d), code)) { const k = login + ':' + (t + d); if (TOTP_USED.has(k)) return false; TOTP_USED.add(k); setTimeout(() => TOTP_USED.delete(k), 120000); return true; } return false; }
+const TOTP_USED = new Set();
+const tfaOn = login => !!(TFA[login] && TFA[login].on && TFA[login].s);
 
 /* ================= PAIEMENTS EN LIGNE : Wave Checkout (option) + liens de paiement =================
    - Abonnements BoutikTak : clé Wave du fournisseur réglée dans la console ; l'abonnement s'active seul.
@@ -467,6 +543,11 @@ function vitSlug(id, s) { // le serveur décide : le nom demandé s'il est libre
   VIT[x] = id; s.vslug = x; saveVit(); return x;
 }
 function vitShop(slug) { const id = VIT[String(slug || '').toLowerCase()]; const s = id && getShop(id); if (!s || s.vslug !== slug) return null; const c = vitCfg(s); return c.on ? { id, s, ...c } : null; }
+const ATTR_L = { marque: 'Marque', modele: 'Modèle', taille: 'Taille', pointure: 'Pointure', couleur: 'Couleur', matiere: 'Matière', genre: 'Pour', longueur: 'Longueur', texture: 'Texture', cheveux: 'Cheveux', memoire: 'Mémoire', contenance: 'Contenance', usage: 'Pour', origine: 'Origine', details: 'Détails', etat: 'État', garantie: 'Garantie', poids: 'Poids' };
+// Description et infos de base d'un article pour la vitrine (texte seul, borné)
+function vitInfo(p, skip) { const T = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n), info = [];
+  for (const [k, val] of Object.entries(p.attrs || {})) { if (k === 'serie' || skip.includes(k) || !T(val, 1)) continue; info.push([ATTR_L[k] || T(k.charAt(0).toUpperCase() + k.slice(1), 30), T(val, 80)]); if (info.length >= 8) break; }
+  if (p.sub) info.unshift(['Rayon', T(p.sub, 40)]); return { desc: T(p.desc, 600), info: info.slice(0, 8) }; }
 function vitItems(s, v) { // produits publiés, regroupés par modèle (tailles et couleurs)
   const R = s.recs, stock = {}, born = {}; for (const k in R.moves || {}) { const m = R.moves[k].r; stock[m.pid] = (stock[m.pid] || 0) + (+m.qty || 0); const d = String(m.date || '').slice(0, 10); if (d && (!born[m.pid] || d < born[m.pid])) born[m.pid] = d; }
   const DEC = curOf(R.settings.main.r).dec, hide = new Set(v.hide || []), vf = ((R.settings.main.r.features || {}).variantes) !== false, day = new Date().toISOString().slice(0, 10), d14 = new Date(Date.now() - 14 * DAY).toISOString().slice(0, 10);
@@ -476,8 +557,8 @@ function vitItems(s, v) { // produits publiés, regroupés par modèle (tailles 
     const q = Math.max(0, Math.floor(stock[p.id] || 0)), pics = (p.pics || []).filter(okPic).slice(0, 3), was = +p.was > +p.price && (!p.promoEnd || String(p.promoEnd) >= day) ? rmD(+p.was, DEC) : 0;
     const it = { id: p.id, price: rmD(+p.price, DEC), q: Math.min(q, 99), pic: pics[0] || '', pics, color: p.color || '', size: p.size || '' }; if (was) it.was = was;
     const nb = String(p.born || born[p.id] || '').slice(0, 10), isNew = !!nb && nb >= d14;
-    if (vf && p.model) { const g = byM[p.model] || (byM[p.model] = { id: 'm' + p.model, name: p.mName || p.name, cat: p.cat || 'Divers', vars: [], nw: 0 }); g.vars.push(it); if (isNew) g.nw = 1; continue; }
-    out.push({ id: p.id, name: p.name, cat: p.cat || 'Divers', unit: p.unit && p.unit !== 'pièce' ? p.unit : '', vars: [it], nw: isNew ? 1 : 0 });
+    if (vf && p.model) { const g = byM[p.model] || (byM[p.model] = Object.assign({ id: 'm' + p.model, name: p.mName || p.name, cat: p.cat || 'Divers', vars: [], nw: 0 }, vitInfo(p, ['taille', 'pointure', 'couleur']))); g.vars.push(it); if (isNew) g.nw = 1; continue; }
+    out.push(Object.assign({ id: p.id, name: p.name, cat: p.cat || 'Divers', unit: p.unit && p.unit !== 'pièce' ? p.unit : '', vars: [it], nw: isNew ? 1 : 0 }, vitInfo(p, [])));
   }
   Object.values(byM).forEach(g => out.push(g));
   const L = out.filter(g => g.vars.some(x => x.q > 0) || v.showOut).map(g => { g.pic = (g.vars.find(x => x.pic && x.q > 0) || g.vars.find(x => x.pic) || {}).pic || ''; g.from = Math.min(...g.vars.map(x => x.price)); g.at = (R.products[g.vars[0].id] || {}).r._u || '';
@@ -485,6 +566,18 @@ function vitItems(s, v) { // produits publiés, regroupés par modèle (tailles 
     return g; });
   const nNew = L.filter(g => g.nw).length; L.forEach(g => { if (g.nw && nNew <= Math.max(3, L.length / 2)) g.isNew = 1; delete g.nw; }); // boutique toute neuve : pas d'étiquette « Nouveau » partout
   return L.sort((a, b) => (b.pic ? 1 : 0) - (a.pic ? 1 : 0) || String(b.at).localeCompare(String(a.at)));
+}
+// Codes promo de la boutique valables sur la vitrine (Vitrine Pro)
+function vitPromo(c, code, total) {
+  const { s, st } = c; if (!subState(s).ent.includes('vitPromo')) return { error: 'Code inconnu' };
+  const C = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16), p = (Array.isArray(st.promos) ? st.promos : []).find(x => x && x.code === C && x.vit);
+  if (!C || !p) return { error: 'Code inconnu' }; if (p.active === false) return { error: 'Ce code n\'est plus valable' };
+  if (p.until && p.until < localDay(st)) return { error: 'Ce code a expiré' };
+  const used = Object.values(s.recs.sales || {}).filter(x => x.r && !x.r.cancelled && x.r.promo && x.r.promo.code === C).length + (s.vorders || []).filter(o => o.st === 'new' && o.promo && o.promo.code === C).length;
+  if (p.max && used >= p.max) return { error: 'Ce code a déjà été utilisé le nombre de fois prévu' };
+  if (p.min && total < p.min) return { error: `Achat minimum pour ce code : ${fmtM(p.min, st.currency || 'FCFA')}` };
+  const dec = curOf(st).dec, off = rmD(p.type === 'pct' ? total * Math.min(90, +p.value || 0) / 100 : Math.min(total, +p.value || 0), dec);
+  return { code: C, off, type: p.type === 'pct' ? 'pct' : 'amt', value: +p.value || 0, min: +p.min || 0, label: p.type === 'pct' ? `-${p.value} %` : `-${fmtM(p.value, st.currency || 'FCFA')}` };
 }
 function vitPublic(c) {
   const { s, st, v } = c, sub = subState(s), w = st.wave || {}, okPic = x => /^[a-z0-9]{4,40}$/i.test(String(x || '')) ? String(x) : '', sty = sub.ent.includes('vitStyle');
@@ -496,7 +589,7 @@ function vitPublic(c) {
     wave: /^https:\/\/pay\.wave\.com\//.test(w.code || '') ? w.code : '', currency: st.currency || 'FCFA', dec: curOf(st).dec, curCode: curOf(st).code, closed: !!sub.blocked || !!v.pause,
     zl: E('vitZones') ? vitZones(v) : [], free: E('vitZones') ? Math.max(0, +v.free || 0) : 0, other: v.other !== false,
     color: sty && /^#[0-9a-f]{6}$/i.test(v.color || '') ? v.color : '', logo: sty ? okPic(v.logo) : '', cover: sty ? okPic(v.cover) : '', og: E('vitOg') ? okPic(v.og) : '',
-    pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), waveAuto: shopWaveOn(s), cols, items };
+    pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), waveAuto: shopWaveOn(s), promo: E('vitPromo') && (Array.isArray(st.promos) ? st.promos : []).some(p => p && p.vit && p.active !== false && (!p.until || p.until >= localDay(st))), cols, items };
 }
 const vitZones = v => (Array.isArray(v.zl) ? v.zl : []).slice(0, 60).map(z => ({ n: String(z && z.n || '').trim().slice(0, 40), f: Math.max(0, Math.min(1e6, Math.round((+(z && z.f) || 0) * 100) / 100)) })).filter(z => z.n);
 /* Compteur de visites de la vitrine : visiteurs uniques par jour (empreinte anonyme), pages vues et provenance */
@@ -518,7 +611,8 @@ function vitHit(c, req, u, ip) {
 function vitStats(s) {
   const D = s.vdays || {}, days = [], src = {};
   for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * DAY).toISOString().slice(0, 10), x = D[d] || {}; days.push({ d, v: x.v || 0, p: x.p || 0, o: (s.vorders || []).filter(o => String(o.date).slice(0, 10) === d).length }); if (i < 7) for (const k in x.src || {}) src[k] = (src[k] || 0) + x.src[k]; }
-  return { days, src };
+  const P = {}; for (let i = 6; i >= 0; i--) { const x = D[new Date(Date.now() - i * DAY).toISOString().slice(0, 10)] || {}; for (const g in x.pv || {}) { const a = x.pv[g], t = P[g] || (P[g] = { id: g, n: a[2] || '', v: 0, a: 0 }); t.v += a[0] || 0; t.a += a[1] || 0; if (a[2]) t.n = a[2]; } }
+  return { days, src, prods: Object.values(P).sort((a, b) => b.v - a.v).slice(0, 10) };
 }
 const vitPicOk = (c, pic) => { const d = vitPublic(c); return [d.logo, d.cover, d.og].includes(pic) || d.items.some(g => g.vars.some(x => (x.pics || []).includes(pic))); };
 // Domaines personnels (maboutique.com -> boutique) et adresses nom.domaine-des-vitrines
@@ -565,6 +659,9 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://local'), ip = ipOf(req); let p = u.pathname;
     // Console : seulement à son adresse secrète ; /admin et /api/admin répondent « introuvable »
     if (p.startsWith('/api/admin') || p === '/admin.html') return json(res, 404, { error: 'introuvable' });
+    // Page de santé pour la surveillance (UptimeRobot…) : 200 si le serveur écrit bien ses données, 503 sinon. Aucune donnée de boutique.
+    if (p === '/healthz') { let w = false; try { const f = path.join(DATA, '.healthz'); fs.writeFileSync(f, String(Date.now())); w = true; } catch (e) {} const b = backupList()[0], age = b ? Math.round((Date.now() - fs.statSync(path.join(BK_DIR, b.name)).mtimeMs) / 36e5) : null;
+      return json(res, w ? 200 : 503, { ok: w, up: Math.round(process.uptime()), shops: allShopIds().length, backupH: age, disk: !(process.env.RENDER && !process.env.DATA_DIR) }); }
     if (p.startsWith(ADMIN_PATH + '/api/')) p = '/api/admin/' + p.slice(ADMIN_PATH.length + 5);
     const og = req.headers.origin; CORS = null;
     if (og && APP_ORIGINS.has(og) && /^\/api\/(ping|register|sync|public|assistant|promo|count|delete|delete-request|push\/subscribe|push\/unsubscribe|push\/test|pair\/start|pair\/claim|vitrine\/ack|sub\/pay|sub\/pay\/check|wave\/merchant|preq|preq\/close)$/.test(p)) CORS = { 'Access-Control-Allow-Origin': og, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
@@ -588,7 +685,8 @@ http.createServer(async (req, res) => {
       if (!same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
       const sub = subState(s);
       s.lastSeen = nowIso(); if (b.device && String(b.device).length < 40) s.devices[String(b.device)] = { seen: s.lastSeen, ua: String(req.headers['user-agent'] || '').slice(0, 120) };
-      if (b.device) (s.push || []).forEach(x => { if (x.device === String(b.device) && x.unread) x.unread = 0; }); // appli ouverte : compteur de l'icône remis à zéro
+      if (b.device) (s.push || []).forEach(x => { if (x.device === String(b.device) && x.unread) x.unread = 0; });
+      if (b.device && b.pilot && typeof b.pilot === 'object') pilotStore(s, String(b.device).slice(0, 40), b.pilot); // appli ouverte : compteur de l'icône remis à zéro
       dirty.add(id);
       if (sub.blocked) return json(res, 402, { error: 'Abonnement', sub });
       const since = +b.since || 0, mine = new Set(), evts = [], selMax = sub.lim.sellers, rejected = [];
@@ -741,7 +839,10 @@ http.createServer(async (req, res) => {
         if ((!login || login === 'admin') && same(b.password || '', ADMIN_PASSWORD)) who = { uid: 'root', login: 'admin', name: 'Super admin', role: 'super' };
         else if (login) { const a = ADMINS.find(x => x.login === login && x.active); if (a && same(hashPw(b.password || '', a.salt), a.hash)) { who = { uid: a.id, login: a.login, name: a.name, role: a.role }; a.last = nowIso(); saveAdmins(); } }
         if (!who) { await new Promise(r => setTimeout(r, 600)); audit({ name: login || 'admin', login, role: '' }, 'Connexion refusée', '', 'IP ' + ip); return json(res, 401, { error: 'Identifiant ou mot de passe incorrect' }); }
-        const t = crypto.randomBytes(24).toString('hex'); sessions.set(t, Object.assign({ exp: Date.now() + 12 * 36e5 }, who)); audit(who, 'Connexion', '', 'IP ' + ip);
+        if (tfaOn(who.login)) { if (!b.otp) return json(res, 401, { error: 'Tapez le code à 6 chiffres de votre application d\'authentification', need2fa: true }); if (!totpOk(unseal(TFA[who.login].s), b.otp, who.login)) { audit(who, 'Connexion refusée', '', 'Code de double vérification faux · IP ' + ip); return json(res, 401, { error: 'Code de double vérification incorrect', need2fa: true }); } }
+        const t = crypto.randomBytes(24).toString('hex'); sessions.set(t, Object.assign({ exp: Date.now() + 12 * 36e5 }, who));
+        const tf = TFA[who.login] = TFA[who.login] || {}; tf.ips = tf.ips || []; const newIp = !tf.ips.includes(ip); if (newIp) { tf.ips = [ip, ...tf.ips].slice(0, 20); tf.alerts = [{ at: nowIso(), ip, ua: String(req.headers['user-agent'] || '').slice(0, 90) }, ...(tf.alerts || [])].slice(0, 10); saveTfa(); }
+        audit(who, newIp ? 'Connexion depuis une nouvelle adresse' : 'Connexion', '', 'IP ' + ip);
         return json(res, 200, { token: t, me: { name: who.name, login: who.login, role: who.role, roleLabel: ROLES[who.role].label, can: ROLES[who.role].can } });
       }
       const who = adminWho(req);
@@ -749,6 +850,18 @@ http.createServer(async (req, res) => {
       const deny = () => json(res, 403, { error: 'Votre rôle ne permet pas cette action' });
       if (req.method === 'POST' && p === '/api/admin/logout') { sessions.delete((req.headers.authorization || '').replace(/^Bearer /, '')); return json(res, 200, { ok: true }); }
       if (req.method === 'GET' && p === '/api/admin/me') return json(res, 200, { name: who.name, login: who.login, role: who.role, roleLabel: ROLES[who.role].label, can: ROLES[who.role].can });
+      // Sécurité du compte : double vérification et connexions récentes
+      if (req.method === 'GET' && p === '/api/admin/security') { const tf = TFA[who.login] || {}; return json(res, 200, { on: tfaOn(who.login), alerts: (tf.alerts || []).filter(a => Date.now() - Date.parse(a.at) < 14 * DAY), backups: can(who, 'config') ? backupList() : null }); }
+      if (req.method === 'POST' && p === '/api/admin/2fa/setup') { const sec = b32enc(crypto.randomBytes(20)); TFA[who.login] = Object.assign(TFA[who.login] || {}, { pend: seal(sec) }); saveTfa(); return json(res, 200, { secret: sec, uri: `otpauth://totp/BoutikTak:${encodeURIComponent(who.login)}?secret=${sec}&issuer=BoutikTak&digits=6&period=30` }); }
+      if (req.method === 'POST' && p === '/api/admin/2fa/enable') { const b = await readBody(req, 2e3), tf = TFA[who.login] || {}; if (!tf.pend || !totpOk(unseal(tf.pend), b.otp, who.login)) return json(res, 400, { error: 'Code incorrect : vérifiez l\'heure du téléphone et réessayez' }); tf.s = tf.pend; delete tf.pend; tf.on = true; saveTfa(); audit(who, 'Double vérification activée', ''); return json(res, 200, { on: true }); }
+      if (req.method === 'POST' && p === '/api/admin/2fa/disable') { const b = await readBody(req, 2e3), tf = TFA[who.login] || {}; if (tfaOn(who.login) && !totpOk(unseal(tf.s), b.otp, who.login)) return json(res, 400, { error: 'Code incorrect' }); tf.on = false; delete tf.s; saveTfa(); audit(who, 'Double vérification désactivée', ''); return json(res, 200, { on: false }); }
+      if (p === '/api/admin/backup' && (req.method === 'GET' || req.method === 'POST')) {
+        if (!can(who, 'config')) return deny();
+        let n = (u.searchParams.get('name') || '').replace(/[^\w.-]/g, ''); if (req.method === 'POST' || !n) { const r = backupNow(); n = r.name; audit(who, 'Sauvegarde téléchargée', n); }
+        const f = path.join(BK_DIR, n); if (!fs.existsSync(f)) return json(res, 404, { error: 'Sauvegarde introuvable' });
+        res.writeHead(200, { 'Content-Type': 'application/gzip', 'Content-Disposition': `attachment; filename="${n}"`, 'Cache-Control': 'no-store' }); return fs.createReadStream(f).pipe(res);
+      }
+      if (req.method === 'GET' && p === '/api/admin/pilot') { if (!can(who, 'shops')) return deny(); return json(res, 200, { list: allShopIds().map(id => { const s = getShop(id); return s ? pilotReport(id, s) : null; }).filter(Boolean).sort((a, b) => b.sales - a.sales) }); }
       if (req.method === 'GET' && p === '/api/admin/shops') {
         if (!can(who, 'shops')) return deny();
         const list = allShopIds().map(id => { const x = shopSummary(id, getShop(id)); if (!can(who, 'money')) { x.pays = []; } return x; });
@@ -892,7 +1005,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order\/([a-f0-9]{12})$/))) {
       const c = vitShop(vm[1]), o = c && (c.s.vorders || []).find(x => x.id === vm[2]); if (!o) return json(res, 404, { error: 'Commande introuvable' });
       if (!o.paid) for (const sid in (c.s.wpay || {})) { const w = c.s.wpay[sid]; if (w.kind === 'vo' && w.ref === o.id && w.st === 'pending' && !limited('wv:' + sid, 20, 6e4)) await waveVerify(c.id, sid); }
-      return json(res, 200, { id: o.id, no: o.no, st: o.st, date: o.date, total: o.total, zone: o.zone || '', fee: o.fee === undefined ? null : o.fee, items: o.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })), why: o.why || '', pay: o.pay, paid: o.paid ? { at: o.paid.at, amount: o.paid.amount } : null, waveAuto: shopWaveOn(c.s) });
+      return json(res, 200, { id: o.id, no: o.no, st: o.st, date: o.date, total: o.total, promo: o.promo || null, zone: o.zone || '', fee: o.fee === undefined ? null : o.fee, items: o.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })), why: o.why || '', pay: o.pay, paid: o.paid ? { at: o.paid.at, amount: o.paid.amount } : null, waveAuto: shopWaveOn(c.s) });
     }
     if (req.method === 'POST' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order\/([a-f0-9]{12})\/pay$/))) {
       if (limited('vpay:' + ip, 20, 36e5)) return json(res, 429, { error: 'Trop d\'essais. Réessayez dans un moment.' });
@@ -903,6 +1016,20 @@ http.createServer(async (req, res) => {
       if (o.zone && (o.fee === null || o.fee === undefined)) return json(res, 409, { error: 'La boutique doit d\'abord confirmer les frais de livraison.' });
       const r = await waveStart(req, c.id, c.s, 'vo', o.id, rmD(o.total + (o.fee || 0), 0), {}, '/v/' + vm[1] + '?o=' + o.id);
       return r.error ? json(res, 502, r) : json(res, 200, { url: r.url });
+    }
+    // Statistiques par article de la vitrine : fiches ouvertes et ajouts au panier (anonymes, 1 par visiteur et par article grâce au navigateur)
+    if (req.method === 'POST' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/ev$/))) {
+      const ua = String(req.headers['user-agent'] || ''); if (!ua || BOT_UA.test(ua) || limited('vev:' + ip, 120, 36e5)) return (res.writeHead(204), res.end());
+      const c = vitShop(vm[1]); if (!c || !can2(c.s, 'vitStats')) return (res.writeHead(204), res.end()); const b = await readBody(req, 1e3).catch(() => ({})), gid = String(b.g || '').slice(0, 40), k = b.k === 'a' ? 1 : 0;
+      const g = gid && vitItems(c.s, c.v).find(x => x.id === gid); if (!g) return (res.writeHead(204), res.end());
+      const day = new Date().toISOString().slice(0, 10), D = c.s.vdays || (c.s.vdays = {}), x = D[day] || (D[day] = { v: 0, p: 0, src: {} }), pv = x.pv || (x.pv = {});
+      if (!pv[gid] && Object.keys(pv).length >= 400) return (res.writeHead(204), res.end()); const a = pv[gid] || (pv[gid] = [0, 0, '']); a[k]++; a[2] = String(g.name || '').slice(0, 60); dirty.add(c.id);
+      return (res.writeHead(204), res.end());
+    }
+    if (req.method === 'POST' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/promo$/))) {
+      if (limited('vpromo:' + ip, 30, 36e5)) return json(res, 429, { error: 'Trop d\'essais. Réessayez plus tard.' });
+      const c = vitShop(vm[1]); if (!c) return json(res, 404, { error: 'Vitrine introuvable' }); const b = await readBody(req, 2e3), r = vitPromo(c, b.code, Math.max(0, +b.total || 0));
+      return json(res, r.error ? 400 : 200, r);
     }
     if (req.method === 'POST' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order$/))) {
       if (limited('vord:' + ip, 8, 36e5)) return json(res, 429, { error: 'Trop de commandes envoyées. Réessayez dans un moment ou écrivez à la boutique sur WhatsApp.' });
@@ -923,8 +1050,9 @@ http.createServer(async (req, res) => {
       const total = rmD(items.reduce((a, i) => a + i.price * i.qty, 0), d.dec);
       if (d.minOrder && total < d.minOrder) return json(res, 400, { error: `Commande minimum : ${fmtM(d.minOrder, d.currency)}.` });
       let zone = '', fee = null; if (d.zl.length) { const z = d.zl.find(x => x.n === T(b.zone)); if (z) { zone = z.n; fee = d.free && total >= d.free ? 0 : z.f; } else if (d.other && b.zone === '*autre') zone = 'Autre quartier'; else return json(res, 400, { error: 'Choisissez votre quartier.' }); }
+      let promo = null; if (b.promo) { const r = vitPromo(c, b.promo, total); if (r.error) return json(res, 400, { error: r.error, promo: true }); promo = { code: r.code, off: r.off }; }
       const s = c.s; s.vorders = s.vorders || []; s.vno = (s.vno || 0) + 1;
-      const o = { id: crypto.randomBytes(6).toString('hex'), no: 'W' + s.vno, date: nowIso(), items, total, zone, fee, name, tel, adr, note, pay: b.pay === 'wave' && (d.wave || d.waveAuto) ? 'wave' : 'livraison', st: 'new' };
+      const o = { id: crypto.randomBytes(6).toString('hex'), no: 'W' + s.vno, date: nowIso(), items, sub: total, total: rmD(total - (promo ? promo.off : 0), d.dec), promo, zone, fee, name, tel, adr, note, pay: b.pay === 'wave' && (d.wave || d.waveAuto) ? 'wave' : 'livraison', st: 'new' };
       s.vorders.unshift(o); s.vorders = s.vorders.filter((x, i) => i < 300 && (x.st === 'new' || Date.now() - Date.parse(x.date) < 60 * DAY)); dirty.add(c.id);
       notifyShop(c.id, s, { title: `Nouvelle commande en ligne · ${fmtM(total, d.currency)}`, body: `${name} · ${items.reduce((a, i) => a + i.qty, 0)} article(s) · ${zone ? zone + ' · ' : ''}${adr}`, url: '/app/#livraisons', tag: 'vitrine-' + o.id }).catch(() => {});
       return json(res, 200, { id: o.id, no: o.no, total, zone, fee, st: o.st });

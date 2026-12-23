@@ -1,4 +1,4 @@
-// Ajoute les autorisations nécessaires (caméra, Bluetooth, biométrie, position) aux projets Android et iOS.
+// Ajoute les autorisations nécessaires (caméra, micro, Bluetooth, biométrie, position) aux projets Android et iOS.
 // À lancer une fois après « npx cap add android » / « npx cap add ios ».
 import fs from 'node:fs';
 
@@ -17,7 +17,9 @@ if (fs.existsSync(am)) {
     '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
     '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />',
     '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
-    '<uses-permission android:name="android.permission.USE_BIOMETRIC" />'
+    '<uses-permission android:name="android.permission.USE_BIOMETRIC" />',
+    '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+    '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
   ].filter(p => !x.includes(p.split(' android:required')[0].split(' android:maxSdkVersion')[0].split(' android:usesPermissionFlags')[0]));
   if (perms.length) x = x.replace('<application', perms.map(p => '    ' + p).join('\n') + '\n\n    <application');
   fs.writeFileSync(am, x); console.log('✔ Android : autorisations ajoutées');
@@ -30,6 +32,7 @@ if (fs.existsSync(pl)) {
     NSCameraUsageDescription: 'BoutikTak utilise la caméra pour scanner les étiquettes et codes-barres, et pour photographier vos produits.',
     NSPhotoLibraryUsageDescription: 'BoutikTak vous permet de choisir dans vos photos l\'image d\'un produit.',
     NSBluetoothAlwaysUsageDescription: 'BoutikTak utilise le Bluetooth pour imprimer les reçus et les étiquettes.',
+    NSMicrophoneUsageDescription: 'BoutikTak utilise le micro pour enregistrer les phrases de la voix dans votre langue.',
     NSFaceIDUsageDescription: 'BoutikTak utilise Face ID pour la connexion du propriétaire.',
     NSLocationWhenInUseUsageDescription: 'Si le propriétaire l\'a activé, BoutikTak enregistre la position du téléphone à l\'ouverture de caisse, à chaque vente et à la fermeture, pour vérifier qu\'elles ont lieu à la boutique. Jamais en dehors du poste.'
   };

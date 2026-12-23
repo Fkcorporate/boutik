@@ -194,7 +194,7 @@ async function api(path, body, method) {
   const r = await fetch(location.pathname.replace(/\/+$/, '') + '/api/' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (TOKEN || '') }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== 'login') { TOKEN = null; ME = null; try { sessionStorage.removeItem('bk_admin'); sessionStorage.removeItem('bk_me'); } catch (e) {} loginView(j.error); throw new Error('auth'); }
-  if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status);
+  if (!r.ok) { const e = new Error(j.error || 'Erreur ' + r.status); e.data = j; throw e; }
   return j;
 }
 function loginView(msg) {
@@ -202,9 +202,10 @@ function loginView(msg) {
     <h1 style="margin:0 0 4px">Console éditeur</h1><div class="mut">Accès réservé à l'équipe BoutikTak.</div>
     <form id="lf"><label class="f">Identifiant</label><input id="lg" autocomplete="username" autocapitalize="none" value="admin" placeholder="admin ou votre identifiant">
     <label class="f">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" autofocus>
+    <div id="otpw" hidden><label class="f">Code de double vérification</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 chiffres de l'application"></div>
     <div id="lerr" class="mut" style="color:var(--bad);margin-top:8px">${esc(msg || '')}</div>
     <button class="btn acc" style="width:100%;margin-top:12px">Se connecter</button></form></div></div>`;
-  $('lf').onsubmit = async e => { e.preventDefault(); try { const j = await api('login', { login: $('lg').value, password: $('pw').value }); TOKEN = j.token; ME = j.me; try { sessionStorage.setItem('bk_admin', TOKEN); sessionStorage.setItem('bk_me', JSON.stringify(ME)); } catch (x) {} load(); } catch (x) { if (x.message !== 'auth') $('lerr').textContent = x.message; } };
+  $('lf').onsubmit = async e => { e.preventDefault(); try { const j = await api('login', { login: $('lg').value, password: $('pw').value, otp: $('otp').value || undefined }); TOKEN = j.token; ME = j.me; try { sessionStorage.setItem('bk_admin', TOKEN); sessionStorage.setItem('bk_me', JSON.stringify(ME)); } catch (x) {} load(); } catch (x) { if (x.message !== 'auth') { $('lerr').textContent = x.message; if (x.data && x.data.need2fa) { $('otpw').hidden = false; $('otp').focus(); } } } };
 }
 async function load() { try { if (!ME) { ME = await api('me'); try { sessionStorage.setItem('bk_me', JSON.stringify(ME)); } catch (x) {} } D = await api('shops'); main(); } catch (e) { if (e.message !== 'auth') { if (/désactivée/.test(e.message)) return loginView(e.message); toast(e.message); } } }
 const monthStart = () => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d.toISOString(); };
@@ -227,7 +228,7 @@ function mainRaw() {
   const list = L.filter(pass).sort((a, b) => (b.lastSeen || '').localeCompare(a.lastSeen || ''));
   $('app').innerHTML = `<header><div class="wrap"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/></svg></div><b>BoutikTak <small>· console éditeur</small></b>
     <span class="mut hide-m" style="margin-left:auto;color:rgba(255,255,255,.7)">${esc(ME.name)} · ${esc(ME.roleLabel)}</span>
-    <button class="btn soft sm" data-perm="users" onclick="BK.team()">Équipe</button><button class="btn soft sm" data-perm="audit" onclick="BK.audit()">Journal</button><button class="btn soft sm" data-perm="config" onclick="BK.langs()">Langues</button><button class="btn soft sm" data-perm="config" onclick="BK.settings()">Réglages</button>${ME.login !== 'admin' ? '<button class="btn soft sm" onclick="BK.myPw()">Mon mot de passe</button>' : ''}<button class="btn soft sm" onclick="BK.logout()">Déconnexion</button></div></header>
+    <button class="btn soft sm" data-perm="users" onclick="BK.team()">Équipe</button><button class="btn soft sm" data-perm="audit" onclick="BK.audit()">Journal</button><button class="btn soft sm" data-perm="config" onclick="BK.langs()">Langues</button><button class="btn soft sm" data-perm="config" onclick="BK.settings()">Réglages</button>${ME.login !== 'admin' ? '<button class="btn soft sm" onclick="BK.myPw()">Mon mot de passe</button><button class="btn soft sm" onclick="BK.sec()">Sécurité</button><button class="btn soft sm" onclick="BK.pilot()">Pilote</button>' : ''}<button class="btn soft sm" onclick="BK.logout()">Déconnexion</button></div></header>
     <div class="wrap"><h1>Vos boutiques clientes</h1>
     <div class="kpis">
       <div class="kpi dark" data-perm="money"><div class="k">Revenus ce mois</div><div class="v">${nf(revM)} ${esc(cur)}</div></div>
@@ -319,6 +320,127 @@ function readEd() {
   document.querySelectorAll('[data-pl]').forEach(e => { const x = ED.plans[e.dataset.pl]; if (x) x[e.dataset.k] = e.dataset.k === 'name' ? e.value : +e.value || 0; });
   document.querySelectorAll('[data-pk]').forEach(e => { const x = ED.packs[+e.dataset.pk]; if (x) x[e.dataset.k] = e.type === 'checkbox' ? e.checked : ['price', 'months'].includes(e.dataset.k) ? +e.value || 0 : e.value; });
 }
+const QR = (() => {
+  const ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+  const BLK_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  function rawModules(v) {
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+    return r;
+  }
+  const dataCw = v => Math.floor(rawModules(v) / 8) - ECC_M[v] * BLK_M[v];
+  function mul(x, y) { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; }
+  function divisor(d) { const r = new Array(d).fill(0); r[d - 1] = 1; let root = 1; for (let i = 0; i < d; i++) { for (let j = 0; j < d; j++) { r[j] = mul(r[j], root); if (j + 1 < d) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+  function remainder(data, div) { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)); } return r; }
+  function alignPos(v) {
+    if (v === 1) return [];
+    const n = Math.floor(v / 7) + 2, size = v * 4 + 17;
+    const step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2;
+    const res = [6];
+    for (let p = size - 7; res.length < n; p -= step) res.splice(1, 0, p);
+    return res;
+  }
+  function encode(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let v = 1;
+    for (; v <= 10; v++) { const cc = v < 10 ? 8 : 16; if (4 + cc + bytes.length * 8 <= dataCw(v) * 8) break; }
+    if (v > 10) throw new Error('Texte trop long pour le QR');
+    const bits = [];
+    const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const cap = dataCw(v) * 8;
+    put(0, Math.min(4, cap - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+    // ECC + entrelacement
+    const nb = BLK_M[v], el = ECC_M[v], raw = Math.floor(rawModules(v) / 8);
+    const nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+    const blocks = [], div = divisor(el);
+    for (let i = 0, k = 0; i < nb; i++) {
+      const dat = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += dat.length;
+      const ecc = remainder(dat, div);
+      if (i < nShort) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const all = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) all.push(b[i]); });
+    // Matrice
+    const size = v * 4 + 17;
+    const m = [...Array(size)].map(() => Array(size).fill(false));
+    const fn = [...Array(size)].map(() => Array(size).fill(false));
+    const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([x, y]) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy;
+        if (xx >= 0 && xx < size && yy >= 0 && yy < size) set(xx, yy, d !== 2 && d !== 4);
+      }
+    });
+    const ap = alignPos(v), na = ap.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const drawFormat = mask => {
+      const d = (0 << 3) | mask; let r = d;
+      for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i));
+      set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i));
+      set(8, size - 8, true);
+    };
+    drawFormat(0);
+    if (v >= 7) {
+      let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++) { const bit = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bit); set(c, a, bit); }
+    }
+    let idx = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!fn[y][x] && idx < all.length * 8) { m[y][x] = ((all[idx >>> 3] >>> (7 - (idx & 7))) & 1) === 1; idx++; }
+      }
+    }
+    const maskFn = [
+      (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+      (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+    const applyMask = k => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && maskFn[k](x, y)) m[y][x] = !m[y][x]; };
+    const penalty = () => {
+      let p = 0, dark = 0;
+      for (let y = 0; y < size; y++) for (let a = 0; a < 2; a++) {
+        let run = 1;
+        for (let x = 1; x < size; x++) {
+          const c = a ? m[x][y] : m[y][x], pr = a ? m[x - 1][y] : m[y][x - 1];
+          if (c === pr) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1;
+        }
+      }
+      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = m[y][x]; if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3; }
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (m[y][x]) dark++;
+      p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      return p;
+    };
+    let best = 0, bestP = Infinity;
+    for (let k = 0; k < 8; k++) { applyMask(k); drawFormat(k); const p = penalty(); if (p < bestP) { bestP = p; best = k; } applyMask(k); }
+    applyMask(best); drawFormat(best);
+    return m;
+  }
+  function svg(text, px = 4) {
+    const m = encode(text), n = m.length, q = 2;
+    let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + q},${y + q}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" width="${(n + 2 * q) * px}" height="${(n + 2 * q) * px}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return { encode, svg };
+})();
+const fmtKo = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.round(n / 1024) + ' Ko';
 const BK = window.BK = {
   f(k) { filter = k; main(); }, open, close: closeD,
   pickM(m) { pickedM = m; PACK = null; document.querySelectorAll('.mo').forEach(b => { b.classList.toggle('acc', +b.dataset.m === m); b.classList.toggle('soft', +b.dataset.m !== m); }); $('pa').value = Math.round(CUR.t.due * m / CUR.t.months); $('pmo').textContent = m < 1 ? Math.round(m * 4) + ' sem.' : m + ' mois'; },
@@ -437,6 +559,52 @@ const BK = window.BK = {
       <div class="mut" style="margin:6px 0 12px">Qui a fait quoi dans la console : connexions, paiements, formules, codes, réglages, comptes.</div>
       <input id="aq" placeholder="Chercher : personne, boutique, action"><div class="card" id="al" style="padding:6px 12px;margin-top:10px"></div>`);
     $('aq').oninput = draw; draw();
+  },
+  // Pilote : les 8 indicateurs par boutique (28 derniers jours), vert = seuil tenu
+  async pilot() {
+    let R; try { R = await api('pilot'); } catch (e) { return e.message !== 'auth' && toast(e.message); }
+    const kp = (lbl, val, good, sub) => `<div style="flex:1 1 30%;min-width:120px;padding:10px 12px;border-radius:12px;background:${val == null ? 'var(--line)' : good ? 'rgba(31,138,91,.12)' : 'rgba(224,134,0,.14)'}"><div class="mut" style="font-size:12px">${lbl}</div><div style="font-size:20px;font-weight:800">${val == null ? '—' : val}</div>${sub ? `<div class="mut" style="font-size:11.5px">${sub}</div>` : ''}</div>`;
+    const card = x => `<div class="card" style="margin-bottom:12px"><div class="row"><b class="grow">${esc(x.name)}</b><span class="mut" style="font-size:12px">${esc(x.build || '')}</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+        ${kp('Vente de 3 articles (médiane)', x.sale3Sec == null ? null : x.sale3Sec + ' s', x.sale3Sec != null && x.sale3Sec < 20, x.nTimed + ' ventes chronométrées')}
+        ${kp('Corrigées ou annulées', x.badPct == null ? null : x.badPct + ' %', x.badPct != null && x.badPct < 2, x.sales + ' ventes en 28 j')}
+        ${kp('Jours utilisés', x.usedPct == null ? null : x.usedPct + ' %', x.usedPct != null && x.usedPct >= 95, x.perDay + ' ventes / jour')}
+        ${kp('Patron présent (7 j)', x.ownerDays7 + ' / 7', x.ownerDays7 >= 5)}
+        ${kp('Erreurs de l\'appli', x.errors, x.errors === 0)}
+        ${kp('Écrans jamais ouverts', x.never.length, true, x.never.slice(0, 6).map(esc).join(', ') || 'aucun')}
+      </div>
+      ${x.lastErrors.length ? `<details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Dernières erreurs</summary>${x.lastErrors.map(e => `<div class="mut" style="font-size:12px;padding:3px 0;font-family:monospace">${esc(e[0])} ${esc(e[1])} · ${esc(e[4] || '')} · ${esc(e[2])} ${esc(e[3])}</div>`).join('')}</details>` : ''}
+      ${x.top.length ? `<div class="mut" style="font-size:12px;margin-top:8px">Écrans les plus ouverts : ${x.top.map(([k, n]) => esc(k) + ' ' + n).join(' · ')}</div>` : ''}</div>`;
+    drawer(`<div class="row"><h1 class="grow" style="margin:0">Pilote</h1><button class="btn soft sm" onclick="BK.close()">Fermer</button></div>
+      <div class="mut" style="margin:8px 0 14px">28 derniers jours. Vert = seuil du plan pilote tenu, orange = à travailler. Compteurs anonymes : aucun client, montant ni produit.</div>
+      ${R.list.length ? R.list.map(card).join('') : '<div class="card mut">Aucune boutique pour l\'instant.</div>'}
+      <div class="mut" style="font-size:12px">Questions au support et envie de payer : à noter à la main (fiche de visite).</div>`);
+  },
+  // Sécurité : double vérification, connexions depuis une nouvelle adresse, sauvegardes de nuit
+  async sec() {
+    let S; try { S = await api('security'); } catch (e) { return e.message !== 'auth' && toast(e.message); }
+    const al = (S.alerts || []).map(a => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>${esc(new Date(a.at).toLocaleString('fr-FR'))}</b><div class="mut">Adresse ${esc(a.ip)} · ${esc(a.ua || '')}</div></div></div>`).join('') || '<div class="mut">Aucune connexion depuis une nouvelle adresse ces 14 derniers jours.</div>';
+    const bk = S.backups ? `<h2 style="margin:22px 0 6px">Sauvegardes</h2><div class="mut" style="margin-bottom:8px">Chaque nuit, tout est sauvegardé sur le serveur (14 dernières gardées). Téléchargez-en une de temps en temps et gardez-la sur votre ordinateur ou Google Drive : si le serveur est perdu, elle permet de tout remettre.</div>
+      <button class="btn acc" onclick="BK.bkDl()">Faire et télécharger une sauvegarde maintenant</button>
+      <div class="card" style="margin-top:10px;padding:6px 12px">${S.backups.map(b => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="grow">${esc(b.name)}<div class="mut">${fmtKo(b.size)}</div></div><button class="btn soft sm" onclick="BK.bkDl('${esc(b.name)}')">Télécharger</button></div>`).join('') || '<div class="mut" style="padding:6px 0">Première sauvegarde cette nuit.</div>'}</div>` : '';
+    drawer(`<div class="row"><h1 class="grow" style="margin:0">Sécurité</h1><button class="btn soft sm" onclick="BK.close()">Fermer</button></div>
+      <h2 style="margin:16px 0 6px">Double vérification</h2>
+      <div class="card"><div class="row"><div class="grow"><b>${S.on ? 'Activée' : 'Désactivée'}</b><div class="mut">${S.on ? 'Il faut le mot de passe et le code du téléphone pour entrer.' : 'Recommandé : même avec votre mot de passe, un pirate ne peut pas entrer sans votre téléphone.'}</div></div>
+      ${S.on ? '<button class="btn soft sm" onclick="BK.tfaOff()">Désactiver</button>' : '<button class="btn acc sm" onclick="BK.tfaSetup()">Activer</button>'}</div><div id="tfa"></div></div>
+      <h2 style="margin:22px 0 6px">Connexions depuis une nouvelle adresse</h2><div class="card" style="padding:6px 12px">${al}</div>${bk}`);
+  },
+  async tfaSetup() {
+    try { const r = await api('2fa/setup', {}); $('tfa').innerHTML = `<div style="margin-top:12px"><div class="mut">1. Installez <b>Google Authenticator</b> ou <b>Microsoft Authenticator</b> sur votre téléphone.<br>2. Scannez ce code :</div>
+      <div style="background:#fff;display:inline-block;padding:10px;border-radius:10px;margin:10px 0">${QR.svg(r.uri, 4)}</div>
+      <div class="mut">Ou tapez cette clé : <b style="font-family:monospace;user-select:all">${esc(r.secret.replace(/(.{4})/g, '$1 ').trim())}</b></div>
+      <label class="f">3. Tapez le code à 6 chiffres affiché</label><input id="tfc" inputmode="numeric" maxlength="6"><button class="btn acc" style="width:100%;margin-top:10px" onclick="BK.tfaOn()">Activer</button></div>`; } catch (e) { e.message !== 'auth' && toast(e.message); }
+  },
+  async tfaOn() { try { await api('2fa/enable', { otp: $('tfc').value }); toast('Double vérification activée'); BK.sec(); } catch (e) { e.message !== 'auth' && toast(e.message); } },
+  async tfaOff() { const c = prompt('Code à 6 chiffres de votre application pour désactiver'); if (!c) return; try { await api('2fa/disable', { otp: c }); toast('Double vérification désactivée'); BK.sec(); } catch (e) { e.message !== 'auth' && toast(e.message); } },
+  async bkDl(name) {
+    toast(name ? 'Téléchargement…' : 'Sauvegarde en cours…');
+    try { const r = await fetch(location.pathname.replace(/\/+$/, '') + '/api/backup' + (name ? '?name=' + encodeURIComponent(name) : ''), { method: name ? 'GET' : 'POST', headers: { Authorization: 'Bearer ' + TOKEN } }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Erreur ' + r.status);
+      const n = (r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/), a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = n ? n[1] : 'boutiktak.json.gz'; document.body.appendChild(a); a.click(); a.remove(); if (!name) setTimeout(BK.sec, 600); } catch (e) { toast(e.message); }
   },
   myPw() {
     drawer(`<div class="row"><h1 class="grow" style="margin:0">Mon mot de passe</h1><button class="btn soft sm" onclick="BK.close()">Fermer</button></div>
