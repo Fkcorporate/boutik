@@ -313,3 +313,26 @@ Pour les vendeurs qui lisent peu. À activer dans Plus → Affichage, ou dans Fo
 - **Relevé pilote** (console → Pilote) : par boutique et sur 28 jours, temps médian d'une vente de 3 articles, ventes corrigées ou annulées, jours utilisés, jours où le patron regarde, erreurs de l'appli, écrans jamais ouverts. En vert, le seuil du plan pilote est tenu. Compteurs anonymes : aucun client, montant ni produit.
 - **Erreurs de l'appli** remontées automatiquement au serveur (20 au plus par jour et par téléphone).
 - **Page de santé** `/healthz` pour la surveillance (UptimeRobot) : 200 si le serveur écrit bien ses données, 503 sinon. Indique aussi l'âge de la dernière sauvegarde et si le disque est configuré.
+
+## 5.4.1 — Photos de caisse (23/12/2026)
+- Les photos de la caisse et de l'Ultra simple ne sont plus recadrées. Le produit est montré en entier, centré, avec des coins arrondis et une ombre douce, sur un fond flou tiré de sa propre photo. Vignettes carrées.
+- Photos deux fois plus nettes : vignettes de 480 px au lieu de 240 (600 px pour les photos embellies). Les anciennes photos sont refaites en arrière-plan à partir de la grande photo, 30 par démarrage.
+- Mode nuit : fond foncé, ombre adaptée.
+
+## 5.5 — Importer une liste de produits (24/12/2026)
+- **Stock → Importer une liste** (patronne) : un fichier Excel (.xlsx) ou CSV, une ligne par produit. Tout se lit dans le téléphone, rien n'est envoyé ailleurs.
+- Les colonnes sont reconnues par leur titre : nom ou désignation, prix de vente, prix d'achat, quantité, seuil, catégorie ou famille, code-barres, prix de gros, unité. On peut changer chaque colonne avant d'importer. Un titre ou des lignes vides au-dessus du tableau sont sautés. Un fichier sans titres est deviné (texte = nom, puis les colonnes de chiffres = prix et stock).
+- Montants compris dans toutes les écritures : « 18 500 », « 18500 FCFA », « 1.500 », « 1 400,50 ». CSV en ; , ou tabulation, accents Windows compris.
+- Aperçu avant l'import : nouveaux produits, produits déjà présents (même code-barres ou même nom), lignes ignorées (sans nom, sans prix, en double) avec leur numéro.
+- Produits déjà présents : « Ne pas toucher » ou « Mettre à jour prix et stock ». Le stock passe par une correction, notée au journal.
+- **Annuler cet import** juste après : les produits créés sont retirés, les produits mis à jour reviennent comme avant.
+- Modèle à remplir téléchargeable. Jusqu'à 5 000 lignes. Testé avec 240 articles de quincaillerie.
+- Le message « Beaucoup de produits à saisir ? Importer » s'affiche dans le stock tant qu'il y a moins de 15 produits.
+
+## 5.5.1 — Accueil rapide et journal de secours (24/12/2026)
+Mesures sur un téléphone modeste simulé (processeur ralenti 6 fois, 2 000 produits, 20 000 ventes) :
+- **Accueil du patron** : 2,7 s → 0,07 s en mode complet, 0,53 s → 0,07 s en Essentiel. Le calcul du jour de chaque vente est gardé en mémoire, et les ventes du jour sont trouvées sans parcourir toute l'année.
+- **Liste des ventes du jour**, bilan, chiffres du jour : même principe, 5 à 10 fois plus rapides.
+- **Alertes** : calculées une seule fois par écran au lieu de trois (accueil, cloche, pastille), et de nouveau dès qu'une donnée change.
+- **Encaisser dans une grosse boutique** : l'écriture sur le téléphone attend un moment libre (une seule pour une série de ventes rapprochées), donc la caisse ne se fige plus après chaque vente.
+- **Journal de secours** : si l'appli est fermée pendant l'écriture, les dernières ventes, mouvements et réglages sont gardés à part puis remis au démarrage. Testé : vente puis rechargement immédiat, rien de perdu.

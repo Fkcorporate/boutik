@@ -545,6 +545,19 @@ html.nuit .hero .big{font-size:56px}
 html.nuit .hero::after{background:none;width:auto;height:auto;inset:8px;border:1px solid rgba(212,175,106,.18);border-radius:22px}
 html.nuit,html.nuit body{font-family:var(--sans)}
 
+/* Photos de la caisse : produit entier, centré, ombre douce, sur le flou de sa propre photo */
+.ph.img,.uph.img{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#efe6d8;isolation:isolate}
+html .pc .ph.img,html.desk.in .pc .ph.img{aspect-ratio:1/1;height:auto;width:100%;border-radius:16px;background:#efe6d8}
+.uph.img{height:auto;aspect-ratio:1/1;border-radius:18px}
+.phb{position:absolute;inset:-18%;background:center/cover no-repeat;filter:blur(14px) saturate(1.2) brightness(1.08);transform:translateZ(0);z-index:-1}
+.ph.img::after,.uph.img::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.10));z-index:-1;pointer-events:none}
+.phf{max-width:84%;max-height:84%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 10px 22px -6px rgba(20,14,6,.38),0 2px 6px rgba(20,14,6,.12);display:block}
+html.nuit .ph.img,html.nuit .uph.img{background:#20232b}
+html.nuit .phb{filter:blur(14px) saturate(1.1) brightness(.62)}
+html.nuit .ph.img::after,html.nuit .uph.img::after{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.06),rgba(255,255,255,0) 60%)}
+html.nuit .phf{box-shadow:0 12px 26px -8px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
+.pc.out .phf{filter:grayscale(.6)}
+html.nuit .pc .ph.img{filter:none}
 </style>
 </head>
 <body>
@@ -793,20 +806,42 @@ async function idbGet(k) { const d = await idb(); return new Promise((ok, ko) =>
 async function idbDel(k) { try { const d = await idb(); d.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch (e) {} }
 function saveLocalNow() {
   clearTimeout(saveLocal.t); saveLocal.t = 0; touchShopList(); if (!db || !db.settings) return;
-  db._sv = Math.max(Date.now(), (db._sv || 0) + 1); const k = kf(KEY), str = JSON.stringify(db); let ls = false;
+  db._sv = Math.max(Date.now(), (db._sv || 0) + 1); const k = kf(KEY), str = JSON.stringify(db); saveLocal.len = str.length; let ls = false;
   if (str.length < LS_MAX) { try { localStorage.setItem(k, str); ls = true; } catch (e) {} }
-  idbPut(k, str).then(() => { if (!ls) try { localStorage.setItem(k, JSON.stringify({ idb: 1, _sv: db._sv })); } catch (e) {} }, () => { if (!ls) toast('Mémoire du téléphone pleine : faites une sauvegarde'); });
+  const snap = walSnap();
+  idbPut(k, str).then(() => { WALB = snap; if (!ls) try { localStorage.setItem(k, JSON.stringify({ idb: 1, _sv: snap.sv })); const w = jget(k + ':wal'); if (w && w.sv <= snap.sv) localStorage.removeItem(k + ':wal'); } catch (e) {} }, () => { if (!ls) toast('Mémoire du téléphone pleine : faites une sauvegarde'); });
+}
+/* Journal de secours (grosses boutiques) : si l'appli se ferme avant la fin de l'écriture dans IndexedDB,
+   les dernières ventes, mouvements et réglages sont gardés à part dans le localStorage puis remis au démarrage. */
+const WAL_C = ['sales', 'moves', 'log', 'expenses', 'payments', 'shifts', 'supplies', 'supPays', 'counts'];
+let WALB = null;
+const walSnap = () => ({ sv: db._sv, len: Object.fromEntries(WAL_C.concat('products').map(c => [c, (db[c] || []).length])) });
+function walWrite() {
+  if (!WALB || (saveLocal.len || 0) < LS_MAX) return;
+  try { const cols = {}; WAL_C.forEach(c => { const a = db[c] || [], n = a.length - (WALB.len[c] || 0); if (n > 0) cols[c] = a.slice(0, n); });
+    localStorage.setItem(kf(KEY) + ':wal', JSON.stringify({ base: WALB.sv, sv: db._sv, settings: db.settings, employees: db.employees, cols, products: (db.products || []).slice(WALB.len.products || 0) })); } catch (e) {}
+}
+function walApply() {
+  const w = jget(kf(KEY) + ':wal'); WALB = walSnap(); if (!w || w.base !== db._sv) return false;
+  WAL_C.forEach(c => { const add = (w.cols || {})[c] || []; if (!add.length || !db[c]) return; const have = new Set(db[c].map(x => x.id)); db[c].unshift(...add.filter(x => !have.has(x.id))); });
+  const hp = new Set(db.products.map(p => p.id)); (w.products || []).forEach(p => { if (!hp.has(p.id)) db.products.push(p); }); if (w.settings) db.settings = w.settings; if (w.employees) db.employees = w.employees;
+  db._sv = w.sv; return true;
 }
 // Écrit juste après l'action (l'écran s'affiche d'abord), et tout de suite si l'appli passe en arrière-plan
-function saveLocal() { clearTimeout(saveLocal.t); saveLocal.t = setTimeout(saveLocalNow, 120); }
-addEventListener('pagehide', () => { if (saveLocal.t) saveLocalNow(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && saveLocal.t) saveLocalNow(); });
+// Grosse boutique (plus d'1 million de caractères) : une seule écriture pour une série de ventes rapprochées, au moment où le téléphone est libre
+function saveLocal() { clearTimeout(saveLocal.t); const big = (saveLocal.len || 0) > 1e6; saveLocal.t = setTimeout(() => { if (big && window.requestIdleCallback) requestIdleCallback(() => { if (saveLocal.t) saveLocalNow(); }, { timeout: 1500 }); else saveLocalNow(); }, big ? 1200 : 120); }
+addEventListener('pagehide', () => { if (saveLocal.t) saveLocalNow(); walWrite(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (saveLocal.t) saveLocalNow(); walWrite(); } });
 // Au démarrage : reprendre la copie IndexedDB si elle est plus récente que celle du localStorage
 async function idbFresh() { try { const str = await idbGet(kf(KEY)); if (!str) return false; const d = JSON.parse(str); if (d && d.settings && (d._sv || 0) > ((db && db._sv) || 0)) { db = migrate(d); return true; } } catch (e) {} return false; }
-function save() { saveLocal(); scheduleSync(); }
+function save() { save.n = (save.n || 0) + 1; saveLocal(); scheduleSync(); }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const now = () => new Date().toISOString();
-const dayOf = iso => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+// Jour local d'une date ISO, mis en mémoire : l'accueil, les rapports et les alertes le demandent des dizaines de milliers de fois
+const DAYC = new Map();
+// Ventes d'un jour local : on écarte d'abord, par simple comparaison de texte, tout ce qui est loin de ce jour
+function salesOn(d) { const t = Date.parse(d + 'T00:00:00Z'), a = new Date(t - 864e5).toISOString().slice(0, 10), b = new Date(t + 2 * 864e5).toISOString().slice(0, 10); return db.sales.filter(s => s.date >= a && s.date < b && dayOf(s.date) === d); }
+const dayOf = iso => { let r = DAYC.get(iso); if (r !== undefined) return r; const d = new Date(iso); r = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); if (DAYC.size > 120000) DAYC.clear(); DAYC.set(iso, r); return r; };
 const today = () => dayOf(now());
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* ===== Monnaies : chaque boutique choisit la sienne (centimes pour l'euro) ===== */
@@ -1391,7 +1426,7 @@ VIEWS.vendre = function () {
     ${subs.length ? `<div class="chips subchips">${['', ...subs].map(x => `<button class="chip ${x === ui.sub ? 'on' : ''}" data-s="${esc(x)}">${x ? esc(x) : 'Tout le rayon'}</button>`).join('')}</div>` : ''}
     ${list.length ? `<div class="pgrid">${list.slice(0, limOf('v')).map(p => `<button class="pc ${p.stock <= 0 ? 'out' : ''} ${(p._m ? modelVars(p.model).some(x => inCart[x.id]) : inCart[p.id]) ? 'on' : ''}" onclick="${p._m ? `pickVariant('${p.model}')` : `tapProduct('${p.id}')`}">
        ${p._m ? (n => n ? `<span class="q">${n}</span>` : '')(modelVars(p.model).reduce((a, x) => a + (inCart[x.id] || 0), 0)) : inCart[p.id] ? `<span class="q" role="button" aria-label="Retirer un" onclick="event.stopPropagation();tapLess('${p.id}')">${inCart[p.id]}</span>` : ''}
-       ${picOf(p) ? `<div class="ph img" style="background-image:url(${picOf(p)})"></div>` : `<div class="ph tag">${esc(catTag(p))}</div>`}
+       ${picOf(p) ? phTile(picOf(p), 'ph') : `<div class="ph tag">${esc(catTag(p))}</div>`}
        <div class="n">${esc(p.name)}</div>
        <div class="row"><span class="p grow">${nf(p.price)}${UNITS[p.unit] ? `<span class="mut"> /${UNITS[p.unit]}</span>` : ''}</span><span class="mut ${p.stock > 0 && p.stock <= p.min ? 'low' : ''}">${p.stock <= 0 ? T('Rupture') : p.stock <= p.min ? 'Plus que ' + nq(p.stock) : nq(p.stock) + ' en stock'}</span></div></button>`).join('')}</div>${limBtn('v', list.length, 'VIEWS.vendre()')}`
       : emptyBox('box', isOwner() ? 'Aucun produit. Ajoutez-en dans Stock.' : 'Aucun produit')}`
@@ -2194,7 +2229,7 @@ function voxRecDel(k) { const l = voxLang(), R = (db.settings.voxRec || {})[l]; 
 function say(text) { if (!voiceOn() || !voxCan() || !text) return; voxStop(); if (voxLang() !== 'fr' && voxHas(voxLang()) && T(text) !== text) return voxUtter(T(text), voxLang()); voxUtter(text, 'fr'); }
 const nSay = n => Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ');
 function todayNums() {
-  const d = today(), S = db.sales.filter(s => !s.cancelled && dayOf(s.date) === d), ca = S.reduce((a, s) => a + s.total, 0), cost = S.reduce((a, s) => a + s.items.reduce((y, i) => y + i.qty * i.cost, 0), 0);
+  const d = today(), S = salesOn(d).filter(s => !s.cancelled), ca = S.reduce((a, s) => a + s.total, 0), cost = S.reduce((a, s) => a + s.items.reduce((y, i) => y + i.qty * i.cost, 0), 0);
   const dep = db.expenses.filter(e => !e.deleted && dayOf(e.date) === d).reduce((a, e) => a + e.amount, 0);
   return { ca, n: S.length, benef: ca - cost - dep };
 }
@@ -2312,7 +2347,8 @@ VIEWS.home = function () {
   const topL = Object.values(top).sort((x, y) => y.ca - x.ca).slice(0, 5);
   const low = db.products.filter(p => p.active && p.stock <= p.min);
   const debt = clientBalances().reduce((x, c) => x + Math.max(0, c.bal), 0);
-  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const k = dayOf(d.toISOString()); return { k, l: d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''), v: db.sales.filter(s => !s.cancelled && dayOf(s.date) === k).reduce((x, s) => x + s.total, 0) }; });
+  const d7 = new Date(); d7.setDate(d7.getDate() - 7); const lim7 = d7.toISOString(), byDay = {}; db.sales.forEach(s => { if (!s.cancelled && s.date >= lim7) { const k = dayOf(s.date); byDay[k] = (byDay[k] || 0) + s.total; } });
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const k = dayOf(d.toISOString()); return { k, l: d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''), v: byDay[k] || 0 }; });
   const mx = Math.max(1, ...days.map(d => d.v));
   const staff = db.employees.filter(e => e.active);
   main().innerHTML = `${vitHomeCard()}${preqHomeCard()}${firstSteps()}
@@ -2364,11 +2400,11 @@ VIEWS.bilan = () => {
     <div class="mut" style="margin-top:10px;text-align:center">Reçu automatiquement chaque soir à ${esc(alertCfg().heureSoir || '20:30')} (Alertes → Bilan du soir).</div>`;
 };
 function dayReport() {
-  const d = today(), ss = db.sales.filter(s => !s.cancelled && dayOf(s.date) === d), ca = ss.reduce((a, s) => a + s.total, 0);
+  const d = today(), ss = salesOn(d).filter(s => !s.cancelled), ca = ss.reduce((a, s) => a + s.total, 0);
   const cost = ss.reduce((a, s) => a + s.items.reduce((b, i) => b + i.qty * i.cost, 0), 0), dep = db.expenses.filter(e => !e.deleted && dayOf(e.date) === d).reduce((a, e) => a + e.amount, 0);
   const pay = k => ss.reduce((a, s) => a + payAmt(s, k), 0), bm = byMethod(ss);
   const sh = db.shifts.filter(s => s.end && dayOf(s.end) === d), low = db.products.filter(p => p.active && p.stock <= p.min);
-  const canc = db.sales.filter(s => s.cancelled && !s.corrBy && dayOf(s.date) === d).length, corr = db.sales.filter(s => s.corrBy && dayOf(s.date) === d).length;
+  const canc = salesOn(d).filter(s => s.cancelled && !s.corrBy).length, corr = salesOn(d).filter(s => s.corrBy).length;
   let t = `*${db.settings.shopName}* — bilan du ${new Date().toLocaleDateString('fr-FR')}\n\n💰 Ventes : ${money(ca)} (${ss.length})\n   ${Object.entries(bm).sort((x, y) => y[1] - x[1]).map(([k, v]) => k + ' ' + nf(v)).join(' · ')}\n📈 Marge : ${money(ca - cost)}\n💸 Dépenses : ${money(dep)}\n✅ Bénéfice : ${money(ca - cost - dep)}\n`;
   if (sh.length) t += `\n👥 Caisses :\n` + sh.map(s => `• ${userName(s.user)} : ${s.diff === 0 ? 'juste' : (s.diff < 0 ? 'MANQUE ' : 'surplus ') + nf(Math.abs(s.diff))}`).join('\n') + '\n';
   if (canc) t += `\n❌ Ventes annulées : ${canc}\n`;
@@ -2388,7 +2424,7 @@ function empProfile(id) {
 /* ================= VENTES ================= */
 VIEWS.ventes = function () {
   const d = ui.salesDay || today();
-  let list = db.sales.filter(s => dayOf(s.date) === d && (isOwner() || s.user === me.id));
+  let list = salesOn(d).filter(s => isOwner() || s.user === me.id);
   if (isOwner() && ui.salesUser) list = list.filter(s => s.user === ui.salesUser);
   if (isOwner() && ui.salesOnlyFlag) list = list.filter(s => saleFlags(s).length);
   const ok = list.filter(s => !s.cancelled);
@@ -2415,6 +2451,7 @@ VIEWS.stock = function () {
       <button class="btn acc" onclick="startCount()">${ic('scan', 's')} Recenser</button>
       <button class="btn ghost" onclick="labelsPicker()">${ic('tag', 's')} Étiquettes</button>
       ${canRecv ? `<button class="btn ghost" onclick="receiveStock()">${ic('inbox', 's')} Réception</button>` : ''}
+      ${isOwner() ? `<button class="btn ghost" onclick="importSheet()">${ic('inbox', 's')} Importer une liste</button>` : ''}
       ${isOwner() ? `<button class="btn" onclick="editProduct()">${ic('plus', 's')} Produit</button>` : ''}${isOwner() && F('variantes') ? `<button class="btn ghost" onclick="editModel()">${ic('grid', 's')} Modèle tailles / couleurs</button>` : ''}</div>
     ${isOwner() && F('photos') ? (L => L.length ? `<button class="card row" style="width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit" onclick="editProduct('${L[0].id}')"><div class="ico">${ic('camera')}</div><div class="grow"><b>${L.length} produit${L.length > 1 ? 's' : ''} sans photo</b><div class="mut">Avec la photo, on reconnaît le produit sans lire. Touchez pour en ajouter.</div></div>${ic('chev', 's')}</button>` : '')(act.filter(p => !(p.pics || []).length)) : ''}
     <div class="search">${ic('search', 's')}<input id="sq" placeholder="Chercher" value="${esc(ui.stockQ)}"></div>
@@ -2423,7 +2460,7 @@ VIEWS.stock = function () {
     <div class="card list" style="padding:4px 16px">${list.length ? list.slice(0, limOf('s')).map(p => isVar(p) && ui.stockFilter !== 'bas' ? modelRow(p) : `<div class="it ${isOwner() ? 'tap' : ''}" ${isOwner() ? `onclick="editProduct('${p.id}')"` : ''}>
         <div class="ico" style="${picOf(p) ? `background:#f1e9dc url(${picOf(p)}) center/cover` : 'font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--mut)'}">${picOf(p) ? '' : esc(catTag(p))}</div>
         <div class="grow"><b>${esc(p.name)}</b>${attrText(p) || p.sub ? `<div class="mut" style="color:var(--ink2)">${esc([p.sub, attrText(p)].filter(Boolean).join(' · '))}</div>` : ''}<div class="mut">${p.code} · ${money(p.price)}${UNITS[p.unit] ? '/' + UNITS[p.unit] : ''}${p.pack ? ' · ' + esc(p.pack.name) + ' ' + nf(p.pack.price) : ''}${isOwner() ? ' · achat ' + nq(p.cost) : ''}</div></div>
-        <div class="r"><b style="font-size:18px" class="num">${nq(p.stock)}</b>${p.pack && p.stock >= p.pack.qty ? `<div class="mut">${Math.floor(p.stock / p.pack.qty)} ${esc(p.pack.name.toLowerCase())}</div>` : ''}<div>${p.stock <= 0 ? '<span class="pill bad">Rupture</span>' : p.stock <= p.min ? '<span class="pill warn">Bas</span>' : ''}${expPill(p)}</div></div></div>`).join('') : emptyBox('box', 'Aucun produit')}</div>${limBtn('s', list.length, 'VIEWS.stock()')}`;
+        <div class="r"><b style="font-size:18px" class="num">${nq(p.stock)}</b>${p.pack && p.stock >= p.pack.qty ? `<div class="mut">${Math.floor(p.stock / p.pack.qty)} ${esc(p.pack.name.toLowerCase())}</div>` : ''}<div>${p.stock <= 0 ? '<span class="pill bad">Rupture</span>' : p.stock <= p.min ? '<span class="pill warn">Bas</span>' : ''}${expPill(p)}</div></div></div>`).join('') : emptyBox('box', 'Aucun produit')}</div>${limBtn('s', list.length, 'VIEWS.stock()')}${isOwner() && act.length < 15 ? `<div class="card row" style="margin-top:12px"><div class="ico">${ic('inbox')}</div><div class="grow"><b>Beaucoup de produits à saisir ?</b><div class="mut">Importez-les d'un coup depuis un fichier Excel.</div></div><button class="btn acc sm" onclick="importSheet()">Importer</button></div>` : ''}`;
   const inp = document.getElementById('sq');
   inp.addEventListener('input', () => { ui.stockQ = inp.value; if (ui.lim) ui.lim.s = 0; const pos = inp.selectionStart; VIEWS.stock(); const n = document.getElementById('sq'); n.focus(); n.setSelectionRange(pos, pos); });
 };
@@ -2553,6 +2590,9 @@ const phKey = id => (SHOPS.active || 'main') + ':' + id;
 async function phPut(id, rec) { const d = await phDB(); if (!d) return; await new Promise(ok => { try { const tx = d.transaction('ph', 'readwrite'); tx.objectStore('ph').put(rec, phKey(id)); tx.oncomplete = ok; tx.onerror = ok; } catch (e) { ok(); } }); }
 async function phGet(id) { const d = await phDB(); if (!d) return null; return new Promise(ok => { try { const q = d.transaction('ph').objectStore('ph').get(phKey(id)); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } }); }
 const allPicIds = () => { const ids = new Set(); db.products.forEach(p => (p.pics || []).forEach(i => ids.add(i))); const vc = (db.settings && db.settings.vitrine) || {}; ['logo', 'cover', 'og'].forEach(k => vc[k] && ids.add(vc[k])); return [...ids]; };
+// Vignette produit « vitrine » : la photo entière (jamais recadrée), centrée, coins arrondis et ombre douce,
+// posée sur un fond flou tiré de la même photo. Aucune bande vide, aucun produit coupé.
+const phTile = (src, cls) => `<div class="${cls} img"><i class="phb" style="background-image:url(${src})"></i><img class="phf" src="${src}" alt="" loading="lazy" decoding="async"></div>`;
 const picOf = p => { if (!p || !F('photos')) return ''; const id = (p.pics || [])[0]; return (id && PH.t[id]) || ''; };
 // Anciennes photos (rangées dans la fiche produit) : déplacées vers IndexedDB
 function phMigrate() {
@@ -2560,9 +2600,11 @@ function phMigrate() {
   db.products.forEach(p => { if (p.photo && /^data:image/.test(p.photo)) { const id = uid(); PH.t[id] = p.photo; phPut(id, { t: p.photo, b: p.photo, up: 0 }); p.pics = [id]; n++; } if ('photo' in p) delete p.photo; });
   if (n) saveLocal();
 }
-async function phBoot() { PH.t = {}; phMigrate(); for (const id of allPicIds()) { if (PH.t[id]) continue; const r = await phGet(id); if (r && r.t) PH.t[id] = r.t; } softRender(); }
+async function phBoot() { PH.t = {}; phMigrate(); for (const id of allPicIds()) { if (PH.t[id]) continue; const r = await phGet(id); if (r && r.t) PH.t[id] = r.t; } softRender(); setTimeout(phSharpen, 4000); }
+// Anciennes vignettes (240 px) refaites en 480 px depuis la grande photo, en arrière-plan, 30 par démarrage
+async function phSharpen() { let n = 0; for (const id of allPicIds()) { if (n >= 30) break; try { const r = await phGet(id); if (!r || !r.b || r.t480) continue; r.t = await imgTo(r.b, 480, .8); r.t480 = 1; await phPut(id, r); PH.t[id] = r.t; n++; await new Promise(ok => setTimeout(ok, 120)); } catch (e) {} } if (n) softRender(); }
 function imgTo(src, max, q) { return new Promise((ok, ko) => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', q)); }; im.onerror = ko; im.src = src; }); }
-async function picFromFile(f) { const u = URL.createObjectURL(f); try { return { t: await imgTo(u, 240, .74), b: await imgTo(u, 900, .8), up: 0 }; } finally { URL.revokeObjectURL(u); } }
+async function picFromFile(f) { const u = URL.createObjectURL(f); try { return { t: await imgTo(u, 480, .8), b: await imgTo(u, 900, .8), up: 0, t480: 1 }; } finally { URL.revokeObjectURL(u); } }
 // Envoi et réception avec le serveur (après chaque synchronisation)
 async function phSync() {
   if (!SYNC.cfg || PH.busy || navigator.onLine === false) return; PH.busy = true;
@@ -2642,7 +2684,7 @@ function enhanceCanvas(im, maxH) {
   const src = new Uint8ClampedArray(d); for (let yy = 1; yy < H - 1; yy++) for (let xx = 1; xx < W - 1; xx++) { const i = (yy * W + xx) * 4; for (let k = 0; k < 3; k++) { const j = i + k; const bl = (src[j - 4] + src[j + 4] + src[j - W * 4] + src[j + W * 4] + src[j]) / 5; d[j] = src[j] + .45 * (src[j] - bl); } }
   x.putImageData(D, 0, 0); return c;
 }
-async function picEnhanceFile(f) { const u = URL.createObjectURL(f); try { const im = await loadImg(u), c = enhanceCanvas(im, 1000), t = document.createElement('canvas'); t.height = 300; t.width = Math.round(300 * c.width / c.height); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return { t: t.toDataURL('image/jpeg', .8), b: c.toDataURL('image/jpeg', .84) }; } finally { URL.revokeObjectURL(u); } }
+async function picEnhanceFile(f) { const u = URL.createObjectURL(f); try { const im = await loadImg(u), c = enhanceCanvas(im, 1000), t = document.createElement('canvas'); t.height = 600; t.width = Math.round(600 * c.width / c.height); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return { t: t.toDataURL('image/jpeg', .8), b: c.toDataURL('image/jpeg', .84) }; } finally { URL.revokeObjectURL(u); } }
 function picEnh(i) { const id = window._pics[i], r = window._picNew[id]; if (!r || !r.o) return; const o = r.o; r.o = { t: r.t, b: r.b }; r.t = o.t; r.b = o.b; r.enh = !r.enh; picRedraw(); toast(r.enh ? 'Photo embellie' : 'Photo d\'origine'); }
 function upsellVit(why) {
   const A = ((PUBC || {}).addons || {}).vitpro || {}, wa = String((PUBC || {}).whatsapp || '').replace(/\D/g, ''), msg = `Bonjour, je suis ${db.settings.ownerName || ''}, boutique « ${db.settings.shopName} » (n° ${SYNC.cfg ? SYNC.cfg.shop : ''}). Je veux l'option Vitrine Pro.`;
@@ -2665,7 +2707,7 @@ async function picAdd(inp) { const f = inp.files && inp.files[0]; if (!f) return
     if (enhOn()) { if (vitPro()) { try { const e = await picEnhanceFile(f); rec = { t: e.t, b: e.b, up: 0, o: { t: rec.t, b: rec.b }, enh: 1 }; } catch (x) {} } else rec.canEnh = 1; } window._picNew[id] = rec; window._pics = [...(window._pics || []), id].slice(0, PICMAX); picRedraw(); } catch (e) { toast('Photo illisible'); } }
 function picDel(i) { window._pics.splice(i, 1); picRedraw(); }
 function picOpen(i) { const id = window._pics[i], n = window._picNew[id]; if (i > 0) { window._pics.splice(i, 1); window._pics.unshift(id); picRedraw(); toast('Photo principale changée'); return; } picView(id, v('pn'), n && n.b); }
-async function picCommit(ids) { const L = (ids || window._pics || []).filter(id => window._picNew[id]); L.forEach(id => PH.t[id] = window._picNew[id].t); for (const id of L) { const { t, b } = window._picNew[id]; await phPut(id, { t, b, up: 0 }); } }
+async function picCommit(ids) { const L = (ids || window._pics || []).filter(id => window._picNew[id]); L.forEach(id => PH.t[id] = window._picNew[id].t); for (const id of L) { const { t, b } = window._picNew[id]; await phPut(id, { t, b, up: 0, t480: 1 }); } }
 function setPhoto(inp) {
   const f = inp.files && inp.files[0]; if (!f) return;
   const img = new Image(); img.onload = () => { const s = 240, c = document.createElement('canvas'), k = Math.min(1, s / Math.max(img.width, img.height)); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); window._photo = c.toDataURL('image/jpeg', .72); const el = document.getElementById('pph'); el.style.backgroundImage = `url(${window._photo})`; el.querySelector('svg')?.remove(); URL.revokeObjectURL(img.src); };
@@ -2985,7 +3027,9 @@ function lateOf(startIso) { const c = alertCfg(); if (!c.badge || isClosedDay(st
 function earlyOf(endIso) { const c = alertCfg(); if (!c.badge || isClosedDay(endIso)) return 0; const n = hmMin(c.heureFin) - hmMin(hmOf(endIso)); return n > (+c.retardMin || 0) ? n : 0; }
 const badgedToday = () => db.shifts.some(x => dayOf(x.start) === today());
 const fmtMin = n => n >= 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, '0')}` : `${n} min`;
-function computeAlerts() {
+// Les alertes sont demandées plusieurs fois par écran (accueil, cloche, pastille) : un seul calcul tant que rien ne change
+function computeAlerts() { const k = [db.sales.length, db.moves.length, db.log.length, db.expenses.length, (db.shifts || []).length, me && me.id, save.n || 0, (SYNC.cfg && SYNC.cfg.since) || 0, (SYNC.vord || []).length, JSON.stringify((SYNC.cfg && SYNC.cfg.vack) || []).length, preqs().length, JSON.stringify(SYNC.vpaid || 0).length, Math.floor(Date.now() / 15000)].join('|'); if (computeAlerts.k === k && computeAlerts.v) return computeAlerts.v.slice(); computeAlerts.k = k; return (computeAlerts.v = computeAlerts0()).slice(); }
+function computeAlerts0() {
   const c = alertCfg(), out = [], d7 = new Date(Date.now() - 7 * 864e5).toISOString(), act = db.products.filter(p => p.active), add = (lvl, grp, title, detail, fn) => out.push({ lvl, grp, title, detail, fn });
   if (c.stockBas) { act.filter(p => p.stock <= 0).forEach(p => add('bad', 'Stock', `Rupture : ${p.name}`, 'Plus aucun article', `editProduct('${p.id}')`)); act.filter(p => p.stock > 0 && p.min > 0 && p.stock <= p.min).forEach(p => add('warn', 'Stock', `Stock bas : ${p.name}`, `Il en reste ${nq(p.stock)} (alerte à ${nq(p.min)})`, `editProduct('${p.id}')`)); }
   if (c.surstock) act.filter(p => p.max > 0 && p.stock > p.max).forEach(p => add('warn', 'Stock', `Surstock : ${p.name}`, `${nq(p.stock)} en stock pour un maximum de ${nq(p.max)} : argent immobilisé`, `editProduct('${p.id}')`));
@@ -4014,7 +4058,7 @@ VIEWS.reglages = function () {
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>
     <div class="mut" style="text-align:center;font-size:12px;margin:22px 0 6px">BoutikTak ${APP_BUILD}</div>`;
 };
-const APP_BUILD = "5.4 · mise à jour du 23/12/2026 (pilote, grandes boutiques, page de santé)";
+const APP_BUILD = "5.5.1 · mise à jour du 24/12/2026 (accueil rapide, journal de secours)";
 function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p, 'owner')) return toast('Ce code est déjà pris'); s.ownerPin = pinHash(p); } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
@@ -4339,6 +4383,142 @@ function supOrderSend(sid) {
   log('Commande fournisseur', `${S ? S.name : 'WhatsApp'} · ${lines.map(p => nf(Q[p.id]) + ' ' + p.name).join(', ')}`); save(); closeModal();
   const ph = S ? String(S.phone || '').replace(/\D/g, '') : ''; window.open(ph ? waLink(waNum(ph), t) : 'https://wa.me/?text=' + encodeURIComponent(t), '_blank');
 }
+/* ================= IMPORTER UNE LISTE DE PRODUITS (Excel .xlsx ou CSV) =================
+   Tout se lit dans le téléphone. Les colonnes sont reconnues par leur titre (Nom, Prix, Prix d'achat, Stock…),
+   modifiables avant l'import ; un import peut être annulé juste après. */
+async function unzipXlsx(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(buf), out = {}; let e = -1;
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('zip');
+  let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true), td = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = td.decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    if (!/^xl\/(sharedStrings\.xml|workbook\.xml|_rels\/workbook\.xml\.rels|worksheets\/[^/]+\.xml)$/.test(name)) continue;
+    const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u.subarray(ds, ds + csz);
+    if (meth === 0) out[name] = td.decode(data);
+    else if (meth === 8) out[name] = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  }
+  return out;
+}
+function xlsxRows(F) {
+  const P = s => new DOMParser().parseFromString(s, 'application/xml'), ss = F['xl/sharedStrings.xml'] ? [...P(F['xl/sharedStrings.xml']).getElementsByTagName('si')].map(x => [...x.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  let sheet = Object.keys(F).filter(k => k.startsWith('xl/worksheets/')).sort()[0];
+  try { const wb = P(F['xl/workbook.xml']), first = wb.getElementsByTagName('sheet')[0], rid = first && (first.getAttribute('r:id') || first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+    const rel = [...P(F['xl/_rels/workbook.xml.rels']).getElementsByTagName('Relationship')].find(r => r.getAttribute('Id') === rid); if (rel) { const t = rel.getAttribute('Target').replace(/^\/?(xl\/)?/, ''); if (F['xl/' + t]) sheet = 'xl/' + t; } } catch (e) {}
+  if (!sheet) throw new Error('feuille');
+  const col = r => { let c = 0; for (const ch of r.replace(/\d+$/, '')) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
+  return [...P(F[sheet]).getElementsByTagName('row')].map(row => { const a = []; [...row.getElementsByTagName('c')].forEach(c => { const t = c.getAttribute('t'), vv = c.getElementsByTagName('v')[0], i = col(c.getAttribute('r') || 'A');
+    a[i] = t === 's' ? ss[+(vv && vv.textContent)] || '' : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : t === 'b' ? (vv && vv.textContent === '1' ? 'oui' : 'non') : vv ? vv.textContent : ''; }); return Array.from(a, x => x == null ? '' : String(x).trim()); });
+}
+function csvRows(txt) {
+  txt = txt.replace(/^\uFEFF/, ''); const first = txt.split(/\r?\n/)[0] || '', d = [';', '\t', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < txt.length; i++) { const ch = txt[i];
+    if (q) { if (ch === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === d) { row.push(f.trim()); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(f.trim()); rows.push(row); row = []; f = ''; } else f += ch; }
+  if (f || row.length) { row.push(f.trim()); rows.push(row); }
+  return rows;
+}
+const impNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const IMP_F = [
+  ['name', 'Nom du produit', /^(nom|produit|produits|article|articles|designation|libelle|nom du produit|nom produit|item|name|marchandise)$/, 1],
+  ['cost', 'Prix d\'achat', /(prix d ?achat|prix achat|^pa$|^p a$|cout|cost|achat|revient)/],
+  ['wholesale', 'Prix de gros', /(prix de gros|prix gros|^gros$|wholesale)/],
+  ['price', 'Prix de vente', /(prix de vente|prix vente|^pv$|^p v$|^prix$|prix unitaire|^pu$|tarif|price|prix detail|prix public)/, 1],
+  ['stock', 'Quantité en stock', /^(stock|quantite|qte|qty|quantity|en stock|stock actuel|quantite en stock|nombre|nb)$/],
+  ['min', 'Seuil d\'alerte', /(seuil|minimum|^min$|alerte|stock min|stock mini)/],
+  ['cat', 'Catégorie', /(categorie|rayon|famille|category|^type$|groupe)/],
+  ['barcode', 'Code-barres', /(code barre|codebarre|code barres|ean|gtin|barcode|^code$|reference|^ref$)/],
+  ['unit', 'Unité', /^(unite|unit|unites)$/]];
+function impDetect(rows) {
+  for (let r = 0; r < Math.min(10, rows.length); r++) { const H = rows[r].map(impNorm), map = {}, used = new Set();
+    IMP_F.forEach(([k, , re]) => { const i = H.findIndex((h, j) => h && !used.has(j) && re.test(h)); if (i >= 0) { map[k] = i; used.add(i); } });
+    if (Object.keys(map).length >= 2 && map.name != null) return { head: r, map }; }
+  // Pas de titres : 1re colonne de texte = nom, puis les colonnes de chiffres = prix de vente, puis stock
+  const S = rows.slice(0, 20), nc = Math.max(...S.map(r => r.length)), isN = i => S.filter(r => /^\s*-?[\d\s.,\u00a0\u202f]+\s*(f|fcfa|cfa|xof|eur|€)?\s*$/i.test(r[i] || '')).length >= S.length * .7;
+  const txt = [...Array(nc).keys()].find(i => !isN(i)), nums = [...Array(nc).keys()].filter(i => i !== txt && isN(i)), map = { name: txt == null ? 0 : txt };
+  if (nums[0] != null) map.price = nums[0]; if (nums[1] != null) map.stock = nums[1]; return { head: -1, map };
+}
+function impNum(x) {
+  if (typeof x === 'number') return x; let s = String(x == null ? '' : x).replace(/[\u00a0\u202f]/g, ' ').replace(/[^\d,.\- ]/g, '').trim(); if (!s) return null;
+  s = s.replace(/(\d) (?=\d{3}\b)/g, '$1').replace(/ /g, ''); const dec = curD().dec || 0;
+  if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (s.includes(',')) s = !dec && /^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+  else if (!dec && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = parseFloat(s); return isNaN(n) ? null : n;
+}
+let IMP = null;
+function importSheet() {
+  if (!isOwner()) return toast('Réservé à la patronne');
+  modal('Importer une liste de produits', `<div class="mut" style="line-height:1.55">Fichier <b>Excel (.xlsx)</b> ou <b>CSV</b> avec une ligne par produit. Il faut au moins le <b>nom</b> et le <b>prix de vente</b> ; le prix d'achat, le stock, la catégorie et le code-barres sont pris s'ils sont là.</div>
+    <label class="btn acc full xl" style="margin-top:14px;cursor:pointer">${ic('inbox')} Choisir le fichier<input type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden onchange="impFile(this)"></label>
+    <button class="btn ghost full" style="margin-top:8px" onclick="impTemplate()">${ic('receipt', 's')} Télécharger le modèle à remplir</button>
+    <div class="mut" style="margin-top:12px;font-size:12.5px">Astuce : une liste de prix d'un fournisseur ou un ancien cahier tapé dans Excel convient. Un ancien fichier .xls : ouvrez-le dans Excel et enregistrez-le en .xlsx.</div>`);
+}
+function impTemplate() { const c = cur(); download('modele-produits-boutiktak.csv', '\uFEFF' + [`Nom;Prix de vente (${c});Prix d'achat (${c});Stock;Seuil d'alerte;Catégorie;Code-barres`, 'Riz parfumé 25 kg;18500;16000;14;3;Alimentation;', 'Huile 1 L;1400;1150;40;10;Alimentation;6111234567890', 'Savon Lux;500;380;60;12;Hygiène;'].join('\r\n'), 'text/csv'); }
+async function impFile(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return; let rows;
+  try {
+    if (/\.xls$/i.test(f.name)) throw new Error('xls');
+    const buf = await f.arrayBuffer(), u = new Uint8Array(buf);
+    if (u[0] === 0x50 && u[1] === 0x4b) rows = xlsxRows(await unzipXlsx(buf));
+    else { let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(u); } catch (e) { t = new TextDecoder('windows-1252').decode(u); } rows = csvRows(t); }
+  } catch (e) { return toast(e.message === 'xls' ? 'Ancien format .xls : enregistrez le fichier en .xlsx dans Excel' : 'Fichier illisible : choisissez un fichier Excel (.xlsx) ou CSV'); }
+  rows = rows.filter(r => r.some(x => String(x).trim())); if (!rows.length) return toast('Le fichier est vide');
+  const d = impDetect(rows); IMP = { name: f.name, rows, head: d.head, map: d.map, mode: 'skip' }; impDraw();
+}
+function impParse() {
+  const { rows, head, map } = IMP, ncol = Math.max(...rows.map(r => r.length)), g = (r, k) => map[k] != null && map[k] >= 0 ? r[map[k]] : '';
+  const byBc = {}, byName = {}; db.products.filter(p => p.active).forEach(p => { if (p.barcode) byBc[p.barcode] = p; byName[impNorm(p.name)] = p; });
+  const seen = new Set(), L = [];
+  rows.slice(head + 1, head + 1 + 5000).forEach((r, i) => {
+    const name = String(g(r, 'name') || '').replace(/\s+/g, ' ').trim().slice(0, 80), price = impNum(g(r, 'price')), bc = String(g(r, 'barcode') || '').replace(/\s/g, '').slice(0, 40);
+    const o = { line: head + 2 + i, name, price, cost: impNum(g(r, 'cost')), stock: impNum(g(r, 'stock')), min: impNum(g(r, 'min')), wholesale: impNum(g(r, 'wholesale')), cat: String(g(r, 'cat') || '').trim().slice(0, 40), barcode: /^\d+(\.0+)?$/.test(bc) ? bc.replace(/\.0+$/, '') : bc, unit: String(g(r, 'unit') || '').trim().slice(0, 20) };
+    if (!name) o.err = 'sans nom'; else if (price == null || price <= 0) o.err = 'sans prix de vente';
+    const kn = 'n:' + impNorm(name), kb = o.barcode ? 'b:' + o.barcode : ''; if (!o.err && (seen.has(kn) || (kb && seen.has(kb)))) o.err = 'en double dans le fichier'; seen.add(kn); if (kb) seen.add(kb);
+    if (!o.err) o.old = (o.barcode && byBc[o.barcode]) || byName[impNorm(name)] || null;
+    L.push(o); });
+  return { L, ncol };
+}
+function impDraw() {
+  const { L, ncol } = impParse(), ok = L.filter(o => !o.err), neu = ok.filter(o => !o.old), old = ok.filter(o => o.old), bad = L.filter(o => o.err), H = IMP.head >= 0 ? IMP.rows[IMP.head] : [];
+  const colName = i => `${String.fromCharCode(65 + (i % 26))}${H[i] ? ' · ' + String(H[i]).slice(0, 18) : ' · ex. ' + String((IMP.rows[IMP.head + 1] || [])[i] || '').slice(0, 14)}`;
+  const sel = (k, lbl, req) => `<div><label class="f">${lbl}${req ? ' *' : ''}</label><select onchange="IMP.map['${k}']=+this.value;impDraw()">${req ? '' : `<option value="-1" ${IMP.map[k] == null || IMP.map[k] < 0 ? 'selected' : ''}>Aucune</option>`}${Array.from({ length: ncol }, (_, i) => `<option value="${i}" ${IMP.map[k] === i ? 'selected' : ''}>${esc(colName(i))}</option>`).join('')}</select></div>`;
+  const cell = x => x == null ? '<span class="mut">—</span>' : nf(x);
+  modal('Importer : ' + IMP.name, `
+    <div class="card row" style="box-shadow:none;background:var(--okl)"><div class="grow"><b>${neu.length} nouveau${neu.length > 1 ? 'x' : ''} produit${neu.length > 1 ? 's' : ''}</b>${old.length ? ` · ${old.length} déjà dans la boutique` : ''}${bad.length ? ` · <span style="color:var(--bad)">${bad.length} ligne${bad.length > 1 ? 's' : ''} ignorée${bad.length > 1 ? 's' : ''}</span>` : ''}</div></div>
+    <details ${IMP.head < 0 || !ok.length ? 'open' : ''} style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Colonnes du fichier ${IMP.head < 0 ? '(à choisir)' : '(reconnues)'}</summary>
+      <div class="g2" style="margin-top:6px">${['name', 'price', 'cost', 'stock', 'min', 'cat', 'barcode', 'wholesale', 'unit'].map(k => IMP_F.find(f => f[0] === k)).map(([k, l, , req]) => sel(k, l, req)).join('')}</div>
+      <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" style="width:22px;height:22px;min-height:0;flex:none;margin:0" ${IMP.head >= 0 ? 'checked' : ''} onchange="IMP.head=this.checked?0:-1;impDraw()"> La première ligne contient les titres des colonnes</label></details>
+    <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr class="mut" style="text-align:left"><th style="padding:6px 4px">Produit</th><th style="text-align:right">Vente</th><th style="text-align:right">Achat</th><th style="text-align:right">Stock</th><th></th></tr>
+      ${L.slice(0, 8).map(o => `<tr style="border-top:1px solid var(--line)${o.err ? ';opacity:.55' : ''}"><td style="padding:7px 4px">${esc(o.name || '—')}${o.cat ? `<div class="mut" style="font-size:11.5px">${esc(o.cat)}</div>` : ''}</td><td class="num" style="text-align:right">${cell(o.price)}</td><td class="num" style="text-align:right">${cell(o.cost)}</td><td class="num" style="text-align:right">${cell(o.stock)}</td><td style="text-align:right;font-size:11.5px">${o.err ? `<span style="color:var(--bad)">${o.err}</span>` : o.old ? '<span class="pill">existe</span>' : '<span class="pill ok">nouveau</span>'}</td></tr>`).join('')}</table>
+      ${L.length > 8 ? `<div class="mut" style="font-size:12px;margin-top:6px">… et ${L.length - 8} autres lignes</div>` : ''}</div>
+    ${old.length ? `<label class="f" style="margin-top:12px">Produits déjà dans la boutique</label><div class="seg"><button class="${IMP.mode === 'skip' ? 'on' : ''}" onclick="IMP.mode='skip';impDraw()">Ne pas toucher</button><button class="${IMP.mode === 'upd' ? 'on' : ''}" onclick="IMP.mode='upd';impDraw()">Mettre à jour prix et stock</button></div>` : ''}
+    ${bad.length ? `<details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Voir les lignes ignorées</summary>${bad.slice(0, 30).map(o => `<div class="mut" style="font-size:12.5px;padding:2px 0">Ligne ${o.line} : ${esc(o.name || '(vide)')} — ${o.err}</div>`).join('')}</details>` : ''}
+    <button class="btn acc full xl" style="margin-top:16px" ${neu.length || (old.length && IMP.mode === 'upd') ? '' : 'disabled'} onclick="impGo()">Importer ${neu.length + (IMP.mode === 'upd' ? old.length : 0)} produit${neu.length + (IMP.mode === 'upd' ? old.length : 0) > 1 ? 's' : ''}</button>`);
+}
+function impGo() {
+  const { L } = impParse(), batch = uid(), made = [], upd = [];
+  L.filter(o => !o.err).forEach(o => {
+    if (!o.old) { const p = newProduct({ name: o.name, price: o.price, cost: o.cost || 0, stock: Math.max(0, o.stock || 0), min: o.min || 0, cat: o.cat || 'Divers', barcode: o.barcode, unit: o.unit || undefined, wholesale: o.wholesale || 0 }); p.imp = batch; db.products.push(p); if (p.stock) move(p.id, p.stock, 'entrée', 'Import ' + IMP.name); made.push(p.id); }
+    else if (IMP.mode === 'upd') { const p = o.old, before = { price: p.price, cost: p.cost, min: p.min, stock: p.stock }; p.price = o.price; if (o.cost != null) p.cost = o.cost; if (o.min != null) p.min = o.min; if (o.wholesale != null) p.wholesale = o.wholesale;
+      if (o.stock != null && o.stock !== p.stock) { const d = Math.round((o.stock - p.stock) * 1000) / 1000; p.stock = o.stock; move(p.id, d, 'correction', 'Import ' + IMP.name); } upd.push([p.id, before]); }
+  });
+  IMP.last = { batch, made, upd, name: IMP.name }; log('Liste importée', `${IMP.name} : ${made.length} créés, ${upd.length} mis à jour`); recomputeStock(); save();
+  modal('Import terminé', `<div class="change ok"><span>${made.length} produit${made.length > 1 ? 's' : ''} ajouté${made.length > 1 ? 's' : ''}${upd.length ? ` · ${upd.length} mis à jour` : ''}</span></div>
+    <div class="mut" style="margin-top:10px">Ajoutez les photos peu à peu, depuis la fiche de chaque produit. Vérifiez quelques prix dans la caisse.</div>
+    <button class="btn acc full" style="margin-top:14px" onclick="closeModal();ui.stockFilter='';go('stock')">Voir le stock</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="impUndo()">Annuler cet import</button>`);
+}
+async function impUndo() {
+  const X = IMP && IMP.last; if (!X) return; if (!(await ask(`Annuler l'import de « ${esc(X.name)} » ?`, { ok: 'Annuler l\'import', danger: true, sub: `${X.made.length} produits retirés, ${X.upd.length} remis comme avant.` }))) return;
+  X.made.forEach(id => { const p = prod(id); if (p && !db.sales.some(s => s.items.some(i => i.pid === id))) p.active = false; });
+  X.upd.forEach(([id, b]) => { const p = prod(id); if (!p) return; const d = Math.round((b.stock - p.stock) * 1000) / 1000; Object.assign(p, { price: b.price, cost: b.cost, min: b.min }); if (d) { p.stock = b.stock; move(id, d, 'correction', 'Import annulé'); } });
+  log('Import annulé', X.name); IMP.last = null; recomputeStock(); save(); closeModal(); go('stock'); toast('Import annulé');
+}
+
 function addSup() { const n = v('sn'); if (!n) return toast('Nom ?'); db.suppliers.push({ id: uid(), name: n, phone: v('sp') }); log('Fournisseur ajouté', n); save(); render(); }
 function supDetail(id) {
   const x = supBalances().find(y => y.id === id);
@@ -4404,7 +4584,7 @@ function ultraVendre() {
   main().innerHTML = `<div class="ubar"><div class="grow ub-n">${esc(userName(me.id))}</div>${uSpkK('tap')}<button class="ub-ic acc" aria-label="Scanner" onclick="scanToCart()">${ic('scan')}</button></div>
     ${canManual ? `<div class="uxgrid">${list.slice(0, limOf('u')).map(p => `<button class="utile ${inC[p.id] ? 'on' : ''} ${p.stock <= 0 ? 'out' : ''}" onclick="tapProduct('${p.id}')">
         ${inC[p.id] ? `<span class="uq" role="button" aria-label="Retirer un" onclick="event.stopPropagation();tapLess('${p.id}');VIEWS.vendre()">${nq(inC[p.id])}</span>` : ''}
-        ${picOf(p) ? `<span class="uph" style="background-image:url(${picOf(p)})"></span>` : `<span class="uph tag">${esc(catTag(p))}</span>`}
+        ${picOf(p) ? phTile(picOf(p), 'uph') : `<span class="uph tag">${esc(catTag(p))}</span>`}
         <span class="upr num">${nf(p.price)}</span><span class="unm">${esc(p.name)}</span></button>`).join('')}</div>${limBtn('u', list.length, 'VIEWS.vendre()')}
       ${list.length ? '' : emptyBox('box', isOwner() ? 'Aucun produit : touchez « Produit » sur l\'accueil.' : 'Aucun produit')}
       <div class="mut" style="text-align:center;margin:14px 0 4px">Toucher = 1 de plus · toucher le chiffre = 1 de moins</div>`
@@ -4739,7 +4919,7 @@ async function testPrint() { const C = prnCols(), logo = db.settings.rcptLogo ? 
 async function switchShop(sid) {
   saveLocalNow(); saveSyncState();
   SHOPS.active = sid; saveShops();
-  db = load(); await idbFresh(); recomputeStock(); setTimeout(phBoot, 0); SYNC.cfg = jget(kf(SK)); SYNC.hashes = hshAll(jget(kf(HK)) || {}); SYNC.state = 'off'; SYNC.last = null;
+  db = load(); await idbFresh(); walApply(); recomputeStock(); setTimeout(phBoot, 0); SYNC.cfg = jget(kf(SK)); SYNC.hashes = hshAll(jget(kf(HK)) || {}); SYNC.state = 'off'; SYNC.last = null;
   me = null; cart = newCart(); view = 'home'; closeModal(); start(); syncNow();
 }
 function addShop() { saveLocalNow(); saveSyncState(); const sid = uid(); SHOPS.active = sid; saveShops(); db = blank(); SYNC.cfg = null; SYNC.hashes = {}; me = null; renderSetup(); }
@@ -4877,6 +5057,7 @@ const HOWTO = [
   [/compter (avec )?(la )?(camera|photo)|combien .* camera|sans etiquette/, 'Compter avec la caméra', () => 'Ouvrez le scanner : il affiche en direct ' + B('combien d\'articles étiquetés sont dans l\'image') + ', par produit, et le total vu depuis l\'ouverture. Pour des articles sans étiquette, activez ' + B('Comptage par photo (IA)') + ' (boutique en ligne) et touchez « Compter (IA) ».', () => []],
   [/etiquet|qr code|code qr|imprim(er|e) (des |les )?code/, 'Imprimer des étiquettes', () => 'Allez dans ' + B('Stock → Étiquettes') + ', choisissez combien d\'étiquettes par produit (« Quantité = stock » remplit tout), puis ' + B('Imprimer') + ' ou ' + B('Télécharger') + '. Chaque étiquette a un code unique : elle ne peut pas être scannée deux fois.', () => [act('Ouvrir les étiquettes', () => { go('stock'); labelsPicker(); })]],
   [/imprimante|bluetooth|ticket/, 'Imprimante Bluetooth', () => 'Activez ' + B('Imprimante Bluetooth') + ' dans Fonctions de l\'appli, puis ' + B('Paramètres → Imprimante → Connecter') + '. Faites une page de test. Ensuite un bouton « Imprimer le reçu » apparaît après chaque vente.', () => isOwner() ? [act('Paramètres', () => go('reglages'))] : []],
+  [/(import|excel|fichier|liste).*(produit|article|prix)|(produit|article)s?.*(import|excel)/, 'Importer une liste', () => 'Allez dans ' + B('Stock → Importer une liste') + ' : choisissez un fichier Excel (.xlsx) ou CSV avec le nom et le prix de vente (le prix d\'achat, le stock et la catégorie sont pris s\'ils y sont). Un modèle à remplir est proposé, et l\'import peut être annulé juste après.'],
   [/(ajout|nouveau|creer|cree).*(produit|article)|(produit|article).*(ajout|nouveau)/, 'Ajouter un produit', () => 'Allez dans ' + B('Stock → + Produit') + ' : nom, prix d\'achat, prix de vente, stock de départ. Pour un carton ou la vente au kilo, ouvrez « Carton, prix de gros, marchandage ».', () => isOwner() ? [act('Ajouter un produit', () => { go('stock'); editProduct(); })] : []],
   [/(ouvr|commenc|demarr).*(caisse|poste)/, 'Ouvrir sa caisse', () => 'Dans ' + B('Ma caisse → Ouvrir ma caisse') + ', comptez l\'argent déjà dans le tiroir (fond de caisse) et validez. Toutes vos ventes seront rattachées à ce poste.', () => isOwner() ? [] : [act('Ma caisse', () => go('poste'))]],
   [/(ferm|clotur|fin).*(caisse|poste|journee)/, 'Fermer sa caisse', () => 'Dans ' + B('Ma caisse → Fermer ma caisse') + ', comptez les billets et pièces (le fond de départ compris) et validez. ' + (isOwner() ? 'Vous verrez ensuite l\'écart dans Contrôle.' : 'Le patron vérifie ensuite votre caisse.'), () => isOwner() ? [act('Contrôle', () => go('controle'))] : [act('Ma caisse', () => go('poste'))]],
@@ -5053,7 +5234,7 @@ async function bootNative() {
 setTimeout(phBoot, 0);
 bootNative().then(async () => {
   try { if (!NATIVE && 'serviceWorker' in navigator && /^https:$/.test(location.protocol) && defaultServer()) navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {}
-  await idbFresh();
+  await idbFresh(); if (walApply()) { recomputeStock(); saveLocalNow(); }
   await bioInit();
   recomputeStock();
   start();
