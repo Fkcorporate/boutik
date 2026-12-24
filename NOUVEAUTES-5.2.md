@@ -356,3 +356,30 @@ La vitrine garde sa structure, ses couleurs et sa façon de commander ; seule la
 - Sans photo de couverture, le bandeau du haut fait ensuite défiler doucement les photos des produits.
 - Dans l'appli, Vitrine > « Film et vidéo » : interrupteur du film et bouton « Créer la vidéo pour mes statuts ». Le téléphone fabrique une vraie vidéo verticale de 15 s (MP4 quand le téléphone le permet, sinon WebM) avec 5 produits, prix, couleur, logo et lien de la vitrine, à partager en statut WhatsApp, TikTok ou Instagram, ou à enregistrer.
 - Réservé à la formule Vitrine Pro (droit « vitFilm », réglable dans la console).
+
+## 5.8 : maquis et restaurant (tables et additions)
+- Nouvelle fonction à activer : Plus > Fonctions de l'appli > « Maquis et restaurant ». L'onglet Caisse devient « Tables ».
+- Plan des tables (8 par défaut ; le patron les nomme : Terrasse 1, VIP…). Table libre en pointillé, table occupée en sombre avec le montant, la durée et la serveuse ; contour orange au-delà de 4 h.
+- Toucher une table libre ouvre la caisse habituelle avec un bandeau « Table 3 » : on touche plats et boissons puis « Envoyer à la table ». On rajoute autant de fois qu'il faut pendant le repas.
+- Addition : Encaisser tout, Payer une partie (chacun ses plats), Diviser (montant par personne), Montrer ou envoyer l'addition provisoire, Changer de table, Annuler l'addition (raison + code du patron).
+- Retirer un article : seul juste après l'avoir ajouté (5 min), sinon avec le code du patron. Tout est noté au journal.
+- La vente et le stock ne sont comptés qu'au paiement ; chaque vente garde le nom de sa table.
+- Produits « Plat cuisiné, sans stock » (garba, poulet braisé…) : pas de comptage ni d'alerte de rupture. Les boissons gardent leur stock.
+- Plusieurs serveuses sur plusieurs téléphones : les additions se fusionnent ligne par ligne, rien ne se perd.
+- « Vente au comptoir, à emporter » reste disponible depuis le plan des tables.
+- Accueil du patron : « N tables en cours · montant ».
+- Pas encore en mode Ultra simple.
+
+## 5.8.1 : badge refusé hors de la boutique (option)
+- Équipe & droits > Position des vendeurs : nouvel interrupteur « Refuser le badge hors de la boutique » (visible une fois la position de la boutique enregistrée).
+- À l'ouverture de caisse, le téléphone vérifie la position avant d'ouvrir. Loin de la boutique, ou localisation refusée / introuvable : le code (ou l'empreinte) du patron est demandé ; sans code, la caisse reste fermée avec un message « Badge impossible ici » et un bouton « Réessayer ».
+- GPS imprécis (> 300 m) : deuxième mesure automatique avant de refuser.
+- Chaque refus est noté au journal et remonte dans les alertes du patron ; un badge forcé avec le code affiche « Badgé hors boutique avec votre code » dans Contrôle.
+- Chaque boutique garde sa position et son rayon ; option éteinte : comportement d'avant (badge permis, signalé si loin).
+
+## 5.8.2 : badge validé à distance par le patron
+- Badge refusé hors de la boutique : la vendeuse choisit « Demander au patron à distance », « Le patron est là : son code » ou « Je vais à la boutique ».
+- À distance : la demande part par la synchronisation (vérifiée toutes les 4 s pendant l'attente) ; le patron reçoit une notification sur son téléphone (si les notifications sont activées), la demande s'ouvre d'elle-même dans l'appli et apparaît dans ses alertes, avec « Voir où elle se trouve » sur la carte, puis Accepter ou Refuser.
+- La vendeuse voit un écran d'attente avec le temps écoulé ; accepté : la caisse s'ouvre seule ; refusé ou sans réponse après 15 min : « Badge impossible ici ».
+- Tout est noté au journal ; dans Contrôle : « Badge hors boutique validé à distance ».
+- Serveur : nouvelle collection « reqs » et notification « … demande à badger hors de la boutique ».
