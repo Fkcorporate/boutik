@@ -336,3 +336,23 @@ Mesures sur un téléphone modeste simulé (processeur ralenti 6 fois, 2 000 pro
 - **Alertes** : calculées une seule fois par écran au lieu de trois (accueil, cloche, pastille), et de nouveau dès qu'une donnée change.
 - **Encaisser dans une grosse boutique** : l'écriture sur le téléphone attend un moment libre (une seule pour une série de ventes rapprochées), donc la caisse ne se fige plus après chaque vente.
 - **Journal de secours** : si l'appli est fermée pendant l'écriture, les dernières ventes, mouvements et réglages sont gardés à part puis remis au démarrage. Testé : vente puis rechargement immédiat, rien de perdu.
+
+## 5.6 — Vitrine haut de gamme (24/12/2026)
+La vitrine garde sa structure, ses couleurs et sa façon de commander ; seule la finition change.
+- **Photos jamais recadrées** dans la grille, la fiche produit et la galerie : le produit entier, centré, coins arrondis, ombre douce, sur un fond flou tiré de sa propre photo (même principe que la caisse). Léger soulèvement au survol sur ordinateur.
+- **Bandeau** : une seule photo mise en valeur (le produit entier sur son flou, apparition douce) au lieu de la mosaïque de 3 photos de boutique. La photo de couverture (Vitrine Pro) reste prioritaire.
+- **Produits sans photo** : initiale sur un fond légèrement teinté de la couleur de la boutique ; catégorie en bas à gauche, jamais coupée ni cachée par le bouton +.
+- Espacement plus généreux de la grille sur grand écran.
+- Bandeau sur ordinateur : suppression du fin trait clair entre le texte et la photo de couverture.
+- `recette/ameliorations/build.py` + `render.py` : crée une boutique de démonstration « Maison Awa » (8 soins, couverture, logo, promos, collection) pour les captures commerciales.
+
+## 5.6.1 — Flèche retour (24/12/2026)
+- Une flèche « retour » en haut à gauche sur toutes les pages qui ne sont pas un onglet du bas (Voix, Équipe, Fidélité, Paramètres…), dans tous les modes et en mode nuit. Elle ramène à la page précédente, ou à l'onglet principal si on est arrivé directement (par une notification). Sur ces pages, la pastille du nom laisse la place à la flèche, pour que le nom de la boutique ne soit pas coupé.
+- Le geste depuis le bord gauche et le bouton retour d'Android marchent toujours.
+
+## 5.7 : film d'ouverture de la vitrine et vidéo pour les statuts (Vitrine Pro)
+- À l'arrivée sur la vitrine, un court film (environ 9 s) : le nom de la boutique, puis 4 produits en photo avec leur prix (promos et nouveautés d'abord), puis « Entrer dans la boutique ». Barres de progression façon statut, bouton « Passer », un toucher n'importe où arrête le film.
+- Joué une seule fois par visite ; jamais quand le client revient d'un paiement ou d'un lien de commande ; jamais si le téléphone demande moins d'animations ; il faut au moins 3 produits avec photo.
+- Sans photo de couverture, le bandeau du haut fait ensuite défiler doucement les photos des produits.
+- Dans l'appli, Vitrine > « Film et vidéo » : interrupteur du film et bouton « Créer la vidéo pour mes statuts ». Le téléphone fabrique une vraie vidéo verticale de 15 s (MP4 quand le téléphone le permet, sinon WebM) avec 5 produits, prix, couleur, logo et lien de la vitrine, à partager en statut WhatsApp, TikTok ou Instagram, ou à enregistrer.
+- Réservé à la formule Vitrine Pro (droit « vitFilm », réglable dans la console).

@@ -1,0 +1,74 @@
+✓ A01 Monnaie proposée selon le pays du téléphone (Abidjan) → XOF
+✓ A02 Code secret de 5 chiffres refusé → refusé
+✓ A03 Création de la boutique (code à 6 chiffres, démo) → ['Alimentation Chez Awa', 'h1$6$73b2be5613455e93$ac0e6798de07492af23a0f7414adb8afc2c9bae3795e009a74d717d12e95a9a2', 15, 'Awa']
+✓ A04 Mauvais code propriétaire refusé et tracé → [None, '{"id":"my0tysw2i1hh4","date":"2026-12-24T00:35:42.146Z","user":"owner","action":']
+✓ A05 Connexion propriétaire avec code à 6 chiffres → ['owner', 'home']
+✓ A06 Connexion vendeuse avec code à 4 chiffres → ['my0tyr7r779if', 'vendre', 3]
+✓ A07 Connexion propriétaire par visage ou empreinte → [['Entrer avec mon visage ou mon empreinte'], 'owner']
+✓ A08 Interdire la biométrie aux vendeuses → False
+✓ B01 Créer un produit avec photo (formulaire) → [650, 480, 1, 'P0016']
+✓ B02 Produit dicté à voix haute → [['Savon de Marseille', '500', '350'], 24]
+✓ B03 Réception de marchandise → 48
+✓ B04 Préparer les étiquettes QR → Étiquettes QR
+Chaque étiquette a un code unique : elle ne peut jamais être scann
+✓ B05 Alerte de stock bas calculée → 2
+✓ C01 Ouvrir sa caisse avec fond de caisse → True
+✓ C02 Vente en espèces avec billets et monnaie → ['Monnaie à rendre 50', 'Vente enregistrée 1 950 FCFA Rendre 50 FCFA Alimentation Chez Awa n°1 24 déc., 00:36 · Awa']
+✓ C03 Vente enregistrée au nom de la vendeuse, stock décrémenté → [True, 45]
+✓ C04 Vente Mobile Money avec référence → ['momo', 'Wave', 'MP241220.1234.A12345']
+✓ C05 Vente à crédit (client, échéance) → ['credit', 'Mme Bamba', 1950]
+✓ C06 Remise par une vendeuse = code de la propriétaire → [True, 100]
+✓ C07 Demande d'annulation envoyée à la propriétaire → True
+✓ C08 Vente sans internet → [4, 5]
+✓ D01 Fermeture de caisse comptée à l'aveugle → montant caché
+✓ D02 Écart calculé à la fermeture → ['fermé', -500]
+✓ D03 La propriétaire voit le manque → True
+✓ D04 Valider le poste → vérifié
+✓ D05 Annulation validée, stock remis → True
+✓ D06 Chiffres du jour sur l'accueil → True
+✓ E01 Créer un compte Inventaire (code 6 chiffres) → ['my0tzk3gy44mu', 'inv']
+✓ E02 L'inventoriste ne voit que l'inventaire → [['Inventaire'], 'inventaire']
+✓ E03 Comptage à l'aveugle envoyé à la propriétaire → ['attente', 'inv', 17]
+✓ F01 Mettre la boutique en ligne → 911925ee6264c006
+✓ K01 Synchro refusée avec une mauvaise clé → 403
+✓ F02 Rejoindre la boutique avec le code à 6 chiffres → ['Alimentation Chez Awa', 17, 5]
+✓ F03 Vente faite sur le 2e téléphone visible chez la propriétaire → True
+✓ F04 Publier la vitrine → [200, 17]
+✓ F05 Aperçu de partage (balises og) → 200
+✓ F06 Commande en ligne avec frais du quartier → [200, 1300, 1000]
+✓ F07 Quartier inconnu refusé → 400
+✓ F08 Commande au-delà du stock refusée → 409
+✓ F09 « Autre quartier » : frais à confirmer → [200, None]
+✓ F10 Accepter la commande → vente à livrer, stock mis à jour → [[1, 'Cocody · Angré 8e tranche', '1000'], 40, 38]
+✓ F11 La cliente voit sa commande acceptée → ok
+✓ F12 Refuser une commande → no
+✓ F13 Compteur de visites (robots et aperçus exclus) → {'d': '2026-12-24', 'v': 5, 'p': 5, 'o': 2}
+✓ F14 Promo (prix barré) et collection visibles pendant l'essai → [20, ['Essentiels']]
+✓ F15 Panier client : quartier et frais ajoutés au total → 2 020 FCFA
+✓ F16 Article retiré de la vitrine pendant que la cliente commande → [1, True]
+✓ F17 Quantité de 150 pour un article → [400, 'Maximum 99 pièces par article : contacte']
+✓ K02 Nom de produit piégé (HTML) neutralisé sur la vitrine → 0
+✓ K03 Limite anti-spam des commandes (8 par heure et par adresse) → [200, 200, 429, 429, 429, 429, 429, 429]
+✓ G01 Boutique en euros (proposé en France), démo convertie → ['EUR', 'EUR', '€', 2.15, 15]
+✓ G02 Vente en euros au centime, monnaie rendue → [[4.05, True], 'Monnaie à rendre 0,95']
+✓ G03 Billets et comptage de caisse adaptés à l'euro → [6, True]
+✓ I01 Ancienne adresse /admin cachée → 404
+✓ I02 Console sur /fabio → 200
+✓ I03 Mot de passe faux refusé → 401
+✓ I04 Connexion à la console → 200
+✓ I05 Liste des boutiques en ligne → 1
+✓ I06 Activer un abonnement payé → 200
+✓ I07 Sans Vitrine Pro : promos et collections masquées → [None, []]
+✓ I08 Activer Vitrine Pro → options visibles → [200, 20, 1]
+✓ I09 Monnaies du site et WhatsApp assistance réglables → [15000, '2250700000001']
+✓ J01 Tarifs dans la monnaie du visiteur (Abidjan) → 20 000 FCFA / mois
+✓ J02 Tarifs dans la monnaie du visiteur (Paris) → 30 € / mois
+✓ J03 Tarifs dans la monnaie du visiteur (Conakry) → 300 000 GNF / mois
+✓ J04 Vidéos servies en lecture partielle (iPhone) → 206
+✓ J05 Tutoriel en plein écran sur téléphone, pas de débordement → [True, 4, 390]
+✓ K04 Données conservées après redémarrage du serveur → 200
+✓ L01 Accueil simple pour la propriétaire (mode facile) → True
+✓ L02 Bouton « Besoin d'aide ? » sur l'écran de connexion → True
+✓ Z01 Aucune erreur JavaScript pendant toute la recette → []
+
+TOTAL 71 OK 71 KO 0
