@@ -28,7 +28,7 @@ ${r === 'vendeur' ? "Ne parle jamais de marges, de prix d'achat, de bénéfice, 
 Pour une question sans rapport avec la boutique ou l'appli, réponds poliment que tu aides seulement pour la boutique.`;
 fs.mkdirSync(DATA, { recursive: true });
 
-const COLS = new Set(['products', 'employees', 'sales', 'expenses', 'moves', 'payments', 'shifts', 'counts', 'log', 'settings', 'suppliers', 'supplies', 'supPays']);
+const COLS = new Set(['products', 'employees', 'sales', 'expenses', 'moves', 'payments', 'shifts', 'counts', 'log', 'settings', 'suppliers', 'supplies', 'supPays', 'tabs', 'reqs']);
 const shops = new Map(), dirty = new Set();
 const DAY = 864e5, nowIso = () => new Date().toISOString();
 
@@ -218,6 +218,7 @@ function eventsFor(s, c, r, ex) {
   }
   if (c === 'sales' && cfg.livraison && r.liv && r.liv.st === 'echec' && !(ex && ex.r.liv && ex.r.liv.st === 'echec')) { const h = (r.liv.hist || []).slice(-1)[0] || {}; if (h.user !== 'owner') out.push({ title: `Colis revenu (commande n°${r.no})`, body: `${who(h.user)} · ${r.liv.client || ''} · ${String(r.cancelReason || '').slice(0, 120)}`, tag: 'liv-' + r.id }); }
   if (c === 'sales' && cfg.annulation && r.cancelReq && !(ex && ex.r.cancelReq)) out.push({ title: `Demande d'annulation (vente n°${r.no})`, body: `${who(r.cancelReq.by)} : ${String(r.cancelReq.reason || '').slice(0, 120)} · ${fmtM(r.total, cur)}`, tag: 'annul-' + r.id });
+  if (c === 'reqs' && r.type === 'badge' && r.st === 'wait' && !ex) out.push({ title: `${who(r.user)} demande à badger hors de la boutique`, body: `${String(r.why || '').slice(0, 120)} · ouvrez BoutikTak pour accepter ou refuser`, tag: 'req-' + r.id });
   if (c === 'products' && ex && r.active !== false) {
     const a = +ex.r.stock, b = +r.stock;
     if (cfg.stockBas && b <= 0 && a > 0) out.push({ title: `Rupture : ${r.name}`, body: 'Plus aucun article en stock.', tag: 'stock-' + r.id });
