@@ -170,6 +170,7 @@ table.t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums
 .den .d{background:#fff;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:6px;box-shadow:var(--sh)}
 .den .d b{flex:1;font-size:14px}
 .den .d input{width:58px;min-height:38px;padding:6px;text-align:center;border-radius:10px}
+.ib.backb svg{transform:rotate(180deg)}.ib.backb{flex:none}.top.sub>.av{display:none}
 .lyds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.lyd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:block}.lyd.f{background:var(--acc);border-color:var(--acc)}.lyd.g{border-style:dashed;border-color:var(--ok)}
 .sw{position:relative;width:50px;height:30px;flex:none}.sw input{opacity:0;width:0;height:0;position:absolute}
 .sw span{position:absolute;inset:0;background:#d5d8de;border-radius:20px;transition:.2s;cursor:pointer}
@@ -1212,7 +1213,7 @@ function render() { setTimeout(countUp, 0); appBadge(); try { promoTick(); } cat
     : [['vendre', 'cart', 'Vendre'], ['stock', 'box', 'Stock'], ['ventes', 'receipt', 'Mes ventes'], ['poste', 'cash', F('shifts') ? 'Ma caisse' : 'Plus']];
   const sh = !isOwner() && openShift(me.id);
   document.getElementById('app').innerHTML = `
-  <div class="top"><div class="av ${isOwner() ? '' : 'e'}" style="${isOwner() ? 'background:var(--acc)' : ''}">${esc(initial(me.id))}</div>
+  <div class="top${!tabs.some(t => t[0] === view) ? ' sub' : ''}">${!tabs.some(t => t[0] === view) ? `<button class="ib backb" onclick="backBtn()" aria-label="Retour">${ic('chev', 's')}</button>` : ''}<div class="av ${isOwner() ? '' : 'e'}" style="${isOwner() ? 'background:var(--acc)' : ''}">${esc(initial(me.id))}</div>
     <div class="t" ${isOwner() && SHOPS.list.length > 1 ? `onclick="go('boutiques')" style="cursor:pointer"` : ''}><b>${esc(db.settings.shopName)}${isOwner() && SHOPS.list.length > 1 ? ' ▾' : ''}${SYNC.cfg ? `<span class="sync ${SYNC.state}" id="syncdot" title="Synchronisation"></span>` : ''}</b><span>${esc(userName(me.id))} · ${isOwner() ? 'Propriétaire' : isInv() ? 'Inventaire' : (sh ? 'En poste depuis ' + fmtTime(sh.start) : 'Caisse fermée')}</span></div>
     ${voxBtn()}${isOwner() ? (n => `<button class="ib" onclick="go('alertes')" title="Alertes" style="position:relative">${ic('bell', 's')}${n ? `<span class="dot" style="position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:800">${n > 99 ? '99+' : n}</span>` : ''}</button>`)(alertCount()) : ''}${isWide() ? `<button class="ib" onclick="toggleLayout()" title="${LAYOUT === 'mobile' ? 'Version ordinateur' : 'Version mobile'}">${ic(LAYOUT === 'mobile' ? 'monitor' : 'mobile', 's')}</button>` : ''}${F('assistant') && !isInv() ? `<button class="ib" onclick="openAssistant()" title="Assistant" style="background:var(--dk);color:#fff">${ic('spark', 's')}</button>` : ''}<button class="ib" onclick="logout()" title="Changer d'utilisateur">${ic('logout', 's')}</button></div>
   <main id="main"></main><div id="cartbar"></div>
@@ -1224,6 +1225,8 @@ function render() { setTimeout(countUp, 0); appBadge(); try { promoTick(); } cat
 const NAV = [];
 const backArm = () => { try { if (!(history.state && history.state.bk)) history.pushState({ bk: 1 }, ''); } catch (e) {} };
 function go(k) { if (k === 'home' && view !== 'home') ui.fullHome = 0; if (k !== view && me) { NAV.push(view); if (NAV.length > 30) NAV.shift(); backArm(); } view = k; render(); }
+// Flèche « retour » en haut à gauche sur toutes les pages qui ne sont pas un onglet du bas
+function backBtn() { if (!goBack()) { const t = document.querySelector('nav.bot button'); t ? t.click() : go('home'); } }
 function goBack() {
   const pv = document.getElementById('picv'); if (pv) { pv.remove(); return true; }
   const dl = document.getElementById('dlg'); if (dl) { dl.querySelector('#dlgNo')?.click(); return true; }
@@ -3720,6 +3723,72 @@ async function vitImg(inp, kind) {
 }
 function vitImgDel(kind) { vitSet(kind, ''); VIEWS.vitrine(); ogSoon(); }
 function vitColor(c) { if (!vitStyleOk()) return upsellVit('Votre couleur, votre logo et votre photo de couverture'); vitSet('color', c); VIEWS.vitrine(); ogSoon(); }
+/* ================= FILM D'OUVERTURE ET VIDÉO POUR LES STATUTS (Vitrine Pro) =================
+   La vitrine montre un court film fait avec les photos des produits. Ici, la même mise en scène devient une vraie vidéo
+   verticale (9:16) de 15 secondes, fabriquée dans le téléphone, à publier en statut WhatsApp, TikTok ou Instagram. */
+const vitFilmOk = () => allowed('vitFilm');
+function vitFilmCard() {
+  const ok = vitFilmOk(), c = vitCfg(), n = db.products.filter(p => p.active && (p.pics || []).length && PH.t[p.pics[0]]).length;
+  return `<h3>Film et vidéo${ok ? '' : ` <span class="pill" style="font-size:11px;vertical-align:middle;background:var(--dk);color:#c9b48a">Vitrine Pro</span>`}</h3>
+    <div class="card"${ok ? '' : ` onclick="upsellVit('Un film d\\'ouverture animé et une vidéo pour vos statuts')" style="cursor:pointer"`}><div style="${ok ? '' : 'opacity:.5;pointer-events:none'}">
+      <label class="it" style="cursor:pointer;padding:0"><div class="ico">${ic('spark')}</div><div class="grow"><b>Film d'ouverture</b><div class="mut">À l'arrivée sur la vitrine, vos produits défilent avec leur prix, puis votre nom. 8 secondes, une fois par visite.</div></div><span class="sw"><input type="checkbox" ${c.film !== false ? 'checked' : ''} onchange="vitSet('film',this.checked);save();toast(this.checked?'Film d\\'ouverture activé':'Film d\\'ouverture retiré')"><span></span></span></label>
+      <button class="btn acc full xl" style="margin-top:14px" onclick="vitVideo()" ${n >= 3 ? '' : 'disabled'}>${ic('camera')} Créer la vidéo pour mes statuts</button>
+      <div class="mut" style="margin-top:8px;font-size:12.5px">${n >= 3 ? 'Vidéo verticale de 15 secondes avec vos plus beaux produits, leur prix et le lien de votre vitrine.' : 'Il faut au moins 3 produits avec photo.'}</div></div></div>`;
+}
+const easeO = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+function wrapTxt(x, t, maxW) { const w = String(t).split(' '), L = []; let ln = ''; w.forEach(s => { const tst = ln ? ln + ' ' + s : s; if (x.measureText(tst).width > maxW && ln) { L.push(ln); ln = s; } else ln = tst; }); if (ln) L.push(ln); return L.slice(0, 3); }
+async function vitVideo() {
+  if (!vitFilmOk()) return upsellVit('Une vidéo pour vos statuts'); if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return toast('Ce téléphone ne sait pas fabriquer de vidéo');
+  const score = p => (+p.was > +p.price ? 3 : 0) + (String(p.born || '') >= new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10) ? 2 : 0);
+  const P = db.products.filter(p => p.active && p.stock > 0 && (p.pics || []).length && PH.t[p.pics[0]]).map((p, i) => [p, score(p) * 100 - i]).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 5);
+  if (P.length < 3) return toast('Il faut au moins 3 produits avec photo');
+  modal('Vidéo pour les statuts', `<div style="display:grid;place-items:center"><canvas id="vvc" width="720" height="1280" style="width:min(62vw,250px);aspect-ratio:9/16;border-radius:18px;background:#0d0b09;box-shadow:var(--sh)"></canvas></div><div class="mut" id="vvm" style="text-align:center;margin-top:12px">Préparation des photos…</div><div class="bar" style="height:6px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden"><i id="vvp" style="display:block;height:100%;width:0;background:var(--acc);transition:width .2s"></i></div><div id="vva" style="margin-top:14px"></div>`);
+  const load = src => new Promise(ok => { if (!src) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+  const imgs = []; for (const p of P) { let src = PH.t[p.pics[0]]; try { const r = await phGet(p.pics[0]); if (r && r.b) src = r.b; } catch (e) {} imgs.push(await load(src)); }
+  const vc = vitCfg(), logo = await load(vc.logo && PH.t[vc.logo]); try { await Promise.all(['400 80px "Instrument Serif"', '700 30px Manrope', '800 22px Manrope'].map(f => document.fonts.load(f))); } catch (e) {}
+  const S = P.map((p, i) => ({ p, im: imgs[i] })).filter(x => x.im); if (S.length < 3) { closeModal(); return toast('Photos introuvables sur ce téléphone'); }
+  const cv = document.getElementById('vvc'); if (!cv) return; const x = cv.getContext('2d'), W = 720, H = 1280, acc = vc.color || getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#c2410c';
+  const url = vitURL().replace(/^https?:\/\//, ''), name = db.settings.shopName, tag = vc.tagline || '', T0 = 1.6, TS = 2.1, TE = 2.9, DUR = T0 + S.length * TS + TE;
+  const blurC = {}; const blurOf = im => { if (blurC[im.src]) return blurC[im.src]; const c = document.createElement('canvas'); c.width = 180; c.height = 320; const g = c.getContext('2d'); const k = Math.max(180 / im.width, 320 / im.height); g.filter = 'blur(10px) saturate(1.2) brightness(.55)'; g.drawImage(im, (180 - im.width * k) / 2, (320 - im.height * k) / 2, im.width * k, im.height * k); return blurC[im.src] = c; };
+  const brand = (t, end) => { x.fillStyle = '#0d0b09'; x.fillRect(0, 0, W, H); const g = x.createRadialGradient(W / 2, H * .42, 40, W / 2, H * .45, H * .7); g.addColorStop(0, acc + '66'); g.addColorStop(1, '#0d0b0900'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const a = easeO(t / .9); x.globalAlpha = a; let y = H * .40 + (1 - a) * 30;
+    if (logo) { x.save(); rrect(x, W / 2 - 62, y - 170, 124, 124, 34); x.clip(); x.drawImage(logo, W / 2 - 62, y - 170, 124, 124); x.restore(); } else { x.fillStyle = acc; rrect(x, W / 2 - 62, y - 170, 124, 124, 34); x.fill(); x.fillStyle = '#fff'; x.font = '400 72px "Instrument Serif", Georgia, serif'; x.textAlign = 'center'; x.fillText((name[0] || 'B').toUpperCase(), W / 2, y - 84); }
+    x.textAlign = 'center'; x.fillStyle = '#d8b778'; x.font = '800 22px Manrope, sans-serif'; x.fillText((end ? 'COMMANDEZ EN LIGNE' : 'BOUTIQUE EN LIGNE').split('').join(String.fromCharCode(8202)), W / 2, y + 10);
+    x.fillStyle = '#f5f1ea'; x.font = '400 112px "Instrument Serif", Georgia, serif'; wrapTxt(x, name, W - 100).forEach((l, i) => x.fillText(l, W / 2, y + 128 + i * 104));
+    if (tag) { x.globalAlpha = a * easeO((t - .3) / .8); x.fillStyle = 'rgba(245,241,234,.8)'; x.font = '500 30px Manrope, sans-serif'; wrapTxt(x, tag, W - 140).forEach((l, i) => x.fillText(l, W / 2, y + 250 + i * 42)); }
+    if (end && url) { x.globalAlpha = easeO((t - .5) / .7); const bw = Math.min(W - 80, x.measureText(url).width + 120); x.font = '700 30px Manrope, sans-serif'; const tw = x.measureText(url).width; const w2 = Math.min(W - 80, tw + 80); x.fillStyle = acc; rrect(x, W / 2 - w2 / 2, H * .78, w2, 84, 42); x.fill(); x.fillStyle = '#fff'; x.fillText(url, W / 2, H * .78 + 53); }
+    x.globalAlpha = 1; };
+  const scene = (s, t) => { const { p, im } = s, b = blurOf(im), z = 1.12 - .1 * easeO(t / 2.2); x.drawImage(b, (W - W * z) / 2, (H - H * z) / 2, W * z, H * z);
+    const v = x.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(13,11,9,.25)'); v.addColorStop(.55, 'rgba(13,11,9,0)'); v.addColorStop(.8, 'rgba(13,11,9,.7)'); v.addColorStop(1, '#0d0b09'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+    const a = easeO(t / .9), box = 560, k = Math.min(box / im.width, box / im.height), w = im.width * k, h = im.height * k, cx = W / 2, cy = H * .42 + (1 - a) * 46, sc = .92 + .08 * a;
+    x.save(); x.globalAlpha = a; x.translate(cx, cy); x.scale(sc, sc); x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 60; x.shadowOffsetY = 34; rrect(x, -w / 2, -h / 2, w, h, 28); x.fillStyle = '#000'; x.fill(); x.shadowColor = 'transparent'; rrect(x, -w / 2, -h / 2, w, h, 28); x.clip(); x.drawImage(im, -w / 2, -h / 2, w, h); x.restore();
+    const tx = (d) => { const q = easeO((t - d) / .7); x.globalAlpha = q; return (1 - q) * 18; }; x.textAlign = 'center';
+    const kick = +p.was > +p.price ? `−${Math.round((1 - p.price / p.was) * 100)} %` : String(p.born || '') >= new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10) ? 'NOUVEAU' : String(p.cat || '').toUpperCase();
+    let dy = tx(.25); x.fillStyle = '#d8b778'; x.font = '800 22px Manrope, sans-serif'; x.fillText(kick, W / 2, H * .76 + dy);
+    dy = tx(.4); x.fillStyle = '#f5f1ea'; x.font = '400 76px "Instrument Serif", Georgia, serif'; const L = wrapTxt(x, p.name, W - 90); L.forEach((l, i) => x.fillText(l, W / 2, H * .76 + 82 + i * 72 + dy));
+    dy = tx(.55); const py = H * .76 + 82 + L.length * 72 + 30; x.font = '400 58px "Instrument Serif", Georgia, serif'; x.fillStyle = '#f0e2c4'; const pt = nf(p.price) + ' ' + cur(); x.fillText(pt, W / 2 - (p.was > p.price ? 70 : 0), py + dy);
+    if (+p.was > +p.price) { const pw = x.measureText(pt).width; x.font = '400 40px "Instrument Serif", Georgia, serif'; x.fillStyle = '#8d8273'; const wt = nf(p.was); x.textAlign = 'left'; const wx = W / 2 - 70 + pw / 2 + 18; x.fillText(wt, wx, py + dy); const ww = x.measureText(wt).width; x.fillRect(wx, py + dy - 13, ww, 2.5); x.textAlign = 'center'; }
+    x.globalAlpha = 1; };
+  const bars = t => { const n = S.length + 2, gap = 8, bw = (W - 64 - gap * (n - 1)) / n; for (let i = 0; i < n; i++) { const s0 = i === 0 ? 0 : T0 + (i - 1) * TS, d = i === 0 ? T0 : i <= S.length ? TS : TE, q = Math.min(1, Math.max(0, (t - s0) / d)); x.fillStyle = 'rgba(255,255,255,.22)'; rrect(x, 32 + i * (bw + gap), 34, bw, 5, 2.5); x.fill(); if (q > 0) { x.fillStyle = '#f5f1ea'; rrect(x, 32 + i * (bw + gap), 34, bw * q, 5, 2.5); x.fill(); } } };
+  const frame = t => { x.globalAlpha = 1; if (t < T0) brand(t, false); else if (t < T0 + S.length * TS) { const i = Math.floor((t - T0) / TS), lt = t - T0 - i * TS; scene(S[i], lt); if (lt < .45) { x.globalAlpha = 1 - lt / .45; if (i === 0) brand(T0, false); else scene(S[i - 1], TS + lt); x.globalAlpha = 1; } } else { const lt = t - T0 - S.length * TS; brand(lt, true); if (lt < .45) { x.globalAlpha = 1 - lt / .45; scene(S[S.length - 1], TS + lt); x.globalAlpha = 1; } } bars(t); };
+  const mt = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const st = cv.captureStream(30), rec = new MediaRecorder(st, mt ? { mimeType: mt, videoBitsPerSecond: 5e6 } : undefined), ch = []; rec.ondataavailable = e => e.data && e.data.size && ch.push(e.data);
+  const done = new Promise(ok => rec.onstop = ok); frame(0); rec.start(250); const t0 = performance.now(); document.getElementById('vvm').textContent = 'Fabrication de la vidéo… (' + Math.round(DUR) + ' s)';
+  await new Promise(ok => { const tick = () => { const t = (performance.now() - t0) / 1000; if (!document.getElementById('vvc')) { rec.stop(); return ok(); } frame(Math.min(t, DUR)); const pg = document.getElementById('vvp'); if (pg) pg.style.width = Math.min(100, t / DUR * 100) + '%'; if (t >= DUR) { setTimeout(() => { rec.stop(); ok(); }, 120); return; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  await done; if (!document.getElementById('vvc')) return;
+  const ext = /mp4/.test(rec.mimeType || mt) ? 'mp4' : 'webm', blob = new Blob(ch, { type: (rec.mimeType || mt || 'video/webm').split(';')[0] }), file = new File([blob], `${slugify(name)}-vitrine.${ext}`, { type: blob.type });
+  VVID = { blob, file }; log('Vidéo de vitrine créée', `${S.length} produits · ${Math.round(blob.size / 1024)} Ko`);
+  document.getElementById('vvm').textContent = `Vidéo prête : ${Math.round(DUR)} s, ${Math.round(blob.size / 1024)} Ko.`;
+  document.getElementById('vva').innerHTML = `${navigator.canShare && navigator.canShare({ files: [file] }) ? `<button class="btn ok full xl" onclick="vitVideoShare()">${ic('send')} Partager (statut WhatsApp…)</button>` : ''}
+    <button class="btn ${navigator.canShare && navigator.canShare({ files: [file] }) ? 'ghost' : 'acc'} full" style="margin-top:8px" onclick="vitVideoSave()">Enregistrer la vidéo</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="closeModal();vitVideo()">Refaire</button>
+    ${ext === 'webm' ? '<div class="mut" style="font-size:12px;margin-top:8px">Format WebM : si WhatsApp refuse la vidéo, ouvrez-la dans votre galerie puis partagez-la.</div>' : ''}`;
+}
+let VVID = null;
+const slugify = t => String(t || 'boutique').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'boutique';
+async function vitVideoShare() { if (!VVID) return; try { await navigator.share({ files: [VVID.file], text: `${db.settings.shopName} : commandez ici ${vitURL()}` }); } catch (e) { if (e.name !== 'AbortError') vitVideoSave(); } }
+function vitVideoSave() { if (!VVID) return; const a = document.createElement('a'); a.href = URL.createObjectURL(VVID.blob); a.download = VVID.file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Vidéo enregistrée'); }
+
 function vitStyleCard() {
   const c = vitCfg(), ok = vitStyleOk(), col = c.color || VCOL[0][0], th = id => id && PH.t[id] || '';
   const lock = ok ? '' : ` onclick="upsellVit('Votre couleur, votre logo et votre photo de couverture')" style="cursor:pointer"`;
@@ -3894,6 +3963,7 @@ VIEWS.vitrine = function () {
       ${F('waveQR') && F('momo') ? `<div class="mut" style="margin-top:10px">${db.settings.wave && /^https:\/\/pay\.wave\.com\//.test(db.settings.wave.code || '') ? 'Votre lien Wave sera proposé aux clients après confirmation.' : 'Ajoutez votre lien de paiement Wave (Réglages) pour le proposer aux clients.'}</div>` : ''}
       <button class="btn full xl" style="margin-top:14px" onclick="vitSave()">${ic('check')} Enregistrer</button></div>
     ${vitStyleCard()}
+    ${vitFilmCard()}
     ${vitColsCard()}
     ${on ? vitOgCard() : ''}
     <h3>Articles sur la vitrine</h3>
@@ -4058,7 +4128,7 @@ VIEWS.reglages = function () {
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>
     <div class="mut" style="text-align:center;font-size:12px;margin:22px 0 6px">BoutikTak ${APP_BUILD}</div>`;
 };
-const APP_BUILD = "5.5.1 · mise à jour du 24/12/2026 (accueil rapide, journal de secours)";
+const APP_BUILD = "5.7 · mise à jour du 24/12/2026 (film de vitrine et vidéo statuts)";
 function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p, 'owner')) return toast('Ce code est déjà pris'); s.ownerPin = pinHash(p); } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');

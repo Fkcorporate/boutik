@@ -114,6 +114,7 @@ const CONTENT_DEF = [
   ['vitCols', 'Vitrine : collections', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
   ['vitGal', 'Vitrine : plusieurs photos par article', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
   ['vitOg', 'Vitrine : aperçu WhatsApp personnalisé', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
+  ['vitFilm', 'Vitrine : film d\'ouverture animé et vidéo pour les statuts', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
   ['photoPro', 'Photos embellies', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
   ['sansMention', 'Vitrine sans mention BoutikTak', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }],
   ['adresse', 'Adresse à son nom (nom.domaine, domaine perso)', 'En ligne', { solo: 0, controle: 0, extra: 0, vitpro: 1 }]];
@@ -589,7 +590,7 @@ function vitPublic(c) {
     wave: /^https:\/\/pay\.wave\.com\//.test(w.code || '') ? w.code : '', currency: st.currency || 'FCFA', dec: curOf(st).dec, curCode: curOf(st).code, closed: !!sub.blocked || !!v.pause,
     zl: E('vitZones') ? vitZones(v) : [], free: E('vitZones') ? Math.max(0, +v.free || 0) : 0, other: v.other !== false,
     color: sty && /^#[0-9a-f]{6}$/i.test(v.color || '') ? v.color : '', logo: sty ? okPic(v.logo) : '', cover: sty ? okPic(v.cover) : '', og: E('vitOg') ? okPic(v.og) : '',
-    pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), waveAuto: shopWaveOn(s), promo: E('vitPromo') && (Array.isArray(st.promos) ? st.promos : []).some(p => p && p.vit && p.active !== false && (!p.until || p.until >= localDay(st))), cols, items };
+    pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), waveAuto: shopWaveOn(s), film: E('vitFilm') && v.film !== false, promo: E('vitPromo') && (Array.isArray(st.promos) ? st.promos : []).some(p => p && p.vit && p.active !== false && (!p.until || p.until >= localDay(st))), cols, items };
 }
 const vitZones = v => (Array.isArray(v.zl) ? v.zl : []).slice(0, 60).map(z => ({ n: String(z && z.n || '').trim().slice(0, 40), f: Math.max(0, Math.min(1e6, Math.round((+(z && z.f) || 0) * 100) / 100)) })).filter(z => z.n);
 /* Compteur de visites de la vitrine : visiteurs uniques par jour (empreinte anonyme), pages vues et provenance */
