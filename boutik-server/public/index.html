@@ -3751,11 +3751,16 @@ function tourGo(d) { if (!TOUR) return; TOUR.i += d; if (TOUR.i >= TOUR.S.length
 function tourEnd(done) { if (!TOUR) return; tourMark(TOUR.k); pilView && pilView(done ? 'tour:fin' : 'tour:passe'); TOUR = null; document.getElementById('tour')?.remove(); window.removeEventListener('resize', tourDraw); window.removeEventListener('scroll', tourDraw, true); }
 function tourReplay() { const k = tourKind(); try { localStorage.removeItem(TOUR_K(k)); } catch (e) {} go(k === 'owner' ? 'home' : RESTO() ? 'tables' : 'vendre'); setTimeout(() => tourStart(k, true), 500); }
 // Lancée après le premier affichage, quand rien d'autre n'est ouvert (les robots de test ne la voient pas, sauf demande)
+// Une fenêtre est ouverte (message de bienvenue, position, code, scanner…) : la visite attend qu'elle soit fermée
+const tourBusy = () => !!(document.getElementById('ov') || document.getElementById('dlg') || document.getElementById('auth') || document.getElementById('scan') || document.getElementById('picv'));
+let TOURW = 0;
 function tourMaybe() {
-  let auto = true; try { auto = !navigator.webdriver || !!localStorage.getItem('bt_tourtest'); } catch (e) {} if (!auto || TOUR) return;
-  const k = tourKind(); if (!k || tourSeen(k)) return;
-  setTimeout(() => { if (TOUR || !me || tourKind() !== k || tourSeen(k) || document.getElementById('ov') || document.getElementById('dlg') || document.getElementById('auth') || document.getElementById('scan')) return; tourStart(k); }, 900);
+  let auto = true; try { auto = !navigator.webdriver || !!localStorage.getItem('bt_tourtest'); } catch (e) {} if (!auto || TOUR || TOURW) return;
+  const k = tourKind(); if (!k || tourSeen(k)) return; let n = 0;
+  TOURW = setInterval(() => { n++; if (TOUR || !me || tourKind() !== k || tourSeen(k) || n > 600) { clearInterval(TOURW); TOURW = 0; return; } if (n < 3 || tourBusy()) return; clearInterval(TOURW); TOURW = 0; tourStart(k); }, 500);
 }
+// Pendant la visite, si une fenêtre s'ouvre par-dessus, la visite se met en pause et revient quand elle se ferme
+setInterval(() => { const o = document.getElementById('tour'); if (!o || !TOUR) return; const b = tourBusy(); if (b && o.style.display !== 'none') o.style.display = 'none'; else if (!b && o.style.display === 'none') { o.style.display = ''; tourDraw(); } }, 300);
 /* Petites bulles « Nouveau » : la première fois qu'on ouvre un écran, une phrase dit à quoi il sert. */
 const TIPS = { reassort: ['clock', 'Les produits qui vont manquer, calculés sur vos ventes. Le chiffre = jours de stock qui restent.'], mois: ['star', 'Le bilan du mois qui vient de finir. Envoyez-le-vous sur WhatsApp pour le garder.'], ca: ['trend', 'Vos ventes par jour, semaine, mois ou année, comparées à la période d\'avant. Les flèches remontent le temps.'], controle: ['shield', 'Ici, chaque vendeuse : ses ventes, sa caisse, ses écarts et ses retards. Une pastille orange = à regarder.'], stock: ['box', 'Vos produits et ce qu\'il en reste. « Importer une liste » ajoute tout votre fichier Excel d\'un coup.'], vitrine: ['store', 'Votre boutique en ligne : vos clients voient vos produits et commandent sur WhatsApp, même la nuit.'], parrain: ['gift', 'Donnez votre code à une commerçante : quand elle paie, vous gagnez toutes les deux des jours offerts.'], equipe: ['users', 'Ajoutez vos vendeuses avec un code chacune. Vous choisissez ce que chacune a le droit de faire.'], tables: ['table', 'Le plan de la salle. Sombre = occupée. Touchez une table pour prendre la commande ou encaisser.'], alertes: ['bell', 'Tout ce qui demande votre attention : manque en caisse, stock bas, commande en ligne, demande de badge.'] };
 const TIP_K = v => kf('tip_' + v);
@@ -4608,7 +4613,7 @@ VIEWS.reglages = function () {
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>
     <div class="mut" style="text-align:center;font-size:12px;margin:22px 0 6px">BoutikTak ${APP_BUILD}</div>`;
 };
-const APP_BUILD = "5.12 · mise à jour du 25/12/2026 (scan malin, facture photo, réassort, bilan du mois, annuaire)";
+const APP_BUILD = "5.12.1 · mise à jour du 25/12/2026 (la visite guidée attend que les fenêtres soient fermées)";
 function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p, 'owner')) return toast('Ce code est déjà pris'); s.ownerPin = pinHash(p); } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');

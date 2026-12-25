@@ -424,3 +424,7 @@ La vitrine garde sa structure, ses couleurs et sa façon de commander ; seule la
 - **« Il vous reste 4 jours »** : rythme de vente sur 28 jours, jours de stock restants, alerte avant la rupture (délai de livraison + 2 jours), bandeau en haut du Stock, écran « À commander » avec quantités pour 14 jours (réglables), commande fournisseur WhatsApp préremplie.
 - **Bilan du mois** : écran « Bilan de novembre » (CA comparé au mois d'avant, bénéfice net, meilleur jour, meilleure vendeuse, manques en caisse, top 3, produits qui dorment et l'argent immobilisé), envoi WhatsApp ; carte sur l'accueil du 1er au 10 ; notification du serveur le 1er à 9 h ; lien depuis Chiffre d'affaires › Mois.
 - **Annuaire des vitrines** : /boutiques, /boutiques/abidjan/yopougon… Inscription volontaire dans Vitrine › « Apparaître dans l'annuaire » (ville, quartier, type). Recherche par boutique, produit ou quartier, filtres par quartier et type. Lien dans le pied de page du site.
+
+## 5.12.1 — La visite guidée ne se cache plus
+- La visite attend que les fenêtres du début (avis de position, messages, code, scanner) soient fermées avant de commencer.
+- Si une fenêtre s'ouvre pendant la visite, la visite se met en pause puis reprend à la même étape.
