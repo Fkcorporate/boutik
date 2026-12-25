@@ -1,0 +1,32 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); c=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,accept_downloads=True)
+        m=await c.new_page(); E=[]; m.on('pageerror',lambda e:E.append(str(e)))
+        await m.goto('http://localhost:3311/app/'); await m.wait_for_timeout(800)
+        await m.fill('#s_shop','Quincaillerie'); await m.fill('#s_owner','Konan'); await m.evaluate("document.getElementById('s_pin').value='246810';doSetup()"); await m.wait_for_timeout(1200)
+        await m.evaluate("closeModal&&closeModal();me={id:'owner',role:'owner'};go('stock')"); await m.wait_for_timeout(400)
+        n0=await m.evaluate("db.products.filter(p=>p.active).length")
+        async def load(f):
+            await m.evaluate("closeModal&&closeModal();importSheet()"); await m.wait_for_timeout(300)
+            await m.set_input_files('.modal input[type=file], .sheet input[type=file], input[type=file][onchange="impFile(this)"]', f); await m.wait_for_timeout(900)
+            return await m.evaluate("(()=>{const r=impParse(); return {head:IMP.head,map:IMP.map,ok:r.L.filter(o=>!o.err).length,neu:r.L.filter(o=>!o.err&&!o.old).length,bad:r.L.filter(o=>o.err).map(o=>o.line+':'+o.err),first:r.L[0]}})()")
+        r=await load('quincaillerie.xlsx'); print('xlsx', {k:r[k] for k in ['head','map','ok','neu']}, r['bad'], r['first'])
+        await m.screenshot(path='I1_apercu.png')
+        await m.evaluate("impGo()"); await m.wait_for_timeout(400); await m.screenshot(path='I2_fini.png')
+        print('après import', await m.evaluate("db.products.filter(p=>p.active).length")-n0, 'produits ; stock marteau', await m.evaluate("(db.products.find(p=>p.name==='Marteau 500 g')||{}).stock"), 'code', await m.evaluate("(db.products.find(p=>p.name==='Marteau 500 g')||{}).barcode"))
+        r=await load('quincaillerie.xlsx'); print('réimport : nouveaux', r['neu'], 'existants', r['ok']-r['neu'])
+        await m.evaluate("IMP.mode='upd';impDraw()"); await m.wait_for_timeout(200); await m.evaluate("closeModal()")
+        r=await load('epicerie.csv'); print('csv cp1252', {k:r[k] for k in ['head','map','ok','neu']}, r['first'])
+        await m.evaluate("impGo()"); await m.wait_for_timeout(300)
+        print('crème', await m.evaluate("JSON.stringify((db.products.find(p=>/Niv/.test(p.name))||{}).name)+' '+(db.products.find(p=>/Niv/.test(p.name))||{}).price"))
+        await m.evaluate("impUndo();1"); await m.wait_for_timeout(300); await m.evaluate("document.getElementById('dlgOk').click()"); await m.wait_for_timeout(400)
+        print('après annulation crème active ?', await m.evaluate("(db.products.find(p=>/Niv/.test(p.name))||{}).active"))
+        r=await load('sans-titres.csv'); print('sans titres', {k:r[k] for k in ['head','map','ok','neu']}, r['first']['name'], r['first']['price'])
+        await m.screenshot(path='I3_sans_titres.png')
+        await m.evaluate("closeModal();go('vendre')"); await m.wait_for_timeout(400); print('caisse : produits affichés', await m.evaluate("document.querySelectorAll('.pc').length"), 'bouton plus', await m.evaluate("[...document.querySelectorAll('button')].some(b=>/Afficher plus/.test(b.innerText))"))
+        async with m.expect_download() as dl: await m.evaluate("importSheet();impTemplate()")
+        d=await dl.value; print('modèle', d.suggested_filename)
+        print('ERR',E); await b.close()
+asyncio.run(main())
