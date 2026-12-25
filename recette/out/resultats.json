@@ -22,7 +22,7 @@
   "module": "Installation",
   "scenario": "Création de la boutique (code à 6 chiffres, démo)",
   "attendu": "Boutique créée, produits et vendeuse de démo",
-  "obtenu": "['Alimentation Chez Awa', 'h1$6$f420217f5a4a3999$84c2df62b23bb3fa304a9b5fdc4e1e06a9149575389529fbf615d3ffc40cd17d', 15, 'Awa']",
+  "obtenu": "['Alimentation Chez Awa', 'h1$6$445544baf4b6c4b7$044ffc92c9bbc4665f8fb6c7c5926dd4e1eddbacf268eb42666742c682d21097', 15, 'Awa']",
   "statut": "OK",
   "capture": ""
  },
@@ -31,7 +31,7 @@
   "module": "Accès",
   "scenario": "Mauvais code propriétaire refusé et tracé",
   "attendu": "Pas de connexion, « Code erroné » au journal",
-  "obtenu": "[None, '{\"id\":\"my259ganse03k\",\"date\":\"2026-12-24T22:39:40.991Z\",\"user\":\"owner\",\"action\":']",
+  "obtenu": "[None, '{\"id\":\"my2hg7mlbmtar\",\"date\":\"2026-12-25T04:20:51.741Z\",\"user\":\"owner\",\"action\":']",
   "statut": "OK",
   "capture": ""
  },
@@ -49,7 +49,7 @@
   "module": "Accès",
   "scenario": "Connexion vendeuse avec code à 4 chiffres",
   "attendu": "Écran Caisse vendeuse",
-  "obtenu": "['my259emwkluhl', 'vendre', 3]",
+  "obtenu": "['my2hg5zk36k4b', 'vendre', 3]",
   "statut": "OK",
   "capture": ""
  },
@@ -130,7 +130,7 @@
   "module": "Caisse",
   "scenario": "Vente en espèces avec billets et monnaie",
   "attendu": "Total 1 950 + 650 (scan), monnaie affichée, reçu",
-  "obtenu": "['Monnaie à rendre 50', 'Vente enregistrée 1 950 FCFA Rendre 50 FCFA Alimentation Chez Awa n°1 24 déc., 22:40 · Awa']",
+  "obtenu": "['Monnaie à rendre 50', 'Vente enregistrée 1 950 FCFA Rendre 50 FCFA Alimentation Chez Awa n°1 25 déc., 04:21 · Awa']",
   "statut": "OK",
   "capture": "C02_monnaie"
  },
@@ -247,7 +247,7 @@
   "module": "Inventaire",
   "scenario": "Créer un compte Inventaire (code 6 chiffres)",
   "attendu": "Compte rôle inv",
-  "obtenu": "['my25a6xzblhid', 'inv']",
+  "obtenu": "['my2hgxwbgpryk', 'inv']",
   "statut": "OK",
   "capture": ""
  },
@@ -274,7 +274,7 @@
   "module": "Synchro",
   "scenario": "Mettre la boutique en ligne",
   "attendu": "Boutique créée sur le serveur",
-  "obtenu": "2be4c7d24a7530d0",
+  "obtenu": "de8cf311a70e37de",
   "statut": "OK",
   "capture": ""
  },
@@ -391,7 +391,7 @@
   "module": "Vitrine",
   "scenario": "Compteur de visites (robots et aperçus exclus)",
   "attendu": "≥ 5 visiteurs, aperçus WhatsApp non comptés",
-  "obtenu": "{'d': '2026-12-24', 'v': 5, 'p': 5, 'o': 2}",
+  "obtenu": "{'d': '2026-12-25', 'v': 5, 'p': 5, 'o': 2}",
   "statut": "OK",
   "capture": ""
  },
