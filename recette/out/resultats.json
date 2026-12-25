@@ -22,7 +22,7 @@
   "module": "Installation",
   "scenario": "Création de la boutique (code à 6 chiffres, démo)",
   "attendu": "Boutique créée, produits et vendeuse de démo",
-  "obtenu": "['Alimentation Chez Awa', 'h1$6$445544baf4b6c4b7$044ffc92c9bbc4665f8fb6c7c5926dd4e1eddbacf268eb42666742c682d21097', 15, 'Awa']",
+  "obtenu": "['Alimentation Chez Awa', 'h1$6$72f12cbd4a1fe2d7$f37030d3a56fc267be63adbb3c37345b45bdf46d0a4d72c48c2fcb476d10ae1e', 15, 'Awa']",
   "statut": "OK",
   "capture": ""
  },
@@ -31,7 +31,7 @@
   "module": "Accès",
   "scenario": "Mauvais code propriétaire refusé et tracé",
   "attendu": "Pas de connexion, « Code erroné » au journal",
-  "obtenu": "[None, '{\"id\":\"my2hg7mlbmtar\",\"date\":\"2026-12-25T04:20:51.741Z\",\"user\":\"owner\",\"action\":']",
+  "obtenu": "[None, '{\"id\":\"my35ph8dt6dk5\",\"date\":\"2026-12-25T15:39:54.877Z\",\"user\":\"owner\",\"action\":']",
   "statut": "OK",
   "capture": ""
  },
@@ -49,7 +49,7 @@
   "module": "Accès",
   "scenario": "Connexion vendeuse avec code à 4 chiffres",
   "attendu": "Écran Caisse vendeuse",
-  "obtenu": "['my2hg5zk36k4b', 'vendre', 3]",
+  "obtenu": "['my35pfl1qma71', 'vendre', 3]",
   "statut": "OK",
   "capture": ""
  },
@@ -130,7 +130,7 @@
   "module": "Caisse",
   "scenario": "Vente en espèces avec billets et monnaie",
   "attendu": "Total 1 950 + 650 (scan), monnaie affichée, reçu",
-  "obtenu": "['Monnaie à rendre 50', 'Vente enregistrée 1 950 FCFA Rendre 50 FCFA Alimentation Chez Awa n°1 25 déc., 04:21 · Awa']",
+  "obtenu": "['Monnaie à rendre 50', 'Vente enregistrée 1 950 FCFA Rendre 50 FCFA Alimentation Chez Awa n°1 25 déc., 15:40 · Awa']",
   "statut": "OK",
   "capture": "C02_monnaie"
  },
@@ -247,7 +247,7 @@
   "module": "Inventaire",
   "scenario": "Créer un compte Inventaire (code 6 chiffres)",
   "attendu": "Compte rôle inv",
-  "obtenu": "['my2hgxwbgpryk', 'inv']",
+  "obtenu": "['my35q7q11uvf3', 'inv']",
   "statut": "OK",
   "capture": ""
  },
@@ -274,7 +274,7 @@
   "module": "Synchro",
   "scenario": "Mettre la boutique en ligne",
   "attendu": "Boutique créée sur le serveur",
-  "obtenu": "de8cf311a70e37de",
+  "obtenu": "8c1a194b4ef351e7",
   "statut": "OK",
   "capture": ""
  },
