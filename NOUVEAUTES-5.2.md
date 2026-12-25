@@ -410,3 +410,17 @@ La vitrine garde sa structure, ses couleurs et sa façon de commander ; seule la
 - Au PREMIER abonnement payé de la filleule (console ou Wave), les deux boutiques gagnent des jours offerts (30 par défaut, réglables ou à arrêter dans la console). Une seule fois par filleule.
 - Console › « Agents et parrainage » : agents commerciaux avec code AG…, % et durée de commission (30 % pendant 3 mois par défaut), boutiques apportées, payantes, commission gagnée, versements notés (annulables), message WhatsApp pour donner son code à l'agent.
 - Fiche boutique : « Apportée par » (agent ou boutique), rattachement à la main, son propre code et ses filleules.
+
+## 5.11 : visite guidée à la première utilisation
+- À la première ouverture, une courte visite éclaire les vrais boutons un par un (le reste s'assombrit), avec Passer, Retour, Continuer et « 2 sur 4 ».
+- Une visite par personne : patronne (journée, caisse ou tables, Contrôle, assistant, Plus), vendeuse (ouvrir sa caisse, vendre, encaisser), vendeuse en ultra simple (3 grandes étapes, lues à voix haute si la voix est activée), serveuse de maquis (table libre, commande, table occupée, comptoir).
+- Un bouton absent (fonction éteinte) : l'étape est retirée. La visite ne revient plus une fois finie ou passée, sur ce téléphone. Plus › Boutique › « Revoir la visite guidée ».
+- Bulles « Nouveau » la première fois qu'on ouvre Chiffre d'affaires, Contrôle, Stock, Vitrine, Parrainage, Équipe, Alertes et Tables : une phrase, fermée d'un geste, ne revient plus.
+- Les robots de test (navigator.webdriver) ne voient pas la visite, sauf demande explicite.
+
+## 5.12 : scan malin, facture en photo, réassort, bilan du mois, annuaire
+- **Scan qui remplit la fiche** : « Scanner le code-barres » en haut d'un nouveau produit (ou code tapé). D'abord le catalogue partagé BoutikTak (nom, rayon, unité déjà donnés par d'autres boutiques ; jamais les prix ni le nom de la boutique ; une voix par boutique), sinon Open Food Facts (nom, marque, contenance, photo). « Utiliser » remplit la fiche ; il reste le prix. Un code inconnu scanné à la caisse par la patronne propose de créer le produit.
+- **Facture fournisseur en photo** (fonction « Facture fournisseur en photo (IA) », serveur avec clé IA) : Stock › « Photo de la facture » ou depuis la Réception. Lignes lues, cartons convertis en unités, rapprochées des produits (code, nom), hausses de prix d'achat signalées, nouveau produit ou ligne ignorée au choix, puis la Réception habituelle s'ouvre déjà remplie (fournisseur, note, montant).
+- **« Il vous reste 4 jours »** : rythme de vente sur 28 jours, jours de stock restants, alerte avant la rupture (délai de livraison + 2 jours), bandeau en haut du Stock, écran « À commander » avec quantités pour 14 jours (réglables), commande fournisseur WhatsApp préremplie.
+- **Bilan du mois** : écran « Bilan de novembre » (CA comparé au mois d'avant, bénéfice net, meilleur jour, meilleure vendeuse, manques en caisse, top 3, produits qui dorment et l'argent immobilisé), envoi WhatsApp ; carte sur l'accueil du 1er au 10 ; notification du serveur le 1er à 9 h ; lien depuis Chiffre d'affaires › Mois.
+- **Annuaire des vitrines** : /boutiques, /boutiques/abidjan/yopougon… Inscription volontaire dans Vitrine › « Apparaître dans l'annuaire » (ville, quartier, type). Recherche par boutique, produit ou quartier, filtres par quartier et type. Lien dans le pied de page du site.

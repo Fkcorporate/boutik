@@ -286,6 +286,13 @@ function eveningRecap(s, st, day) {
   const parts = [`${ss.length} vente${ss.length > 1 ? 's' : ''}`, cost ? `bénéfice ${fmtM(ca - cost - dep, cur, dec)}` : '', best ? `top : ${best[0]} (${best[1]})` : '', gaps.length ? `manque en caisse : ${fmtM(-gaps.reduce((a, x) => a + x.diff, 0), cur, dec)}` : '', all.filter(x => x.cancelled && !x.corrBy).length ? `${all.filter(x => x.cancelled && !x.corrBy).length} annulée(s)` : '', low ? `${low} à racheter` : ''].filter(Boolean);
   return { ca: fmtM(ca, cur, dec), n: ss.length, body: (ss.length ? parts.join(' · ') : 'Aucune vente aujourd\u2019hui.') + ' Touchez pour l\u2019envoyer sur WhatsApp.' };
 }
+function monthRecap(s, st, ym) {
+  const { code } = curOf(st), cur = st.currency || 'FCFA', dec = (CUR_DEC[code] || 0), inM = d => d && localDay(st, new Date(d)).slice(0, 7) === ym;
+  const ss = Object.values(s.recs.sales || {}).map(x => x.r).filter(x => !x.cancelled && inM(x.date)), ca = ss.reduce((a, x) => a + (+x.total || 0), 0);
+  const cost = ss.reduce((a, x) => a + (x.items || []).reduce((b, i) => b + (+i.qty || 0) * (+i.cost || 0), 0), 0), dep = Object.values(s.recs.expenses || {}).map(x => x.r).filter(x => !x.deleted && inM(x.date)).reduce((a, x) => a + (+x.amount || 0), 0);
+  return { ca, n: ss.length, net: ca - cost - dep, txt: fmtM(ca, cur, dec), netTxt: fmtM(ca - cost - dep, cur, dec) };
+}
+const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 async function timedChecks() {
   for (const id of allShopIds()) {
     const s = getShop(id); if (!s || !(s.push || []).length || subState(s).blocked) continue;
@@ -312,6 +319,12 @@ async function timedChecks() {
       const parts = [out && `${out} en rupture`, low && `${low} en stock bas`, exp && `${exp} à vendre vite (péremption)`, cred.n && `${cred.n} client(s) en retard de paiement (${cred.amt.toLocaleString('fr-FR')})`].filter(Boolean);
       if (parts.length) await notifyShop(id, s, { title: `Bonjour ${st.ownerName || ''} : point du matin`.replace(' :', ' :').trim(), body: parts.join(' · ') + '.', tag: 'matin-' + day });
     }
+    // Bilan du mois : le 1er à 9 h, le mois qui vient de finir ; la notification ouvre le bilan complet dans l'appli
+    const ym = day.slice(0, 7), prevYm = (() => { const d = new Date(day.slice(0, 7) + '-01T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); })();
+    if (cfg.mois !== false && day.slice(8) === '01' && hm >= '09:00' && hm < '20:00' && ps.mois !== ym) {
+      ps.mois = ym; dirty.add(id); const r = monthRecap(s, st, prevYm);
+      if (r.n) await notifyShop(id, s, { title: `Votre bilan de ${MOIS_FR[+prevYm.slice(5) - 1]} : ${r.txt}`, body: `${r.n} ventes · bénéfice ${r.netTxt}. Touchez pour voir le détail et l'envoyer sur WhatsApp.`, tag: 'mois-' + prevYm, url: '/app/#mois' });
+    }
     // Bilan du soir : à l'heure choisie, le résumé de la journée ; la notification ouvre le bilan prêt à envoyer sur WhatsApp
     if (cfg.soir && hm >= (cfg.heureSoir || '20:30') && hm < '23:59' && ps.soir !== day) {
       ps.soir = day; dirty.add(id); const r = eveningRecap(s, st, day);
@@ -321,7 +334,7 @@ async function timedChecks() {
 }
 setInterval(() => timedChecks().catch(e => console.error('alertes', e.message)), +process.env.ALERT_CHECK_MS || 5 * 6e4);
 
-['SIGTERM', 'SIGINT'].forEach(sig => process.on(sig, () => { persist(); process.exit(0); }));
+['SIGTERM', 'SIGINT'].forEach(sig => process.on(sig, () => { persist(); try { saveCat(); } catch (e) {} process.exit(0); }));
 
 /* ---------- abonnement ---------- */
 function subState(s) {
@@ -572,6 +585,31 @@ function shopSummary(id, s) { return { id, vurl: s.vslug ? vitUrl({ headers: {} 
 const VIT_F = path.join(DATA, '_vitrines.json');
 let VIT = fs.existsSync(VIT_F) ? JSON.parse(fs.readFileSync(VIT_F, 'utf8')) : {}; // slug -> id de boutique
 const saveVit = () => fs.writeFileSync(VIT_F, JSON.stringify(VIT));
+/* ---------- Catalogue partagé des codes-barres ----------
+   Quand une boutique enregistre un produit avec le code-barres du fabricant, son nom et son rayon sont proposés
+   aux autres boutiques qui scannent le même code (jamais les prix, ni le nom de la boutique). Une voix par boutique. */
+const CAT_F = path.join(DATA, '_catalogue.json');
+let CATL = {}; try { CATL = fs.existsSync(CAT_F) ? JSON.parse(fs.readFileSync(CAT_F, 'utf8')) : {}; } catch (e) { CATL = {}; }
+let catDirty = false; const saveCat = () => { if (!catDirty) return; catDirty = false; try { fs.writeFileSync(CAT_F + '.tmp', JSON.stringify(CATL)); fs.renameSync(CAT_F + '.tmp', CAT_F); } catch (e) { console.error('catalogue', e.message); } };
+setInterval(saveCat, 6e4).unref();
+const catClean = x => String(x || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim();
+function catBest(code) {
+  const e = CATL[code]; if (!e) return null; const N = {}, C = {}; let n = 0;
+  for (const k in e.v) { const [nm, ct, un] = e.v[k]; n++; const kn = nm.toLowerCase(); (N[kn] = N[kn] || { nm, c: 0 }).c++; if (ct) C[ct] = (C[ct] || 0) + 1; if (un) (N[kn].un = un); }
+  const b = Object.values(N).sort((a, b) => b.c - a.c)[0]; if (!b) return null;
+  return { code, name: b.nm, cat: Object.entries(C).sort((a, b) => b[1] - a[1])[0]?.[0] || '', unit: b.un || '', n };
+}
+/* ---------- Annuaire des vitrines par quartier (inscription volontaire depuis la vitrine) ---------- */
+const DIR_TYPES = ['Alimentation', 'Beauté', 'Mode', 'Maquis et restaurant', 'Téléphonie', 'Quincaillerie', 'Maison', 'Enfants', 'Autre'];
+const dirSlug = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let DIRC = { t: 0, L: [] };
+function dirList() {
+  if (Date.now() - DIRC.t < 3e5) return DIRC.L; const L = [];
+  for (const slug in VIT) { try { const c = vitShop(slug); if (!c) continue; const d = c.v.dir || {}; if (!d.on) continue; const sub = subState(c.s); if (sub.blocked || c.v.pause) continue;
+    const it = vitItems(c.s, c.v); if (!it.length) continue; const pd = vitPublic(c);
+    L.push({ slug, name: pd.name, tagline: pd.tagline, ville: catClean(d.ville || 'Abidjan').slice(0, 40), quartier: catClean(d.quartier).slice(0, 40), type: DIR_TYPES.includes(d.type) ? d.type : 'Autre', logo: pd.logo, cover: pd.cover, color: pd.color, n: it.length, kw: it.slice(0, 80).map(g => g.name).join(' ').slice(0, 1500), pics: it.filter(g => g.pic).slice(0, 3).map(g => g.pic), wa: !!pd.wa, deliv: !!(pd.zl.length || pd.zones) }); } catch (e) {} }
+  L.sort((a, b) => b.n - a.n); DIRC = { t: Date.now(), L }; return L;
+}
 const slugify = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 const RESERVED = new Set(['app', 'admin', 'api', 'v', 'fonts', 'boutiktak', 'egalyx', 'aide', 'support']);
 function vitCfg(s) { const st = s.recs.settings && s.recs.settings.main && s.recs.settings.main.r || {}; const f = st.features || {}; return { st, v: st.vitrine || {}, on: !!(f.vitrine && st.vitrine && st.vitrine.on) && can2(s, 'vitrine') }; }
@@ -850,6 +888,51 @@ http.createServer(async (req, res) => {
         s.aiCount = (s.aiCount || 0) + 1; dirty.add(id);
         return json(res, 200, { total: Math.max(0, Math.round(+out.total || items.reduce((a, x) => a + x.count, 0))), items, note: String(out.note || '').slice(0, 300) });
       } catch (e) { return json(res, 502, { error: 'Comptage indisponible' }); }
+    }
+    const catM = req.method === 'GET' && p.match(/^\/api\/catalogue\/(\d{8,14})$/);
+    if (catM) {
+      if (limited('cat:' + ip, 300, 36e5)) return json(res, 429, { error: 'Trop de recherches' }); const b = catBest(catM[1]); return json(res, 200, b ? { ok: true, ...b } : { ok: false });
+    }
+    if (req.method === 'POST' && p === '/api/catalogue') {
+      const b = await readBody(req, 2e5), id = String(b.shop || ''), s = getShop(id); if (!s || !same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
+      if (limited('catw:' + id, 2000, 864e5)) return json(res, 429, { error: 'Trop d\'envois' });
+      const voter = crypto.createHash('sha256').update('cat|' + id).digest('hex').slice(0, 10); let n = 0;
+      for (const x of (Array.isArray(b.items) ? b.items : []).slice(0, 300)) { const code = String(x.code || '').replace(/\D/g, ''), name = catClean(x.name).slice(0, 70); if (!/^\d{8,14}$/.test(code) || name.length < 2) continue;
+        const e = CATL[code] = CATL[code] || { v: {}, t: nowIso() }; if (Object.keys(e.v).length >= 50 && !e.v[voter]) continue; e.v[voter] = [name, catClean(x.cat).slice(0, 30), catClean(x.unit).slice(0, 10)]; n++; }
+      if (n) catDirty = true; return json(res, 200, { ok: true, n });
+    }
+    // Facture fournisseur prise en photo : l'IA lit les lignes, l'appli les rapproche des produits et la patronne vérifie
+    if (req.method === 'POST' && p === '/api/facture') {
+      if (!AI_KEY) return json(res, 503, { error: 'Lecture des factures non activée sur ce serveur' });
+      const b = await readBody(req, 9e6), id = String(b.shop || ''), s = getShop(id);
+      if (!s || !same(s.key, b.key)) return json(res, 403, { error: 'Accès refusé' });
+      if (subState(s).blocked) return json(res, 402, { error: 'Abonnement' });
+      if (limited('ai:' + id, AI_DAILY, 864e5)) return json(res, 429, { error: 'Limite du jour atteinte' });
+      const img = String(b.image || '').replace(/^data:image\/jpeg;base64,/, '');
+      if (!img || img.length > 6e6 || /[^A-Za-z0-9+/=]/.test(img)) return json(res, 400, { error: 'Photo invalide' });
+      const prods = (Array.isArray(b.products) ? b.products : []).slice(0, 400).map(x => ({ code: String(x.code || '').slice(0, 12), name: String(x.name || '').slice(0, 60) }));
+      const sys = 'Tu lis des factures et bons de livraison de fournisseurs (grossistes, Afrique de l\'Ouest). Réponds uniquement en JSON valide, sans texte autour : {"supplier": "nom du fournisseur ou vide", "date": "AAAA-MM-JJ ou vide", "total": nombre ou 0, "lines": [{"name": "désignation telle qu\'écrite", "qty": nombre d\'unités livrées, "unit_price": prix d\'achat d\'une unité ou 0, "total": montant de la ligne ou 0, "code": "code du produit de la boutique s\'il correspond sans doute possible, sinon vide", "pack": "carton/paquet/sac si la quantité est en lots, sinon vide", "per_pack": nombre d\'unités par lot ou 0}], "note": "ce qui est illisible, ou vide"}. Les montants sont des nombres sans espaces ni devise. Ne devine jamais une ligne illisible : mets-la dans note.';
+      try {
+        const r = await fetch(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': AI_KEY, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify({ model: AI_MODEL, max_tokens: 2500, system: sys, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: 'Produits de la boutique (code — nom) : ' + (prods.map(x => x.code + ' — ' + x.name).join(' ; ') || 'aucun') }] }] }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { console.error('IA facture', r.status, JSON.stringify(j).slice(0, 300)); return json(res, 502, { error: 'Lecture indisponible' }); }
+        const t = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+        let out; try { out = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch (e) { return json(res, 502, { error: 'Facture illisible, reprenez la photo bien à plat' }); }
+        const codes = new Set(prods.map(x => x.code).filter(Boolean)), N = x => Math.max(0, Math.round((+String(x == null ? 0 : x).replace(/[^\d.,-]/g, '').replace(',', '.') || 0) * 100) / 100);
+        const lines = (Array.isArray(out.lines) ? out.lines : []).slice(0, 120).map(x => ({ name: catClean(x.name).slice(0, 80), qty: N(x.qty), unit_price: N(x.unit_price), total: N(x.total), code: codes.has(String(x.code || '')) ? String(x.code) : '', pack: catClean(x.pack).slice(0, 20), per_pack: Math.round(N(x.per_pack)) })).filter(x => x.name && x.qty > 0);
+        s.aiCount = (s.aiCount || 0) + 1; dirty.add(id);
+        return json(res, 200, { supplier: catClean(out.supplier).slice(0, 60), date: /^\d{4}-\d{2}-\d{2}$/.test(out.date || '') ? out.date : '', total: N(out.total), lines, note: catClean(out.note).slice(0, 300) });
+      } catch (e) { return json(res, 502, { error: 'Lecture indisponible' }); }
+    }
+    if (req.method === 'GET' && p === '/api/annuaire') { const L = dirList(); return json(res, 200, { list: L, types: DIR_TYPES }); }
+    const dirM = (req.method === 'GET' || req.method === 'HEAD') && p.match(/^\/boutiques(?:\/([a-z0-9-]{2,40}))?(?:\/([a-z0-9-]{2,40}))?\/?$/);
+    if (dirM) {
+      const L = dirList(), ville = dirM[1] || '', qt = dirM[2] || '', ex = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const pick = L.filter(x => (!ville || dirSlug(x.ville) === ville) && (!qt || dirSlug(x.quartier) === qt)), lab = qt ? (pick[0] ? pick[0].quartier : qt) : ville ? (pick[0] ? pick[0].ville : ville) : '';
+      const title = lab ? `Boutiques à ${lab} · BoutikTak` : 'Les boutiques BoutikTak près de chez vous', desc = `${pick.length} boutique${pick.length > 1 ? 's' : ''}${lab ? ' à ' + lab : ''} : voyez les produits et les prix, commandez sur WhatsApp, livraison dans votre quartier.`;
+      const h = fs.readFileSync(path.join(PUB, 'annuaire.html'), 'utf8').replace(/__TITLE__/g, ex(title)).replace(/__DESC__/g, ex(desc)).replace('__DATA__', JSON.stringify({ list: L, ville, quartier: qt }).replace(/</g, '\\u003c'));
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=120', 'X-Content-Type-Options': 'nosniff' }); return res.end(req.method === 'HEAD' ? '' : h);
     }
     if (req.method === 'POST' && p === '/api/assistant') {
       if (!AI_KEY) return json(res, 503, { error: 'Assistant en ligne non activé' });
