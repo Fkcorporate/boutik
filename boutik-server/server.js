@@ -38,11 +38,49 @@ function getShop(id) {
   if (!/^[a-f0-9]{16}$/.test(id)) return null;
   if (shops.has(id)) return shops.get(id);
   const f = shopFile(id); if (!fs.existsSync(f)) return null;
-  const s = JSON.parse(fs.readFileSync(f, 'utf8')); upgrade(s); shops.set(id, s); return s;
+  const s = JSON.parse(fs.readFileSync(f, 'utf8')); upgrade(s); shops.set(id, s); if (s._newRef) { delete s._newRef; dirty.add(id); } if (s.ref) REFS.set(s.ref, id); return s;
 }
 function upgrade(s) {
   if (!s.plan) s.plan = { until: new Date(new Date(s.created || Date.now()).getTime() + trialDays() * DAY).toISOString(), status: 'essai', suspended: false };
   s.devices = s.devices || {}; s.pays = s.pays || []; s.info = s.info || {}; s.lastSeen = s.lastSeen || s.created;
+  if (!s.ref) { s.ref = newRefCode(); s._newRef = 1; } s.refs = s.refs || [];
+}
+/* ---------- Parrainage et agents commerciaux ----------
+   Chaque boutique a un code (6 caractères). Une nouvelle boutique qui donne ce code à sa création est sa « filleule » :
+   à son PREMIER paiement, les deux gagnent un mois offert. Un agent a aussi un code (AG…) : il touche une commission
+   sur les paiements des boutiques qu'il apporte, pendant leurs premiers mois. */
+const REF_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const REFS = new Map(); // code → id de boutique (reconstruit au démarrage)
+function newRefCode() { let c; do { c = Array.from(crypto.randomBytes(6), x => REF_ABC[x % REF_ABC.length]).join(''); } while (REFS.has(c) || /^AG/.test(c)); return c; }
+const refCfg = () => Object.assign({ on: true, days: 30 }, CFG.referral || {});
+const agentList = () => CFG.agents || [];
+function refFind(code) {
+  const c = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return null;
+  const a = agentList().find(x => x.code === c && x.active !== false); if (a) return { k: 'agent', id: a.id, code: c, name: a.name };
+  const id = REFS.get(c); if (id) { const r = getShop(id); if (r) return { k: 'shop', id, code: c, name: stats(r).shopName || r.name }; }
+  return null;
+}
+function addDays(s, days, note) { const base = Math.max(Date.now(), new Date(s.plan.until).getTime()), d = new Date(base); d.setDate(d.getDate() + days); s.plan.until = d.toISOString(); if (s.plan.status !== 'essai') s.plan.status = 'actif';
+  s.pays.unshift({ id: crypto.randomBytes(4).toString('hex'), date: nowIso(), amount: 0, months: 0, days, cycle: s.plan.cycle || 'mois', tier: TIERS.includes(s.plan.tier) ? s.plan.tier : 'controle', pack: '', promo: '', method: 'Parrainage', note }); }
+// Premier vrai paiement d'une filleule : un mois offert pour elle et pour la boutique qui l'a parrainée
+function refReward(id, s) {
+  const rc = refCfg(); if (!rc.on || !s.by || s.by.k !== 'shop' || s.refDone) return;
+  if (!s.pays.some(x => (+x.amount || 0) > 0 && x.method !== 'Parrainage')) return;
+  const r = getShop(s.by.id); s.refDone = nowIso(); const nm = stats(s).shopName || s.name;
+  addDays(s, rc.days, 'Bienvenue : parrainée par ' + (s.by.name || s.by.code));
+  if (r) { addDays(r, rc.days, 'Merci : ' + nm + ' a rejoint BoutikTak'); r.refs = r.refs || []; const x = r.refs.find(z => z.id === id); if (x) x.paid = s.refDone; else r.refs.unshift({ id, name: nm, date: s.created, paid: s.refDone }); dirty.add(s.by.id); notifyShopSafe(s.by.id, r, 'Parrainage : 1 mois offert', `${nm} a payé son abonnement. Vous gagnez ${rc.days} jours offerts.`); }
+  dirty.add(id); persist();
+}
+function notifyShopSafe(id, s, title, body) { try { notifyShop(id, s, { title, body, tag: 'ref-' + Date.now() }).catch(() => {}); } catch (e) {} }
+// Commissions d'un agent : un pourcentage des paiements des boutiques apportées, pendant leurs N premiers mois
+function agentReport(a) {
+  const L = [], ms = Math.max(1, +a.months || 3), pct = Math.max(0, Math.min(100, +a.pct || 0));
+  for (const id of allShopIds()) { const s = getShop(id); if (!s || !s.by || s.by.k !== 'agent' || s.by.id !== a.id) continue;
+    const end = new Date(s.created); end.setMonth(end.getMonth() + ms); const E = end.toISOString();
+    const paid = s.pays.filter(x => x.method !== 'Parrainage' && (+x.amount || 0) > 0).reduce((t, x) => t + (x.date <= E ? +x.amount : 0), 0), all = s.pays.filter(x => x.method !== 'Parrainage').reduce((t, x) => t + (+x.amount || 0), 0);
+    const st = subState(s); L.push({ id, name: stats(s).shopName || s.name, created: s.created, status: st.status, paid, all, com: Math.round(paid * pct / 100), until: E }); }
+  const earned = L.reduce((t, x) => t + x.com, 0), out = (CFG.agentPays || []).filter(x => x.agent === a.id).reduce((t, x) => t + (+x.amount || 0), 0);
+  return Object.assign({}, a, { shops: L.length, payingShops: L.filter(x => x.all > 0).length, earned, out, due: earned - out, list: L.sort((x, y) => y.created.localeCompare(x.created)), pays: (CFG.agentPays || []).filter(x => x.agent === a.id) });
 }
 // Suppression définitive d'une boutique (compte) et de toutes ses données sur le serveur
 const PAIRS = new Map();
@@ -292,7 +330,8 @@ function subState(s) {
   const blocked = !!s.plan.suspended || (!free && Date.now() > until + graceDays() * DAY);
   const status = s.plan.suspended ? 'suspendu' : free ? 'offert' : left < 0 ? (blocked ? 'expiré' : 'délai de grâce') : s.plan.status;
   const tier = TIERS.includes(s.plan.tier) ? s.plan.tier : 'controle';
-  return { until: s.plan.until, daysLeft: free ? 9999 : left, blocked, status, free, support: SUPPORT, tarif: free ? null : tariff(s), tier, tierEff: free || s.plan.status === 'essai' ? 'controle' : tier, vitpro: !!s.plan.vitpro, vitproEff: !blocked && (free || s.plan.status === 'essai' || !!s.plan.vitpro), domain: s.plan.domain || '', ...rights(s, free || s.plan.status === 'essai', tier) };
+  const rc = refCfg(); const refInfo = { code: s.ref, on: rc.on, days: rc.days, n: (s.refs || []).length, won: (s.refs || []).filter(x => x.paid).length, by: s.by ? { name: s.by.name, k: s.by.k, done: !!s.refDone } : null };
+  return { ref: refInfo, until: s.plan.until, daysLeft: free ? 9999 : left, blocked, status, free, support: SUPPORT, tarif: free ? null : tariff(s), tier, tierEff: free || s.plan.status === 'essai' ? 'controle' : tier, vitpro: !!s.plan.vitpro, vitproEff: !blocked && (free || s.plan.status === 'essai' || !!s.plan.vitpro), domain: s.plan.domain || '', ...rights(s, free || s.plan.status === 'essai', tier) };
 }
 /* ---------- tarifs et codes promo ---------- */
 function promoValid(code) {
@@ -416,13 +455,14 @@ function extendShop(s, months, days, amount, method, note) {
   s.plan.until = d.toISOString(); s.plan.status = 'actif'; s.plan.suspended = false;
   const pr = promoValid(s.plan.promo); if (pr) { pr.uses = (pr.uses || 0) + 1; saveCfg(); if (pr.per === 'once') s.plan.promo = ''; }
   s.pays.unshift({ id: crypto.randomBytes(4).toString('hex'), date: nowIso(), amount, months, days, cycle: s.plan.cycle || 'mois', tier: TIERS.includes(s.plan.tier) ? s.plan.tier : 'controle', pack: '', promo: pr ? pr.code : '', method, note });
+  const sid = [...shops].find(([, v]) => v === s); if (sid && amount > 0) refReward(sid[0], s);
 }
 // Sessions en attente : index session → boutique (reconstruit au démarrage)
 const WSES = new Map();
 function wsIndex(id, s) { for (const sid in (s.wpay || {})) if (s.wpay[sid].st === 'pending') WSES.set(sid, id); }
 // Liens de paiement : index id → boutique
 const PREQ = new Map();
-try { for (const id of allShopIds()) { const s = getShop(id); if (!s) continue; wsIndex(id, s); for (const k in (s.preq || {})) PREQ.set(k, id); } } catch (e) {}
+try { for (const id of allShopIds()) { const s = getShop(id); if (!s) continue; wsIndex(id, s); for (const k in (s.preq || {})) PREQ.set(k, id); if (s.ref) REFS.set(s.ref, id); } } catch (e) {}
 async function waveVerify(shopId, sid) {
   const s = getShop(shopId), w = s && (s.wpay || {})[sid]; if (!w) return null; if (w.st !== 'pending') return w;
   const key = w.kind === 'sub' ? waveSubKey() : shopWaveKey(s); if (!key) return w;
@@ -524,7 +564,7 @@ function stats(s) {
     size: Object.values(r).reduce((a, c) => a + Object.keys(c).length, 0)
   };
 }
-function shopSummary(id, s) { return { id, vurl: s.vslug ? vitUrl({ headers: {} }, s).replace(/^http:\/\/(undefined)?\//, '/') : '', created: s.created, lastSeen: s.lastSeen, plan: s.plan, sub: subState(s), info: s.info, pays: s.pays, devicesList: s.devices, stats: stats(s) }; }
+function shopSummary(id, s) { return { id, vurl: s.vslug ? vitUrl({ headers: {} }, s).replace(/^http:\/\/(undefined)?\//, '/') : '', created: s.created, lastSeen: s.lastSeen, plan: s.plan, sub: subState(s), info: s.info, pays: s.pays, devicesList: s.devices, stats: stats(s), ref: s.ref, by: s.by || null, refs: s.refs || [] }; }
 
 /* ---------- Vitrine en ligne : un lien public par boutique ----------
    Le patron active la vitrine dans l'appli (settings.vitrine). Le serveur publie les produits actifs, en stock et non masqués,
@@ -556,8 +596,8 @@ function vitItems(s, v) { // produits publiés, regroupés par modèle (tailles 
   const P = Object.values(R.products || {}).map(e => e.r).filter(p => p && p.active !== false && !hide.has(p.id) && (+p.price > 0));
   const out = [], byM = {}, okPic = x => /^[a-z0-9]{4,40}$/i.test(String(x || ''));
   for (const p of P) {
-    const q = Math.max(0, Math.floor(stock[p.id] || 0)), pics = (p.pics || []).filter(okPic).slice(0, 3), was = +p.was > +p.price && (!p.promoEnd || String(p.promoEnd) >= day) ? rmD(+p.was, DEC) : 0;
-    const it = { id: p.id, price: rmD(+p.price, DEC), q: Math.min(q, 99), pic: pics[0] || '', pics, color: p.color || '', size: p.size || '' }; if (was) it.was = was;
+    const svc = !!p.svc && ((R.settings.main.r.features || {}).resto === true), q = svc ? 99 : Math.max(0, Math.floor(stock[p.id] || 0)), pics = (p.pics || []).filter(okPic).slice(0, 3), was = +p.was > +p.price && (!p.promoEnd || String(p.promoEnd) >= day) ? rmD(+p.was, DEC) : 0;
+    const it = { id: p.id, price: rmD(+p.price, DEC), q: Math.min(q, 99), pic: pics[0] || '', pics, color: p.color || '', size: p.size || '' }; if (was) it.was = was; if (svc) it.svc = 1;
     const nb = String(p.born || born[p.id] || '').slice(0, 10), isNew = !!nb && nb >= d14;
     if (vf && p.model) { const g = byM[p.model] || (byM[p.model] = Object.assign({ id: 'm' + p.model, name: p.mName || p.name, cat: p.cat || 'Divers', vars: [], nw: 0 }, vitInfo(p, ['taille', 'pointure', 'couleur']))); g.vars.push(it); if (isNew) g.nw = 1; continue; }
     out.push(Object.assign({ id: p.id, name: p.name, cat: p.cat || 'Divers', unit: p.unit && p.unit !== 'pièce' ? p.unit : '', vars: [it], nw: isNew ? 1 : 0 }, vitInfo(p, [])));
@@ -672,11 +712,13 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/ping') return json(res, 200, { ok: true, app: 'boutik' });
 
     /* ===== API des téléphones ===== */
+    if (req.method === 'GET' && p === '/api/ref') { if (limited('ref:' + ip, 60, 36e5)) return json(res, 429, { error: 'Trop d\'essais' }); const x = refFind(u.searchParams.get('code')); return json(res, 200, x ? { ok: true, name: x.name, k: x.k, days: refCfg().on && x.k === 'shop' ? refCfg().days : 0 } : { ok: false }); }
     if (req.method === 'POST' && p === '/api/register') {
       if (limited('reg:' + ip, 10, 36e5)) return json(res, 429, { error: 'Trop de créations, réessayez plus tard' });
       const b = await readBody(req, 1e4);
       const id = crypto.randomBytes(8).toString('hex'), key = crypto.randomBytes(16).toString('hex'), t = nowIso();
-      const s = { key, name: String(b.name || '').slice(0, 80), created: t, lastSeen: t, seq: 0, recs: {} }; upgrade(s);
+      const s = { key, name: String(b.name || '').slice(0, 80), created: t, lastSeen: t, seq: 0, recs: {} }; upgrade(s); delete s._newRef; REFS.set(s.ref, id);
+      const by = refFind(b.ref); if (by) { s.by = Object.assign(by, { date: t }); if (by.k === 'shop') { const r = getShop(by.id); if (r) { r.refs = r.refs || []; r.refs.unshift({ id, name: s.name, date: t }); dirty.add(by.id); } } }
       shops.set(id, s); dirty.add(id); persist();
       return json(res, 200, { shop: id, key, sub: subState(s) });
     }
@@ -940,10 +982,25 @@ http.createServer(async (req, res) => {
         audit(who, 'Réglages modifiés', '', `prix ${CFG.price} / an ${CFG.priceYear} · ${(CFG.promos || []).length} codes promo · ${(CFG.hardware || []).length} articles`);
         return json(res, 200, { storageWarn: !!process.env.RENDER && !process.env.DATA_DIR, config: cfgOut(Object.assign({}, CFG, { plans: plans(), packs: CFG.packs || [], addons: addons(), content: content(), siteCur: siteCur() })), trialDays: trialDays(), graceDays: graceDays(), billing: billingOn() });
       }
+      if (p === '/api/admin/agents' && req.method === 'GET') { if (!can(who, 'shops')) return deny(); return json(res, 200, { agents: agentList().map(agentReport), referral: refCfg() }); }
+      if (p === '/api/admin/agents' && req.method === 'POST') {
+        if (!can(who, 'config')) return deny(); const b = await readBody(req, 1e4); CFG.agents = CFG.agents || [];
+        if (b.referral && typeof b.referral === 'object') { CFG.referral = { on: !!b.referral.on, days: Math.min(120, Math.max(0, Math.round(+b.referral.days || 0))) }; saveCfg(); audit(who, 'Parrainage modifié', '', `${CFG.referral.on ? 'actif' : 'arrêté'} · ${CFG.referral.days} j`); return json(res, 200, { agents: agentList().map(agentReport), referral: refCfg() }); }
+        let a = b.id ? CFG.agents.find(x => x.id === b.id) : null; const name = String(b.name || '').trim().slice(0, 60); if (!a && !name) return json(res, 400, { error: 'Nom de l\'agent manquant' });
+        if (!a) { let code; do { code = 'AG' + Array.from(crypto.randomBytes(4), x => REF_ABC[x % REF_ABC.length]).join(''); } while (agentList().some(x => x.code === code)); a = { id: crypto.randomBytes(4).toString('hex'), code, created: nowIso(), active: true }; CFG.agents.push(a); }
+        if (name) a.name = name; if (b.phone !== undefined) a.phone = String(b.phone || '').slice(0, 30); if (b.pct !== undefined) a.pct = Math.max(0, Math.min(100, +b.pct || 0)); if (b.months !== undefined) a.months = Math.max(1, Math.min(36, Math.round(+b.months || 3))); if (b.active !== undefined) a.active = !!b.active;
+        if (a.pct === undefined) a.pct = 30; if (!a.months) a.months = 3; saveCfg(); audit(who, b.id ? 'Agent modifié' : 'Agent ajouté', a.name, `${a.code} · ${a.pct} % pendant ${a.months} mois`);
+        return json(res, 200, { agents: agentList().map(agentReport), referral: refCfg() });
+      }
+      if (p === '/api/admin/agents/pay' && req.method === 'POST') {
+        if (!can(who, 'config')) return deny(); const b = await readBody(req, 1e4), a = agentList().find(x => x.id === b.agent); if (!a) return json(res, 404, { error: 'Agent introuvable' });
+        if (b.undo) CFG.agentPays = (CFG.agentPays || []).filter(x => x.id !== b.undo); else { const amount = Math.max(0, Math.round(+b.amount || 0)); if (!amount) return json(res, 400, { error: 'Montant manquant' }); (CFG.agentPays = CFG.agentPays || []).unshift({ id: crypto.randomBytes(4).toString('hex'), agent: a.id, amount, date: nowIso(), note: String(b.note || '').slice(0, 120), by: who.name }); }
+        saveCfg(); audit(who, b.undo ? 'Commission annulée' : 'Commission versée', a.name, b.undo ? '' : `${+b.amount} ${CFG.currency}`); return json(res, 200, { agents: agentList().map(agentReport), referral: refCfg() });
+      }
       if (req.method === 'POST' && p === '/api/admin/deletion-done') { if (!can(who, 'deletions')) return deny(); const b = await readBody(req, 1e4); audit(who, 'Demande de suppression traitée', '', b.id); const x = DELS.find(d => d.id === b.id); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } return json(res, 200, { deletions: DELS.slice(0, 100) }); }
       const dm = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/delete$/);
       if (req.method === 'POST' && dm) { if (!can(who, 'delete')) return deny(); const nm = (getShop(dm[1]) || {}).name || dm[1]; audit(who, 'Boutique supprimée', nm, dm[1]); const b = await readBody(req, 1e4); if (b.confirm !== 'SUPPRIMER') return json(res, 400, { error: 'Confirmation manquante' }); if (!deleteShop(dm[1], 'console fournisseur')) return json(res, 404, { error: 'Boutique introuvable' }); if (b.request) { const x = DELS.find(d => d.id === b.request); if (x) { x.done = true; x.doneAt = nowIso(); saveDels(); } } return json(res, 200, { ok: true, deletions: DELS.slice(0, 100) }); }
-      const m = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/(extend|suspend|rekey|info|unpay|plan|free)$/);
+      const m = p.match(/^\/api\/admin\/shop\/([a-f0-9]{16})\/(extend|suspend|rekey|info|unpay|plan|free|by)$/);
       if (req.method === 'POST' && m) {
         const need = { extend: 'extend', plan: 'plan', info: 'info', rekey: 'rekey', suspend: 'suspend', unpay: 'unpay', free: 'extend' }[m[2]];
         if (!can(who, need)) return deny();
@@ -960,6 +1017,8 @@ http.createServer(async (req, res) => {
           if (!b.trial) { const pr = promoValid(s.plan.promo); if (pr) { pr.uses = (pr.uses || 0) + 1; saveCfg(); if (pr.per === 'once') s.plan.promo = ''; }
             s.pays.unshift({ id: crypto.randomBytes(4).toString('hex'), date: nowIso(), amount: Math.max(0, +b.amount || 0), months, days, cycle: s.plan.cycle || 'mois', tier: TIERS.includes(s.plan.tier) ? s.plan.tier : 'controle', pack: String(b.pack || '').slice(0, 60), promo: pr ? pr.code : '', method: String(b.method || '').slice(0, 30), note: String(b.note || '').slice(0, 200) }); }
         }
+        if (m[2] === 'extend' && !b.trial && (+b.amount || 0) > 0) refReward(m[1], s);
+        if (m[2] === 'by') { const c = String(b.code || '').trim(); if (!c) { delete s.by; } else { const x = refFind(c); if (!x || x.id === m[1]) return json(res, 400, { error: 'Code inconnu' }); s.by = Object.assign(x, { date: nowIso(), manual: true }); if (x.k === 'shop') { const r = getShop(x.id); if (r) { r.refs = r.refs || []; if (!r.refs.some(z => z.id === m[1])) r.refs.unshift({ id: m[1], name: stats(s).shopName || s.name, date: s.created }); dirty.add(x.id); } } } }
         if (m[2] === 'plan' && b.vitpro !== undefined) s.plan.vitpro = !!b.vitpro;
         if (m[2] === 'plan' && b.ov && typeof b.ov === 'object') { const keys = new Set(CONTENT_DEF.map(x => x[0])); s.plan.ov = {}; for (const k in b.ov) if (keys.has(k) && ['on', 'off'].includes(b.ov[k])) s.plan.ov[k] = b.ov[k]; }
         if (m[2] === 'plan' && b.domain !== undefined) { const e = setDomain(m[1], s, b.domain); if (e) return json(res, 400, { error: e }); }

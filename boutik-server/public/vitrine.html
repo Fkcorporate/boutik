@@ -470,7 +470,7 @@ function drawProd() {
     <div class="shb pgrid"><div class="pmed">${P.length > 1 ? `<div class="gal" id="gal" onscroll="galDot(this)">${P.map(id => `<div><i class="imb" style="background-image:url(${pic(id)})"></i><img alt="${esc(g.name)}" src="${pic(id)}" onload="this.src.includes('?b')||(this.src='${pic(id, 1)}')"></div>`).join('')}</div><div class="dots" id="dots">${P.map((_, i) => `<button aria-label="Photo ${i + 1}" class="${i === SEL.gi ? 'on' : ''}" onclick="galGo(${i})"></button>`).join('')}</div>`
       : `<div class="pv${im ? ' ph2' : ''}">${im ? `<i class="imb" style="background-image:url(${pic(im)})"></i><img alt="${esc(g.name)}" src="${pic(im)}" onload="this.src.includes('?b')||(this.src='${pic(im, 1)}')">` : phHTML(g)}</div>`}</div><div class="pinf">
       <h3 class="pn">${esc(g.name)}</h3><div class="row" style="justify-content:space-between"><div class="pp num">${nf(x.price)} <small>${esc(cur())}${g.unit ? ' / ' + esc(g.unit) : ''}</small>${x.was ? `<s>${nf(x.was)}</s><span class="off">−${Math.round((1 - x.price / x.was) * 100)} %</span>` : ''}</div>
-      <div class="stk ${x.q && x.q <= 3 ? 'low' : ''}">${x.q ? (x.q <= 3 ? `Plus que ${x.q} en stock` : g.isNew ? 'Nouveau · en stock' : 'En stock') : 'Épuisé'}</div></div>
+      <div class="stk ${x.q && x.q <= 3 && !x.svc ? 'low' : ''}">${x.svc ? (g.isNew ? 'Nouveau · préparé à la commande' : 'Préparé à la commande') : x.q ? (x.q <= 3 ? `Plus que ${x.q} en stock` : g.isNew ? 'Nouveau · en stock' : 'En stock') : 'Épuisé'}</div></div>
       ${colors.length ? `<div class="lab">Couleur${SEL.color ? ' · <span style="color:var(--ink)">' + esc(SEL.color) + '</span>' : ''}</div><div class="opts">${colors.map(c => `<button class="opt ${c === SEL.color ? 'on' : ''} ${has(c, null) ? '' : 'no'}" onclick="SEL.color=this.dataset.v;drawProd()" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       ${sizes.length ? `<div class="lab">Taille</div><div class="opts">${sizes.map(s => `<button class="opt ${s === SEL.size ? 'on' : ''} ${has(SEL.color || null, s) ? '' : 'no'}" onclick="SEL.size=this.dataset.v;drawProd()" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
       <div class="row" style="margin-top:24px"><div class="qty"><button onclick="SEL.qty=Math.max(1,SEL.qty-1);drawProd()" aria-label="Moins">−</button><span class="num">${SEL.qty}</span><button onclick="SEL.qty=Math.min(${Math.max(1, left)},SEL.qty+1);drawProd()" aria-label="Plus">+</button></div>
@@ -488,7 +488,7 @@ const gQty = g => g.vars.reduce((a, x) => a + ((CART.find(l => l.id === x.id) ||
 function quickAdd(gid) {
   const g = D.items.find(x => x.id === gid); if (!g) return;
   const av = g.vars.filter(x => x.q > 0); if (av.length !== 1 || g.vars.length !== 1) return openProd(gid);
-  const x = av[0], inC = (CART.find(l => l.id === x.id) || {}).qty || 0; if (inC >= x.q) return toast(`Plus que ${x.q} en stock`);
+  const x = av[0], inC = (CART.find(l => l.id === x.id) || {}).qty || 0; if (inC >= x.q) return toast(x.svc ? 'Quantité maximale atteinte' : `Plus que ${x.q} en stock`);
   addCart(x.id, 1);
 }
 function cardsSync() { document.querySelectorAll('.pc[data-g]').forEach(el => { const g = D.items.find(x => x.id === el.dataset.g), a = el.querySelector('.add'); if (!g || !a) return; const n = gQty(g); a.classList.toggle('n', n > 0); a.innerHTML = n || I.plus; }); }

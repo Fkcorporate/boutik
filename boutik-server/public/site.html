@@ -781,5 +781,11 @@ fetch('/api/public').then(r => r.ok ? r.json() : null).then(c => { if (!c) retur
 })();
 </script>
 
+<script>/* Parrainage : un lien ?ref=CODE garde le code jusqu'à l'inscription dans l'appli */
+(function () { try { var q = new URLSearchParams(location.search).get('ref'); if (!q || !/^[A-Za-z0-9]{4,12}$/.test(q)) return; q = q.toUpperCase(); localStorage.setItem('bt_ref', q);
+  document.querySelectorAll('a[href^="/app/"]').forEach(function (a) { if (a.getAttribute('href').indexOf('#') < 0) a.setAttribute('href', '/app/?ref=' + q); });
+  fetch('/api/ref?code=' + q).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) return; var b = document.createElement('div'); b.id = 'refBan';
+    b.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:#15120e;color:#f5f1ea;border:1px solid rgba(216,183,120,.4);border-radius:99px;padding:10px 18px;font:600 14px Manrope,system-ui,sans-serif;box-shadow:0 14px 40px -12px rgba(0,0,0,.6);max-width:92vw;text-align:center';
+    b.textContent = (j.k === 'agent' ? 'Invitation de ' : 'Invitée par ') + j.name + (j.days ? ' · ' + j.days + ' jours offerts à votre premier abonnement' : ''); document.body.appendChild(b); }).catch(function () {}); } catch (e) {} })();</script>
 </body>
 </html>

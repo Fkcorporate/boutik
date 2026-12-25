@@ -581,6 +581,15 @@ html.nuit .pc .ph.img{filter:none}
 .tabban{margin:2px 0 10px;border:1.5px solid color-mix(in srgb,var(--acc) 45%,transparent)}
 html.nuit .tb{border-color:rgba(255,255,255,.2)}html.nuit .tb.on,html.nuit .tabhd{background:#2a241d}
 .brspin{width:46px;height:46px;margin:4px auto 14px;border-radius:50%;border:4px solid color-mix(in srgb,var(--acc) 18%,transparent);border-top-color:var(--acc);animation:brs 1s linear infinite}@keyframes brs{to{transform:rotate(360deg)}}
+.tag.nt{background:hsl(var(--th) 48% 91%) !important;color:hsl(var(--th) 42% 30%) !important;font-family:var(--serif) !important;font-weight:400 !important;letter-spacing:.02em !important}.ph.tag.nt{font-size:20px}.uph.tag.nt{font-size:44px}html.nuit .tag.nt{background:hsl(var(--th) 22% 22%) !important;color:hsl(var(--th) 50% 78%) !important}
+.canav{display:flex;align-items:center;gap:10px;margin:0 0 12px}.canav b{flex:1;text-align:center;font-size:16px}.canav .ib:first-child svg{transform:rotate(180deg)}.canav .ib[disabled]{opacity:.3}
+.cadif{display:inline-block;margin:8px 0 4px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700}.cadif.up{color:#5ee39a;background:rgba(94,227,154,.12)}.cadif.down{color:#ff8a80;background:rgba(255,138,128,.12)}
+.cabars{display:flex;align-items:flex-end;gap:6px;height:170px}.cabars.nm{gap:2px}
+.cabars .b{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.cabars .b i{display:block;width:100%;max-width:34px;background:color-mix(in srgb,var(--ink) 78%,transparent);border-radius:7px 7px 3px 3px}.cabars.nm .b i{border-radius:3px}
+.cabars .b.best i{background:var(--acc)}.cabars .b.today i{box-shadow:0 0 0 2px var(--acc) inset}
+.cabars .b span{font-size:10.5px;font-weight:800;color:var(--mut);white-space:nowrap}.cabars .b small{font-size:10.5px;color:var(--mut);white-space:nowrap}.cabars.nm .b small{font-size:9px}
+.ecta{margin-top:10px;font-size:13px;font-weight:700;opacity:.75;display:flex;align-items:center;gap:4px}
 </style>
 </head>
 <body>
@@ -759,6 +768,7 @@ const IC = {
   truck: '<path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
   star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
   table: '<rect x="3" y="7" width="18" height="4" rx="1.5"/><path d="M6 11v9M18 11v9M9.5 11v5M14.5 11v5"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
   store: '<path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8"/>',
 };
 const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24">${IC[n] || ''}</svg>`;
@@ -1058,6 +1068,7 @@ function renderSetup() {
       <div><label class="f">Monnaie</label><select id="s_cur">${curOpts(/^Europe\//.test((Intl.DateTimeFormat().resolvedOptions().timeZone) || '') ? 'EUR' : /Douala|Libreville|Brazzaville|Ndjamena|Bangui|Malabo/.test((Intl.DateTimeFormat().resolvedOptions().timeZone) || '') ? 'XAF' : 'XOF')}</select></div></div>
       <label class="f">Votre numéro WhatsApp (pour recevoir les bilans)</label><input id="s_wa" inputmode="tel" placeholder="Ex : 225 07 00 00 00 00">
       <label class="f">Adresse / téléphone (sur les reçus)</label><input id="s_tel" placeholder="Ex : Abidjan, Yopougon — 07 00 00 00 00">
+      ${refField('s_ref')}
       <label class="row" style="margin:16px 2px"><span class="grow">Ajouter des produits et une vendeuse de démonstration</span><span class="sw"><input type="checkbox" id="s_demo" checked><span></span></span></label>
       <button class="btn acc full xl" onclick="doSetup()">Créer ma boutique</button>
     </div>
@@ -1067,6 +1078,7 @@ function renderSetup() {
 function doSetup() {
   const pin = v('s_pin');
   if (!/^\d{4}(\d{2})?$/.test(pin)) return toast('Le code secret doit avoir 4 ou 6 chiffres');
+  { const c = refClean(v('s_ref')); try { if (c) localStorage.setItem(REF_K, c); else localStorage.removeItem(REF_K); } catch (e) {} }
   db = blank();
   db.settings = { shopName: v('s_shop') || 'Ma boutique', ownerName: v('s_owner') || 'Patron', ownerPin: pinHash(pin), curCode: CURS[v('s_cur')] ? v('s_cur') : 'XOF', currency: (CURS[v('s_cur')] || CURS.XOF).s, contact: v('s_tel'), lowDefault: 5, manualAllowed: true, defaultFund: 10000, ownerPhone: v('s_wa'), features: {}, essentiel: true, lang: 'fr', customT: {} };
   me = { id: 'owner', role: 'owner' };
@@ -1224,6 +1236,9 @@ function byRayon(sales) {
 // Catégories : celles de la boutique d'abord, puis des suggestions pour tous les commerces
 const CAT_IDEAS = ['Vêtements femme', 'Vêtements homme', 'Vêtements enfant', 'Chaussures', 'Sacs', 'Perruques', 'Mèches et tissages', 'Cosmétiques', 'Parfums', 'Bijoux et montres', 'Accessoires', 'Pagnes et tissus', 'Téléphones', 'Accessoires téléphone', 'Électroménager', 'Quincaillerie', 'Papeterie', 'Pharmacie et parapharmacie', 'Alimentation', 'Boissons', 'Hygiène', 'Entretien', 'Bébé', 'Divers'];
 // Petite étiquette de rayon quand le produit n'a pas encore de photo (ALI, BOI, HYG…)
+// Produit sans photo : ses initiales (« Beurre de karité » → BK) sur une couleur propre à sa catégorie, pour les distinguer d'un coup d'œil
+const nameTag = p => { const W = String((p && p.name) || '?').split(/[\s'’-]+/).filter(w => w && !/^(de|du|des|la|le|les|à|au|aux|et|en|d|l|pour)$/i.test(w)); return ((W[0] || '?')[0] + (W[1] && !/^\d/.test(W[1]) ? W[1][0] : (W[0] || '').slice(1, 2))).toUpperCase(); };
+const catHue = p => { let h = 0; for (const ch of String((p && p.cat) || 'Divers')) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 const catTag = p => (String((p && p.cat) || 'Divers').normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3) || 'DIV').toUpperCase();
 function catSuggest() { return [...new Set([...db.products.map(x => x.cat).filter(Boolean), ...CAT_IDEAS])]; }
 function render() { setTimeout(countUp, 0); appBadge(); try { promoTick(); } catch (e) {} document.documentElement.classList.remove('easyh');
@@ -1239,7 +1254,7 @@ function render() { setTimeout(countUp, 0); appBadge(); try { promoTick(); } cat
   const sh = !isOwner() && openShift(me.id);
   document.getElementById('app').innerHTML = `
   <div class="top${!tabs.some(t => t[0] === view) ? ' sub' : ''}">${!tabs.some(t => t[0] === view) ? `<button class="ib backb" onclick="backBtn()" aria-label="Retour">${ic('chev', 's')}</button>` : ''}<div class="av ${isOwner() ? '' : 'e'}" style="${isOwner() ? 'background:var(--acc)' : ''}">${esc(initial(me.id))}</div>
-    <div class="t" ${isOwner() && SHOPS.list.length > 1 ? `onclick="go('boutiques')" style="cursor:pointer"` : ''}><b>${esc(db.settings.shopName)}${isOwner() && SHOPS.list.length > 1 ? ' ▾' : ''}${SYNC.cfg ? `<span class="sync ${SYNC.state}" id="syncdot" title="Synchronisation"></span>` : ''}</b><span>${esc(userName(me.id))} · ${isOwner() ? 'Propriétaire' : isInv() ? 'Inventaire' : (sh ? 'En poste depuis ' + fmtTime(sh.start) : 'Caisse fermée')}</span></div>
+    <div class="t" ${isOwner() && SHOPS.list.length > 1 ? `onclick="go('boutiques')" style="cursor:pointer"` : ''}><b>${esc(db.settings.shopName)}${isOwner() && SHOPS.list.length > 1 ? ' ▾' : ''}${SYNC.cfg ? `<span class="sync ${SYNC.state}" id="syncdot" title="Synchronisation"></span>` : ''}</b><span>${esc(userName(me.id))} · ${isOwner() ? 'Propriétaire' : isInv() ? 'Inventaire' : (sh ? 'En poste depuis ' + fmtTime(sh.start) : F('shifts') ? 'Caisse fermée' : RESTO() ? 'En service' : 'Vendeur')}</span></div>
     ${voxBtn()}${isOwner() ? (n => `<button class="ib" onclick="go('alertes')" title="Alertes" style="position:relative">${ic('bell', 's')}${n ? `<span class="dot" style="position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:800">${n > 99 ? '99+' : n}</span>` : ''}</button>`)(alertCount()) : ''}${isWide() ? `<button class="ib" onclick="toggleLayout()" title="${LAYOUT === 'mobile' ? 'Version ordinateur' : 'Version mobile'}">${ic(LAYOUT === 'mobile' ? 'monitor' : 'mobile', 's')}</button>` : ''}${F('assistant') && !isInv() ? `<button class="ib" onclick="openAssistant()" title="Assistant" style="background:var(--dk);color:#fff">${ic('spark', 's')}</button>` : ''}<button class="ib" onclick="logout()" title="Changer d'utilisateur">${ic('logout', 's')}</button></div>
   <main id="main"></main><div id="cartbar"></div>
   <nav class="bot">${tabs.map(([k, i, l, n]) => `<button class="${view === k || (k === 'tables' && (view === 'table' || view === 'vendre')) || (k === 'plus' && !tabs.some(t => t[0] === view) && !(RESTO() && (view === 'table' || view === 'vendre'))) ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${T(l)}${n ? `<span class="dot">${n}</span>` : ''}</button>`).join('')}</nav>`;
@@ -1454,7 +1469,7 @@ VIEWS.vendre = function () {
     ${subs.length ? `<div class="chips subchips">${['', ...subs].map(x => `<button class="chip ${x === ui.sub ? 'on' : ''}" data-s="${esc(x)}">${x ? esc(x) : 'Tout le rayon'}</button>`).join('')}</div>` : ''}
     ${list.length ? `<div class="pgrid">${list.slice(0, limOf('v')).map(p => `<button class="pc ${p.stock <= 0 && !p.svc ? 'out' : ''} ${(p._m ? modelVars(p.model).some(x => inCart[x.id]) : inCart[p.id]) ? 'on' : ''}" onclick="${p._m ? `pickVariant('${p.model}')` : `tapProduct('${p.id}')`}">
        ${p._m ? (n => n ? `<span class="q">${n}</span>` : '')(modelVars(p.model).reduce((a, x) => a + (inCart[x.id] || 0), 0)) : inCart[p.id] ? `<span class="q" role="button" aria-label="Retirer un" onclick="event.stopPropagation();tapLess('${p.id}')">${inCart[p.id]}</span>` : ''}
-       ${picOf(p) ? phTile(picOf(p), 'ph') : `<div class="ph tag">${esc(catTag(p))}</div>`}
+       ${picOf(p) ? phTile(picOf(p), 'ph') : `<div class="ph tag nt" style="--th:${catHue(p)}">${esc(nameTag(p))}</div>`}
        <div class="n">${esc(p.name)}</div>
        <div class="row"><span class="p grow">${nf(p.price)}${UNITS[p.unit] ? `<span class="mut"> /${UNITS[p.unit]}</span>` : ''}</span><span class="mut ${p.stock > 0 && p.stock <= p.min && !p.svc ? 'low' : ''}">${p.svc ? 'Plat' : p.stock <= 0 ? T('Rupture') : p.stock <= p.min ? 'Plus que ' + nq(p.stock) : nq(p.stock) + ' en stock'}</span></div></button>`).join('')}</div>${limBtn('v', list.length, 'VIEWS.vendre()')}`
       : emptyBox('box', isOwner() ? 'Aucun produit. Ajoutez-en dans Stock.' : 'Aucun produit')}`
@@ -1754,9 +1769,11 @@ async function askPrice() {
   } else delete it.nego;
   it.price = np; const pm = payMode; openCart(); setPay(pm);
 }
+// « Saisi à la main » ne compte que pour un article qui aurait pu être scanné (code-barres ou étiquettes imprimées)
+const manFlag = i => i.manuel > 0 && (p => !p || !!(p.barcode || p.labelSeq || p.labeled))(prod(i.pid));
 function saleFlags(s) {
   const f = [];
-  const man = s.items.filter(i => i.manuel > 0).length;
+  const man = s.items.filter(manFlag).length;
   if (s.user !== 'owner' && man) f.push(['warn', `${man} saisi${man > 1 ? 's' : ''} à la main`]);
   if (manDisc(s)) f.push(['warn', `Remise ${nf(manDisc(s))}`]); if (s.promo) f.push(['', 'Code ' + s.promo.code]); if (s.loyal) f.push(['ok', 'Cadeau fidélité']);
   if (s.retOf) f.push(['warn', `Retour vente n°${s.retOf}`]);
@@ -2067,7 +2084,7 @@ function shiftCalc(sh) {
   const rep = db.payments.filter(p => p.user === sh.user && p.method === 'cash' && inR(p.date)).reduce((a, p) => a + p.amount, 0);
   const exp = db.expenses.filter(e => !e.deleted && e.user === sh.user && e.method === 'cash' && inR(e.date)).reduce((a, e) => a + e.amount, 0);
   const flags = { momoBad: ok.filter(s => hasMomo(s) && s.momoOk === false).length, manual: 0, disc: 0, price: 0, canc: sales.filter(s => s.cancelled).length, req: sales.filter(s => s.cancelReq && !s.cancelled).length, momoNoRef: ok.filter(s => hasMomo(s) && !s.ref).length, flagged: sales.filter(s => s.flag).length, far: ok.filter(geoFarSale).length };
-  ok.forEach(s => { flags.manual += s.items.filter(i => i.manuel > 0).length; if (manDisc(s)) flags.disc++; if (s.items.some(i => i.price < i.basePrice && !i.nego)) flags.price++; });
+  ok.forEach(s => { flags.manual += s.items.filter(manFlag).length; if (manDisc(s)) flags.disc++; if (s.items.some(i => i.price < i.basePrice && !i.nego)) flags.price++; });
   const items = ok.reduce((a, s) => a + s.items.length, 0);
   return { sales, ok, n: ok.length, ca: sum(() => true), cash, momo, autre, cred, methods, rep, exp, expected: sh.fund + cash + rep - exp, flags, items };
 }
@@ -2352,8 +2369,8 @@ function easyHome() {
       <div class="row" style="align-items:center;gap:12px"><div class="eico">${ic(icon)}</div><div class="elbl grow">${title}</div>
       <button class="espk" onclick="event.stopPropagation();uSay(easySpeech('${k}'))" aria-label="Écouter">${ic('speaker')}</button></div><div style="margin-top:6px">${body}</div></div>`;
   main().innerHTML = `${preqHomeCard()}${!db.settings.stepsDone && db.sales.length === 0 ? `<button class="ecard" style="background:var(--acc);color:#fff;width:100%;text-align:left;border:0;display:block" onclick="go('demarrage')"><div class="row"><div class="eico" style="background:rgba(255,255,255,.18)">${ic('flag')}</div><div class="grow"><div class="elbl" style="opacity:.85">Pour commencer</div><b style="font-size:22px">Je vous guide pas à pas</b></div>${ic('chev')}</div></button>` : ''}
-    ${card('a', 'var(--dk)', '#f5f1ea', 'trend', 'Aujourd\'hui', `<div class="ebig num">${nf(t.ca)} <small>${esc(cu)}</small></div><div class="erow"><span>${t.n} vente${t.n > 1 ? 's' : ''}</span><span>Bénéfice <b class="num">${nf(t.benef)}</b></span></div>`, "VIEWS.home.full()")}
-    ${card('b', 'var(--card)', 'var(--ink)', 'users', 'Mes vendeuses', st.length ? `<div class="estaff">${st.map(x => `<div class="es"><div class="av ${x.sh ? '' : 'e'}" style="${x.sh ? 'background:var(--ok);color:#fff' : ''}">${esc(initial(x.e.id))}</div><div><b>${esc(x.e.name)}</b><div class="mut">${x.sh ? 'Là depuis ' + fmtTime(x.sh.start) + (x.late ? ` · <span style="color:var(--bad);font-weight:800">${x.late} min de retard</span>` : '') : 'Pas encore arrivée'}</div></div></div>`).join('')}</div>` : `<div class="mut" style="font-size:17px;margin-top:6px">Aucune vendeuse. Touchez pour en ajouter une.</div>`, st.length ? "go('controle')" : "go('equipe')")}
+    ${card('a', 'var(--dk)', '#f5f1ea', 'trend', 'Aujourd\'hui', `<div class="ebig num">${nf(t.ca)} <small>${esc(cu)}</small></div><div class="erow"><span>${t.n} vente${t.n > 1 ? 's' : ''}</span><span>Bénéfice <b class="num">${nf(t.benef)}</b></span></div><div class="ecta">Semaine, mois, année ${ic('chev', 's')}</div>`, "ui.caP='semaine';ui.caOff=0;go('ca')")}
+    ${card('b', 'var(--card)', 'var(--ink)', 'users', 'Mes vendeuses', st.length ? `<div class="estaff">${st.map(x => `<div class="es"><div class="av ${x.sh ? '' : 'e'}" style="${x.sh ? 'background:var(--ok);color:#fff' : ''}">${esc(initial(x.e.id))}</div><div><b>${esc(x.e.name)}</b><div class="mut">${x.sh ? 'Là depuis ' + fmtTime(x.sh.start) + (x.late ? ` · <span style="color:var(--bad);font-weight:800">${x.late} min de retard</span>` : '') : (d0 => d0 ? 'Partie à ' + fmtTime(d0.end) : 'Pas encore arrivée')(db.shifts.find(z => z.user === x.e.id && z.end && dayOf(z.end) === today()))}</div></div></div>`).join('')}</div>` : `<div class="mut" style="font-size:17px;margin-top:6px">Aucune vendeuse. Touchez pour en ajouter une.</div>`, st.length ? "go('controle')" : "go('equipe')")}
     ${card('c', td.length ? 'var(--badl)' : 'var(--okl)', 'var(--ink)', td.length ? 'alert' : 'check', 'À vérifier', td.length ? `<div class="etodo">${td.slice(0, 4).map(x => `<button onclick="event.stopPropagation();${x[1]}">${esc(x[0])} ${ic('chev', 's')}</button>`).join('')}</div>` : `<div style="font-size:22px;font-weight:800;margin-top:4px">Tout va bien</div>`, td.length ? td[0][1] : "go('controle')")}
     <div class="g2" style="margin-top:4px"><button class="btn acc xl" onclick="go('vendre')">${ic('cart')} Vendre</button><button class="btn xl" onclick="editProduct()">${ic('camera')} Produit</button></div>
     <a class="btn ok full xl" style="margin-top:10px" target="_blank" href="${waLink(db.settings.ownerPhone, dayReport())}">${ic('send')} Bilan sur WhatsApp</a>
@@ -2448,6 +2465,7 @@ VIEWS.home = function () {
     <div class="seg" style="margin:6px 0 12px">${[['jour', "Aujourd'hui"], ['semaine', '7 jours'], ['mois', 'Ce mois']].map(([k, l]) => `<button class="${ui.period === k ? 'on' : ''}" onclick="ui.period='${k}';VIEWS.home()">${l}</button>`).join('')}</div>
     <div class="hero"><div class="lbl">Chiffre d'affaires</div><div class="big num" data-count="${ca}">${money(ca)}</div>
       <div class="row2"><div>Marge<b class="num">${nf(ca - cost)}</b></div><div>Dépenses<b class="num">${nf(dep)}</b></div><div>Bénéfice net<b class="num" style="color:${ca - cost - dep >= 0 ? '#5ee39a' : '#ff8a80'}">${nf(ca - cost - dep)}</b></div><div>Ventes<b class="num">${sales.length}</b></div></div></div>
+    <button class="btn ghost full" style="margin:-4px 0 12px" onclick="ui.caP='${ui.period === 'mois' ? 'mois' : ui.period === 'jour' ? 'jour' : 'semaine'}';ui.caOff=0;go('ca')">${ic('trend', 's')} Chiffre d'affaires par semaine, mois, année</button>
     ${subBanner()}
     ${goalHome()}
     ${livHomeCard()}
@@ -3546,12 +3564,114 @@ function helpOpen() {
 const helpRow = () => `<div class="it tap" onclick="helpOpen()"><div class="ico" style="background:#25d366;color:#fff">${ic('send')}</div><div class="grow"><b>Besoin d'aide ?</b><div class="mut">Écrivez à l'assistance BoutikTak sur WhatsApp</div></div>${ic('chev', 's')}</div>`;
 
 /* ================= PLUS ================= */
+/* ================= CHIFFRE D'AFFAIRES PAR PÉRIODE =================
+   Jour, semaine (lundi → dimanche), mois, année ou dates au choix ; flèches pour remonter le temps ;
+   comparaison avec la période d'avant (à durée égale quand la période est en cours) ; graphique, paiements, produits, vendeurs. */
+const CA_P = [['jour', 'Jour'], ['semaine', 'Semaine'], ['mois', 'Mois'], ['annee', 'Année'], ['perso', 'Dates']];
+function caRange(p, off) {
+  const s = new Date(); s.setHours(0, 0, 0, 0); let e;
+  if (p === 'jour') { s.setDate(s.getDate() + off); e = new Date(s); e.setDate(e.getDate() + 1); }
+  else if (p === 'semaine') { s.setDate(s.getDate() - ((s.getDay() + 6) % 7) + 7 * off); e = new Date(s); e.setDate(e.getDate() + 7); }
+  else if (p === 'mois') { s.setDate(1); s.setMonth(s.getMonth() + off); e = new Date(s); e.setMonth(e.getMonth() + 1); }
+  else if (p === 'annee') { s.setMonth(0, 1); s.setFullYear(s.getFullYear() + off); e = new Date(s); e.setFullYear(e.getFullYear() + 1); }
+  else { const a = new Date((ui.caFrom || today()) + 'T00:00:00'), b = new Date((ui.caTo || today()) + 'T00:00:00'); if (b < a) return caRange('perso0', 0); b.setDate(b.getDate() + 1); return [a, b]; }
+  return [s, e];
+}
+function caLabel(p, off, a, b) {
+  const d = x => x.getDate(), last = new Date(b - 864e5);
+  if (p === 'jour') return off === 0 ? "Aujourd'hui" : off === -1 ? 'Hier' : a.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (p === 'semaine') return (off === 0 ? 'Cette semaine · ' : off === -1 ? 'Semaine dernière · ' : '') + (a.getMonth() === last.getMonth() ? `${d(a)} au ${d(last)} ${MOIS[a.getMonth()]}` : `${d(a)} ${MOIS[a.getMonth()].slice(0, 4)}. au ${d(last)} ${MOIS[last.getMonth()].slice(0, 4)}.`);
+  if (p === 'mois') return MOIS[a.getMonth()][0].toUpperCase() + MOIS[a.getMonth()].slice(1) + ' ' + a.getFullYear();
+  if (p === 'annee') return 'Année ' + a.getFullYear();
+  return `Du ${a.toLocaleDateString('fr-FR')} au ${last.toLocaleDateString('fr-FR')}`;
+}
+const caPrevName = { jour: 'la veille', semaine: 'la semaine d\'avant', mois: 'le mois d\'avant', annee: 'l\'année d\'avant', perso: 'la période d\'avant' }, caPrevA = { jour: 'à la veille', semaine: 'à la semaine d\'avant', mois: 'au mois d\'avant', annee: 'à l\'année d\'avant', perso: 'à la période d\'avant' };
+function caNums(a, b) {
+  const A = a.toISOString(), B = b.toISOString(), S = db.sales.filter(s => !s.cancelled && s.date >= A && s.date < B);
+  const ca = S.reduce((x, s) => x + s.total, 0), cost = S.reduce((x, s) => x + s.items.reduce((y, i) => y + i.qty * (i.cost || 0), 0), 0);
+  const dep = db.expenses.filter(e => !e.deleted && e.date >= A && e.date < B).reduce((x, e) => x + e.amount, 0);
+  return { S, ca, n: S.length, cost, dep, marge: ca - cost, net: ca - cost - dep };
+}
+function caBuckets(p, a, b, S) {
+  let B = [];
+  if (p === 'jour') { for (let h = 6; h < 24; h++) B.push({ l: h + 'h', k: h, v: 0 }); S.forEach(s => { const h = new Date(s.date).getHours(), x = B.find(z => z.k === Math.max(6, h)); if (x) x.v += s.total; }); return B; }
+  const days = Math.round((b - a) / 864e5);
+  if (p === 'annee' || (p === 'perso' && days > 62)) { const d = new Date(a); while (d < b) { B.push({ l: MOIS[d.getMonth()].slice(0, 3), full: MOIS[d.getMonth()] + ' ' + d.getFullYear(), k: d.getFullYear() * 100 + d.getMonth(), v: 0 }); d.setMonth(d.getMonth() + 1); } S.forEach(s => { const t = new Date(s.date), x = B.find(z => z.k === t.getFullYear() * 100 + t.getMonth()); if (x) x.v += s.total; }); return B; }
+  const d = new Date(a); while (d < b) { B.push({ l: p === 'semaine' ? d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '') : String(d.getDate()), full: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }), k: dayOf(d.toISOString()), v: 0 }); d.setDate(d.getDate() + 1); }
+  const M = {}; B.forEach(x => M[x.k] = x); S.forEach(s => { const x = M[dayOf(s.date)]; if (x) x.v += s.total; }); return B;
+}
+const kfmt = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace('.', ',') + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : v ? String(Math.round(v)) : '';
+function caText(lab, N, prev) { const c = cur(); return `*${db.settings.shopName}* · ${lab}\nChiffre d'affaires : *${nf(N.ca)} ${c}* (${N.n} vente${N.n > 1 ? 's' : ''})${prev != null ? `\n${prev}` : ''}\nMarge : ${nf(N.marge)} ${c}\nDépenses : ${nf(N.dep)} ${c}\nBénéfice net : *${nf(N.net)} ${c}*`; }
+function caCSV() { const [a, b] = caRange(ui.caP || 'semaine', ui.caOff || 0), N = caNums(a, b), rows = [['N°', 'Date', 'Vendeur', 'Produit', 'Qté', 'Prix', 'Total ligne', 'Paiement']]; N.S.forEach(s => s.items.forEach(i => rows.push([s.no, new Date(s.date).toLocaleString('fr-FR'), userName(s.user), i.name, i.qty, i.price, i.qty * i.price, payLabel(s)]))); download(`chiffre-affaires-${dayOf(a.toISOString())}-au-${dayOf(new Date(b - 864e5).toISOString())}.csv`, csv(rows), 'text/csv'); }
+VIEWS.ca = function () {
+  if (!isOwner()) return go('vendre');
+  const p = ui.caP || (ui.caP = 'semaine'), off = p === 'perso' ? 0 : (ui.caOff || 0), [a, b] = caRange(p, off), lab = caLabel(p, off, a, b), N = caNums(a, b);
+  // période d'avant : même durée ; si la période est en cours, on compare au même moment (ex. lundi → mercredi contre lundi → mercredi)
+  let pa, pb; if (p === 'perso') { pb = new Date(a); pa = new Date(a - (b - a)); } else { [pa, pb] = caRange(p, off - 1); }
+  const live = Date.now() < b.getTime() && Date.now() >= a.getTime(); if (live) pb = new Date(pa.getTime() + (Date.now() - a.getTime()));
+  const P = caNums(pa, pb), dif = P.ca ? Math.round((N.ca - P.ca) / P.ca * 100) : null;
+  const prevTxt = P.ca || N.ca ? (dif === null ? `Rien vendu ${caPrevName[p]}${live ? ' à la même heure' : ''}` : `${dif >= 0 ? '+' : '−'}${Math.abs(dif)} % par rapport ${caPrevA[p]}${live ? ' au même moment' : ''} (${money(P.ca)})`) : null;
+  const Bk = caBuckets(p, a, b, N.S), mx = Math.max(1, ...Bk.map(x => x.v)), best = Bk.reduce((m, x) => x.v > (m ? m.v : 0) ? x : m, null), nowK = p === 'annee' ? new Date().getFullYear() * 100 + new Date().getMonth() : p === 'jour' ? new Date().getHours() : today();
+  const top = {}; N.S.forEach(s => s.items.forEach(i => { const t = top[i.pid] = top[i.pid] || { name: i.name, q: 0, ca: 0 }; t.q += i.qty; t.ca += i.qty * i.price; })); const topL = Object.values(top).sort((x, y) => y.ca - x.ca).slice(0, 5);
+  const byU = {}; N.S.forEach(s => { const u = byU[s.user] = byU[s.user] || { n: 0, ca: 0 }; u.n++; u.ca += s.total; }); const U = Object.entries(byU).sort((x, y) => y[1].ca - x[1].ca);
+  const r = byRayon(N.S), dec = new Date(Math.min(Date.now(), b - 1));
+  main().innerHTML = `<h1 style="margin-bottom:10px">Chiffre d'affaires</h1>
+    <div class="seg" style="margin-bottom:12px">${CA_P.map(([k, l]) => `<button class="${p === k ? 'on' : ''}" onclick="ui.caP='${k}';ui.caOff=0;VIEWS.ca()">${l}</button>`).join('')}</div>
+    ${p === 'perso' ? `<div class="g2" style="margin-bottom:12px"><div><label class="f">Du</label><input type="date" id="caF" value="${ui.caFrom || dayOf(new Date(Date.now() - 29 * 864e5).toISOString())}" max="${today()}" onchange="ui.caFrom=this.value;VIEWS.ca()"></div><div><label class="f">Au</label><input type="date" id="caT" value="${ui.caTo || today()}" max="${today()}" onchange="ui.caTo=this.value;VIEWS.ca()"></div></div>`
+      : `<div class="canav"><button class="ib" onclick="ui.caOff=${off - 1};VIEWS.ca()" aria-label="Période précédente">${ic('chev')}</button><b>${esc(lab)}</b><button class="ib" ${off >= 0 ? 'disabled' : ''} onclick="ui.caOff=${off + 1};VIEWS.ca()" aria-label="Période suivante">${ic('chev')}</button></div>`}
+    <div class="hero"><div class="lbl">${esc(p === 'perso' ? lab : 'Chiffre d\'affaires')}</div><div class="big num">${money(N.ca)}</div>
+      ${prevTxt ? `<div class="cadif ${dif === null ? '' : dif >= 0 ? 'up' : 'down'}">${esc(prevTxt)}</div>` : ''}
+      <div class="row2"><div>Ventes<b class="num">${N.n}</b></div><div>Panier moyen<b class="num">${nf(N.n ? Math.round(N.ca / N.n) : 0)}</b></div><div>Marge<b class="num">${nf(N.marge)}</b></div><div>Bénéfice net<b class="num" style="color:${N.net >= 0 ? '#5ee39a' : '#ff8a80'}">${nf(N.net)}</b></div></div></div>
+    <div class="card"><div class="cabars n${Bk.length > 20 ? 'm' : ''}">${Bk.map(x => `<div class="b${x.k === nowK ? ' today' : ''}${best && x === best && x.v ? ' best' : ''}" title="${esc((x.full || x.l) + ' : ' + money(x.v))}"><span class="num">${Bk.length <= 12 || x === best ? kfmt(x.v) : ''}</span><i style="height:${Math.max(x.v ? 4 : 1, Math.round(x.v / mx * 100))}%"></i><small>${Bk.length <= 20 || [0, 4, 9, 14, 19, 24, 29].includes(Bk.indexOf(x)) ? esc(x.l) : '&nbsp;'}</small></div>`).join('')}</div>
+      ${best && best.v ? `<div class="mut" style="margin-top:10px">Meilleur${p === 'annee' ? ' mois' : p === 'jour' ? 'e heure' : ' jour'} : <b>${esc(best.full || (p === 'jour' ? best.l : best.l))}</b> · ${money(best.v)}</div>` : ''}</div>
+    ${N.dep ? `<div class="card row"><div class="ico warn">${ic('money')}</div><div class="grow"><b>Dépenses : ${money(N.dep)}</b><div class="mut">Déjà retirées du bénéfice net</div></div></div>` : ''}
+    ${N.n ? `<h3>Paiements</h3><div class="card list" style="padding:4px 16px">${methodRows(N.S)}</div>` : ''}
+    ${topL.length ? `<h3>Meilleurs produits</h3><div class="card list" style="padding:4px 16px">${topL.map((t, i) => `<div class="it"><div class="ico" style="font-weight:800">${i + 1}</div><div class="grow"><b>${esc(t.name)}</b><div class="mut">${nq(t.q)} vendu${t.q > 1 ? 's' : ''}</div></div><b class="num">${nf(t.ca)}</b></div>`).join('')}</div>` : ''}
+    ${U.length > 1 ? `<h3>Par vendeur</h3><div class="card list" style="padding:4px 16px">${U.map(([u, x]) => `<div class="it"><div class="av e">${esc(initial(u))}</div><div class="grow"><b>${esc(userName(u))}</b><div class="mut">${x.n} vente${x.n > 1 ? 's' : ''}</div></div><b class="num">${nf(x.ca)}</b></div>`).join('')}</div>` : ''}
+    ${r.length > 1 ? `<h3>Par rayon</h3><div class="card list" style="padding:4px 16px">${r.slice(0, 8).map(x => `<div class="it"><div class="grow"><b>${esc(x.c)}</b></div><b class="num">${nf(x.ca)}</b></div>`).join('')}</div>` : ''}
+    ${N.n ? `<div class="g2" style="margin-top:14px"><a class="btn ok" target="_blank" href="${waLink(db.settings.ownerPhone, caText(lab, N, prevTxt))}">${ic('send', 's')} WhatsApp</a><button class="btn ghost" onclick="caCSV()">${ic('inbox', 's')} Excel</button></div>` : `<div class="card mut" style="text-align:center;padding:22px">Aucune vente sur cette période.</div>`}`;
+};
+
+/* ================= PARRAINAGE =================
+   Chaque boutique en ligne a un code. Une commerçante qui s'inscrit avec ce code (lien ?ref=CODE ou champ à la création)
+   devient filleule : à son premier abonnement payé, les deux gagnent des jours offerts (réglés dans la console). */
+const REF_K = 'bt_ref';
+try { const q = new URLSearchParams(location.search).get('ref'); if (q && /^[A-Za-z0-9]{4,12}$/.test(q)) localStorage.setItem(REF_K, q.toUpperCase()); } catch (e) {}
+const refStored = () => { try { return localStorage.getItem(REF_K) || ''; } catch (e) { return ''; } };
+const refClean = x => String(x || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+const refPending = () => { const el = document.getElementById('srvRef'); return refClean(el ? el.value : refStored()); };
+const refDone = () => { try { localStorage.removeItem(REF_K); } catch (e) {} };
+const refInfo = () => (SYNC.cfg && SYNC.cfg.sub && SYNC.cfg.sub.ref) || null;
+const refLink = code => ((SYNC.cfg && SYNC.cfg.url) || location.origin).replace(/\/+$/, '') + '/?ref=' + code;
+const refMsg = r => `Bonjour ! J'utilise BoutikTak pour ma boutique : la caisse, le stock et les ventes de mes vendeuses, suivis sur mon téléphone. Essayez 14 jours gratuits avec mon code *${r.code}*${r.on && r.days ? ` : quand vous payez votre abonnement, on a chacune ${r.days} jours offerts` : ''}.\n${refLink(r.code)}`;
+let REFT = 0;
+function refCheck(el, hint) {
+  clearTimeout(REFT); const c = refClean(el.value), h = document.getElementById(hint); if (!h) return; if (!c) { h.textContent = ''; return; }
+  REFT = setTimeout(async () => { const base = (SYNC.cfg && SYNC.cfg.url) || defaultServer(); if (!base) return; try { const r = await fetch(base.replace(/\/+$/, '') + '/api/ref?code=' + encodeURIComponent(c)); const j = await r.json(); if (refClean(el.value) !== c) return;
+    h.innerHTML = j.ok ? `<span style="color:var(--ok);font-weight:700">${ic('check', 's')} ${j.k === 'agent' ? 'Agent : ' : 'Parrainée par '}${esc(j.name)}</span>${j.days ? ` · ${j.days} jours offerts à votre premier paiement` : ''}` : '<span style="color:var(--bad)">Code inconnu : vérifiez les lettres</span>'; } catch (e) {} }, 450);
+}
+const refField = id => `<label class="f">Code de parrainage <span class="mut" style="font-weight:500">(facultatif)</span></label><input id="${id}" value="${esc(refStored())}" placeholder="Si une commerçante ou un agent vous l'a donné" autocapitalize="characters" oninput="refCheck(this,'${id}H')"><div class="mut" id="${id}H" style="font-size:13px;margin-top:6px;min-height:1px"></div>`;
+VIEWS.parrain = function () {
+  if (!isOwner()) return go('vendre');
+  const r = refInfo();
+  if (!r) { main().innerHTML = `<h1>Parrainer une boutique</h1><div class="card"><b>Mettez d'abord votre boutique en ligne</b><div class="mut" style="margin-top:4px">Votre code de parrainage apparaît dès que la boutique est en ligne.</div><button class="btn acc full" style="margin-top:12px" onclick="go('reglages')">Mettre en ligne</button></div>`; return; }
+  main().innerHTML = `<h1>Parrainer une boutique</h1>
+    <div class="hero" style="text-align:center"><div class="lbl">Votre code</div><div class="big" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.18em;font-size:42px;margin:10px 0 6px">${esc(r.code)}</div>
+      <div style="opacity:.78;font-size:14px">${r.on && r.days ? `Une commerçante s'inscrit avec ce code. Quand elle paie son premier abonnement, <b>vous gagnez ${r.days} jours offerts, et elle aussi.</b>` : 'Donnez ce code aux commerçantes que vous connaissez.'}</div></div>
+    <a class="btn ok full xl" target="_blank" rel="noopener" href="${waLink('', refMsg(r))}">${ic('send')} Envoyer sur WhatsApp</a>
+    <button class="btn ghost full" style="margin-top:10px" onclick="refCopy()">${ic('inbox', 's')} Copier le lien</button>
+    <div class="g2" style="margin-top:14px"><div class="kpi"><div class="k">Inscrites avec votre code</div><div class="kv num">${r.n}</div></div><div class="kpi"><div class="k">Jours gagnés</div><div class="kv num">${r.won * (r.days || 0)}</div></div></div>
+    ${r.n > r.won ? `<div class="mut" style="margin-top:10px">${r.n - r.won} boutique${r.n - r.won > 1 ? 's' : ''} encore à l'essai : vos jours arrivent dès qu'elle${r.n - r.won > 1 ? 's paient' : ' paie'}.</div>` : ''}
+    ${r.by && r.by.k === 'shop' ? `<div class="card row" style="margin-top:14px"><div class="ico ${r.by.done ? 'ok' : 'acc'}">${ic(r.by.done ? 'check' : 'spark')}</div><div class="grow"><b>Parrainée par ${esc(r.by.name || '')}</b><div class="mut">${r.by.done ? 'Vos jours offerts ont été ajoutés à votre abonnement.' : `${r.days} jours offerts à votre premier paiement.`}</div></div></div>` : ''}`;
+};
+async function refCopy() { const r = refInfo(); if (!r) return; try { await navigator.clipboard.writeText(refLink(r.code)); toast('Lien copié'); } catch (e) { toast(refLink(r.code)); } }
+
 VIEWS.plus = function () {
   if (!isOwner()) return go('vendre');
-  const items = [['mode', 'spark', 'Mode de l\'appli', 'Ultra simple, Essentiel ou Complet, pour vous et chaque vendeuse'], ['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('livraison') && ['livraisons', 'truck', 'Livraisons', 'Commandes à livrer, livreurs, argent à récupérer'], ['vitrine', 'globe', 'Vitrine en ligne', F('vitrine') && vitCfg().on ? 'Votre catalogue sur internet, les commandes des clients' : 'Votre boutique sur internet en 1 geste'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('payLinks') && ['liens', 'send', 'Liens de paiement', 'Faire payer un client à distance, par WhatsApp'], F('fidelite') && ['fidelite', 'star', 'Fidélité et promos', 'Carte de fidélité, codes promo, meilleurs clients'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['inventaires', 'box', 'Inventaires', 'Comptages du stock, inventaire surprise, écarts'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
-  const G = [['Argent', ['ventes', 'livraisons', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['mode', 'boutiques', 'materiel', 'fonctions', 'reglages']]];
+  const items = [['parrain', 'gift', 'Parrainer une boutique', (r => r && r.on && r.days ? `${r.days} jours offerts pour vous et pour elle` : 'Votre code à donner aux commerçantes')(refInfo())], ['ca', 'trend', 'Chiffre d\'affaires', 'Par jour, semaine, mois ou année, comparé à la période d\'avant'], ['mode', 'spark', 'Mode de l\'appli', 'Ultra simple, Essentiel ou Complet, pour vous et chaque vendeuse'], ['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('livraison') && ['livraisons', 'truck', 'Livraisons', 'Commandes à livrer, livreurs, argent à récupérer'], ['vitrine', 'globe', 'Vitrine en ligne', F('vitrine') && vitCfg().on ? 'Votre catalogue sur internet, les commandes des clients' : 'Votre boutique sur internet en 1 geste'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('payLinks') && ['liens', 'send', 'Liens de paiement', 'Faire payer un client à distance, par WhatsApp'], F('fidelite') && ['fidelite', 'star', 'Fidélité et promos', 'Carte de fidélité, codes promo, meilleurs clients'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['inventaires', 'box', 'Inventaires', 'Comptages du stock, inventaire surprise, écarts'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
+  const G = [['Argent', ['ca', 'parrain', 'ventes', 'livraisons', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['mode', 'boutiques', 'materiel', 'fonctions', 'reglages']]];
   const byK = {}; items.filter(Boolean).forEach(x => byK[x[0]] = x);
-  const simple = new Set(['ventes', 'livraisons', 'vitrine', 'inventaires', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages']), full = !!ui.plusAll;
+  const simple = new Set(['ca', 'parrain', 'ventes', 'livraisons', 'vitrine', 'inventaires', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages']), full = !!ui.plusAll;
   const row = ([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`;
   main().innerHTML = `<h1>Plus</h1>
     <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
@@ -3725,7 +3845,7 @@ async function vitQuick() {
   const step = t => modal('Votre vitrine', `<div style="text-align:center;padding:26px 6px"><div class="spin" style="margin:0 auto 14px"></div><b>${t}</b><div class="mut" style="margin-top:6px">Quelques secondes…</div></div>`);
   if (!SYNC.cfg) { const url = defaultServer(); if (!url) { toast('Indiquez d\'abord l\'adresse du serveur'); return go('reglages'); }
     step('Mise en ligne de votre boutique');
-    try { SYNC.cfg = { url, since: 0 }; const j = await api('/api/register', { name: db.settings.shopName }); SYNC.cfg = { url, shop: j.shop, key: j.key, since: 0, device: uid(), sub: j.sub }; SYNC.hashes = {}; saveSyncState(); log('Boutique mise en ligne', url); save(); }
+    try { SYNC.cfg = { url, since: 0 }; const j = await api('/api/register', { name: db.settings.shopName, ref: refPending() }); refDone(); SYNC.cfg = { url, shop: j.shop, key: j.key, since: 0, device: uid(), sub: j.sub }; SYNC.hashes = {}; saveSyncState(); log('Boutique mise en ligne', url); save(); }
     catch (e) { SYNC.cfg = null; saveSyncState(); closeModal(); return toast('Pas de connexion internet : réessayez dans un instant'); } }
   step('Création de votre vitrine');
   db.settings.features = Object.assign({}, db.settings.features || {}, { vitrine: true });
@@ -4221,7 +4341,7 @@ VIEWS.reglages = function () {
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>
     <div class="mut" style="text-align:center;font-size:12px;margin:22px 0 6px">BoutikTak ${APP_BUILD}</div>`;
 };
-const APP_BUILD = "5.8.2 · mise à jour du 24/12/2026 (badge validé à distance)";
+const APP_BUILD = "5.10 · mise à jour du 25/12/2026 (parrainage et agents)";
 function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p, 'owner')) return toast('Ce code est déjà pris'); s.ownerPin = pinHash(p); } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
@@ -4312,6 +4432,7 @@ async function syncNow() {
     for (const { c, r } of j.pull) if (applyRemote(c, r)) { changed = true; SYNC.hashes[recKey(c, r)] = hsh(JSON.stringify(r)); }
     const wasBlocked = SYNC.cfg.sub && SYNC.cfg.sub.blocked; SYNC.cfg.sub = j.sub || SYNC.cfg.sub;
     SYNC.cfg.since = j.seq; SYNC.last = now(); vitFromSync(j); if (j.wave) SYNC.cfg.wave = j.wave; if (Array.isArray(j.preqs)) SYNC.cfg.preqs = j.preqs; vitPaid(j.vpaid); setTimeout(preqAuto, 50); if (PUBC && Date.now() - PUBC_T > 3e5) pubCfg(); if ((j.rejected || []).length && isOwner()) toast('Vendeur non enregistré en ligne : votre formule ne le permet pas'); saveSyncState(); if (wasBlocked) softRender();
+    if ((db.tabs || []).length && tabDedupe()) { changed = true; scheduleSync(); }
     if (changed) { sortAll(); recomputeStock(); saveLocal(); softRender(); }
     setSync('ok'); setTimeout(phSync, 300);
   } catch (e) { if (e.status === 404 && e.data && e.data.lost && SYNC.cfg === cfg0) { syncRecover(); setSync('err'); return; } if (e.status === 402 && e.data && e.data.sub && SYNC.cfg === cfg0) { const was = SYNC.cfg.sub && SYNC.cfg.sub.blocked; SYNC.cfg.sub = e.data.sub; saveSyncState(); if (!was) softRender(); } setSync('err'); }
@@ -4341,6 +4462,7 @@ function pairCode() { return `BOUTIK1|${SYNC.cfg.url}|${SYNC.cfg.shop}|${SYNC.cf
 function onlineCard() {
   if (!SYNC.cfg) return `<div class="card"><div class="row"><div class="ico acc">${ic('phone')}</div><div class="grow"><b>Suivez votre boutique depuis votre téléphone</b><div class="mut">Les ventes de la boutique arrivent chez vous, même à distance. Sans internet, l'appli continue et envoie tout au retour du réseau.</div></div></div>
     <label class="f">Adresse du serveur</label><input id="srv" value="${esc(defaultServer())}" placeholder="https://votre-boutik.onrender.com">
+    ${refField('srvRef')}
     <button class="btn acc full" style="margin-top:12px" onclick="enableOnline()">Mettre ma boutique en ligne</button></div>`;
   return `<div class="card"><div class="row"><div class="ico ok">${ic('check')}</div><div class="grow"><b>Boutique en ligne</b><div class="mut">${SYNC.last ? 'Dernier envoi : ' + fmtTime(SYNC.last) : 'En attente du premier envoi'} · ${esc(SYNC.cfg.url.replace(/^https?:\/\//, ''))}</div>${subBanner(true) && !SYNC.cfg.sub.blocked && SYNC.cfg.sub.daysLeft > 7 ? subBanner(true) : ''}</div></div>${SYNC.cfg.sub && (SYNC.cfg.sub.blocked || SYNC.cfg.sub.daysLeft <= 7) ? subBanner() : ''}
     <button class="btn full" style="margin-top:12px" onclick="showPair()">${ic('plus', 's')} Connecter un autre téléphone</button>
@@ -4415,7 +4537,7 @@ async function enableOnline() {
   if (!/^https?:\/\//.test(url)) url = 'https://' + url;
   try {
     SYNC.cfg = { url, since: 0 };
-    const j = await api('/api/register', { name: db.settings.shopName });
+    const j = await api('/api/register', { name: db.settings.shopName, ref: refPending() }); refDone();
     SYNC.cfg = { url, shop: j.shop, key: j.key, since: 0, device: uid(), sub: j.sub }; SYNC.hashes = {}; saveSyncState();
     log('Boutique mise en ligne', url); save(); await syncNow(); render(); showPair();
   } catch (e) { SYNC.cfg = null; saveSyncState(); toast('Serveur injoignable. Vérifiez l\'adresse et internet.'); }
@@ -4489,6 +4611,16 @@ function tabMerge(a, b) {
   if (o.st === 'paid' && tabLeft(o) > 0) o.st = 'open';
   return o;
 }
+// Deux téléphones ouvrent la même table avant d'avoir synchronisé : on garde la plus ancienne addition et on y verse les lignes de l'autre
+function tabDedupe(d = db) {
+  const L = d.tabs || [], by = {}; let ch = false;
+  L.filter(t => t.st === 'open').forEach(t => (by[t.t] = by[t.t] || []).push(t));
+  Object.values(by).forEach(G => { if (G.length < 2) return; G.sort((a, b) => (a.open || '').localeCompare(b.open || '') || String(a.id).localeCompare(String(b.id))); G.slice(1).forEach(x => { x.st = 'merged'; x.into = G[0].id; x.closedAt = x.closedAt || now(); x._u = now(); ch = true; }); });
+  L.filter(x => x.st === 'merged' && x.into).forEach(x => { const k = L.find(y => y.id === x.into); if (!k) return; let add = 0;
+    (x.items || []).forEach(l => { if (!k.items.some(y => y.id === l.id)) { k.items.push({ ...l }); add++; } }); (x.sales || []).forEach(id => { if (!(k.sales || []).includes(id)) { k.sales = [...(k.sales || []), id]; add++; } });
+    if (add) { k.items.sort((p, q) => (p.at || '').localeCompare(q.at || '')); if (k.st === 'paid' && tabLeft(k) > 0) k.st = 'open'; k._u = now(); ch = true; } });
+  return ch;
+}
 function tabShow(id) { ui.tabId = id; go('table'); }
 function tabAddStart(name) { if (cart.items.length && !cart.addTo) { toast('Panier du comptoir vidé'); } cart = newCart(); cart.addTo = name; ui.comptoir = 0; go('vendre'); }
 function tabAddCancel() { const t = tabOf(cart.addTo); cart = newCart(); if (t) tabShow(t.id); else go('tables'); }
@@ -4509,7 +4641,7 @@ function tabPay(id, sel) {
 }
 // Appelé par l'encaissement : marque ce qui est payé sur l'addition
 function tabPaid(id, sale) {
-  const t = tabGet(id); if (!t) return; sale.table = t.t; const at = now();
+  let t = tabGet(id); if (t && t.st === 'merged' && tabGet(t.into)) t = tabGet(t.into); if (!t) return; sale.table = t.t; const at = now();
   sale.items.forEach(i => { let q = i.qty; (i.tls || []).forEach(([lid]) => { const l = t.items.find(x => x.id === lid); if (!l || q <= 0) return; const take = Math.min(q, lineLeft(l)); l.paid = rm((l.paid || 0) + take); l.u = at; q = rm(q - take); }); delete i.tls; });
   t.sales = [...(t.sales || []), sale.id]; t._u = at;
   if (tabLeft(t) <= 0) { t.st = 'paid'; t.closedAt = at; t.closedBy = me.id; log('Table réglée', `${t.t} · ${money(tabAll(t))}`); }
@@ -4588,6 +4720,7 @@ VIEWS.tables = function () {
   drawCartBar();
 };
 VIEWS.table = function () {
+  { const x = tabGet(ui.tabId); if (x && x.st === 'merged' && tabGet(x.into)) ui.tabId = x.into; }
   const t = tabGet(ui.tabId); if (!t) { view = 'tables'; return render(); }
   const G = tabGroups(t), left = tabLeft(t), all = tabAll(t), paid = rm(all - left), op = t.st === 'open';
   main().innerHTML = `<div class="tabhd"><div class="lbl">${esc(t.t)}${op ? '' : t.st === 'void' ? ' · annulée' : ' · réglée'}</div><div class="big num">${nf(op ? left : all)}<small>${esc(cur())}</small></div>
@@ -4605,6 +4738,7 @@ function restoHomeCard() { const open = TABS().filter(t => t.st === 'open'); if 
   return `<div class="card row tap" style="cursor:pointer" onclick="go('tables')"><div class="ico acc">${ic('table')}</div><div class="grow"><b>${open.length} table${open.length > 1 ? 's' : ''} en cours · ${money(tot)}</b><div class="mut">${old ? `${old} ouverte${old > 1 ? 's' : ''} depuis plus de 4 h` : 'Pas encore encaissé : ce sera compté au paiement'}</div></div>${ic('chev', 's')}</div>`; }
 
 VIEWS.home0 = VIEWS.home; VIEWS.home = function () { VIEWS.home0(); if (isOwner() && RESTO() && view === 'home' && main()) { const c = restoHomeCard(); if (c) { const b = document.createElement('div'); b.innerHTML = c; main().prepend(b.firstElementChild); } } };
+VIEWS.home.full = () => { ui.fullHome = 1; VIEWS.home(); };
 /* ================= FONCTIONS DE L'APPLI ================= */
 VIEWS.fonctions = function () {
   if (!isOwner()) return go('vendre');
@@ -4888,7 +5022,7 @@ function ultraVendre() {
   main().innerHTML = `<div class="ubar"><div class="grow ub-n">${esc(userName(me.id))}</div>${uSpkK('tap')}<button class="ub-ic acc" aria-label="Scanner" onclick="scanToCart()">${ic('scan')}</button></div>
     ${canManual ? `<div class="uxgrid">${list.slice(0, limOf('u')).map(p => `<button class="utile ${inC[p.id] ? 'on' : ''} ${p.stock <= 0 ? 'out' : ''}" onclick="tapProduct('${p.id}')">
         ${inC[p.id] ? `<span class="uq" role="button" aria-label="Retirer un" onclick="event.stopPropagation();tapLess('${p.id}');VIEWS.vendre()">${nq(inC[p.id])}</span>` : ''}
-        ${picOf(p) ? phTile(picOf(p), 'uph') : `<span class="uph tag">${esc(catTag(p))}</span>`}
+        ${picOf(p) ? phTile(picOf(p), 'uph') : `<span class="uph tag nt" style="--th:${catHue(p)}">${esc(nameTag(p))}</span>`}
         <span class="upr num">${nf(p.price)}</span><span class="unm">${esc(p.name)}</span></button>`).join('')}</div>${limBtn('u', list.length, 'VIEWS.vendre()')}
       ${list.length ? '' : emptyBox('box', isOwner() ? 'Aucun produit : touchez « Produit » sur l\'accueil.' : 'Aucun produit')}
       <div class="mut" style="text-align:center;margin:14px 0 4px">Toucher = 1 de plus · toucher le chiffre = 1 de moins</div>`

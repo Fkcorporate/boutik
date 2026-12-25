@@ -383,3 +383,30 @@ La vitrine garde sa structure, ses couleurs et sa façon de commander ; seule la
 - La vendeuse voit un écran d'attente avec le temps écoulé ; accepté : la caisse s'ouvre seule ; refusé ou sans réponse après 15 min : « Badge impossible ici ».
 - Tout est noté au journal ; dans Contrôle : « Badge hors boutique validé à distance ».
 - Serveur : nouvelle collection « reqs » et notification « … demande à badger hors de la boutique ».
+
+## 5.8.3 : vitrine des maquis et restaurants
+- Avec « Maquis et restaurant », les plats marqués « sans stock » restent commandables sur la vitrine (avant : affichés « Épuisé ») et portent la mention « Préparé à la commande ». Les boissons gardent leur stock réel.
+- La commande arrive dans l'appli comme d'habitude (à livrer ou à emporter) ; à l'encaissement, seul le stock des boissons baisse.
+
+## 5.8.4 : recette du parcours client (79/79) et corrections
+- Maquis : deux téléphones qui ouvrent la même table avant la synchro → les additions se fondent en une seule (paiement compté même sur l'ancienne).
+- Contrôle : « saisi à la main » seulement pour les produits avec code-barres ou étiquettes.
+- Accueil : vendeuse partie → « Partie à 00:22 » au lieu de « Pas encore arrivée ».
+- Produits sans photo : initiales du produit sur une couleur de catégorie (au lieu de 3 lettres de catégorie).
+- En-tête : « En service » / « Vendeur » quand l'ouverture de caisse n'est pas utilisée.
+- Scénario rejouable : recette/ameliorations/parcours-client.py (+ captures dans parcours-client/).
+
+## 5.9 : chiffre d'affaires par période
+- Nouvel écran « Chiffre d'affaires » (Plus › Argent, carte « Aujourd'hui » de l'accueil simple, bouton sous le chiffre de l'accueil complet).
+- Jour (par heure), Semaine (lundi → dimanche, par jour), Mois (par jour), Année (par mois), Dates au choix (par jour, ou par mois au-delà de 2 mois).
+- Flèches pour remonter le temps (semaine dernière, décembre 2025…). Comparaison avec la période d'avant ; si la période est en cours, au même moment (ex. lundi → mercredi contre lundi → mercredi).
+- Ventes, panier moyen, marge, dépenses, bénéfice net, meilleur jour/mois, paiements, meilleurs produits, par vendeur, par rayon.
+- Envoi du bilan de la période sur WhatsApp, export Excel (CSV) des ventes de la période.
+- Correction : le bouton « Voir tous les chiffres » de l'accueil simple ne répondait plus depuis la 5.8.
+
+## 5.10 : parrainage et agents commerciaux
+- Chaque boutique en ligne a un code de parrainage (6 caractères). Appli : Plus › Argent › « Parrainer une boutique » : code, envoi WhatsApp avec le lien, copie du lien, inscrites et jours gagnés.
+- Lien du site avec ?ref=CODE : bandeau « Invitée par … », le code suit jusqu'à l'inscription. Champ « Code de parrainage (facultatif) » à la création de la boutique et à la mise en ligne, vérifié en direct.
+- Au PREMIER abonnement payé de la filleule (console ou Wave), les deux boutiques gagnent des jours offerts (30 par défaut, réglables ou à arrêter dans la console). Une seule fois par filleule.
+- Console › « Agents et parrainage » : agents commerciaux avec code AG…, % et durée de commission (30 % pendant 3 mois par défaut), boutiques apportées, payantes, commission gagnée, versements notés (annulables), message WhatsApp pour donner son code à l'agent.
+- Fiche boutique : « Apportée par » (agent ou boutique), rattachement à la main, son propre code et ses filleules.
