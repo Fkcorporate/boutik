@@ -428,3 +428,6 @@ La vitrine garde sa structure, ses couleurs et sa façon de commander ; seule la
 ## 5.12.1 — La visite guidée ne se cache plus
 - La visite attend que les fenêtres du début (avis de position, messages, code, scanner) soient fermées avant de commencer.
 - Si une fenêtre s'ouvre pendant la visite, la visite se met en pause puis reprend à la même étape.
+
+## 5.12.2 — Compteur visible sur les photos
+- Dans la caisse (et en mode Ultra simple), le nombre d'articles ajoutés reste au-dessus de la photo du produit au lieu d'être caché dessous.

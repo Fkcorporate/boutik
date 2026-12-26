@@ -556,6 +556,8 @@ html .pc .ph.img,html.desk.in .pc .ph.img{aspect-ratio:1/1;height:auto;width:100
 html.nuit .ph.img,html.nuit .uph.img{background:#20232b}
 html.nuit .phb{filter:blur(14px) saturate(1.1) brightness(.62)}
 html.nuit .ph.img::after,html.nuit .uph.img::after{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.06),rgba(255,255,255,0) 60%)}
+/* Le compteur reste toujours au-dessus de la photo */
+.pc .q,.utile .uq{z-index:5;box-shadow:0 0 0 3px var(--card),0 4px 10px rgba(0,0,0,.18)}
 html.nuit .phf{box-shadow:0 12px 26px -8px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
 .pc.out .phf{filter:grayscale(.6)}
 html.nuit .pc .ph.img{filter:none}
@@ -4613,7 +4615,7 @@ VIEWS.reglages = function () {
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>
     <div class="mut" style="text-align:center;font-size:12px;margin:22px 0 6px">BoutikTak ${APP_BUILD}</div>`;
 };
-const APP_BUILD = "5.12.1 · mise à jour du 25/12/2026 (la visite guidée attend que les fenêtres soient fermées)";
+const APP_BUILD = "5.12.2 · mise à jour du 26/12/2026 (compteur visible sur les photos de la caisse)";
 function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p, 'owner')) return toast('Ce code est déjà pris'); s.ownerPin = pinHash(p); } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
