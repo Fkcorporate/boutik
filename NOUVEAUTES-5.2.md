@@ -431,3 +431,15 @@ La vitrine garde sa structure, ses couleurs et sa façon de commander ; seule la
 
 ## 5.12.2 — Compteur visible sur les photos
 - Dans la caisse (et en mode Ultra simple), le nombre d'articles ajoutés reste au-dessus de la photo du produit au lieu d'être caché dessous.
+
+## 5.12.3 — La voix parle partout dans la langue choisie
+- Avant, seules les phrases de la caisse (total, monnaie, « touchez la photo »…) suivaient la langue de la voix. Maintenant aussi : le résumé de l'accueil et les boutons « Écouter » des cartes, les étapes du démarrage, la visite guidée, le comptage du tiroir, « boutique prête », les nouvelles commandes en ligne, l'objectif atteint et « produit ajouté ».
+- Anglais et arabe : phrases traduites, lues avec la voix du téléphone.
+- Baoulé, bété : pas de voix sur les téléphones, donc français, sauf les phrases enregistrées dans Réglages › Voix.
+- Restent en français : les réponses de l'assistant et la lecture des autres écrans, qui sont écrits en français.
+
+## 5.13 — Vitrine encore plus belle (sans changer sa structure)
+- Produit sans photo : une étiquette imprimée, teintée selon sa catégorie, avec l'initiale, le nom et la catégorie (au lieu d'une simple lettre).
+- En-tête : grain de papier, lumière plus douce, grande initiale en filigrane quand il n'y a pas de photo, reflet sur le bouton « Découvrir ».
+- Petits titres au-dessus des rubriques (Catalogue, Bonnes affaires, Sélection), cartes de confiance avec pastille, produits avec ombre et léger soulèvement au survol.
+- « Ajouté au panier » s'affiche en bas et ne cache plus le titre du panier.

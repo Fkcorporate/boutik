@@ -1995,7 +1995,7 @@ function openShiftSheet() {
     <button class="btn ghost full" style="margin-top:10px" onclick="document.getElementById('fq').style.display='none';document.getElementById('fo').style.display='block';document.getElementById('fund').focus()">Ce n'est pas le même montant</button></div>
     <div id="fo" style="display:none"><label class="f">${T('Fond de caisse')} : combien comptez-vous ?</label><input id="fund" inputmode="numeric" value="${ref}" style="font-size:22px;font-weight:800">
     <button class="btn acc full xl" style="margin-top:16px" onclick="doOpenShift()">${ic('check')} ${T('Commencer mon poste')}</button></div>`);
-  if (F('facile') || ESS()) setTimeout(() => say(`Comptez l'argent du tiroir. S'il y a ${nf(ref)} ${curD().say || ''}, touchez le bouton orange.`), 300);
+  if (F('facile') || ESS()) setTimeout(() => sayV(l => vs(l, 'drawer', { n: nSay(ref) })), 300);
 }
 // Badge refusé hors de la boutique (option du patron) : position prise avant d'ouvrir ; loin ou introuvable → code du patron
 async function doOpenShift() {
@@ -2361,6 +2361,46 @@ async function voxRec(k) {
 }
 function voxRecDel(k) { const l = voxLang(), R = (db.settings.voxRec || {})[l]; if (!R) return; delete R[k]; log('Voix supprimée', `${voxLangName(l)} : ${VOXP[k].t}`); save(); VIEWS.voix(); }
 
+/* Voix dans la langue choisie (Réglages › Voix) : toutes les phrases dites par l'appli, pas seulement celles de la caisse.
+   Anglais et arabe ont leurs phrases ; une langue sans voix sur le téléphone (baoulé, bété) parle français, sauf phrases enregistrées. */
+const VSL = ['en', 'ar'];
+const voxL = () => { const l = voxLang(); return l !== 'fr' && VSL.includes(l) && voxHas(l) ? l : 'fr'; };
+const VS = {
+  hello: { fr: 'Bonjour {a}.', en: 'Hello {a}.', ar: 'مرحبا {a}.' },
+  dayA: { fr: "Aujourd'hui : {n} {c} de ventes, en {k} vente{s}. Bénéfice : {b} {c}.", en: 'Today: {n} {c} in sales, from {k} sale{s}. Profit: {b} {c}.', ar: 'اليوم: {n} {c} من المبيعات، في {k} عملية بيع. الربح: {b} {c}.' },
+  here: { fr: '{a} est à la boutique depuis {h}{late}.', en: '{a} has been at the shop since {h}{late}.', ar: '{a} في المتجر منذ الساعة {h}{late}.' },
+  late: { fr: ', avec {m} minutes de retard', en: ', {m} minutes late', ar: '، مع تأخر {m} دقيقة' },
+  notyet: { fr: "{a} n'est pas encore arrivée.", en: '{a} has not arrived yet.', ar: '{a} لم تصل بعد.' },
+  noseller: { fr: "Vous n'avez pas encore de vendeuse.", en: 'You do not have a sales assistant yet.', ar: 'ليس لديك بائعة بعد.' },
+  todo: { en: 'To check: {k} thing{s}.', ar: 'أمور يجب التحقق منها: {k}.' },
+  allok: { fr: 'Rien à vérifier. Tout va bien.', en: 'Nothing to check. All is well.', ar: 'لا شيء للتحقق. كل شيء على ما يرام.' },
+  drawer: { fr: "Comptez l'argent du tiroir. S'il y a {n} {c}, touchez le bouton orange.", en: 'Count the money in the drawer. If there are {n} {c}, tap the orange button.', ar: 'عدّ النقود في الدرج. إذا كان فيه {n} {c}، المس الزر البرتقالي.' },
+  heard: { fr: "Compris. {a}. Touchez Enregistrer si c'est juste.", en: 'Understood: {a}. Tap Save if it is right.', ar: 'فهمت: {a}. المس حفظ إذا كان صحيحا.' },
+  ready: { fr: 'Bravo, votre boutique est prête.', en: 'Well done, your shop is ready.', ar: 'أحسنت، متجرك جاهز.' },
+  goal: { en: 'Well done {a}, goal reached!', ar: 'أحسنت يا {a}، لقد بلغت الهدف!' },
+  web1: { fr: 'Nouvelle commande en ligne : {a}, {n} {c}.', en: 'New online order: {a}, {n} {c}.', ar: 'طلب جديد عبر الإنترنت: {a}، {n} {c}.' },
+  webN: { fr: '{k} nouvelles commandes en ligne.', en: '{k} new online orders.', ar: '{k} طلبات جديدة عبر الإنترنت.' },
+  added: { fr: '{a} ajouté. Prix {n} {c}.', en: '{a} added. Price: {n} {c}.', ar: 'تمت إضافة {a}. السعر {n} {c}.' },
+  step: { fr: 'Étape {k}. {a}. {b}', en: 'Step {k}. {a}. {b}', ar: 'الخطوة {k}. {a}. {b}' }
+};
+// Textes fixes (démarrage, visite guidée) : français → anglais, arabe
+const VSF = {
+  'Prenez en photo votre premier produit': { en: 'Take a photo of your first product', ar: 'التقط صورة لمنتجك الأول' },
+  'Touchez le bouton, prenez la photo, puis dites le nom, le prix et combien vous en avez.': { en: 'Tap the button, take the photo, then say the name, the price and how many you have.', ar: 'المس الزر والتقط الصورة، ثم قل الاسم والسعر وكم لديك منه.' },
+  'Ajoutez votre vendeuse': { en: 'Add your sales assistant', ar: 'أضف بائعتك' },
+  'Écrivez son prénom et choisissez un code secret de 4 ou 6 chiffres pour elle.': { en: 'Write her first name and choose a secret code of 4 or 6 digits for her.', ar: 'اكتب اسمها واختر لها رمزا سريا من 4 أو 6 أرقام.' },
+  "Faites une vente d'essai": { en: 'Make a test sale', ar: 'قم ببيع تجريبي' },
+  "Touchez un produit, puis Encaisser. Vous pourrez l'annuler ensuite.": { en: 'Tap a product, then Checkout. You can cancel it afterwards.', ar: 'المس منتجا، ثم الدفع. يمكنك إلغاؤه بعد ذلك.' },
+  'Recevez votre bilan sur WhatsApp': { en: 'Get your summary on WhatsApp', ar: 'استلم ملخصك على واتساب' },
+  'Chaque soir, envoyez-vous le bilan du jour en un geste.': { en: "Every evening, send yourself the day's summary in one tap.", ar: 'كل مساء، أرسل لنفسك ملخص اليوم بلمسة واحدة.' },
+  'Touchez la photo du produit.': { en: 'Tap the photo of the product.', ar: 'المس صورة المنتج.' },
+  'Puis touchez le gros bouton vert.': { en: 'Then tap the big green button.', ar: 'ثم المس الزر الأخضر الكبير.' },
+  "Touchez les billets du client. L'appli dit la monnaie à rendre.": { en: 'Tap the notes the customer gives you. The app tells you the change to give.', ar: 'المس الأوراق النقدية التي يعطيك إياها الزبون. التطبيق يقول لك الباقي.' }
+};
+const vs = (l, k, v = {}) => { const t = (VS[k] || {})[l]; if (!t) return null; return t.replace(/\{(\w+)\}/g, (m, x) => x === 'c' ? (l === 'fr' ? (curD().say || 'francs') : voxCur(l)) : x === 's' ? (l === 'ar' ? '' : l === 'en' ? (+v.k === 1 ? '' : 's') : (+v.k > 1 ? 's' : '')) : v[x] == null ? '' : String(v[x])); };
+const vf = (l, fr) => l === 'fr' ? fr : ((VSF[fr] || {})[l] || null);
+// Dire une phrase : build(l) donne le texte dans la langue l (null si pas traduit : alors en français). force = bouton « Écouter »
+function sayV(build, force) { if ((!force && !voiceOn()) || !voxCan()) return; voxStop(); const l = voxL(); let t = null; if (l !== 'fr') { try { t = build(l); } catch (e) { t = null; } } if (t) return voxUtter(t, l); const f = build('fr'); if (f) voxUtter(f, 'fr'); }
 function say(text) { if (!voiceOn() || !voxCan() || !text) return; voxStop(); if (voxLang() !== 'fr' && voxHas(voxLang()) && T(text) !== text) return voxUtter(T(text), voxLang()); voxUtter(text, 'fr'); }
 const nSay = n => Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ');
 function todayNums() {
@@ -2380,19 +2420,20 @@ function todoList() {
   try { computeAlerts().filter(a => a.lvl !== 'info' && !(fermes && /^Caisse de /.test(a.title)) && !L.some(x => x[0] === a.title)).sort((a, b) => (a.lvl === 'bad' ? 0 : 1) - (b.lvl === 'bad' ? 0 : 1)).slice(0, 4).forEach(a => L.push([a.title, a.fn || "go('alertes')"])); } catch (e) {}
   return L;
 }
-function easySpeech(which) {
-  const t = todayNums(), st = staffNow(), td = todoList();
-  const A = `Aujourd'hui : ${nSay(t.ca)} francs de ventes, en ${t.n} vente${t.n > 1 ? 's' : ''}. Bénéfice : ${nSay(t.benef)} francs.`;
-  const B = st.length ? st.map(x => x.sh ? `${x.e.name} est à la boutique depuis ${(d => d.getHours() + (d.getHours() > 1 ? ' heures ' : ' heure ') + (d.getMinutes() ? d.getMinutes() : ''))(new Date(x.sh.start))}${x.late ? ', avec ' + x.late + ' minutes de retard' : ''}.` : `${x.e.name} n'est pas encore arrivée.`).join(' ') : 'Vous n\'avez pas encore de vendeuse.';
-  const C = td.length ? `À vérifier : ${td.map(x => x[0]).join('. ')}.` : 'Rien à vérifier. Tout va bien.';
+function easySpeech(which, l) {
+  l = l || 'fr'; const t = todayNums(), st = staffNow(), td = todoList();
+  const hh = d => l === 'fr' ? d.getHours() + (d.getHours() > 1 ? ' heures ' : ' heure ') + (d.getMinutes() ? d.getMinutes() : '') : d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  const A = vs(l, 'dayA', { n: nSay(t.ca), k: t.n, b: nSay(t.benef) });
+  const B = st.length ? st.map(x => x.sh ? vs(l, 'here', { a: x.e.name, h: hh(new Date(x.sh.start)), late: x.late ? vs(l, 'late', { m: x.late }) : '' }) : vs(l, 'notyet', { a: x.e.name })).join(' ') : vs(l, 'noseller');
+  const C = td.length ? (l === 'fr' ? `À vérifier : ${td.map(x => x[0]).join('. ')}.` : vs(l, 'todo', { k: td.length })) : vs(l, 'allok');
   return which === 'a' ? A : which === 'b' ? B : which === 'c' ? C : [A, B, C].join(' ');
 }
 function easyHome() {
   const t = todayNums(), st = staffNow(), td = todoList(), cu = cur(); document.documentElement.classList.add('easyh');
-  if (!ui._saidHome) { ui._saidHome = 1; setTimeout(() => say(`Bonjour ${db.settings.ownerName || ''}. ` + easySpeech()), 400); }
+  if (!ui._saidHome) { ui._saidHome = 1; setTimeout(() => sayV(l => vs(l, 'hello', { a: db.settings.ownerName || '' }) + ' ' + easySpeech(null, l)), 400); }
   const card = (k, bg, ink, icon, title, body, go2) => `<div class="ecard" style="background:${bg};color:${ink}" onclick="${go2}">
       <div class="row" style="align-items:center;gap:12px"><div class="eico">${ic(icon)}</div><div class="elbl grow">${title}</div>
-      <button class="espk" onclick="event.stopPropagation();uSay(easySpeech('${k}'))" aria-label="Écouter">${ic('speaker')}</button></div><div style="margin-top:6px">${body}</div></div>`;
+      <button class="espk" onclick="event.stopPropagation();sayV(l=>easySpeech('${k}',l),1)" aria-label="Écouter">${ic('speaker')}</button></div><div style="margin-top:6px">${body}</div></div>`;
   main().innerHTML = `${preqHomeCard()}${!db.settings.stepsDone && db.sales.length === 0 ? `<button class="ecard" style="background:var(--acc);color:#fff;width:100%;text-align:left;border:0;display:block" onclick="go('demarrage')"><div class="row"><div class="eico" style="background:rgba(255,255,255,.18)">${ic('flag')}</div><div class="grow"><div class="elbl" style="opacity:.85">Pour commencer</div><b style="font-size:22px">Je vous guide pas à pas</b></div>${ic('chev')}</div></button>` : ''}
     ${card('a', 'var(--dk)', '#f5f1ea', 'trend', 'Aujourd\'hui', `<div class="ebig num">${nf(t.ca)} <small>${esc(cu)}</small></div><div class="erow"><span>${t.n} vente${t.n > 1 ? 's' : ''}</span><span>Bénéfice <b class="num">${nf(t.benef)}</b></span></div><div class="ecta">Semaine, mois, année ${ic('chev', 's')}</div>`, "ui.caP='semaine';ui.caOff=0;go('ca')")}
     ${card('b', 'var(--card)', 'var(--ink)', 'users', 'Mes vendeuses', st.length ? `<div class="estaff">${st.map(x => `<div class="es"><div class="av ${x.sh ? '' : 'e'}" style="${x.sh ? 'background:var(--ok);color:#fff' : ''}">${esc(initial(x.e.id))}</div><div><b>${esc(x.e.name)}</b><div class="mut">${x.sh ? 'Là depuis ' + fmtTime(x.sh.start) + (x.late ? ` · <span style="color:var(--bad);font-weight:800">${x.late} min de retard</span>` : '') : (d0 => d0 ? 'Partie à ' + fmtTime(d0.end) : 'Pas encore arrivée')(db.shifts.find(z => z.user === x.e.id && z.end && dayOf(z.end) === today()))}</div></div></div>`).join('')}</div>` : `<div class="mut" style="font-size:17px;margin-top:6px">Aucune vendeuse. Touchez pour en ajouter une.</div>`, st.length ? "go('controle')" : "go('equipe')")}
@@ -2443,7 +2484,7 @@ function dictFill(txt) {
   set('pn', d.name); set('ppr', d.price); set('pco', d.cost); const st = document.getElementById('pst'); if (st && !st.disabled) set('pst', d.stock);
   try { gainUpd(); } catch (e) {}
   const msg = [d.name, d.price ? `prix ${nSay(d.price)} francs` : '', d.cost ? `acheté ${nSay(d.cost)} francs` : '', d.stock !== null && d.stock !== undefined ? `${d.stock} en stock` : ''].filter(Boolean).join(', ');
-  toast(msg ? 'Compris : ' + msg : 'Je n\'ai pas compris, réessayez'); if (msg) say('Compris. ' + msg + '. Touchez Enregistrer si c\'est juste.');
+  toast(msg ? 'Compris : ' + msg : 'Je n\'ai pas compris, réessayez'); if (msg) sayV(l => vs(l, 'heard', { a: msg }));
   const h = document.getElementById('dictHeard'); if (h) h.innerHTML = `« ${esc(txt)} »`;
   return d;
 }
@@ -2458,9 +2499,9 @@ function demSteps() {
 VIEWS.demarrage = function () {
   if (!isOwner()) return go('vendre');
   const S = demSteps(), sk = db.settings.demSkip || [], i = S.findIndex(x => !x.ok() && !sk.includes(x.k)), n = S.filter(x => x.ok() || sk.includes(x.k)).length;
-  if (i < 0) { db.settings.stepsDone = 1; save(); main().innerHTML = `<div class="dem"><div class="demic ok">${ic('check')}</div><div class="demt">Bravo, votre boutique est prête !</div><div class="demd">Vous pouvez vendre. BoutikTak vous prévient quand il faut vérifier quelque chose.</div><button class="btn acc full xl" onclick="go('home')">Aller à l'accueil</button></div>`; say('Bravo, votre boutique est prête.'); return; }
-  const st = S[i]; window._demTxt = `Étape ${i + 1}. ${st.t}. ${st.d}`; if (ui._demSaid !== st.k) { ui._demSaid = st.k; setTimeout(() => say(window._demTxt), 300); }
-  main().innerHTML = `<div class="dem"><div class="row" style="justify-content:space-between;width:100%"><span class="mut" style="font-weight:800">Étape ${i + 1} sur ${S.length}</span><button class="btn soft sm" onclick="say(window._demTxt)">${ic('speaker', 's')} Écouter</button></div>
+  if (i < 0) { db.settings.stepsDone = 1; save(); main().innerHTML = `<div class="dem"><div class="demic ok">${ic('check')}</div><div class="demt">Bravo, votre boutique est prête !</div><div class="demd">Vous pouvez vendre. BoutikTak vous prévient quand il faut vérifier quelque chose.</div><button class="btn acc full xl" onclick="go('home')">Aller à l'accueil</button></div>`; sayV(l => vs(l, 'ready')); return; }
+  const st = S[i]; window._demTxt = l => (a => a.t && a.d ? vs(l, 'step', { k: i + 1, a: a.t, b: a.d }) : null)({ t: vf(l, st.t), d: vf(l, st.d) }); if (ui._demSaid !== st.k) { ui._demSaid = st.k; setTimeout(() => sayV(window._demTxt), 300); }
+  main().innerHTML = `<div class="dem"><div class="row" style="justify-content:space-between;width:100%"><span class="mut" style="font-weight:800">Étape ${i + 1} sur ${S.length}</span><button class="btn soft sm" onclick="sayV(window._demTxt,1)">${ic('speaker', 's')} Écouter</button></div>
     <div class="prog" style="width:100%;margin:10px 0 26px"><i style="width:${(n / S.length) * 100}%"></i></div>
     <div class="demic">${ic(st.icon)}</div><div class="demt">${st.t}</div><div class="demd">${st.d}</div>
     <button class="btn acc full xl" onclick="${st.go}">${ic(st.icon)} ${st.btn}</button>
@@ -3262,7 +3303,7 @@ function goalCheer(before, id) {
   const b = Object.fromEntries(before || []);
   myGoals(id).forEach(g => { const r = goalRows(g, id)[0]; if (r && r.pct >= 100 && (b[g.id] || 0) < 100) {
     const msg = `Bravo ${userName(id)}, objectif atteint : ${GOAL_T[g.type] === GOAL_T.produit ? goalName(g) : GOAL_T[g.type].toLowerCase()} ${GOAL_P[g.period]} !`;
-    setTimeout(() => { toast(msg); if (voiceOn()) { voxStop(); voxFr(msg); } }, 900); log('Objectif atteint', `${userName(id)} — ${goalName(g)} ${GOAL_P[g.period]}`); } });
+    setTimeout(() => { toast(msg); if (voiceOn()) sayV(l => l === 'fr' ? msg : vs(l, 'goal', { a: userName(id) })); }, 900); log('Objectif atteint', `${userName(id)} — ${goalName(g)} ${GOAL_P[g.period]}`); } });
 }
 // Accueil du patron : avancement de tous les objectifs
 function goalHome() {
@@ -3747,7 +3788,7 @@ function tourDraw() {
     b.style.left = Math.max(12, Math.min(innerWidth - bw - 12, r.left + r.width / 2 - bw / 2)) + 'px';
     if (below) { b.style.top = Math.min(innerHeight - 220, r.bottom + 14) + 'px'; b.style.bottom = ''; } else { b.style.top = ''; b.style.bottom = Math.max(12, innerHeight - r.top + 14) + 'px'; } }
   else { b.style.width = Math.min(360, innerWidth - 32) + 'px'; b.style.left = (innerWidth - Math.min(360, innerWidth - 32)) / 2 + 'px'; b.style.top = ''; b.style.bottom = Math.max(24, innerHeight * .32) + 'px'; }
-  if (st.say || TOUR.k === 'ultra') try { say(st.say || st.d); } catch (e) {}
+  if (st.say || TOUR.k === 'ultra') try { sayV(l => vf(l, st.say || st.d)); } catch (e) {}
 }
 function tourGo(d) { if (!TOUR) return; TOUR.i += d; if (TOUR.i >= TOUR.S.length) return tourEnd(true); if (TOUR.i < 0) TOUR.i = 0; tourDraw(); }
 function tourEnd(done) { if (!TOUR) return; tourMark(TOUR.k); pilView && pilView(done ? 'tour:fin' : 'tour:passe'); TOUR = null; document.getElementById('tour')?.remove(); window.removeEventListener('resize', tourDraw); window.removeEventListener('scroll', tourDraw, true); }
@@ -4071,7 +4112,7 @@ function vitFromSync(j) {
   if (!SYNC.cfg) return; SYNC.cfg.vslug = j.vslug || ''; SYNC.cfg.vurl = j.vurl || ''; SYNC.vstats = j.vstats || null;
   const before = new Set((SYNC.vord || []).map(o => o.id)), L = Array.isArray(j.vorders) ? j.vorders : []; SYNC.vord = L;
   const fresh = L.filter(o => !before.has(o.id) && !(SYNC.cfg.vseen || []).includes(o.id));
-  if (fresh.length) { SYNC.cfg.vseen = [...(SYNC.cfg.vseen || []), ...fresh.map(o => o.id)].slice(-200); if (isOwner()) { beep(); const m = fresh.length > 1 ? `${fresh.length} nouvelles commandes en ligne` : `Nouvelle commande en ligne : ${fresh[0].name} · ${money(fresh[0].total)}`; toast(m); say(m); } softRender(); }
+  if (fresh.length) { SYNC.cfg.vseen = [...(SYNC.cfg.vseen || []), ...fresh.map(o => o.id)].slice(-200); if (isOwner()) { beep(); const m = fresh.length > 1 ? `${fresh.length} nouvelles commandes en ligne` : `Nouvelle commande en ligne : ${fresh[0].name} · ${money(fresh[0].total)}`; toast(m); sayV(l => fresh.length > 1 ? vs(l, 'webN', { k: fresh.length }) : vs(l, 'web1', { a: fresh[0].name, n: nSay(fresh[0].total) })); } softRender(); }
   vitFlush();
 }
 async function vitFlush() { // confirmations en attente (téléphone hors ligne au moment d'accepter)
@@ -4615,7 +4656,7 @@ VIEWS.reglages = function () {
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>
     <div class="mut" style="text-align:center;font-size:12px;margin:22px 0 6px">BoutikTak ${APP_BUILD}</div>`;
 };
-const APP_BUILD = "5.12.2 · mise à jour du 26/12/2026 (compteur visible sur les photos de la caisse)";
+const APP_BUILD = "5.13 · mise à jour du 26/12/2026 (vitrine encore plus belle)";
 function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p, 'owner')) return toast('Ce code est déjà pris'); s.ownerPin = pinHash(p); } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
@@ -5373,7 +5414,7 @@ async function ultraProdSave() {
   const p = newProduct({ name: n, cat: 'Divers', price: rm(+UP.price), cost: 0, stock: 0 }); p.born = today(); db.products.push(p);
   const ids = (window._pics || []).slice(0, 1); if (ids.length) { await picCommit(ids); p.pics = ids; }
   if (qty) move(p.id, qty, 'entrée', 'Stock de départ'); recomputeStock(); log('Produit ajouté', `${n} — ${money(p.price)}${qty ? ' — ' + nq(qty) + ' en stock' : ''}`); save();
-  window._pics = []; window._picNew = {}; closeModal(); toast(`${n} ajouté`); uSay(`${n} ajouté. Prix ${nSay(p.price)} francs.`); render();
+  window._pics = []; window._picNew = {}; closeModal(); toast(`${n} ajouté`); sayV(l => vs(l, 'added', { a: n, n: nSay(p.price) }), 1); render();
 }
 // Choisir le mode : pour soi, et pour chaque vendeuse
 VIEWS.mode = function () {
