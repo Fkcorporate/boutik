@@ -628,20 +628,29 @@ const ATTR_L = { marque: 'Marque', modele: 'Modèle', taille: 'Taille', pointure
 function vitInfo(p, skip) { const T = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n), info = [];
   for (const [k, val] of Object.entries(p.attrs || {})) { if (k === 'serie' || skip.includes(k) || !T(val, 1)) continue; info.push([ATTR_L[k] || T(k.charAt(0).toUpperCase() + k.slice(1), 30), T(val, 80)]); if (info.length >= 8) break; }
   if (p.sub) info.unshift(['Rayon', T(p.sub, 40)]); return { desc: T(p.desc, 600), info: info.slice(0, 8) }; }
+// Choix proposés pour un plat (mode restaurant) : une ligne par question, « Accompagnement* : Attiéké, Alloco +500, Riz » (* = obligatoire)
+function optsParse(t) {
+  return String(t || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6).map(l => { const m = l.match(/^([^:]{1,40}):(.*)$/); if (!m) return null; let n = m[1].trim(); const req = /\*$/.test(n); n = n.replace(/\*$/, '').trim();
+    const ch = m[2].split(',').map(x => x.trim()).filter(Boolean).slice(0, 10).map(x => { const k = x.match(/^(.*?)\s*\+\s*(\d+)\s*(f|fcfa|francs)?\s*$/i); return k ? { n: k[1].trim().slice(0, 30), p: Math.min(1e6, +k[2]) } : { n: x.slice(0, 30), p: 0 }; }).filter(c => c.n);
+    return n && ch.length ? { n: n.slice(0, 40), req, ch } : null; }).filter(Boolean);
+}
+const minsNow = st => { const d = new Date(Date.now() + (+st.tz || 0) * 6e4); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const hm = x => { const m = String(x || '').match(/^(\d{1,2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
+function restoOpen(st, v) { const o = hm((v.hours || {}).o), c = hm((v.hours || {}).c); if (o === null || c === null || o === c) return true; const n = minsNow(st); return o < c ? n >= o && n < c : n >= o || n < c; }
 function vitItems(s, v) { // produits publiés, regroupés par modèle (tailles et couleurs)
   const R = s.recs, stock = {}, born = {}; for (const k in R.moves || {}) { const m = R.moves[k].r; stock[m.pid] = (stock[m.pid] || 0) + (+m.qty || 0); const d = String(m.date || '').slice(0, 10); if (d && (!born[m.pid] || d < born[m.pid])) born[m.pid] = d; }
   const DEC = curOf(R.settings.main.r).dec, hide = new Set(v.hide || []), vf = ((R.settings.main.r.features || {}).variantes) !== false, day = new Date().toISOString().slice(0, 10), d14 = new Date(Date.now() - 14 * DAY).toISOString().slice(0, 10);
   const P = Object.values(R.products || {}).map(e => e.r).filter(p => p && p.active !== false && !hide.has(p.id) && (+p.price > 0));
   const out = [], byM = {}, okPic = x => /^[a-z0-9]{4,40}$/i.test(String(x || ''));
   for (const p of P) {
-    const svc = !!p.svc && ((R.settings.main.r.features || {}).resto === true), q = svc ? 99 : Math.max(0, Math.floor(stock[p.id] || 0)), pics = (p.pics || []).filter(okPic).slice(0, 3), was = +p.was > +p.price && (!p.promoEnd || String(p.promoEnd) >= day) ? rmD(+p.was, DEC) : 0;
-    const it = { id: p.id, price: rmD(+p.price, DEC), q: Math.min(q, 99), pic: pics[0] || '', pics, color: p.color || '', size: p.size || '' }; if (was) it.was = was; if (svc) it.svc = 1;
+    const rst = (R.settings.main.r.features || {}).resto === true, svc = !!p.svc && rst, outD = rst && p.outDay && p.outDay === localDay(R.settings.main.r), q = outD ? 0 : svc ? 99 : Math.max(0, Math.floor(stock[p.id] || 0)), pics = (p.pics || []).filter(okPic).slice(0, 3), was = +p.was > +p.price && (!p.promoEnd || String(p.promoEnd) >= day) ? rmD(+p.was, DEC) : 0;
+    const it = { id: p.id, price: rmD(+p.price, DEC), q: Math.min(q, 99), pic: pics[0] || '', pics, color: p.color || '', size: p.size || '' }; if (was) it.was = was; if (svc) it.svc = 1; if (outD) it.out = 1;
     const nb = String(p.born || born[p.id] || '').slice(0, 10), isNew = !!nb && nb >= d14;
     if (vf && p.model) { const g = byM[p.model] || (byM[p.model] = Object.assign({ id: 'm' + p.model, name: p.mName || p.name, cat: p.cat || 'Divers', vars: [], nw: 0 }, vitInfo(p, ['taille', 'pointure', 'couleur']))); g.vars.push(it); if (isNew) g.nw = 1; continue; }
-    out.push(Object.assign({ id: p.id, name: p.name, cat: p.cat || 'Divers', unit: p.unit && p.unit !== 'pièce' ? p.unit : '', vars: [it], nw: isNew ? 1 : 0 }, vitInfo(p, [])));
+    out.push(Object.assign({ id: p.id, name: p.name, cat: p.cat || 'Divers', unit: p.unit && p.unit !== 'pièce' ? p.unit : '', vars: [it], nw: isNew ? 1 : 0 }, vitInfo(p, []), rst && p.opts ? { opts: optsParse(p.opts) } : {}));
   }
   Object.values(byM).forEach(g => out.push(g));
-  const L = out.filter(g => g.vars.some(x => x.q > 0) || v.showOut).map(g => { g.pic = (g.vars.find(x => x.pic && x.q > 0) || g.vars.find(x => x.pic) || {}).pic || ''; g.from = Math.min(...g.vars.map(x => x.price)); g.at = (R.products[g.vars[0].id] || {}).r._u || '';
+  const L = out.filter(g => g.vars.some(x => x.q > 0 || x.out) || v.showOut).map(g => { g.pic = (g.vars.find(x => x.pic && x.q > 0) || g.vars.find(x => x.pic) || {}).pic || ''; g.from = Math.min(...g.vars.map(x => x.price)); g.at = (R.products[g.vars[0].id] || {}).r._u || '';
     const pv = g.vars.filter(x => x.was); if (pv.length) { g.off = Math.max(...pv.map(x => Math.round((1 - x.price / x.was) * 100))); g.was = Math.max(...pv.filter(x => x.price === g.from).map(x => x.was).concat([0])); }
     return g; });
   const nNew = L.filter(g => g.nw).length; L.forEach(g => { if (g.nw && nNew <= Math.max(3, L.length / 2)) g.isNew = 1; delete g.nw; }); // boutique toute neuve : pas d'étiquette « Nouveau » partout
@@ -660,7 +669,7 @@ function vitPromo(c, code, total) {
   return { code: C, off, type: p.type === 'pct' ? 'pct' : 'amt', value: +p.value || 0, min: +p.min || 0, label: p.type === 'pct' ? `-${p.value} %` : `-${fmtM(p.value, st.currency || 'FCFA')}` };
 }
 function vitPublic(c) {
-  const { s, st, v } = c, sub = subState(s), w = st.wave || {}, okPic = x => /^[a-z0-9]{4,40}$/i.test(String(x || '')) ? String(x) : '', sty = sub.ent.includes('vitStyle');
+  const { s, st, v } = c, resto = (st.features || {}).resto === true, sub = subState(s), w = st.wave || {}, okPic = x => /^[a-z0-9]{4,40}$/i.test(String(x || '')) ? String(x) : '', sty = sub.ent.includes('vitStyle');
   const E = k => sub.ent.includes(k), items = sub.blocked ? [] : vitItems(s, v).slice(0, sub.lim.vitItems < 0 ? 5000 : sub.lim.vitItems), gOf = {}; items.forEach(g => g.vars.forEach(x => gOf[x.id] = g.id));
   items.forEach(g => { if (!E('vitPromo')) { delete g.off; delete g.was; delete g.isNew; g.vars.forEach(x => delete x.was); } if (!E('vitGal')) g.vars.forEach(x => x.pics = x.pics.slice(0, 1)); }); // options de Vitrine Pro
   const cols = !E('vitCols') ? [] : (Array.isArray(v.cols) ? v.cols : []).slice(0, 12).map(k => ({ id: String(k.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 20), name: String(k.name || '').trim().slice(0, 40), items: [...new Set((Array.isArray(k.items) ? k.items : []).map(x => gOf[x]).filter(Boolean))] })).filter(k => k.id && k.name && k.items.length);
@@ -668,8 +677,14 @@ function vitPublic(c) {
     wa: String(v.wa || '').replace(/[^\d+]/g, '').slice(0, 20), zones: String(v.zones || '').slice(0, 300), delay: String(v.delay || '').slice(0, 80), minOrder: Math.max(0, +v.minOrder || 0),
     wave: /^https:\/\/pay\.wave\.com\//.test(w.code || '') ? w.code : '', currency: st.currency || 'FCFA', dec: curOf(st).dec, curCode: curOf(st).code, closed: !!sub.blocked || !!v.pause,
     zl: E('vitZones') ? vitZones(v) : [], free: E('vitZones') ? Math.max(0, +v.free || 0) : 0, other: v.other !== false,
-    color: sty && /^#[0-9a-f]{6}$/i.test(v.color || '') ? v.color : '', logo: sty ? okPic(v.logo) : '', cover: sty ? okPic(v.cover) : '', og: E('vitOg') ? okPic(v.og) : '',
-    pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), waveAuto: shopWaveOn(s), film: E('vitFilm') && v.film !== false, promo: E('vitPromo') && (Array.isArray(st.promos) ? st.promos : []).some(p => p && p.vit && p.active !== false && (!p.until || p.until >= localDay(st))), cols, items };
+    theme: resto ? 'menu' : sty && v.theme === 'arche' ? 'arche' : '', color: sty && /^#[0-9a-f]{6}$/i.test(v.color || '') ? v.color : '', logo: sty ? okPic(v.logo) : '', cover: sty ? okPic(v.cover) : '', og: E('vitOg') ? okPic(v.og) : '',
+    pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), waveAuto: shopWaveOn(s), film: E('vitFilm') && v.film !== false, promo: E('vitPromo') && (Array.isArray(st.promos) ? st.promos : []).some(p => p && p.vit && p.active !== false && (!p.until || p.until >= localDay(st))), cols, items, ...(resto ? vitResto(st, v, items) : {}) };
+}
+const restoTablesOf = st => Array.isArray(st.tables) && st.tables.length ? st.tables.map(x => String(x).slice(0, 24)) : Array.from({ length: 8 }, (_, i) => 'Table ' + (i + 1));
+function vitResto(st, v, items) {
+  const M = v.modes || {}, h = v.hours || {};
+  return { resto: 1, mdark: ['light', 'auto'].includes(v.mdark) ? v.mdark : 'dark', tz: +st.tz || 0, hours: hm(h.o) !== null && hm(h.c) !== null ? { o: h.o, c: h.c } : null, open: restoOpen(st, v),
+    modes: { liv: M.liv !== false, emp: M.emp !== false, place: M.place === true }, pdj: items.some(g => g.id === v.pdj) ? v.pdj : '', tables: restoTablesOf(st) };
 }
 const vitZones = v => (Array.isArray(v.zl) ? v.zl : []).slice(0, 60).map(z => ({ n: String(z && z.n || '').trim().slice(0, 40), f: Math.max(0, Math.min(1e6, Math.round((+(z && z.f) || 0) * 100) / 100)) })).filter(z => z.n);
 /* Compteur de visites de la vitrine : visiteurs uniques par jour (empreinte anonyme), pages vues et provenance */
@@ -1180,25 +1195,34 @@ http.createServer(async (req, res) => {
       const c = vitShop(vm[1]); if (!c) return json(res, 404, { error: 'Vitrine introuvable' });
       const d = vitPublic(c); if (d.closed) return json(res, 409, { error: 'La boutique ne prend pas de commandes en ce moment.' });
       if (limited('vshop:' + c.id, 200, DAY)) return json(res, 429, { error: 'La boutique a reçu beaucoup de commandes aujourd\'hui. Écrivez-lui sur WhatsApp.' });
-      const b = await readBody(req, 2e4), T = x => String(x || '').trim(), name = T(b.name).slice(0, 60), tel = T(b.tel).slice(0, 25), adr = T(b.adr).slice(0, 160), note = T(b.note).slice(0, 300);
-      if (name.length < 2 || tel.replace(/\D/g, '').length < 8 || adr.length < 3) return json(res, 400, { error: 'Indiquez votre nom, votre numéro et votre quartier.' });
+      const b = await readBody(req, 2e4), T = x => String(x || '').trim(); let name = T(b.name).slice(0, 60), tel = T(b.tel).slice(0, 25), adr = T(b.adr).slice(0, 160); const note = T(b.note).slice(0, 300);
+      // Restaurant : livraison, à emporter, sur place, ou depuis la table (QR posé sur la table)
+      const mode = d.resto && ['emp', 'place', 'table'].includes(b.mode) ? b.mode : 'liv', table = mode === 'table' ? (d.tables || []).find(x => x === T(b.table)) : '';
+      if (d.resto && !d.open) return json(res, 409, { error: `Le restaurant est fermé pour le moment${d.hours ? ` : il ouvre à ${(([h, m]) => +m ? `${+h} h ${m}` : `${+h} h`)(d.hours.o.split(':'))}` : ''}.` });
+      if (d.resto && mode !== 'table' && !d.modes[mode]) return json(res, 400, { error: 'Ce mode de commande n\'est pas proposé.' });
+      if (mode === 'table') { if (!table) return json(res, 400, { error: 'Table inconnue : scannez de nouveau le QR code posé sur la table.' }); if (limited('vtab:' + c.id + ':' + table, 30, 36e5)) return json(res, 429, { error: 'Beaucoup de commandes pour cette table : appelez la serveuse.' }); name = name || table; adr = table; }
+      else if (mode !== 'liv') { adr = mode === 'emp' ? 'À emporter' : 'Sur place'; if (name.length < 2 || tel.replace(/\D/g, '').length < 8) return json(res, 400, { error: 'Indiquez votre nom et votre numéro.' }); }
+      else if (name.length < 2 || tel.replace(/\D/g, '').length < 8 || adr.length < 3) return json(res, 400, { error: 'Indiquez votre nom, votre numéro et votre quartier.' });
       const V = {}; d.items.forEach(g => g.vars.forEach(x => V[x.id] = { ...x, g }));
       const items = []; for (const l of (Array.isArray(b.items) ? b.items : []).slice(0, 40)) {
         const x = V[String(l && l.id || '')], q = Math.floor(+(l && l.qty) || 0); if (q < 1) continue;
         if (!x) return json(res, 409, { error: 'Un article de votre panier n\'est plus disponible. Le panier a été mis à jour.', refresh: true });
         if (q > 99) return json(res, 400, { error: 'Maximum 99 pièces par article : contactez la boutique pour une grosse quantité.' });
         if (q > x.q) return json(res, 409, { error: `Il ne reste que ${x.q} « ${x.g.name}${x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : ''} ».`, refresh: true });
-        items.push({ pid: x.id, name: x.g.name + (x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : ''), price: x.price, qty: q });
+        let extra = 0; const lab = [], O = x.g.opts || [], ch = Array.isArray(l.o) ? l.o : [];
+        for (let gi = 0; gi < O.length; gi++) { const k = Number.isInteger(ch[gi]) ? O[gi].ch[ch[gi]] : null; if (!k) { if (O[gi].req) return json(res, 400, { error: `Choisissez « ${O[gi].n} » pour ${x.g.name}.` }); continue; } extra += k.p; lab.push(k.n); }
+        const nt = T(l.nt).slice(0, 120);
+        items.push({ pid: x.id, name: x.g.name + (x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : '') + (lab.length ? ' · ' + lab.join(', ') : '') + (nt ? ' · « ' + nt + ' »' : ''), price: rmD(x.price + extra, d.dec), qty: q, ...(lab.length || nt ? { opt: [lab.join(', '), nt].filter(Boolean).join(' · ') } : {}) });
       }
       if (!items.length) return json(res, 400, { error: 'Votre panier est vide.' });
-      const total = rmD(items.reduce((a, i) => a + i.price * i.qty, 0), d.dec);
+      const total = rmD(items.reduce((a, i) => a + i.price * i.qty, 0), d.dec); if (mode !== 'liv') { b.zone = ''; }
       if (d.minOrder && total < d.minOrder) return json(res, 400, { error: `Commande minimum : ${fmtM(d.minOrder, d.currency)}.` });
-      let zone = '', fee = null; if (d.zl.length) { const z = d.zl.find(x => x.n === T(b.zone)); if (z) { zone = z.n; fee = d.free && total >= d.free ? 0 : z.f; } else if (d.other && b.zone === '*autre') zone = 'Autre quartier'; else return json(res, 400, { error: 'Choisissez votre quartier.' }); }
+      let zone = '', fee = null; if (d.zl.length && mode === 'liv') { const z = d.zl.find(x => x.n === T(b.zone)); if (z) { zone = z.n; fee = d.free && total >= d.free ? 0 : z.f; } else if (d.other && b.zone === '*autre') zone = 'Autre quartier'; else return json(res, 400, { error: 'Choisissez votre quartier.' }); }
       let promo = null; if (b.promo) { const r = vitPromo(c, b.promo, total); if (r.error) return json(res, 400, { error: r.error, promo: true }); promo = { code: r.code, off: r.off }; }
       const s = c.s; s.vorders = s.vorders || []; s.vno = (s.vno || 0) + 1;
-      const o = { id: crypto.randomBytes(6).toString('hex'), no: 'W' + s.vno, date: nowIso(), items, sub: total, total: rmD(total - (promo ? promo.off : 0), d.dec), promo, zone, fee, name, tel, adr, note, pay: b.pay === 'wave' && (d.wave || d.waveAuto) ? 'wave' : 'livraison', st: 'new' };
+      const o = { id: crypto.randomBytes(6).toString('hex'), no: 'W' + s.vno, date: nowIso(), items, sub: total, total: rmD(total - (promo ? promo.off : 0), d.dec), promo, zone, fee, name, tel, adr, note, pay: mode !== 'table' && b.pay === 'wave' && (d.wave || d.waveAuto) ? 'wave' : 'livraison', st: 'new', ...(d.resto ? { mode } : {}), ...(table ? { table } : {}) };
       s.vorders.unshift(o); s.vorders = s.vorders.filter((x, i) => i < 300 && (x.st === 'new' || Date.now() - Date.parse(x.date) < 60 * DAY)); dirty.add(c.id);
-      notifyShop(c.id, s, { title: `Nouvelle commande en ligne · ${fmtM(total, d.currency)}`, body: `${name} · ${items.reduce((a, i) => a + i.qty, 0)} article(s) · ${zone ? zone + ' · ' : ''}${adr}`, url: '/app/#livraisons', tag: 'vitrine-' + o.id }).catch(() => {});
+      notifyShop(c.id, s, { title: table ? `${table} · nouvelle commande` : `Nouvelle commande en ligne · ${fmtM(total, d.currency)}`, body: table ? items.map(i => i.qty + ' × ' + i.name).join(', ').slice(0, 160) : `${name} · ${items.reduce((a, i) => a + i.qty, 0)} article(s) · ${mode === 'emp' ? 'À emporter' : mode === 'place' ? 'Sur place' : (zone ? zone + ' · ' : '') + adr}`, url: table ? '/app/#tables' : '/app/#livraisons', tag: 'vitrine-' + o.id }).catch(() => {});
       return json(res, 200, { id: o.id, no: o.no, total, zone, fee, st: o.st });
     }
     if (req.method === 'POST' && p === '/api/vitrine/ack') {

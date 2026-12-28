@@ -558,6 +558,17 @@ html.nuit .phb{filter:blur(14px) saturate(1.1) brightness(.62)}
 html.nuit .ph.img::after,html.nuit .uph.img::after{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.06),rgba(255,255,255,0) 60%)}
 /* Le compteur reste toujours au-dessus de la photo */
 .pc .q,.utile .uq{z-index:5;box-shadow:0 0 0 3px var(--card),0 4px 10px rgba(0,0,0,.18)}
+.vth{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vth button{border:1.5px solid var(--line);border-radius:18px;padding:10px;text-align:left;background:var(--card)}
+.vth button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.vth strong{display:block;font-size:14px;margin-top:8px}.vth small{display:block;color:var(--mut);font-size:11.5px;line-height:1.3}
+.vtp{display:grid;grid-template-columns:1fr 1fr;gap:5px;height:74px;padding:8px;border-radius:12px;background:#f5efe6}
+.vtp b{background:color-mix(in srgb,var(--c) 22%,#e9dfcf);border-radius:6px}
+.vtp.arche{background:#f6efe5}.vtp.arche b{border-radius:99px 99px 6px 6px;background:color-mix(in srgb,var(--c) 28%,#ead9c0)}
+.pc.epu{opacity:.55}.pc.epu::after{content:"Épuisé aujourd'hui";position:absolute;left:8px;right:8px;bottom:8px;background:var(--dk);color:#fff;font:800 11px/1 var(--sans);padding:6px;border-radius:9px;text-align:center}
+.pdjb{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);color:var(--mut);font-size:16px;flex:none;background:var(--card)}.pdjb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg3 button{height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:13px}.seg3 button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.tqrl{display:grid;grid-template-columns:1fr;gap:12px;max-height:58vh;overflow:auto}.tqrl .tqc svg{width:170px;height:170px}
 html.nuit .phf{box-shadow:0 12px 26px -8px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
 .pc.out .phf{filter:grayscale(.6)}
 html.nuit .pc .ph.img{filter:none}
@@ -993,7 +1004,7 @@ const isOwner = () => me && me.role === 'owner';
 const prod = id => db.products.find(p => p.id === id);
 const emp = id => db.employees.find(e => e.id === id);
 const isInv = () => !!(me && me.role === 'emp' && (emp(me.id) || {}).role === 'inv');
-const userName = id => id === 'owner' ? (db.settings.ownerName || 'Propriétaire') : (emp(id)?.name || '—');
+const userName = id => id === 'owner' ? (db.settings.ownerName || 'Propriétaire') : id === 'web' ? 'le client (QR)' : (emp(id)?.name || '—');
 const initial = id => (userName(id)[0] || '?').toUpperCase();
 const fmtDate = iso => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fmtTime = iso => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -1492,7 +1503,7 @@ VIEWS.vendre = function () {
     ${canManual ? `<div class="search">${ic('search', 's')}<input id="cq" placeholder="${T('Chercher un produit')}" value="${esc(ui.q)}"></div>
     <div class="chips">${cats.map(c => `<button class="chip ${c === ui.cat ? 'on' : ''}" data-c="${esc(c)}">${c === 'Tout' ? T('Tout') : esc(c)}</button>`).join('')}</div>
     ${subs.length ? `<div class="chips subchips">${['', ...subs].map(x => `<button class="chip ${x === ui.sub ? 'on' : ''}" data-s="${esc(x)}">${x ? esc(x) : 'Tout le rayon'}</button>`).join('')}</div>` : ''}
-    ${list.length ? `<div class="pgrid">${list.slice(0, limOf('v')).map(p => `<button class="pc ${p.stock <= 0 && !p.svc ? 'out' : ''} ${(p._m ? modelVars(p.model).some(x => inCart[x.id]) : inCart[p.id]) ? 'on' : ''}" onclick="${p._m ? `pickVariant('${p.model}')` : `tapProduct('${p.id}')`}">
+    ${list.length ? `<div class="pgrid">${list.slice(0, limOf('v')).map(p => `<button class="pc ${p.stock <= 0 && !p.svc ? 'out' : ''} ${outToday(p) ? 'out epu' : ''} ${(p._m ? modelVars(p.model).some(x => inCart[x.id]) : inCart[p.id]) ? 'on' : ''}" onclick="${p._m ? `pickVariant('${p.model}')` : `tapProduct('${p.id}')`}">
        ${p._m ? (n => n ? `<span class="q">${n}</span>` : '')(modelVars(p.model).reduce((a, x) => a + (inCart[x.id] || 0), 0)) : inCart[p.id] ? `<span class="q" role="button" aria-label="Retirer un" onclick="event.stopPropagation();tapLess('${p.id}')">${inCart[p.id]}</span>` : ''}
        ${picOf(p) ? phTile(picOf(p), 'ph') : `<div class="ph tag nt" style="--th:${catHue(p)}">${esc(nameTag(p))}</div>`}
        <div class="n">${esc(p.name)}</div>
@@ -1514,7 +1525,7 @@ VIEWS.vendre = function () {
   if (main().querySelector('.pgrid,.search,.btn.acc')) main().prepend(b.firstElementChild);
 };
 function tapLess(pid) { const k = cart.items.findIndex(i => i.pid === pid && !i.ret); if (k < 0) return; const it = cart.items[k]; if (it.mode === 'pack' || isDec(prod(pid) || {}) || it.qty <= 1) cart.items.splice(k, 1); else it.qty = rm(it.qty - 1); VIEWS.vendre(); }
-function tapProduct(pid) { const p = prod(pid); if (F('carton') && (p.pack || isDec(p))) return chooser(pid, 'manuel'); addToCart(pid, 1, 'manuel', 'u'); VIEWS.vendre(); }
+function tapProduct(pid) { const p = prod(pid); if (outToday(p)) return outAsk(pid); if (F('carton') && (p.pack || isDec(p))) return chooser(pid, 'manuel'); addToCart(pid, 1, 'manuel', 'u'); VIEWS.vendre(); }
 function chooser(pid, how) {
   const p = prod(pid), u = UNITS[p.unit] || 'pièce';
   const unitPart = isDec(p)
@@ -2669,7 +2680,9 @@ function editProduct(id) {
     <div ${F('carton') ? '' : 'hidden'}><label class="f">Se vend par</label><div class="ugrid" id="punit">${Object.keys(UNITS).map(u => `<button type="button" class="${(p?.unit || 'pièce') === u ? 'on' : ''}" data-u="${u}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this));unitUpd()"><b>${UNIT_IC[u]}</b>${{ 'pièce': 'Pièce', kg: 'Kilo', litre: 'Litre', 'mètre': 'Mètre', tas: 'Tas', sachet: 'Sachet' }[u]}</button>`).join('')}</div></div>
     <div class="g2"><div><label class="f">Je vends à</label><div class="inx big"><input id="ppr" class="num" inputmode="numeric" value="${p ? p.price : ''}" placeholder="0" oninput="gainUpd()"><span class="usuf">${esc(cur())}${unitPer(p?.unit)}</span></div></div><div><label class="f">J'achète à</label><div class="inx big"><input id="pco" class="num" inputmode="decimal" value="${p ? p.cost : ''}" placeholder="0" oninput="gainUpd()"><span class="usuf">${esc(cur())}${unitPer(p?.unit)}</span></div></div></div>
     <div id="pgain">${gainHTML(p ? p.price : 0, p ? p.cost : 0)}</div>
-    ${RESTO() ? `<label class="card row" style="padding:12px 16px;cursor:pointer;margin:14px 0 0"><span class="grow"><b>Plat cuisiné, sans stock</b><div class="mut">Garba, poulet braisé, attiéké… : pas de comptage, pas d'alerte de rupture. Laissez éteint pour les boissons.</div></span><span class="sw"><input type="checkbox" id="psvc" ${p?.svc ? 'checked' : ''}><span></span></span></label>` : ''}
+    ${RESTO() ? `<label class="card row" style="padding:12px 16px;cursor:pointer;margin:14px 0 0"><span class="grow"><b>Plat cuisiné, sans stock</b><div class="mut">Garba, poulet braisé, attiéké… : pas de comptage, pas d'alerte de rupture. Laissez éteint pour les boissons.</div></span><span class="sw"><input type="checkbox" id="psvc" ${p?.svc ? 'checked' : ''}><span></span></span></label>
+      <label class="f">Choix proposés au client <span class="mut" style="font-weight:600;text-transform:none;letter-spacing:0">(vitrine)</span></label><textarea id="popts" rows="3" placeholder="Accompagnement* : Attiéké, Alloco +500, Riz&#10;Piment : Sans, Doux, Fort, À part">${esc(p?.opts || '')}</textarea>
+      <div class="mut" style="font-size:12px;margin-top:4px">Une question par ligne. <b>*</b> = obligatoire, <b>+500</b> = prix en plus. Laissez vide si rien à choisir.</div>` : ''}
     <div class="g2"><div><label class="f">${p ? 'Stock actuel' : 'J\'en ai'}</label><div class="inx"><input id="pst" class="num" inputmode="decimal" value="${p ? nq(p.stock) : ''}" placeholder="0" ${p ? 'disabled' : ''}><span class="uqty">${unitQty(p?.unit)}</span></div></div><div><label class="f">Prévenir à</label><div class="inx"><input id="pmi" class="num" inputmode="numeric" oninput="const t=document.getElementById('pmiTxt');if(t)t.textContent=this.value||0" value="${p ? p.min : db.settings.lowDefault}"><span class="uqty">${unitQty(p?.unit)}</span></div></div></div>
     <div class="mut" style="margin:6px 2px 0;font-size:13px">BoutikTak vous prévient quand il en reste ${'<span id="pmiTxt">' + (p ? p.min : db.settings.lowDefault) + '</span>'} ou moins.</div>
     <details class="adv" ${pk || p?.wholesale || p?.minPrice ? 'open' : ''} ${F('carton') || F('gros') || F('nego') ? '' : 'hidden'}><summary>${ic('chev', 's')} ${[F('carton') && 'Carton', F('gros') && 'prix de gros', F('nego') && 'marchandage'].filter(Boolean).join(', ')}</summary>
@@ -2903,7 +2916,7 @@ function saveProduct(id) {
   data.pics = (window._pics || []).slice(0, PICMAX);
   data.attrs = readAttrs(); data.sub = v('psub'); data.desc = v('pdesc').trim().slice(0, 600);
   if (document.getElementById('pex')) data.exp = v('pex');
-  data.max = +v('pmax') || 0; if (document.getElementById('psvc')) data.svc = document.getElementById('psvc').checked;
+  data.max = +v('pmax') || 0; if (document.getElementById('psvc')) data.svc = document.getElementById('psvc').checked; if (document.getElementById('popts')) data.opts = v('popts').trim().slice(0, 600);
   if (data.minPrice && data.minPrice > data.price) return toast('Le prix minimum doit être inférieur au prix de vente');
   if (data.barcode && db.products.some(x => x.barcode === data.barcode && x.id !== id && x.active)) return toast('Ce code-barres est déjà utilisé');
   picCommit();
@@ -3209,7 +3222,7 @@ function earlyOf(endIso) { const c = alertCfg(); if (!c.badge || isClosedDay(end
 const badgedToday = () => db.shifts.some(x => dayOf(x.start) === today());
 const fmtMin = n => n >= 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, '0')}` : `${n} min`;
 // Les alertes sont demandées plusieurs fois par écran (accueil, cloche, pastille) : un seul calcul tant que rien ne change
-function computeAlerts() { const k = [db.sales.length, db.moves.length, db.log.length, db.expenses.length, (db.shifts || []).length, me && me.id, save.n || 0, (SYNC.cfg && SYNC.cfg.since) || 0, (SYNC.vord || []).length, JSON.stringify((SYNC.cfg && SYNC.cfg.vack) || []).length, preqs().length, JSON.stringify(SYNC.vpaid || 0).length, Math.floor(Date.now() / 15000)].join('|'); if (computeAlerts.k === k && computeAlerts.v) return computeAlerts.v.slice(); computeAlerts.k = k; return (computeAlerts.v = computeAlerts0()).slice(); }
+function computeAlerts() { const k = [db.sales.length, db.moves.length, db.log.length, db.expenses.length, (db.shifts || []).length, me && me.id, save.n || 0, (SYNC.cfg && SYNC.cfg.since) || 0, (SYNC.vord || []).length, JSON.stringify((SYNC.cfg && SYNC.cfg.vack) || []).length, preqs().length, JSON.stringify(SYNC.vpaid || 0).length, (s => s ? s.blocked + ':' + s.daysLeft + ':' + s.status : '')(SYNC.cfg && SYNC.cfg.sub), Math.floor(Date.now() / 15000)].join('|'); if (computeAlerts.k === k && computeAlerts.v) return computeAlerts.v.slice(); computeAlerts.k = k; return (computeAlerts.v = computeAlerts0()).slice(); }
 function computeAlerts0() {
   const c = alertCfg(), out = [], d7 = new Date(Date.now() - 7 * 864e5).toISOString(), act = db.products.filter(p => p.active && !p.svc), add = (lvl, grp, title, detail, fn) => out.push({ lvl, grp, title, detail, fn });
   reqPending().forEach(r => add('bad', 'Équipe', `${userName(r.user)} demande à badger hors de la boutique`, `${r.why} · ${fmtTime(r.at)} · touchez pour répondre`, `badgeReqShow('${r.id}')`));
@@ -4107,11 +4120,12 @@ VIEWS.livraisons = function () {
    et prévient le patron. La commande acceptée devient une vente à livrer : le stock ne baisse qu'à ce moment-là. */
 const vitCfg = () => db.settings.vitrine || {};
 const vitURL = () => SYNC.cfg && SYNC.cfg.vslug ? (SYNC.cfg.vurl || SYNC.cfg.url + '/v/' + SYNC.cfg.vslug) : '';
-const vitOrders = () => (SYNC.vord || []).filter(o => !(SYNC.cfg && (SYNC.cfg.vack || []).some(a => a.id === o.id)));
+const vitOrders = () => (SYNC.vord || []).filter(o => o.mode !== 'table' && !(SYNC.cfg && (SYNC.cfg.vack || []).some(a => a.id === o.id)));
 function vitFromSync(j) {
   if (!SYNC.cfg) return; SYNC.cfg.vslug = j.vslug || ''; SYNC.cfg.vurl = j.vurl || ''; SYNC.vstats = j.vstats || null;
   const before = new Set((SYNC.vord || []).map(o => o.id)), L = Array.isArray(j.vorders) ? j.vorders : []; SYNC.vord = L;
-  const fresh = L.filter(o => !before.has(o.id) && !(SYNC.cfg.vseen || []).includes(o.id));
+  restoWebIn(L);
+  const fresh = L.filter(o => o.mode !== 'table' && !before.has(o.id) && !(SYNC.cfg.vseen || []).includes(o.id));
   if (fresh.length) { SYNC.cfg.vseen = [...(SYNC.cfg.vseen || []), ...fresh.map(o => o.id)].slice(-200); if (isOwner()) { beep(); const m = fresh.length > 1 ? `${fresh.length} nouvelles commandes en ligne` : `Nouvelle commande en ligne : ${fresh[0].name} · ${money(fresh[0].total)}`; toast(m); sayV(l => fresh.length > 1 ? vs(l, 'webN', { k: fresh.length }) : vs(l, 'web1', { a: fresh[0].name, n: nSay(fresh[0].total) })); } softRender(); }
   vitFlush();
 }
@@ -4130,7 +4144,7 @@ function vitOrdersBlock() {
   return `<h3 style="display:flex;align-items:center;gap:8px">${ic('globe', 's')} Commandes en ligne à confirmer</h3>` + L.map(o => {
     const miss = o.items.filter(i => !prod(i.pid)), low = o.items.filter(i => prod(i.pid) && prod(i.pid).stock < i.qty);
     return `<div class="card" style="border:1.5px solid var(--acc)"><div class="row" style="align-items:flex-start"><div class="av" style="background:${hue(o.name)}">${esc((o.name[0] || '?').toUpperCase())}</div>
-      <div class="grow"><b>${esc(o.name)}</b> <span class="pill acc">${esc(o.no)}</span><div class="mut">${o.zone ? `<b>${esc(o.zone)}</b> · ` : ''}${esc(o.adr)}</div><div class="mut">${esc(o.tel)} · ${fmtDate(o.date)}</div></div><div style="text-align:right"><b class="num" style="font-size:18px">${nf(o.total)}</b>${o.zone ? `<div class="mut" style="font-size:12px">${o.fee === null || o.fee === undefined ? '+ livraison à confirmer' : o.fee ? '+ ' + nf(o.fee) + ' livraison' : 'livraison offerte'}</div>` : ''}</div></div>
+      <div class="grow"><b>${esc(o.name)}</b> <span class="pill acc">${esc(o.no)}</span><div class="mut">${o.mode === 'emp' || o.mode === 'place' ? `<b>${o.mode === 'emp' ? 'À emporter' : 'Sur place'}</b>` : `${o.zone ? `<b>${esc(o.zone)}</b> · ` : ''}${esc(o.adr)}`}</div><div class="mut">${esc(o.tel)} · ${fmtDate(o.date)}</div></div><div style="text-align:right"><b class="num" style="font-size:18px">${nf(o.total)}</b>${o.zone ? `<div class="mut" style="font-size:12px">${o.fee === null || o.fee === undefined ? '+ livraison à confirmer' : o.fee ? '+ ' + nf(o.fee) + ' livraison' : 'livraison offerte'}</div>` : ''}</div></div>
       <div style="margin-top:10px">${o.items.map(i => `<div class="row" style="justify-content:space-between;padding:3px 0"><span>${nq(i.qty)} × ${esc(i.name)}</span><span class="num mut">${nf(i.price * i.qty)}</span></div>`).join('')}</div>
       ${o.note ? `<div class="mut" style="margin-top:6px">« ${esc(o.note)} »</div>` : ''}
       <div class="row wrap" style="gap:6px;margin-top:8px"><span class="pill">${o.pay === 'wave' ? 'Paiera par Wave' : 'Paiera à la livraison'}</span>${miss.length ? '<span class="pill bad">Produit supprimé</span>' : low.length ? `<span class="pill warn">Stock insuffisant : ${esc(low[0].name)}</span>` : '<span class="pill ok">En stock</span>'}</div>
@@ -4142,6 +4156,7 @@ function vitAccept(id) {
   if (o.items.some(i => !prod(i.pid))) return toast('Un produit de la commande a été supprimé : refusez-la ou créez une vente à la main');
   cart = newCart(); o.items.forEach(i => addToCart(i.pid, i.qty, 'manuel', 'u'));
   cart.items.forEach(ci => { const l = o.items.find(i => i.pid === ci.pid); if (l && l.price !== ci.price) { ci.price = l.price; ci.basePrice = l.price; } }); // le prix affiché au client fait foi
+  if (o.mode === 'emp' || o.mode === 'place') { cart.vOrder = o.id; cart.client = o.name; if (o.promo && o.promo.off) cart.promo = { code: o.promo.code, fix: o.promo.off }; go('vendre'); openCart(); return toast(o.mode === 'emp' ? 'Préparez la commande, encaissez quand le client vient la chercher' : 'Encaissez quand le client est servi'); }
   cart.liv = Object.assign(livBlank(), { client: o.name, tel: o.tel, adr: (o.zone ? o.zone + ' · ' : '') + o.adr + (o.note ? ' · ' + o.note : '') }, typeof o.fee === 'number' ? { frais: o.fee ? String(o.fee) : '', fraisBy: 'client' } : {}); cart.vOrder = o.id; if (o.promo && o.promo.off) cart.promo = { code: o.promo.code, fix: o.promo.off };
   payMode = 'livraison'; go('vendre'); openCart(); setPay('livraison');
   toast('Choisissez le livreur et les frais, puis Encaisser');
@@ -4249,6 +4264,7 @@ async function vitImg(inp, kind) {
   } catch (e) { toast('Image illisible'); } finally { URL.revokeObjectURL(u); }
 }
 function vitImgDel(kind) { vitSet(kind, ''); VIEWS.vitrine(); ogSoon(); }
+function vitTheme(t) { if (!vitStyleOk()) return upsellVit('Le modèle Arche, votre couleur, votre logo et votre photo'); vitSet('theme', t === 'arche' ? 'arche' : ''); VIEWS.vitrine(); toast(t === 'arche' ? 'Modèle Arche choisi' : 'Modèle Classique choisi'); }
 function vitColor(c) { if (!vitStyleOk()) return upsellVit('Votre couleur, votre logo et votre photo de couverture'); vitSet('color', c); VIEWS.vitrine(); ogSoon(); }
 /* ================= FILM D'OUVERTURE ET VIDÉO POUR LES STATUTS (Vitrine Pro) =================
    La vitrine montre un court film fait avec les photos des produits. Ici, la même mise en scène devient une vraie vidéo
@@ -4321,7 +4337,9 @@ function vitStyleCard() {
   const lock = ok ? '' : ` onclick="upsellVit('Votre couleur, votre logo et votre photo de couverture')" style="cursor:pointer"`;
   return `<h3>Style de la vitrine${ok ? '' : ` <span class="pill" style="font-size:11px;vertical-align:middle;background:var(--dk);color:#c9b48a">Vitrine Pro</span>`}</h3>
     <div class="card"${lock}><div style="${ok ? '' : 'opacity:.5;pointer-events:none'}">
-      <label class="f" style="margin-top:0">Votre couleur</label>
+      ${RESTO() ? `<div class="mut" style="margin-bottom:4px"><b style="color:var(--ink)">Modèle Menu</b> : choisi tout seul en mode restaurant.</div>` : `<label class="f" style="margin-top:0">Modèle</label>
+      <div class="vth">${[['', 'Classique', 'Pour toutes les boutiques, même sans photos'], ['arche', 'Arche', 'Le plus élégant, avec de belles photos']].map(([k, n, d]) => `<button class="${(c.theme || '') === k ? 'on' : ''}" onclick="event.stopPropagation();vitTheme('${k}')"><i class="vtp ${k || 'cl'}" style="--c:${col}"><b></b><b></b><b></b><b></b></i><strong>${n}</strong><small>${d}</small></button>`).join('')}</div>`}
+      <label class="f">Votre couleur</label>
       <div class="vsw">${VCOL.map(([h, n]) => `<button class="${h === col ? 'on' : ''}" style="--c:${h}" title="${n}" aria-label="${n}" onclick="event.stopPropagation();vitColor('${h}')"></button>`).join('')}</div>
       <div class="g2" style="margin-top:14px">
         <div><label class="f">Logo</label><div class="vimg sq" style="${th(c.logo) ? `background-image:url(${th(c.logo)})` : ''}">${th(c.logo) ? `<button class="px" onclick="event.stopPropagation();vitImgDel('logo')">×</button>` : `${ic('camera')}<small>Ajouter</small>`}${ok ? `<input type="file" accept="image/*" onchange="vitImg(this,'logo')">` : ''}</div></div>
@@ -4489,6 +4507,7 @@ VIEWS.vitrine = function () {
       <div class="mut" style="margin-top:6px">Lettres et chiffres. Si le nom est déjà pris, BoutikTak ajoute un numéro.</div>
       ${F('waveQR') && F('momo') ? `<div class="mut" style="margin-top:10px">${db.settings.wave && /^https:\/\/pay\.wave\.com\//.test(db.settings.wave.code || '') ? 'Votre lien Wave sera proposé aux clients après confirmation.' : 'Ajoutez votre lien de paiement Wave (Réglages) pour le proposer aux clients.'}</div>` : ''}
       <button class="btn full xl" style="margin-top:14px" onclick="vitSave()">${ic('check')} Enregistrer</button></div>
+    ${RESTO() ? restoMenuCard() : ''}
     ${vitStyleCard()}
     ${vitFilmCard()}
     ${on ? vitDirCard() : ''}
@@ -4656,7 +4675,7 @@ VIEWS.reglages = function () {
       ${serverURL() ? `<div class="mut" style="margin-top:8px">Aussi possible sur le web : ${esc(serverURL().replace(/^https?:\/\//, ''))}/suppression-compte</div>` : ''}</div>
     <div class="mut" style="text-align:center;font-size:12px;margin:22px 0 6px">BoutikTak ${APP_BUILD}</div>`;
 };
-const APP_BUILD = "5.13 · mise à jour du 26/12/2026 (vitrine encore plus belle)";
+const APP_BUILD = "5.15 · mise à jour du 28/12/2026 (vitrine Menu pour les restaurants)";
 function saveSettings() { const s = db.settings; s.shopName = v('gs') || s.shopName; s.ownerName = v('go') || s.ownerName; s.contact = v('gt'); s.ncc = v('gncc').trim(); s.receiptNote = v('gnote').trim(); s.ownerPhone = v('gw'); { const nc = CURS[v('gc')] ? v('gc') : curCode(); if (nc !== curCode()) { log('Monnaie changée', CURS[curCode()].n + ' → ' + CURS[nc].n); toast('Monnaie changée. Les prix ne sont pas convertis : vérifiez-les.'); } s.curCode = nc; s.currency = CURS[nc].s; } s.lowDefault = +v('gl') || 0; const p = v('gp'); if (p) { if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p, 'owner')) return toast('Ce code est déjà pris'); s.ownerPin = pinHash(p); } log('Paramètres modifiés'); save(); render(); toast('Enregistré'); }
 const csvCell = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n');
@@ -4946,7 +4965,7 @@ function tabAdd() {
   log('Ajout à l\'addition', `${name} : ${L.map(i => qtyTxt(i) + ' ' + i.name).join(', ')}`);
   cart = newCart(); save(); beep(); toast('Envoyé : ' + name); ui.tabId = t.id; view = 'table'; render();
 }
-function tabGroups(t) { const G = {}, O = []; tabLines(t).forEach(l => { const k = `${l.pid}|${l.price}|${l.mode || 'u'}`; let g = G[k]; if (!g) { g = G[k] = { k, name: l.name, price: l.price, q: 0, qAll: 0, lids: [] }; O.push(g); } g.q = rm(g.q + lineLeft(l)); g.qAll = rm(g.qAll + l.qty); g.lids.push(l.id); }); return O; }
+function tabGroups(t) { const G = {}, O = []; tabLines(t).forEach(l => { const k = `${l.pid}|${l.price}|${l.mode || 'u'}|${nmk(l.name)}`; let g = G[k]; if (!g) { g = G[k] = { k, name: l.name, price: l.price, q: 0, qAll: 0, lids: [] }; O.push(g); } g.q = rm(g.q + lineLeft(l)); g.qAll = rm(g.qAll + l.qty); g.lids.push(l.id); if (l.web) g.web = 1; }); return O; }
 // Encaisser toute l'addition, ou seulement les quantités choisies (sel : id de ligne → quantité)
 function tabPay(id, sel) {
   const t = tabGet(id); if (!t || t.st !== 'open') return; closeModal(); cart = newCart(); cart.tab = t.id;
@@ -4968,9 +4987,9 @@ async function tabLine(tid, k) {
     ${g.q > 1 ? `<button class="btn soft full" style="margin-top:10px;color:var(--bad)" onclick="tabLess('${tid}','${k}',${g.q})">Tout retirer de l'addition</button>` : ''}
     <div class="mut" style="margin-top:12px;font-size:13px">${isOwner() ? 'Chaque retrait est noté dans le journal.' : 'Juste après l\'avoir ajouté, vous pouvez corriger seul. Plus tard, il faut le code du patron.'}</div>`);
 }
-function tabMore(tid, k) { const t = tabGet(tid), l0 = t && t.items.find(l => !l.del && `${l.pid}|${l.price}|${l.mode || 'u'}` === k); if (!l0) return; const at = now(); t.items.push({ ...l0, id: uid(), qty: 1, paid: 0, by: me.id, at, u: at }); delete t.items[t.items.length - 1].del; log('Ajout à l\'addition', `${t.t} : 1 ${l0.name}`); save(); closeModal(); VIEWS.table(); }
+function tabMore(tid, k) { const t = tabGet(tid), l0 = t && t.items.find(l => !l.del && `${l.pid}|${l.price}|${l.mode || 'u'}|${nmk(l.name)}` === k); if (!l0) return; const at = now(); t.items.push({ ...l0, id: uid(), qty: 1, paid: 0, by: me.id, at, u: at }); delete t.items[t.items.length - 1].del; log('Ajout à l\'addition', `${t.t} : 1 ${l0.name}`); save(); closeModal(); VIEWS.table(); }
 async function tabLess(tid, k, n) {
-  const t = tabGet(tid); if (!t) return; const L = t.items.filter(l => !l.del && lineLeft(l) > 0 && `${l.pid}|${l.price}|${l.mode || 'u'}` === k).reverse(); if (!L.length) return;
+  const t = tabGet(tid); if (!t) return; const L = t.items.filter(l => !l.del && lineLeft(l) > 0 && `${l.pid}|${l.price}|${l.mode || 'u'}|${nmk(l.name)}` === k).reverse(); if (!L.length) return;
   const fresh = L.every(l => l.by === me.id && Date.now() - new Date(l.at) < 5 * 6e4);
   if (!isOwner() && !fresh && !(await ownerAuth(`Retirer ${nq(n)} ${L[0].name} de l'addition ${t.t}`))) return;
   let q = n; const at = now(); L.forEach(l => { if (q <= 0) return; const w = Math.min(q, lineLeft(l)); l.qty = rm(l.qty - w); if (l.qty <= (l.paid || 0) && !(l.paid > 0)) l.del = { by: me.id, at }; l.u = at; q = rm(q - w); });
@@ -5022,6 +5041,55 @@ function tablesSet() {
     <button class="btn acc full xl" style="margin-top:14px" onclick="tablesSave()">Enregistrer</button>`);
 }
 function tablesSave() { const L = [...new Set(v('tbl').split('\n').map(x => x.trim().slice(0, 24)).filter(Boolean))].slice(0, 80); if (!L.length) return toast('Ajoutez au moins une table'); db.settings.tables = L; log('Tables modifiées', L.length + ' tables'); save(); closeModal(); VIEWS.tables(); }
+function restoMenuCard() {
+  const c = vitCfg(), M = c.modes || {}, h = c.hours || {}, md = c.mdark || 'dark', pd = c.pdj && prod(c.pdj), nOut = db.products.filter(outToday).length;
+  const sw = (k, t, d, val) => `<label class="it" style="cursor:pointer"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${val ? 'checked' : ''} onchange="vitSet('modes',Object.assign({},vitCfg().modes||{},{${k}:this.checked}));syncSoon&&syncSoon()"><span></span></span></label>`;
+  return `<h3>Menu du restaurant</h3><div class="card">
+    <div class="mut" style="margin-bottom:10px">En mode restaurant, votre vitrine devient un menu : rubriques, plat du jour, choix des accompagnements, commande depuis la table.</div>
+    <label class="f" style="margin-top:0">Couleurs du menu</label><div class="seg3">${[['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Selon le téléphone']].map(([k, n]) => `<button class="${md === k ? 'on' : ''}" onclick="vitSet('mdark','${k}');syncSoon&&syncSoon();VIEWS.vitrine()">${n}</button>`).join('')}</div>
+    <div class="mut" style="font-size:12px;margin-top:6px">Le client peut aussi passer en clair ou en sombre sur la vitrine.</div>
+    <div class="g2"><div><label class="f">Ouverture</label><input type="time" id="vh_o" value="${esc(h.o || '')}" onchange="vitSet('hours',{o:this.value,c:v('vh_c')});syncSoon&&syncSoon()"></div><div><label class="f">Fermeture</label><input type="time" id="vh_c" value="${esc(h.c || '')}" onchange="vitSet('hours',{o:v('vh_o'),c:this.value});syncSoon&&syncSoon()"></div></div>
+    <div class="mut" style="font-size:12px;margin-top:6px">En dehors de ces heures, le menu reste visible mais on ne peut pas commander.</div>
+    <label class="f">Les clients peuvent commander</label><div class="card list" style="padding:2px 14px;margin:0;box-shadow:none;border:1px solid var(--line)">${sw('liv', 'En livraison', 'Avec les quartiers et frais réglés plus haut', M.liv !== false)}${sw('emp', 'À emporter', 'Le client vient chercher sa commande', M.emp !== false)}${sw('place', 'Sur place, à l\'avance', 'Il commande avant d\'arriver', M.place === true)}</div>
+    <div class="g2" style="margin-top:12px"><button class="btn" onclick="restoOut()">${ic('star', 's')} Menu du jour${nOut ? ` · ${nOut} épuisé${nOut > 1 ? 's' : ''}` : ''}</button><button class="btn" onclick="tablesQR()">${ic('scan', 's')} QR des tables</button></div>
+    <div class="mut" style="font-size:12px;margin-top:8px">${pd ? `Plat du jour : <b style="color:var(--ink)">${esc(pd.name)}</b>. ` : ''}Les choix (accompagnement, piment…) se règlent dans la fiche de chaque plat.</div></div>`;
+}
+/* ===== Menu du restaurant sur la vitrine : plats épuisés, plat du jour, horaires, QR des tables ===== */
+const syncSoon = () => { clearTimeout(syncSoon.t); syncSoon.t = setTimeout(() => { try { SYNC.cfg && syncNow().catch(() => {}); } catch (e) {} }, 600); };
+const nmk = s => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+const outToday = p => !!(p && p.outDay && p.outDay === today() && RESTO());
+async function outAsk(pid) { const p = prod(pid); if (!isOwner() && !allowed('stock')) return toast(`${p.name} : épuisé aujourd'hui`); if (await ask(`${esc(p.name)} est marqué épuisé aujourd'hui. Le remettre en vente ?`, { ok: 'Remettre en vente' })) { outSet(pid, false); VIEWS.vendre(); } }
+function outSet(pid, on) { const p = prod(pid); if (!p) return; p.outDay = on ? today() : ''; p._u = now(); log(on ? 'Plat épuisé aujourd\'hui' : 'Plat remis en vente', p.name); save(); syncSoon && syncSoon(); }
+function restoOut() {
+  const L = db.products.filter(p => p.active && p.price > 0).sort((a, b) => (b.svc ? 1 : 0) - (a.svc ? 1 : 0) || (a.cat || '').localeCompare(b.cat || '') || a.name.localeCompare(b.name)), pdj = vitCfg().pdj || '';
+  modal('Menu du jour', `<div class="mut" style="margin:-4px 0 10px">Ce qui est fini aujourd'hui disparaît de la caisse et de la vitrine jusqu'à demain. L'étoile met un plat en avant sur la vitrine.</div>
+    <div class="card list" style="padding:2px 14px;max-height:56vh;overflow:auto">${L.map(p => `<div class="it"><button class="pdjb ${pdj === p.id ? 'on' : ''}" aria-label="Plat du jour" onclick="vitSet('pdj',vitCfg().pdj==='${p.id}'?'':'${p.id}');syncSoon&&syncSoon();restoOut()">★</button><div class="grow"><b>${esc(p.name)}</b><div class="mut">${esc(p.cat || '')}${pdj === p.id ? ' · <b style="color:var(--acc)">Plat du jour</b>' : ''}</div></div><label class="row" style="gap:8px;cursor:pointer"><span class="mut" style="font-size:12px">${outToday(p) ? 'Épuisé' : 'Dispo'}</span><span class="sw"><input type="checkbox" ${outToday(p) ? '' : 'checked'} onchange="outSet('${p.id}',!this.checked);restoOut()"><span></span></span></label></div>`).join('')}</div>
+    <button class="btn acc full xl" style="margin-top:12px" onclick="closeModal();render()">Terminé</button>`);
+}
+function tableURL(t) { const u = vitURL(); return u ? u + '?t=' + encodeURIComponent(t) : ''; }
+function tablesQR() {
+  if (!vitURL()) return ask('Pour les QR des tables, mettez d\'abord votre vitrine en ligne.', { ok: 'Mettre en ligne' }).then(r => r && vitQuick());
+  const T = restoTables(), nm = esc(db.settings.shopName), card = t => `<div class="tqr"><div class="tqk">Commandez depuis votre table</div><div class="tqn">${nm}</div><div class="tqt"><small>Table</small>${esc(String(t).replace(/^table\s*/i, ''))}</div><div class="tqc">${QR.svg(tableURL(t), 5)}</div><div class="tqs">Scannez avec l'appareil photo</div><div class="tq3"><span><i>1</i>Scannez</span><span><i>2</i>Choisissez</span><span><i>3</i>On vous sert</span></div></div>`;
+  window._tqrHTML = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>QR des tables</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#fff}.wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:10mm;padding:10mm}${TQR_CSS}@media print{.tqr{break-inside:avoid}}</style></head><body><div class="wrap">${T.map(card).join('')}</div><script>setTimeout(()=>print(),400)<\/script></body></html>`;
+  if (!document.getElementById('tqrcss')) { const st = document.createElement('style'); st.id = 'tqrcss'; st.textContent = TQR_CSS; document.head.appendChild(st); }
+  modal('QR des tables', `<div class="mut" style="margin:-4px 0 12px">Posez chaque carte sur sa table. Le client scanne, choisit, et sa commande arrive dans l'addition de la table.</div><div class="tqrl">${T.map(card).join('')}</div>
+    <button class="btn acc full xl" style="margin-top:12px" onclick="(w=>{if(w){w.document.write(window._tqrHTML);w.document.close()}else toast('Faites des captures d\'écran des cartes pour les imprimer')})(window.open('','_blank'))">${ic('print')} Imprimer les cartes</button>`);
+}
+const TQR_CSS = `.tqr{background:#fff8ee;color:#1a1410;border-radius:22px;padding:20px 16px;text-align:center;border:1px solid #eadfcf}.tqk{font:800 10px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#a8461f}.tqn{font:400 26px/1.05 Georgia,serif;margin-top:8px}.tqt{font:400 54px/1 Georgia,serif;margin:10px 0 2px}.tqt small{display:block;font:800 10px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8b7967}.tqc{background:#fff;border-radius:14px;padding:10px;display:inline-block;margin:8px 0}.tqc svg{display:block;width:170px;height:170px}.tqs{font-size:12px;color:#5a4a3b}.tq3{display:flex;justify-content:center;gap:10px;margin-top:10px;font-size:11px;font-weight:800}.tq3 span{display:flex;align-items:center;gap:4px}.tq3 i{width:18px;height:18px;border-radius:50%;background:#f08a24;font-style:normal;display:grid;place-items:center;font-size:10px}`;
+// Commandes passées depuis une table (QR) : elles vont directement dans l'addition de la table, sans rien confirmer
+function restoWebIn(L) {
+  if (!RESTO() || !me) return; let n = 0;
+  L.filter(o => o.mode === 'table' && o.table && o.st === 'new').forEach(o => {
+    let t = tabOf(o.table); const at = o.date || now();
+    const add = o.items.map((i, k) => ({ i, k, p: prod(i.pid) })).filter(x => x.p && !(t && t.items.some(l => l.id === 'w' + o.id + '-' + x.k)));
+    if (add.length) { if (!t) { t = { id: 'wt' + o.id, t: o.table, by: 'web', open: at, st: 'open', items: [], sales: [] }; TABS().push(t); }
+      add.forEach(({ i, k, p }) => t.items.push({ id: 'w' + o.id + '-' + k, pid: p.id, mode: 'u', mult: 1, name: i.name, unit: p.unit || '', price: i.price, basePrice: i.price, cost: p.cost, qty: i.qty, by: 'web', web: 1, at, u: now(), paid: 0 }));
+      t._u = now(); log('Commande du client à table', `${o.table} : ${o.items.map(i => i.qty + ' × ' + i.name).join(', ')}`); n++;
+      if (!(SYNC.cfg.vseen || []).includes(o.id)) { SYNC.cfg.vseen = [...(SYNC.cfg.vseen || []), o.id].slice(-200); toast(`${o.table} : nouvelle commande du client`); beep(); sayV(l => l === 'fr' ? `${o.table}, nouvelle commande.` : null); } }
+    vitAck(o.id, 'ok', '', '');
+  });
+  if (n) { tabDedupe(); save(); softRender(); }
+}
 VIEWS.tables = function () {
   if (!RESTO()) { view = 'vendre'; return render(); }
   if (!isOwner() && F('shifts') && !openShift(me.id)) return VIEWS.vendre0();
@@ -5029,9 +5097,10 @@ VIEWS.tables = function () {
   const lim = new Date(Date.now() - 45 * 864e5).toISOString(); if (TABS().some(t => t.st !== 'open' && (t.closedAt || '') < lim)) db.tabs = TABS().filter(t => t.st === 'open' || (t.closedAt || '') >= lim);
   const L = restoTables(), open = TABS().filter(t => t.st === 'open'), names = [...L, ...open.map(t => t.t).filter(n => !L.includes(n))], tot = open.reduce((a, t) => a + tabLeft(t), 0);
   main().innerHTML = `<div class="row" style="align-items:flex-end;margin:4px 0 14px"><div class="grow"><h1 style="margin:0">Tables</h1><div class="mut">${open.length ? `${open.length} occupée${open.length > 1 ? 's' : ''} · ${money(tot)} en cours` : 'Toutes les tables sont libres'}</div></div>${isOwner() ? `<button class="btn ghost sm" style="flex:none" onclick="tablesSet()">${ic('sliders', 's')} Régler</button>` : ''}</div>
-    <div class="tgrid">${names.map(n => { const t = tabOf(n); return t ? `<button class="tb on${Date.now() - new Date(t.open) > 4 * 36e5 ? ' old' : ''}" onclick="tabShow('${t.id}')"><span class="tn">${esc(n)}</span><b class="num">${nf(tabLeft(t))}</b><span class="tm">${sinceTxt(t.open)} · ${esc(userName(t.by))}</span></button>`
+    <div class="tgrid">${names.map(n => { const t = tabOf(n); return t ? `<button class="tb on${Date.now() - new Date(t.open) > 4 * 36e5 ? ' old' : ''}" onclick="tabShow('${t.id}')"><span class="tn">${esc(n)}</span><b class="num">${nf(tabLeft(t))}</b><span class="tm">${sinceTxt(t.open)} · ${t.by === 'web' ? 'Client (QR)' : esc(userName(t.by))}</span></button>`
       : `<button class="tb" data-t="${esc(n)}" onclick="tabAddStart(this.dataset.t)"><span class="tn">${esc(n)}</span><span class="tl">Libre</span><span class="tp">${ic('plus', 's')}</span></button>`; }).join('')}</div>
-    <button class="btn ghost full xl" style="margin-top:16px" onclick="ui.comptoir=1;go('vendre')">${ic('cart')} Vente au comptoir, à emporter</button>`;
+    <button class="btn ghost full xl" style="margin-top:16px" onclick="ui.comptoir=1;go('vendre')">${ic('cart')} Vente au comptoir, à emporter</button>
+    ${isOwner() || allowed('stock') ? `<div class="g2" style="margin-top:10px"><button class="btn ghost" onclick="restoOut()">${ic('star', 's')} Menu du jour${(n => n ? ' · ' + n + ' épuisé' + (n > 1 ? 's' : '') : '')(db.products.filter(outToday).length)}</button>${isOwner() && F('vitrine') ? `<button class="btn ghost" onclick="tablesQR()">${ic('scan', 's')} QR des tables</button>` : '<span></span>'}</div>` : ''}`;
   drawCartBar();
 };
 VIEWS.table = function () {
@@ -5042,7 +5111,7 @@ VIEWS.table = function () {
       <div class="sub2">Ouverte à ${fmtTime(t.open)} par ${esc(userName(t.by))} · ${sinceTxt(t.open)}${paid > 0 && op ? ` · déjà payé ${money(paid)}` : ''}</div></div>
     ${op ? `<div class="g2" style="margin:12px 0"><button class="btn xl" data-t="${esc(t.t)}" onclick="tabAddStart(this.dataset.t)">${ic('plus')} Ajouter</button><button class="btn ok xl" ${left > 0 ? '' : 'disabled'} onclick="tabPay('${t.id}')">${ic('check')} Encaisser</button></div>`
       : `<div class="card row" style="margin-top:12px"><div class="ico ${t.st === 'void' ? 'bad' : 'ok'}">${ic(t.st === 'void' ? 'alert' : 'check')}</div><div class="grow"><b>${t.st === 'void' ? 'Addition annulée' : 'Addition réglée'}</b><div class="mut">${t.st === 'void' ? esc(t.why || '') : `${(t.sales || []).length} paiement${(t.sales || []).length > 1 ? 's' : ''} · ${money(all)}`}</div></div></div><button class="btn acc full xl" onclick="go('tables')">Retour aux tables</button>`}
-    <div class="card list" style="padding:4px 16px">${G.length ? G.map(g => `<div class="it ${g.q <= 0 ? 'paidln' : ''}" ${op && g.q > 0 ? `onclick="tabLine('${t.id}','${g.k}')" style="cursor:pointer"` : ''}><span class="tq num">${nq(g.q > 0 && op ? g.q : g.qAll)}</span><div class="grow"><b>${esc(g.name)}</b><div class="mut">${money(g.price)}${op && g.q < g.qAll ? ` · ${nq(rm(g.qAll - g.q))} déjà payé${g.qAll - g.q > 1 ? 's' : ''}` : ''}</div></div><b class="num">${nf(rm((g.q > 0 && op ? g.q : g.qAll) * g.price))}</b></div>`).join('')
+    <div class="card list" style="padding:4px 16px">${G.length ? G.map(g => `<div class="it ${g.q <= 0 ? 'paidln' : ''}" ${op && g.q > 0 ? `onclick="tabLine('${t.id}','${g.k}')" style="cursor:pointer"` : ''}><span class="tq num">${nq(g.q > 0 && op ? g.q : g.qAll)}</span><div class="grow"><b>${esc(g.name)}</b>${g.web ? ' <span class="pill acc" style="font-size:10.5px;padding:2px 7px;vertical-align:1px">Client</span>' : ''}<div class="mut">${money(g.price)}${op && g.q < g.qAll ? ` · ${nq(rm(g.qAll - g.q))} déjà payé${g.qAll - g.q > 1 ? 's' : ''}` : ''}</div></div><b class="num">${nf(rm((g.q > 0 && op ? g.q : g.qAll) * g.price))}</b></div>`).join('')
       : `<div class="mut" style="padding:16px 0">Rien pour l'instant. Touchez « Ajouter ».</div>`}</div>
     ${op && G.length ? `<div class="g2" style="margin-top:4px"><button class="btn ghost" onclick="tabPart('${t.id}')">Payer une partie</button><button class="btn ghost" onclick="tabSplit('${t.id}')">Diviser</button><button class="btn ghost" onclick="tabBill('${t.id}')">Montrer l'addition</button><button class="btn ghost" onclick="tabMove('${t.id}')">Changer de table</button></div>` : ''}
     ${op ? `<button class="btn soft full" style="margin-top:10px;color:var(--bad)" onclick="tabVoid('${t.id}')">Annuler l'addition</button>` : ''}`;

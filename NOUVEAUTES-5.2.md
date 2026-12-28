@@ -443,3 +443,20 @@ La vitrine garde sa structure, ses couleurs et sa façon de commander ; seule la
 - En-tête : grain de papier, lumière plus douce, grande initiale en filigrane quand il n'y a pas de photo, reflet sur le bouton « Découvrir ».
 - Petits titres au-dessus des rubriques (Catalogue, Bonnes affaires, Sélection), cartes de confiance avec pastille, produits avec ombre et léger soulèvement au survol.
 - « Ajouté au panier » s'affiche en bas et ne cache plus le titre du panier.
+
+## 5.14 — Modèle de vitrine « Arche » (Vitrine Pro)
+- Nouveau choix dans Vitrine › Style de la vitrine › Modèle : Classique ou Arche.
+- Arche : produits dans des arches, grand produit vedette avec macaron promo et étiquette de prix, bandeau qui défile, catégories en ronds (comme les statuts), promos en mosaïque, bloc « La boutique » aux couleurs de la boutique, barre panier arrondie.
+- Réservé à Vitrine Pro, comme la couleur, le logo et la photo de couverture.
+- Pour toutes les vitrines : bouton « Ajouter » écrit (au lieu de « + »), « Dans le panier » sur les articles pris, petites photos des articles dans la barre du panier.
+
+## 5.15 — Vitrine « Menu » pour les restaurants
+- En mode restaurant, la vitrine devient un menu : rubriques (Plats, Grillades, Boissons…) avec onglets qui suivent, plats en liste avec photo, description et prix.
+- Mode sombre ou clair : choisi par la patronne (Sombre, Clair, Selon le téléphone) ; le client peut basculer d'un geste.
+- Plat du jour mis en avant (étoile dans « Menu du jour »).
+- Plats épuisés aujourd'hui : grisés sur la vitrine et dans la caisse jusqu'au lendemain, refusés par le serveur.
+- Horaires d'ouverture : « Ouvert jusqu'à 23 h » / « Fermé · ouvre à 11 h » ; hors horaires, on ne peut pas commander.
+- Livraison, à emporter, sur place à l'avance : la patronne choisit ce qu'elle propose.
+- Choix des plats (accompagnement, piment, cuisson, suppléments payants) et mot pour la cuisine. Se règlent dans la fiche produit : « Accompagnement* : Attiéké, Alloco +500, Riz ».
+- Commande depuis la table : QR code à imprimer pour chaque table (Tables › QR des tables). Le client scanne, choisit, envoie ; la commande arrive directement dans l'addition de la table, marquée « Client », sans doublon même avec plusieurs téléphones.
+- Correction : l'alerte « Synchronisation arrêtée » s'affichait avec jusqu'à 15 s de retard.
