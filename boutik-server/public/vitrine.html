@@ -896,6 +896,139 @@ html.pre.menu.hm .mtb{display:none!important}
 html.pre.menu.hm .mhd{padding-top:18px!important}
 html.pre.menu.hm .mst{margin-top:6px!important}
 html.pre.menu.mdark.hm .top.sc{background:rgba(15,13,11,.82)!important;color:var(--ink)}
+/* ===== Styles de page d'accueil : Atelier (v1), Galerie (v2), Nuit dorée (v3) ===== */
+
+html.v1 .hh{background:var(--bg)!important;color:var(--ink)!important;height:96svh;max-height:none}
+html.v1 .hs{inset:118px 0 262px 26%!important;border-radius:0}
+html.v1 .hsh{display:none}
+html.v1 .hc{padding:0 20px 34px!important;animation:none}
+html.v1 .hc .k{color:var(--gold)!important}
+html.v1 .hc h1{font-size:clamp(84px,27vw,260px)!important;line-height:.8!important;color:#fff!important;mix-blend-mode:difference;margin:12px 0 14px!important}
+html.v1 .hc p{color:var(--ink2)!important;font-size:16px!important;max-width:300px!important}
+html.v1 .hc .bk{background:var(--ink)!important;color:var(--bg)!important}
+html.v1 .hc .ln{color:var(--ink)!important}
+html.v1 .hx{left:-34px;right:auto!important;bottom:auto!important;top:300px;transform:rotate(-90deg);color:var(--ink)}
+html.v1 .hx i{background:rgba(0,0,0,.2)!important}html.v1 .hx i.on{background:var(--ink)!important}
+html.v1.hm .top{color:var(--ink)!important}
+html.v1 .vl{position:absolute;right:14px;top:126px;z-index:3;writing-mode:vertical-rl;font:600 10px var(--sans);letter-spacing:.32em;text-transform:uppercase;color:#fff;mix-blend-mode:difference}
+html.v1 .hhd{text-align:left!important;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:14px}
+html.v1 .hhd .num{grid-row:span 2;font:400 64px/.8 var(--serif);color:var(--ink)}
+html.v1 .hhd h2{font-style:normal!important;font-size:34px!important;margin:4px 0 0!important}
+html.v1 .hun{flex-direction:column!important;overflow:visible!important;margin:0!important;padding:0!important;gap:0!important}
+html.v1 .hun button{width:100%!important;max-width:none!important;aspect-ratio:auto!important;height:104px;background:transparent!important;border-bottom:1px solid var(--line);border-radius:0;display:flex;align-items:center}
+html.v1 .hun img{position:static!important;width:78px!important;height:86px!important;order:2;margin-left:auto;border-radius:2px}
+html.v1 .hun span{position:static!important;background:none!important;color:var(--ink)!important;padding:0!important;flex:1;display:flex;flex-direction:column;align-items:flex-start!important;gap:6px}
+html.v1 .hun b{font-size:40px!important}html.v1 .hun em{color:var(--gold)}
+html.v1 .hpk .pc{width:74vw!important;max-width:320px!important}
+html.v1 .hpk .pc .im{aspect-ratio:3/4!important}
+html.v1 .pc .ix2{position:absolute;left:12px;top:10px;z-index:3;font:400 22px var(--serif);font-style:italic;color:var(--ink)}
+html.v1 .hst{background:transparent!important;margin-top:90px!important}
+html.v1 .hsp{margin-right:22%}
+html.v1 .hstx{background:var(--paper);margin:-90px 0 0 14%;position:relative;text-align:left!important;padding:40px 26px 44px!important;box-shadow:0 30px 60px -40px rgba(60,40,20,.35)}
+html.v1 .hstx p{margin:0!important}
+html.v1 .hga{grid-template-columns:1fr 1fr!important;gap:12px!important;margin:0!important}
+html.v1 .hga img{grid-row:auto!important;aspect-ratio:3/4!important}
+html.v1 .hga img:nth-child(even){transform:translateY(46px)}
+html.v1 .hig{margin-top:66px!important}
+@media(min-width:900px){
+ html.v1 .hs{inset:120px 6vw 70px 42%!important}
+ html.v1 .hc{padding:0 6vw 90px!important}
+ html.v1 .hc h1{font-size:200px!important}
+ html.v1 .hx{left:auto;right:calc(6vw - 60px)!important;top:auto;bottom:120px!important}
+ html.v1 .vl{right:calc(6vw + 14px)}
+ html.v1 .hun{display:block!important}html.v1 .hun button{height:130px}html.v1 .hun b{font-size:64px!important}html.v1 .hun img{width:110px!important;height:120px!important}
+ html.v1 .hst{display:grid!important;grid-template-columns:1.1fr 1fr}html.v1 .hsp{margin:0!important;height:720px}html.v1 .hstx{margin:0 0 0 -120px!important;align-self:center}
+ html.v1 .hga{grid-template-columns:repeat(3,1fr)!important}html.v1 .hga img:first-child{grid-column:auto!important;grid-row:auto!important;aspect-ratio:3/4!important}html.v1 .hga img:nth-child(3n+2){transform:translateY(60px)}html.v1 .hga img:nth-child(even){transform:none}html.v1 .hga img:nth-child(3n+2){transform:translateY(60px)}
+}
+html.v1 .hc{z-index:auto!important;animation:none!important;transform:none!important}
+html.v1 .hc .k{margin-bottom:0}
+@media(min-width:900px){html.v1 .hc p{font-size:19px!important;max-width:380px!important}html.v1 .hc h1{font-size:230px!important}}
+
+
+html.v2{--bg:#fafaf8;--paper:#fff;--ink:#111;--ink2:#444;--mut:#8c8c88;--line:#e6e6e2;--gold:#111;--sand:#f1f0ec}
+html.v2 body{background:#fafaf8!important}
+html.v2 .ann{background:#fafaf8!important;color:#111!important;border-bottom:1px solid #e6e6e2}html.v2 .ann span{color:#111!important}
+html.v2.hm .top{position:sticky!important;top:0!important;background:#fafaf8!important;color:#111!important;border-bottom:1px solid #e6e6e2!important}
+html.v2 .top .nm{font:300 21px var(--sans)!important;letter-spacing:-.02em;text-transform:lowercase}
+html.v2 .hh{height:auto!important;min-height:0!important;max-height:none!important;background:#fafaf8!important;color:#111!important;padding:40px 0 10px;overflow:visible}
+html.v2 .hs{display:none;position:relative!important;inset:auto!important;width:74vw;max-width:440px;aspect-ratio:4/5;margin:0 auto;transform:none!important;box-shadow:0 0 0 14px #fff,0 0 0 15px #e6e6e2,0 40px 70px -40px rgba(0,0,0,.45);opacity:1!important}
+html.v2 .hs.on{display:block}
+html.v2 .hsh{display:none}
+html.v2 .hcap{text-align:center;margin:34px 0 0;font:400 11px/1.7 var(--sans);color:#8c8c88;letter-spacing:.04em}
+html.v2 .hcap b{color:#111;font-weight:600}
+html.v2 .hc{position:static!important;text-align:center;padding:36px 10px 10px!important;animation:none}
+html.v2 .hc .k{color:#8c8c88!important;letter-spacing:.3em}
+html.v2 .hc h1{font:200 clamp(58px,17vw,150px)/.9 var(--sans)!important;letter-spacing:-.065em!important;text-transform:lowercase;color:#111!important}
+html.v2 .hc h1 em{font-style:normal!important;font-weight:600}
+html.v2 .hc p{font:300 16px/1.6 var(--sans)!important;font-style:normal!important;color:#444!important;margin:0 auto!important}
+html.v2 .hc .cta{justify-content:center}
+html.v2 .hc .bk{background:#111!important;color:#fff!important;border-radius:0!important;height:50px}
+html.v2 .hc .ln{color:#111!important}
+html.v2 .hx{position:static!important;justify-content:center;color:#111;margin-top:22px}html.v2 .hx i{background:#ddd!important}html.v2 .hx i.on{background:#111!important}
+html.v2 .pr3{border-color:#111!important}html.v2 .pr3 div+div{border-color:#111!important}html.v2 .pr3 b{font:600 13px var(--sans)!important;letter-spacing:.02em}html.v2 .pr3 svg{stroke:#111!important}
+html.v2 .hhd{text-align:left!important;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #111;padding-top:12px}
+html.v2 .hhd .k{order:2;color:#8c8c88!important;letter-spacing:.2em!important}
+html.v2 .hhd h2{font:300 34px/1 var(--sans)!important;font-style:normal!important;letter-spacing:-.04em;text-transform:lowercase;margin:0!important}
+html.v2 .hun{display:grid!important;grid-template-columns:1fr 1fr;gap:26px 14px!important;overflow:visible!important;margin:0!important;padding:0!important}
+html.v2 .hun button{width:auto!important;max-width:none!important;aspect-ratio:auto!important;background:transparent!important;overflow:visible!important}
+html.v2 .hun img{position:static!important;aspect-ratio:1;height:auto!important;box-shadow:0 0 0 8px #fff,0 0 0 9px #e6e6e2}
+html.v2 .hun span{position:static!important;background:none!important;color:#111!important;padding:16px 0 0!important;display:block!important}
+html.v2 .hun b{font:500 13px var(--sans)!important;letter-spacing:.02em;display:block}html.v2 .hun em{display:block;color:#8c8c88;font:400 11px var(--sans)!important;letter-spacing:.04em;text-transform:none!important;margin-top:3px}
+html.v2 .pc .im{border-radius:0!important;background:#fff!important;box-shadow:inset 0 0 0 1px #e6e6e2}
+html.v2 .pc .t{font:500 12px var(--sans)!important;letter-spacing:.02em!important;text-transform:none!important;color:#111!important;text-align:left!important}
+html.v2 .pc .p{font:300 15px var(--sans)!important;text-align:left!important}
+html.v2 .pc .add{border-radius:0!important;background:#111!important;color:#fff!important}
+html.v2 .hst{background:transparent!important;display:flex;flex-direction:column-reverse}
+html.v2 .hsp{width:74vw;max-width:440px;margin:0 auto 20px;aspect-ratio:4/5;box-shadow:0 0 0 14px #fff,0 0 0 15px #e6e6e2}
+html.v2 .hstx{text-align:left!important;padding:40px 22px 46px!important}
+html.v2 .hstx h2{font:300 36px/1.05 var(--sans)!important;letter-spacing:-.04em}
+html.v2 .hstx p{font:300 16px/1.7 var(--sans)!important;margin:0!important}
+html.v2 .hstx .sig{font:500 13px var(--sans)!important;font-style:normal!important;letter-spacing:.02em}
+html.v2 .hga{grid-template-columns:1fr 1fr!important;gap:14px!important;margin:0!important}
+html.v2 .hga img{grid-row:auto!important;aspect-ratio:1!important;box-shadow:0 0 0 6px #fff,0 0 0 7px #e6e6e2}
+html.v2 .sec h2{font:300 40px/1 var(--sans)!important;font-style:normal!important;letter-spacing:-.05em;text-transform:lowercase}
+html.v2 .hft{background:#fafaf8!important;color:#111!important;border-top:1px solid #111}
+html.v2 .hfn{font:200 52px var(--sans)!important;letter-spacing:-.06em;text-transform:lowercase}html.v2 .hfn em{font-style:normal!important;font-weight:600}
+html.v2 .hft p{color:#8c8c88!important;font:300 14px/1.6 var(--sans)!important;font-style:normal!important}
+html.v2 .hfl a{color:#111!important}
+html.v2.hm #app>.foot{background:#fafaf8!important;color:#8c8c88!important}
+html.v2 .hig3 p{font:300 15px/1.6 var(--sans)!important}
+html.v2 .qt p{font:300 26px/1.3 var(--sans)!important;font-style:normal!important;letter-spacing:-.02em}
+@media(min-width:900px){html.v2 .hun{grid-template-columns:repeat(4,1fr)}html.v2 .hga{grid-template-columns:repeat(3,1fr)!important}html.v2 .hga img:first-child{grid-column:auto!important;grid-row:auto!important;aspect-ratio:1!important}
+ html.v2 .hst{flex-direction:row;align-items:center;gap:6vw;max-width:1180px;margin:110px auto 0!important}html.v2 .hsp{margin:0;width:440px;height:auto!important}
+ html.v2 .hh{display:grid;grid-template-columns:1fr 1fr;align-items:center;max-width:1180px;margin:0 auto!important;padding:60px 0}html.v2 .hs.on{grid-row:1/span 3;grid-column:2}html.v2 .hc{text-align:left!important;grid-column:1;grid-row:1}html.v2 .hc .cta{justify-content:flex-start}html.v2 .hc p{margin:0!important}html.v2 .hcap{grid-column:2;grid-row:4}html.v2 .hx{grid-column:1;justify-content:flex-start!important}}
+html.v2.hm .ann{position:relative!important}
+
+
+html.v3 .hh::after{content:"";position:absolute;inset:14px;border:1px solid rgba(201,169,106,.45);z-index:2;pointer-events:none}
+html.v3 .hsh{background:radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0) 30%,rgba(0,0,0,.75)),linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0) 30%,rgba(0,0,0,.7))!important}
+html.v3 .hc{text-align:center;padding-bottom:84px!important}
+html.v3 .hc .k{color:#c9a96a!important}
+html.v3 .hc .k::before,html.v3 .hc .k::after{content:"✦";margin:0 12px;font-size:9px}
+html.v3 .hc h1{background:linear-gradient(180deg,#f7e7c4,#c9a96a 55%,#8a6a3a);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-size:clamp(66px,19vw,180px)!important}
+html.v3 .hc h1 em{background:inherit;-webkit-background-clip:text;background-clip:text}
+html.v3 .hc p{margin:0 auto!important}
+html.v3 .hc .cta{justify-content:center}
+html.v3 .hc .bk{background:linear-gradient(135deg,#e8cf98,#b8935a)!important;color:#0f0d0b!important}
+html.v3 .hx{left:0;right:0!important;justify-content:center;bottom:40px!important}html.v3 .hx i.on{background:#c9a96a!important}
+html.v3 .hhd .k::before,html.v3 .hhd .k::after{content:"✦";margin:0 10px;font-size:8px}
+html.v3 .hhd h2{background:linear-gradient(180deg,#f7e7c4,#c9a96a);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.v3 .hun button{border-radius:999px 999px 4px 4px!important;box-shadow:0 0 0 1px rgba(201,169,106,.35)}
+html.v3 .hun span{justify-content:center!important;flex-direction:column;align-items:center!important;gap:6px;text-align:center}
+html.v3 .hun em{color:#c9a96a}
+html.v3 .hpk .pc .im{border-radius:999px 999px 4px 4px!important;box-shadow:0 0 0 1px rgba(201,169,106,.3)}
+html.v3 .hst{background:#0b0a08!important}
+html.v3 .hsp{margin:40px 30px 0;border-radius:999px 999px 4px 4px;box-shadow:0 0 0 1px rgba(201,169,106,.4),0 0 0 10px #0b0a08,0 0 0 11px rgba(201,169,106,.2)}
+html.v3 .hstx h2{background:linear-gradient(180deg,#f7e7c4,#c9a96a);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.v3 .hstx .sig{color:#c9a96a}
+html.v3 .hga img{box-shadow:inset 0 0 0 1px rgba(201,169,106,.3)}
+html.v3 .hga img:nth-child(3n+1){border-radius:999px 999px 0 0}
+html.v3 .hft{background:#000!important;border-top:1px solid rgba(201,169,106,.3)}
+html.v3 .hfn{background:linear-gradient(180deg,#f7e7c4,#c9a96a);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.v3 .pr3 b{color:#f3ece0}
+@media(min-width:900px){html.v3 .hsp{margin:60px;height:640px!important}html.v3 .hun button{aspect-ratio:3/4.4!important}}
+
+.geob.on{border-color:var(--ok)!important;color:var(--ok)!important}
 </style>
 </head>
 <body>
@@ -1059,7 +1192,7 @@ function preName(n) { const w = String(n || '').trim().split(/\s+/); return w.le
 function preAnn(L) { let a = $('pann'); L = L.filter(Boolean); if (!L.length) { if (a) a.remove(); return; } const h = `<div>${L.map(x => esc(x) + '<span>✦</span>').join('').repeat(3)}</div>`; if (!a) { a = document.createElement('div'); a.id = 'pann'; a.className = 'ann'; a.setAttribute('aria-hidden', 'true'); document.body.prepend(a); } if (a.dataset.h !== h) { a.innerHTML = h; a.dataset.h = h; } }
 function prePay() { return D.wave || D.waveAuto ? 'Wave ou espèces' : 'Paiement à la livraison'; }
 function preQuote() { return D.quote ? `<div class="qt"><p>« ${esc(D.quote.replace(/^[«"\s]+|[»"\s]+$/g, ''))} »</p>${D.quoteBy ? `<small>${esc(D.quoteBy)}</small>` : ''}</div>` : ''; }
-function preSkin(on) { const H = document.documentElement; H.classList.toggle('pre', on); if (!on) H.classList.remove('hm'); H.classList.toggle('pdark', on && D.skin === 'nuit' && !MENU()); if (!on) { const a = $('pann'); if (a) a.remove(); } }
+function preSkin(on) { const H = document.documentElement; H.classList.remove('v1', 'v2', 'v3'); H.classList.toggle('pre', on); if (!on) H.classList.remove('hm'); H.classList.toggle('pdark', on && D.skin === 'nuit' && !MENU()); if (!on) { const a = $('pann'); if (a) a.remove(); } }
 /* ===== Page d'accueil personnalisée (Prestige) : photos et sections choisies par le commerçant ===== */
 let H_T = 0;
 const HM = () => (D && D.home && D.home.on) ? D.home : null;
@@ -1105,6 +1238,21 @@ function preHome(W, h, resto) {
     <div><div class="lab">Contact</div><p>${wa ? `<a target="_blank" rel="noopener" href="${wa}">WhatsApp</a><br>` : ''}${inf.phone ? `<a href="tel:${esc(inf.phone.replace(/[^\d+]/g, ''))}">${esc(inf.phone)}</a><br>` : ''}${preSoc(so).replace(/<\/a><a/g, '</a><br><a')}</p></div></div></section>`;
   const ab = !resto && W.querySelector('.about'); if (ab) ab.remove();
   const ft = W.querySelector('.foot'); if (ft) { W.after(ft); ft.insertAdjacentHTML('beforebegin', info + `<footer class="hft"><div class="hfn">${preName(D.name)}</div>${D.about ? `<p>${esc(D.about)}</p>` : ''}<div class="hfl"><a onclick="hmGo('cat')">${resto ? 'Le menu' : 'La collection'}</a><a onclick="hmGo('hinfo')">Livraison</a>${wa ? `<a target="_blank" rel="noopener" href="${wa}">Contact</a>` : ''}${preSoc(so)}</div></footer>`); }
+  const look = { atelier: 'v1', galerie: 'v2', nuit: 'v3' }[h.look], HD = document.documentElement;
+  if (look) {
+    HD.classList.add(look); if (look === 'v3') HD.classList.add(resto ? 'mdark' : 'pdark');
+    const t1 = document.querySelector('.hc h1'), yr = new Date().getFullYear();
+    if (look === 'v1') {
+      if (t1) t1.innerHTML = t1.innerHTML.replace(' <em>', '<br><em>');
+      const hh = document.querySelector('.hh'); if (hh && hp.length) hh.insertAdjacentHTML('beforeend', `<div class="vl">${esc((hero.kick || D.city || D.name).split(/[·,]/)[0].trim())} · ${yr}</div>`);
+      document.querySelectorAll('.hhd').forEach((e, i) => e.insertAdjacentHTML('afterbegin', `<span class="num">${String(i + 1).padStart(2, '0')}</span>`));
+      document.querySelectorAll('.hpk .pc .im').forEach((e, i) => e.insertAdjacentHTML('beforeend', `<i class="ix2">(${String(i + 1).padStart(2, '0')})</i>`));
+    }
+    if (look === 'v2') {
+      const hh = document.querySelector('.hh'), hc = hh && hh.querySelector('.hc');
+      if (hh && hc) { if (hp.length) hh.insertAdjacentHTML('beforeend', `<div class="hcap"><b>${esc(D.name)}</b>${city ? ', ' + esc(city.split(/[,·]/)[0].trim()) : ''}, ${yr}${sub ? '<br>' + esc(sub.length > 70 ? sub.slice(0, 68).replace(/\s\S*$/, '') + '…' : sub) : ''}</div>`); hh.appendChild(hc); const cp = hh.querySelector('.hcap'); if (cp) hh.appendChild(cp); const hx = hh.querySelector('.hx'); if (hx) hh.appendChild(hx); }
+    }
+  }
   if (hp.length > 1 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { let k = 0; H_T = setInterval(() => { if (document.hidden) return; const S = document.querySelectorAll('.hh .hs'), P = document.querySelectorAll('.hh .hx i'); if (!S.length) return clearInterval(H_T); S[k].classList.remove('on'); P[k] && P[k].classList.remove('on'); k = (k + 1) % S.length; S[k].classList.add('on'); P[k] && P[k].classList.add('on'); const b = $('hxn'); if (b) b.textContent = String(k + 1).padStart(2, '0'); }, 5200); }
 }
 function preShop() {
@@ -1269,7 +1417,7 @@ function menuCart(keep) {
       : `${promoHTML(tot)}${liv ? zoneHTML(tot) : ''}${under ? `<div class="err">Commande minimum : ${money(D.minOrder)}</div>` : ''}
       <label class="f">Votre nom</label><input class="in" id="fn" autocomplete="name" value="${esc(f.name || '')}" placeholder="Ex : Aïcha Koné">
       <label class="f">Téléphone (WhatsApp)</label><input class="in" id="ft" type="tel" inputmode="tel" autocomplete="tel" value="${esc(f.tel || '')}" placeholder="Ex : 07 08 12 34 56">
-      ${liv ? `<label class="f">Quartier, adresse, repère</label><input class="in" id="fa" autocomplete="street-address" value="${esc(f.adr || '')}" placeholder="Ex : Yopougon Selmer, près de la pharmacie">` : ''}
+      ${liv ? `<label class="f">Quartier, adresse, repère</label><input class="in" id="fa" autocomplete="street-address" value="${esc(f.adr || '')}" placeholder="Ex : Yopougon Selmer, près de la pharmacie">` : ''}${liv ? `<button type="button" class="btn ghost full geob" id="geob" style="margin-top:8px" onclick="geoAsk()">📍 ${GEO ? 'Position partagée ✓' : 'Partager ma position (livraison plus rapide)'}</button>` : ''}
       <label class="f">Message (facultatif)</label><textarea class="in" id="fx" placeholder="${MODE === 'emp' ? 'Heure de passage…' : MODE === 'place' ? 'Heure d\'arrivée, nombre de personnes…' : 'Heure de livraison, précision…'}">${esc(f.note || '')}</textarea>
       <label class="f">Paiement</label><div class="pays"><button class="pay ${f.pay !== 'wave' || !(D.wave || D.waveAuto) ? 'on' : ''}" data-k="livraison" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.hand}<b>${liv ? 'À la livraison' : 'Sur place'}</b><small>${liv ? 'Espèces ou Mobile Money au livreur' : 'Espèces ou Mobile Money'}</small></button>
       ${D.wave || D.waveAuto ? `<button class="pay ${f.pay === 'wave' ? 'on' : ''}" data-k="wave" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.wave}<b>Wave</b><small>Après confirmation du restaurant</small></button>` : ''}</div>`}
@@ -1284,7 +1432,7 @@ async function mSend() {
   if (!T) { if (liv && (D.zl || []).length && !ZONE) return err('Choisissez votre quartier.'); if (name.length < 2) return err('Indiquez votre nom.'); if (tel.replace(/\D/g, '').length < 8) return err('Indiquez un numéro de téléphone valide.'); if (liv && adr.length < 3) return err('Indiquez votre quartier ou votre adresse.'); jset(KC, Object.assign(jget(KC, {}), { name, tel, ...(liv ? { adr } : {}) })); }
   const b = $('fgo'); b.disabled = true; b.textContent = 'Envoi…';
   try {
-    const r = await fetch(`/api/v/${SLUG}/order`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: T ? 'table' : MODE, table: T, name, tel, adr, note, pay, zone: liv ? ZONE : '', promo: !T && PROMO && promoOff(cartTot()) ? PROMO.code : undefined, items: CART.map(l => ({ id: l.id, qty: l.qty, o: l.o || [], nt: l.nt || '' })) }) });
+    const r = await fetch(`/api/v/${SLUG}/order`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: T ? 'table' : MODE, table: T, name, tel, adr, note, pay, zone: liv ? ZONE : '', promo: !T && PROMO && promoOff(cartTot()) ? PROMO.code : undefined, items: CART.map(l => ({ id: l.id, qty: l.qty, o: l.o || [], nt: l.nt || '' })), geo: liv && GEO ? GEO : undefined }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { b.disabled = false; b.textContent = T ? 'Envoyer à la cuisine' : 'Envoyer ma commande'; if (j.refresh) { const r2 = await fetch('/api/v/' + SLUG, { cache: 'no-store' }); if (r2.ok) { D = await r2.json(); CART = CART.filter(l => varOf(l.id) && varOf(l.id).x.q > 0); saveCart(); drawMenu(); } } return err(j.error || 'Envoi impossible. Vérifiez votre connexion.'); }
     const O = jget(KO, []); O.unshift({ id: j.id, no: j.no, total: j.total, zone: j.zone || '', fee: j.fee === undefined ? null : j.fee, date: new Date().toISOString(), pay, ...(T ? { table: T } : { mode: MODE }), items: CART.map(l => { const { g } = varOf(l.id), ot = mOptTxt(l); return { name: g.name + (ot ? ' · ' + ot : ''), qty: l.qty }; }) }); jset(KO, O.slice(0, 10));
@@ -1428,7 +1576,7 @@ function openCart(keep) {
     ${under ? `<div class="err">Commande minimum : ${money(D.minOrder)}</div>` : ''}
     <label class="f">Votre nom</label><input class="in" id="fn" autocomplete="name" value="${esc(f.name || '')}" placeholder="Ex : Aïcha Koné">
     <label class="f">Téléphone (WhatsApp)</label><input class="in" id="ft" type="tel" inputmode="tel" autocomplete="tel" value="${esc(f.tel || '')}" placeholder="Ex : 07 08 12 34 56">
-    <label class="f">Quartier, adresse, repère</label><input class="in" id="fa" autocomplete="street-address" value="${esc(f.adr || '')}" placeholder="Ex : Cocody Angré, près de la pharmacie">
+    <label class="f">Quartier, adresse, repère</label><input class="in" id="fa" autocomplete="street-address" value="${esc(f.adr || '')}" placeholder="Ex : Cocody Angré, près de la pharmacie"><button type="button" class="btn ghost full geob" id="geob" style="margin-top:8px" onclick="geoAsk()">📍 ${GEO ? 'Position partagée ✓' : 'Partager ma position (livraison plus rapide)'}</button>
     <label class="f">Message (facultatif)</label><textarea class="in" id="fx" placeholder="Heure de livraison, précision…">${esc(f.note || '')}</textarea>
     <label class="f">Paiement</label><div class="pays">
       <button class="pay ${f.pay !== 'wave' || !(D.wave || D.waveAuto) ? 'on' : ''}" data-k="livraison" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.hand}<b>À la livraison</b><small>Espèces ou Mobile Money au livreur</small></button>
@@ -1444,32 +1592,37 @@ async function send() {
   if (name.length < 2) return err('Indiquez votre nom.'); if (tel.replace(/\D/g, '').length < 8) return err('Indiquez un numéro de téléphone valide.'); if (adr.length < 3) return err('Indiquez votre quartier ou votre adresse.');
   jset(KC, { name, tel, adr }); const b = $('fgo'); b.disabled = true; b.textContent = 'Envoi…';
   try {
-    const r = await fetch(`/api/v/${SLUG}/order`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, tel, adr, note, pay, zone: ZONE, promo: PROMO && promoOff(cartTot()) ? PROMO.code : undefined, items: CART.map(l => ({ id: l.id, qty: l.qty })) }) });
+    const r = await fetch(`/api/v/${SLUG}/order`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, tel, adr, note, pay, zone: ZONE, promo: PROMO && promoOff(cartTot()) ? PROMO.code : undefined, items: CART.map(l => ({ id: l.id, qty: l.qty })), geo: GEO || undefined }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { b.disabled = false; b.textContent = 'Envoyer ma commande'; if (j.refresh) { const r2 = await fetch('/api/v/' + SLUG, { cache: 'no-store' }); if (r2.ok) { D = await r2.json(); const n0 = CART.length; CART = CART.filter(l => varOf(l.id)).map(l => ({ ...l, qty: Math.min(l.qty, varOf(l.id).x.q) })).filter(l => l.qty > 0); saveCart(); drawGrid(); drawBar(); if (CART.length !== n0) { CART.length ? openCart(true) : closeSheet(); } } } return err(j.error || 'Envoi impossible. Vérifiez votre connexion.'); }
     const O = jget(KO, []); O.unshift({ id: j.id, no: j.no, total: j.total, zone: j.zone || '', fee: j.fee === undefined ? null : j.fee, date: new Date().toISOString(), pay, items: CART.map(l => { const { g, x } = varOf(l.id); return { name: g.name + (x.color || x.size ? ' · ' + [x.color, x.size].filter(Boolean).join(' · ') : ''), qty: l.qty }; }) }); jset(KO, O.slice(0, 10));
     CART = []; PROMO = null; saveCart(); drawBar(); showDone(O[0], 'new', true);
   } catch (e) { b.disabled = false; b.textContent = 'Envoyer ma commande'; err('Pas de connexion internet. Réessayez.'); }
 }
-function waMsg(o) { return `Bonjour ${D.name}, je viens de passer la commande ${o.no} sur votre vitrine :\n${o.items.map(i => `• ${i.qty} × ${i.name}`).join('\n')}${o.zone ? `\nLivraison : ${o.zone}${o.fee !== null && o.fee !== undefined ? ' · ' + (o.fee ? money(o.fee) : 'offerte') : ' · frais à confirmer'}` : ''}\nTotal : ${money(o.total + (o.fee || 0))}`; }
+function waMsg(o) { return `Bonjour ${D.name}, je viens de passer la commande ${o.no} sur votre vitrine :\n${o.items.map(i => `• ${i.qty} × ${i.name}`).join('\n')}${o.zone ? `\nLivraison : ${o.zone}${o.fee !== null && o.fee !== undefined ? ' · ' + (o.fee ? money(o.fee) : 'offerte') : ' · frais à confirmer'}` : ''}\nTotal : ${money(o.total + (o.fee || 0))}\nSuivi : ${trackUrl(o)}`; }
+let GEO = null;
+function geoAsk() { const b = $('geob'); if (!navigator.geolocation) return toast('Position indisponible sur ce téléphone'); if (b) b.textContent = '📍 Recherche de votre position…'; navigator.geolocation.getCurrentPosition(p => { GEO = { lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6) }; if (b) { b.textContent = '📍 Position partagée ✓'; b.classList.add('on'); } }, () => { if (b) b.textContent = '📍 Partager ma position (livraison plus rapide)'; toast('Position refusée : indiquez bien votre repère'); }, { enableHighAccuracy: true, timeout: 15000 }); }
+const trackUrl = o => location.origin + '/v/' + SLUG + '?o=' + o.id;
+async function copyTrack(id) { const u = location.origin + '/v/' + SLUG + '?o=' + id; try { await navigator.clipboard.writeText(u); toast('Lien de suivi copié'); } catch (e) { prompt('Votre lien de suivi', u); } }
 function showDone(o, st, fresh, why) {
   const S = o.table ? { new: ['Envoyé en cuisine', 'La serveuse est prévenue. Vous pouvez rajouter des plats à tout moment.'], ok: ['Commande reçue', 'La cuisine prépare votre commande. Vous payez à la fin du repas.'], liv: ['Bon appétit !', 'Merci de votre visite.'], no: ['Commande non retenue', 'Appelez la serveuse' + (why ? ' : ' + why : '.')] }[st] || []
     : o.mode === 'emp' || o.mode === 'place' ? { new: ['Commande envoyée', 'Le restaurant a bien reçu votre commande. Il va la confirmer.'], ok: ['Commande confirmée', o.mode === 'emp' ? 'Votre commande est en préparation : venez la chercher.' : 'Votre commande sera prête à votre arrivée.'], liv: ['Merci !', 'À très bientôt.'], no: ['Commande non retenue', 'Le restaurant ne peut pas honorer cette commande' + (why ? ' : ' + why : '.')] }[st] || []
     : { new: ['Commande envoyée', 'La boutique a bien reçu votre commande. Elle va la confirmer et vous contacter.'], ok: ['Commande confirmée', 'La boutique prépare votre commande et organise la livraison.'], liv: ['Commande livrée', 'Merci pour votre achat ! À très bientôt.'], no: ['Commande non retenue', 'La boutique ne peut pas honorer cette commande' + (why ? ' : ' + why : '.') ] }[st] || [];
   sheet(`<div class="shh"><span class="kick" style="color:var(--mut)">Commande ${esc(o.no)}</span><button class="x" onclick="closeSheet()" aria-label="Fermer">${I.x}</button></div><div class="shb"><div class="done">
     <div class="ring" style="${st === 'no' ? 'background:var(--badl);color:var(--bad)' : ''}"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${st === 'no' ? '<path d="M7 7l10 10M17 7 7 17"/>' : '<path d="m5 12.5 4.5 4.5L19 7.5"/>'}</svg></div>
-    <h3>${S[0]}</h3><div style="color:var(--ink2)">${esc(S[1])}</div>
+    <h3>${S[0]}</h3><div style="color:var(--ink2)">${esc(S[1])}</div>${o.yango && st !== 'no' && st !== 'liv' ? `<div class="note" style="margin-top:12px">🛵<div><b>Coursier Yango</b> · ${esc(o.yango.label || '')}${o.yango.courier ? ' · ' + esc(o.yango.courier) : ''}</div></div>` : ''}
     ${st !== 'no' ? `<div class="steps"><div class="on">Envoyée</div><div class="${st === 'new' ? 'cur' : 'on'}">${o.table ? 'En cuisine' : 'Confirmée'}</div><div class="${st === 'ok' ? 'cur' : st === 'liv' ? 'on' : ''}">${o.table ? 'Servie' : o.mode === 'emp' ? 'Retirée' : o.mode === 'place' ? 'Servie' : 'Livrée'}</div></div>` : ''}</div>
     <div class="note" style="margin-top:18px"><div style="flex:1">${o.items.map(i => `<div class="row" style="justify-content:space-between"><span>${i.qty} × ${esc(i.name)}</span></div>`).join('')}${o.zone ? `<div class="row" style="justify-content:space-between;margin-top:8px"><span>Livraison · ${esc(o.zone)}</span><span class="num">${o.fee === null || o.fee === undefined ? 'à confirmer' : o.fee ? money(o.fee) : 'offerte'}</span></div>` : ''}<div class="row" style="justify-content:space-between;margin-top:8px;font-weight:800"><span>Total</span><span class="num">${money(o.total + (o.fee || 0))}</span></div></div></div>
     ${o.paid ? `<div class="note" style="background:var(--okl);color:var(--ok);margin-top:14px">${I.wave}<div><b>Payé par Wave</b> · ${money(o.paid.amount)}. Merci !</div></div>`
       : D.waveAuto && o.pay === 'wave' && (st === 'ok' || st === 'liv') ? (o.zone && (o.fee === null || o.fee === undefined) ? `<div class="note">${I.wave}<div>La boutique confirme les frais de livraison, puis vous pourrez payer ici.</div></div>` : `<button class="btn full" id="wpay" style="background:#1dc8f2;color:#00263a;margin-top:14px" onclick="payOnline('${o.id}',this)">${I.wave} Payer ${money(o.total + (o.fee || 0))} avec Wave</button><div style="text-align:center;font-size:12.5px;color:var(--mut);margin-top:6px">Montant exact · confirmé automatiquement à la boutique</div>`)
       : D.wave && o.pay === 'wave' && st === 'ok' ? `<a class="btn full" style="background:#1dc8f2;color:#00263a;margin-top:14px" target="_blank" rel="noopener" href="${esc(D.wave)}">${I.wave} Payer ${money(o.total + (o.fee || 0))} avec Wave</a>` : (D.wave || D.waveAuto) && o.pay === 'wave' && st === 'new' ? `<div class="note">${I.wave}<div>Le paiement Wave s'affichera ici dès que la boutique aura confirmé.</div></div>` : ''}
     ${D.wa ? `<a class="btn ink full" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${D.wa.replace(/\D/g, '')}?text=${encodeURIComponent(waMsg(o))}">${I.chat} Écrire à la boutique</a>` : ''}
+    ${o.table ? '' : `<button class="btn ghost full" style="margin-top:10px" onclick="copyTrack('${o.id}')">${I.link || ''} Copier mon lien de suivi</button><div style="text-align:center;font-size:12.5px;color:var(--mut);margin-top:6px">Gardez ce lien : il vous montre où en est votre commande, depuis n'importe quel téléphone. Pas besoin de compte.</div>`}
     <button class="btn ghost full" style="margin-top:10px" onclick="closeSheet()">${MENU() ? 'Commander autre chose' : 'Continuer mes achats'}</button></div>`);
   if (st === 'new' || (st === 'ok' && !(o.pay === 'wave' && o.paid))) { clearTimeout(showDone.t); showDone.t = setTimeout(() => poll(o), showDone.fast ? 3000 : fresh ? 15000 : 20000); }
 }
 async function poll(o, silent) {
-  try { const r = await fetch(`/api/v/${SLUG}/order/${o.id}`, { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); o.st = j.st; if (j.fee !== null && j.fee !== undefined) o.fee = j.fee; o.paid = j.paid || null;
+  try { const r = await fetch(`/api/v/${SLUG}/order/${o.id}`, { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); o.st = j.st; o.yango = j.yango || o.yango || null; if (j.fee !== null && j.fee !== undefined) o.fee = j.fee; o.paid = j.paid || null;
     const O = jget(KO, []); const k = O.find(x => x.id === o.id); if (k) { k.st = j.st; k.fee = o.fee; k.paid = o.paid; jset(KO, O); }
     if (silent) return j; if ($('sh').classList.contains('on') && $('sh').textContent.includes('Commande ' + o.no)) showDone(o, j.st, false, j.why); else if (j.st !== 'new') toast(j.st === 'no' ? `Commande ${o.no} non retenue` : `Commande ${o.no} confirmée`); } catch (e) {}
 }
@@ -1481,7 +1634,7 @@ async function payOnline(id, b) {
 async function pendingOrder() { // de retour sur la vitrine : la dernière commande des 3 derniers jours
   const Q = new URLSearchParams(location.search), back = Q.get('o'), wv = Q.get('wave');
   if (back) { history.replaceState(null, '', location.pathname); const o = jget(KO, []).find(x => x.id === back) || { id: back, no: '', items: [], total: 0, date: new Date().toISOString(), pay: 'wave' };
-    const j = await poll(o, true); if (j) { Object.assign(o, { no: j.no, total: j.total, zone: j.zone, fee: j.fee, items: o.items.length ? o.items : j.items, paid: j.paid }); if (wv === 'ko') toast('Paiement Wave annulé'); showDone.fast = wv === 'ok' && !j.paid; showDone(o, j.st, false, j.why); setTimeout(() => showDone.fast = false, 30000); } return; }
+    const j = await poll(o, true); if (j) { Object.assign(o, { no: j.no, total: j.total, zone: j.zone, fee: j.fee, items: o.items.length ? o.items : j.items, paid: j.paid, pay: j.pay || o.pay }); if (wv === 'ko') toast('Paiement Wave annulé'); showDone.fast = wv === 'ok' && !j.paid; showDone(o, j.st, false, j.why); setTimeout(() => showDone.fast = false, 30000); } return; }
   const o = jget(KO, []).find(x => Date.now() - Date.parse(x.date) < 3 * 864e5 && x.st !== 'no' && x.st !== 'liv'); if (!o) return;
   const j = await poll(o, true); if (!j) return;
   const el = document.createElement('button'); el.className = 'closed'; el.style.cssText = 'width:100%;text-align:left;font:inherit;cursor:pointer';

@@ -694,13 +694,28 @@ function vitPromo(c, code, total) {
   const dec = curOf(st).dec, off = rmD(p.type === 'pct' ? total * Math.min(90, +p.value || 0) / 100 : Math.min(total, +p.value || 0), dec);
   return { code: C, off, type: p.type === 'pct' ? 'pct' : 'amt', value: +p.value || 0, min: +p.min || 0, label: p.type === 'pct' ? `-${p.value} %` : `-${fmtM(p.value, st.currency || 'FCFA')}` };
 }
+
+// ===== Coursiers Yango Delivery (API B2B). Inactif tant que YANGO_TOKEN n'est pas renseigné dans Render. =====
+const YANGO_TOKEN = process.env.YANGO_TOKEN || '', YANGO_HOST = (process.env.YANGO_HOST || 'https://b2b.delivery.yango.tech').replace(/\/$/, ''), YANGO_CLASS = process.env.YANGO_CLASS || 'courier';
+const yangoOn = () => !!YANGO_TOKEN;
+async function yangoApi(p, body, q) {
+  const u = YANGO_HOST + '/b2b/cargo/integration/v2/' + p + (q ? '?' + new URLSearchParams(q) : ''), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(u, { method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + YANGO_TOKEN, 'Content-Type': 'application/json', 'Accept-Language': 'fr' }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.message || ('Yango ' + r.status)); e.status = r.status; e.code = j.code; throw e; } return j;
+  } finally { clearTimeout(t); }
+}
+const ygPt = x => { const lat = +((x || {}).lat), lon = +((x || {}).lon); return isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon) ? [Math.round(lon * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6] : null; };
+const YG_ST = { new: 'Demande envoyée', estimating: 'Calcul du prix', estimating_failed: 'Prix impossible à calculer', ready_for_approval: 'Prix prêt', accepted: 'Confirmée', performer_lookup: 'Recherche d\'un coursier', performer_draft: 'Recherche d\'un coursier', performer_found: 'Coursier trouvé', performer_not_found: 'Aucun coursier disponible', pickup_arrived: 'Coursier à la boutique', ready_for_pickup_confirmation: 'Coursier à la boutique', pickuped: 'Colis récupéré, en route', delivery_arrived: 'Coursier chez le client', ready_for_delivery_confirmation: 'Coursier chez le client', pay_waiting: 'Paiement en attente', delivered: 'Livrée', delivered_finish: 'Livrée', returning: 'Retour à la boutique', returned: 'Revenu à la boutique', returned_finish: 'Revenu à la boutique', failed: 'Échec', cancelled: 'Annulée', cancelled_with_payment: 'Annulée (payante)', cancelled_by_taxi: 'Annulée par le coursier', cancelled_with_items_on_hands: 'Annulée, colis chez le coursier' };
+function ygInfoOut(j) { const pi = j.performer_info || {}, pr = j.pricing || {}; return { claim: j.id, st: j.status, label: YG_ST[j.status] || j.status, version: j.version, price: pr.final_price || (pr.offer && pr.offer.price) || null, courier: pi.courier_name ? { name: pi.courier_name, car: [pi.car_model, pi.car_color].filter(Boolean).join(' '), plate: pi.car_number || '' } : null }; }
+
 // Page d'accueil personnalisée de la vitrine (photos du commerçant ou visuels de la bibliothèque « lib:motif:n »)
 function vitHome(v, okPic, gOf) {
   const h = v.home; if (!h || typeof h !== 'object' || !h.on) return null;
   const T = (x, n) => String(x || '').trim().slice(0, n), P = x => /^lib:[a-z]{2,8}:\d{1,2}$/.test(String(x || '')) ? String(x) : okPic(x), L = (a, n) => (Array.isArray(a) ? a : []).map(P).filter(Boolean).slice(0, n);
   const o = x => (x && typeof x === 'object') ? x : {}, he = o(h.hero), pk = o(h.picks), st = o(h.story), ga = o(h.gallery), inf = o(h.info), so = o(h.social), cp = {};
   Object.entries(o(h.catPics)).slice(0, 30).forEach(([k, x]) => { const q = P(x); if (q) cp[T(k, 60)] = q; });
-  return { on: 1, hero: { pics: L(he.pics, 5), kick: T(he.kick, 60), title: T(he.title, 60), sub: T(he.sub, 200), btn: T(he.btn, 40) }, univ: h.univ !== false, catPics: cp,
+  return { on: 1, look: ['atelier', 'galerie', 'nuit'].includes(h.look) ? h.look : 'prestige', hero: { pics: L(he.pics, 5), kick: T(he.kick, 60), title: T(he.title, 60), sub: T(he.sub, 200), btn: T(he.btn, 40) }, univ: h.univ !== false, catPics: cp,
     picks: { kick: T(pk.kick, 50), title: T(pk.title, 60), ids: [...new Set((Array.isArray(pk.ids) ? pk.ids : []).map(x => gOf[x] || x).filter(x => Object.values(gOf).includes(x)))].slice(0, 10) },
     story: { pic: P(st.pic) || '', kick: T(st.kick, 50), title: T(st.title, 90), text: T(st.text, 900), sign: T(st.sign, 60) },
     gallery: { kick: T(ga.kick, 50), title: T(ga.title, 70), pics: L(ga.pics, 6) },
@@ -844,7 +859,7 @@ http.createServer(async (req, res) => {
       const vslug = vitSlug(id, s), vorders = (s.vorders || []).filter(o => o.st === 'new');
       const ago = Date.now() - 14 * DAY, vpaid = (s.vorders || []).filter(o => o.paid && Date.parse(o.paid.at) > ago).map(o => ({ id: o.id, no: o.no, sale: o.sale || '', amount: o.paid.amount, tx: o.paid.tx || '', at: o.paid.at }));
       const preqs = Object.values(s.preq || {}).filter(q => Date.parse(q.date) > Date.now() - 60 * DAY).sort((a, b) => b.no - a.no).slice(0, 200);
-      return json(res, 200, { seq: s.seq, pull, sub, vslug, vurl: vitUrl(req, s), vorders, vpaid, preqs, wave: { on: shopWaveOn(s), key: !!(s.wave && s.wave.key), last4: (s.wave || {}).last4 || '', hook: origin(req) + '/api/wave/hook/' + id, cur: shopCur(s) }, waveSub: waveSubOn(), vstats: vslug && can2(s, 'vitStats') ? vitStats(s) : null, rejected });
+      return json(res, 200, { seq: s.seq, pull, sub, vslug, vurl: vitUrl(req, s), vorders, vpaid, preqs, yango: yangoOn(), wave: { on: shopWaveOn(s), key: !!(s.wave && s.wave.key), last4: (s.wave || {}).last4 || '', hook: origin(req) + '/api/wave/hook/' + id, cur: shopCur(s) }, waveSub: waveSubOn(), vstats: vslug && can2(s, 'vitStats') ? vitStats(s) : null, rejected });
     }
 
     if (req.method === 'POST' && p === '/api/push/user') { // changement de personne connectée sur ce téléphone
@@ -1211,7 +1226,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order\/([a-f0-9]{12})$/))) {
       const c = vitShop(vm[1]), o = c && (c.s.vorders || []).find(x => x.id === vm[2]); if (!o) return json(res, 404, { error: 'Commande introuvable' });
       if (!o.paid) for (const sid in (c.s.wpay || {})) { const w = c.s.wpay[sid]; if (w.kind === 'vo' && w.ref === o.id && w.st === 'pending' && !limited('wv:' + sid, 20, 6e4)) await waveVerify(c.id, sid); }
-      return json(res, 200, { id: o.id, no: o.no, st: o.st, date: o.date, total: o.total, promo: o.promo || null, zone: o.zone || '', fee: o.fee === undefined ? null : o.fee, items: o.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })), why: o.why || '', pay: o.pay, paid: o.paid ? { at: o.paid.at, amount: o.paid.amount } : null, waveAuto: shopWaveOn(c.s) });
+      return json(res, 200, { id: o.id, no: o.no, st: o.st, date: o.date, total: o.total, promo: o.promo || null, zone: o.zone || '', fee: o.fee === undefined ? null : o.fee, items: o.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })), why: o.why || '', pay: o.pay, paid: o.paid ? { at: o.paid.at, amount: o.paid.amount } : null, waveAuto: shopWaveOn(c.s), yango: o.yango || null });
     }
     if (req.method === 'POST' && (vm = p.match(/^\/api\/v\/([a-z0-9-]{3,48})\/order\/([a-f0-9]{12})\/pay$/))) {
       if (limited('vpay:' + ip, 20, 36e5)) return json(res, 429, { error: 'Trop d\'essais. Réessayez dans un moment.' });
@@ -1267,7 +1282,7 @@ http.createServer(async (req, res) => {
       let zone = '', fee = null; if (d.zl.length && mode === 'liv') { const z = d.zl.find(x => x.n === T(b.zone)); if (z) { zone = z.n; fee = d.free && total >= d.free ? 0 : z.f; } else if (d.other && b.zone === '*autre') zone = 'Autre quartier'; else return json(res, 400, { error: 'Choisissez votre quartier.' }); }
       let promo = null; if (b.promo) { const r = vitPromo(c, b.promo, total); if (r.error) return json(res, 400, { error: r.error, promo: true }); promo = { code: r.code, off: r.off }; }
       const s = c.s; s.vorders = s.vorders || []; s.vno = (s.vno || 0) + 1;
-      const o = { id: crypto.randomBytes(6).toString('hex'), no: 'W' + s.vno, date: nowIso(), items, sub: total, total: rmD(total - (promo ? promo.off : 0), d.dec), promo, zone, fee, name, tel, adr, note, pay: mode !== 'table' && b.pay === 'wave' && (d.wave || d.waveAuto) ? 'wave' : 'livraison', st: 'new', ...(d.resto ? { mode } : {}), ...(table ? { table } : {}) };
+      const geo = ygPt(b.geo), o = { ...(geo ? { geo: { lat: geo[1], lon: geo[0] } } : {}), id: crypto.randomBytes(6).toString('hex'), no: 'W' + s.vno, date: nowIso(), items, sub: total, total: rmD(total - (promo ? promo.off : 0), d.dec), promo, zone, fee, name, tel, adr, note, pay: mode !== 'table' && b.pay === 'wave' && (d.wave || d.waveAuto) ? 'wave' : 'livraison', st: 'new', ...(d.resto ? { mode } : {}), ...(table ? { table } : {}) };
       s.vorders.unshift(o); s.vorders = s.vorders.filter((x, i) => i < 300 && (x.st === 'new' || Date.now() - Date.parse(x.date) < 60 * DAY)); dirty.add(c.id);
       VPEND.add(c.id);
       notifyShop(c.id, s, { aud: 'vit', url: '/app/#commandes', tag: 'vo-' + o.id, title: table ? `${table} · nouvelle commande` : `Nouvelle commande en ligne · ${fmtM(total, d.currency)}`, body: table ? items.map(i => i.qty + ' × ' + i.name).join(', ').slice(0, 160) : `${name} · ${items.reduce((a, i) => a + i.qty, 0)} article(s) · ${mode === 'emp' ? 'À emporter' : mode === 'place' ? 'Sur place' : (zone ? zone + ' · ' : '') + adr}`, url: table ? '/app/#tables' : '/app/#livraisons', tag: 'vitrine-' + o.id }).catch(() => {});
@@ -1300,6 +1315,39 @@ http.createServer(async (req, res) => {
 
     /* ===== Paiements en ligne ===== */
     const shopAuth = async (lim) => { const b = await readBody(req, lim || 2e4), id = String(b.shop || ''), s = getShop(id); return s && same(s.key, b.key) ? { b, id, s } : null; };
+    // Coursiers Yango : prix, commande, suivi, annulation (la boutique règle son point de départ dans l'appli)
+    if (req.method === 'POST' && p.startsWith('/api/yango/')) {
+      const a = await shopAuth(); if (!a) return json(res, 403, { error: 'Accès refusé' });
+      const { b, id, s } = a, act = p.slice(11);
+      if (act === 'status') return json(res, 200, { on: yangoOn() });
+      if (!yangoOn()) return json(res, 409, { error: 'Les coursiers Yango ne sont pas encore activés sur ce serveur.' });
+      if (limited('yg:' + id, 40, 6e4)) return json(res, 429, { error: 'Trop de demandes, réessayez dans une minute' });
+      const T = (x, n) => String(x || '').trim().slice(0, n);
+      try {
+        if (act === 'price' || act === 'order') {
+          const from = ygPt(b.from), to = ygPt(b.to); if (!from) return json(res, 400, { error: 'Réglez d\'abord la position de la boutique (Réglages › Coursiers Yango).' }); if (!to) return json(res, 400, { error: 'Position du client manquante.' });
+          if (act === 'price') { const j = await yangoApi('check-price', { items: [{ quantity: 1 }], route_points: [{ coordinates: from, fullname: T(b.from.addr, 200) || 'Boutique' }, { coordinates: to, fullname: T(b.to.addr, 200) || 'Client' }], requirements: { taxi_class: YANGO_CLASS }, skip_door_to_door: false });
+            return json(res, 200, { price: j.price, cur: (j.currency_rules || {}).code || '', eta: j.eta || null, km: j.distance_meters ? Math.round(j.distance_meters / 100) / 10 : null }); }
+          const rid = T(b.ref, 60) || crypto.randomBytes(8).toString('hex'), cur = T(b.cur, 6) || 'XOF', lines = (Array.isArray(b.items) ? b.items : []).slice(0, 30);
+          const body = { items: (lines.length ? lines : [{ name: 'Commande', qty: 1, price: 0 }]).map(i => ({ title: T(i.name, 100) || 'Article', quantity: Math.max(1, Math.round(+i.qty || 1)), cost_value: String(Math.max(0, +i.price || 0)), cost_currency: cur, pickup_point: 1, dropoff_point: 2 })),
+            route_points: [{ point_id: 1, visit_order: 1, type: 'source', address: { fullname: T(b.from.addr, 200) || 'Boutique', coordinates: from, comment: T(b.from.note, 300) }, contact: { name: T(b.from.name, 60) || 'Boutique', phone: T(b.from.phone, 25) } },
+              { point_id: 2, visit_order: 2, type: 'destination', address: { fullname: T(b.to.addr, 200) || 'Client', coordinates: to, comment: T(b.to.note, 300) }, contact: { name: T(b.to.name, 60) || 'Client', phone: T(b.to.phone, 25) } }],
+            client_requirements: { taxi_class: YANGO_CLASS }, comment: T(b.comment, 300) };
+          const c = await yangoApi('claims/create', body, { request_id: rid });
+          let info = c; for (let k = 0; k < 8 && info.status !== 'ready_for_approval' && !/failed|cancel/.test(info.status || ''); k++) { await new Promise(r => setTimeout(r, 1500)); info = await yangoApi('claims/info', {}, { claim_id: c.id }); }
+          if (info.status !== 'ready_for_approval') return json(res, 409, { error: 'Yango n\'a pas pu estimer la course (' + (YG_ST[info.status] || info.status) + ').', ...ygInfoOut(info) });
+          const acc = await yangoApi('claims/accept', { version: info.version || 1 }, { claim_id: c.id });
+          s.yango = s.yango || {}; s.yango[c.id] = { sale: T(b.sale, 40), web: T(b.web, 20), at: nowIso() }; const ks = Object.keys(s.yango); if (ks.length > 300) delete s.yango[ks[0]];
+          if (b.web) { const o = (s.vorders || []).find(x => x.id === String(b.web)); if (o) o.yango = { st: acc.status || 'accepted', label: YG_ST[acc.status] || 'Confirmée' }; } dirty.add(id);
+          return json(res, 200, { ...ygInfoOut({ ...info, status: acc.status || 'accepted' }) });
+        }
+        const claim = T(b.claim, 64); if (!s.yango || !s.yango[claim]) return json(res, 404, { error: 'Course inconnue' });
+        if (act === 'info') { const j = ygInfoOut(await yangoApi('claims/info', {}, { claim_id: claim })); const w = s.yango[claim].web, o = w && (s.vorders || []).find(x => x.id === w); if (o) { o.yango = { st: j.st, label: j.label, courier: j.courier ? j.courier.name : '' }; dirty.add(id); } return json(res, 200, j); }
+        if (act === 'cancel') { const ci = await yangoApi('claims/cancel-info', {}, { claim_id: claim }); const info = await yangoApi('claims/info', {}, { claim_id: claim }); if (ci.cancel_state === 'paid' && !b.paid) return json(res, 409, { error: 'Annulation payante : le coursier est déjà en route. Confirmez pour annuler quand même.', paid: true });
+          await yangoApi('claims/cancel', { cancel_state: ci.cancel_state || 'free', version: info.version || 1 }, { claim_id: claim }); return json(res, 200, { ok: true }); }
+        return json(res, 404, { error: 'Action inconnue' });
+      } catch (e) { return json(res, e.status === 401 || e.status === 403 ? 502 : 502, { error: 'Yango : ' + (e.message || 'erreur') }); }
+    }
     if (req.method === 'POST' && p === '/api/sub/pay') {
       const a = await shopAuth(); if (!a) return json(res, 403, { error: 'Accès refusé' });
       if (!waveSubOn()) return json(res, 409, { error: 'Le paiement en ligne n\'est pas encore activé : payez comme indiqué.' });

@@ -209,3 +209,32 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 - Chaque emplacement photo accepte une photo du téléphone ou un **visuel de la bibliothèque** (21 motifs wax, kente, bogolan, soie, raphia). Les visuels sont dessinés par l'appli (clé `lib:motif:n`), sans fichier ni droits.
 - La vitrine gagne un menu ☰ plein écran, un en-tête transparent sur la grande photo, une section « Nous trouver » et un pied de page. Fonctionne aussi en mode restaurant.
 - Serveur : `vitPublic` renvoie `home` (nettoyé par `vitHome`) ; les photos de la page d'accueil sont autorisées dans `/v/:slug/p/:id.jpg`. Cache du service worker : `boutik-v83`.
+
+## Styles de la page d'accueil (déc. 2026)
+
+- Vitrine › Page d'accueil › **Style de la page** : Prestige (plein écran), **Atelier** (magazine de mode, nom géant qui chevauche la photo, sections numérotées), **Galerie** (blanc musée, photos encadrées avec cartel), **Nuit dorée** (noir, cadre et titres dorés, arches). Champ `home.look` : `prestige`, `atelier`, `galerie`, `nuit`.
+- L'interrupteur « Activer la page d'accueil » est aussi directement sur la carte Page d'accueil, avec le bouton « Personnaliser ».
+- Cache du service worker : `boutik-v84`.
+
+## Caisse « Prestige » (déc. 2026)
+
+- Nouveau style de l'appli (caisse, accueil, stock, tables, panier, ordinateur), dans le même esprit que la vitrine Prestige : ivoire, titres en serif, filets fins, or. En mode nuit : noir et or.
+- Activé par défaut. Chaque téléphone peut revenir au style d'avant : Plus › Affichage › **Style Prestige** (réglage enregistré sur le téléphone, clé `boutik_style`).
+- Cache du service worker : `boutik-v85`.
+
+## Suivi de commande sans compte (déc. 2026)
+
+- Le client n'a jamais besoin de compte. Après sa commande, la vitrine affiche « Copier mon lien de suivi » (`/v/<boutique>?o=<id>`) : ce lien ouvre l'état de la commande depuis n'importe quel téléphone.
+- Le message WhatsApp que le client envoie à la boutique contient ce lien.
+- Côté caisse : après l'encaissement d'une commande de la vitrine, bouton vert « Prévenir … : commande confirmée » (message WhatsApp prêt, avec le lien de suivi). Les messages « en route » et « livrée » (Livraisons) contiennent aussi le lien ; à « Livrée », l'appli propose de prévenir le client.
+- Cache du service worker : `boutik-v86`.
+
+## Coursiers Yango (préparé, inactif tant qu'il n'y a pas de clé)
+
+- Variables Render : `YANGO_TOKEN` (jeton OAuth fourni par Yango Delivery avec le compte entreprise), facultatif `YANGO_HOST` (par défaut `https://b2b.delivery.yango.tech` ; l'ancienne adresse est `https://b2b.taxi.yandex.net`) et `YANGO_CLASS` (par défaut `courier`, sinon `express`).
+- Sans `YANGO_TOKEN`, rien ne change : la carte « Coursiers Yango » des Réglages indique « Pas encore activé ».
+- Avec la clé : Réglages › Coursiers Yango (adresse, repère, « La boutique est ici »), puis Livraisons › « Commander un coursier Yango » : prix et délai avant de confirmer, coursier (nom, véhicule, plaque), statut mis à jour toutes les 45 s, annulation (gratuite avant l'arrivée du coursier). Quand le colis est récupéré, la livraison passe « En route » toute seule ; « Livrée » reste à confirmer par la boutique.
+- Vitrine : bouton « Partager ma position » au moment de commander (position GPS envoyée avec la commande). Sinon, la caissière colle le lien Google Maps ou la position WhatsApp du client.
+- Le client voit « Coursier Yango · … » sur sa page de suivi.
+- Routes : `POST /api/yango/status|price|order|info|cancel` (authentifiées par la clé de la boutique). Méthodes Yango utilisées : `check-price`, `claims/create`, `claims/info`, `claims/accept`, `claims/cancel-info`, `claims/cancel`. À valider avec Yango Côte d'Ivoire au moment de l'ouverture (classe de véhicule, encaissement à la livraison, facturation).
+- Cache du service worker : `boutik-v87`.
