@@ -564,6 +564,7 @@ html.nuit .ph.img::after,html.nuit .uph.img::after{background:radial-gradient(el
 .vth strong{display:block;font-size:14px;margin-top:8px}.vth small{display:block;color:var(--mut);font-size:11.5px;line-height:1.3}
 .vtp{display:grid;grid-template-columns:1fr 1fr;gap:5px;height:74px;padding:8px;border-radius:12px;background:#f5efe6}
 .vtp b{background:color-mix(in srgb,var(--c) 22%,#e9dfcf);border-radius:6px}
+.vtp.prestige{background:#f4efe7}.vtp.prestige b{background:#e4d9c8;border-radius:2px}.vtp.prestige b:first-child{grid-column:span 2;background:#17140f;height:14px;align-self:start}.vtp.nuit{background:#0f0d0b}.vtp.nuit b{background:#2a241c;border-radius:2px}.vtp.nuit b:first-child{grid-column:span 2;background:#c9a96a;height:14px;align-self:start}.vtp.classic{background:#16130f}.vtp.classic b{background:#3a3128}
 .vtp.arche{background:#f6efe5}.vtp.arche b{border-radius:99px 99px 6px 6px;background:color-mix(in srgb,var(--c) 28%,#ead9c0)}
 .pc.epu{opacity:.55}.pc.epu::after{content:"Épuisé aujourd'hui";position:absolute;left:8px;right:8px;bottom:8px;background:var(--dk);color:#fff;font:800 11px/1 var(--sans);padding:6px;border-radius:9px;text-align:center}
 .pdjb{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);color:var(--mut);font-size:16px;flex:none;background:var(--card)}.pdjb.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -625,6 +626,10 @@ html.nuit #tour .tbub{background:#221d17}
 .mrepc{width:100%;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;cursor:pointer;margin:0 0 12px;padding:16px 18px;border-radius:24px;border:1px solid rgba(216,183,120,.35);background:linear-gradient(135deg,#2a241d,#15120e);color:#f5f1ea}
 .mrepc .mi{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:rgba(216,183,120,.14);color:#d8b778}.mrepc .mt{flex:1;min-width:0}.mrepc small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#d8b778}
 .mrepc b{display:block;font-family:var(--serif);font-weight:400;font-size:24px;margin:3px 0 2px}.mrepc .mt span{display:block;font-size:13px;opacity:.72}
+#vitban{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:11px 16px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;animation:vitpulse 1.6s ease-in-out infinite;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vitban span{opacity:.85;overflow:hidden;text-overflow:ellipsis}
+@keyframes vitpulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 0 0 rgba(232,87,42,.45)}50%{box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 0 10px rgba(232,87,42,0)}}
+@media (prefers-reduced-motion:reduce){#vitban{animation:none}}
 </style>
 </head>
 <body>
@@ -1167,7 +1172,7 @@ function pinKey(k) {
   if (!ok) { const p = document.getElementById('ppad'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); log('Code erroné', userName(pinUser), pinUser); save(); pinBuf = ''; setTimeout(drawPin, 200); return; }
   me = pinUser === 'owner' ? { id: 'owner', role: 'owner' } : { id: pinUser, role: 'emp' };
   log('Connexion'); save(); cart = newCart();
-  view = isOwner() ? 'home' : 'vendre'; { const hv = location.hash.slice(1); if (isOwner() && hv && VIEWS[hv] && hv !== 'connexion') { view = hv; try { history.replaceState(null, '', location.pathname); } catch (e) {} } } render(); if (!isOwner()) geoNotice(me.id);
+  view = isOwner() ? 'home' : 'vendre'; pushWho(); { const hv = location.hash.slice(1); if ((isOwner() || (hv === 'commandes' && meVit())) && hv && VIEWS[hv] && hv !== 'connexion') { view = hv; try { history.replaceState(null, '', location.pathname); } catch (e) {} } } render(); if (!isOwner()) geoNotice(me.id);
 }
 async function logout() {
   if (cart.items.length && !(await ask('Le panier en cours sera perdu.', { ok: 'Quitter', danger: true }))) return;
@@ -1277,7 +1282,7 @@ const nameTag = p => { const W = String((p && p.name) || '?').split(/[\s'’-]+/
 const catHue = p => { let h = 0; for (const ch of String((p && p.cat) || 'Divers')) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 const catTag = p => (String((p && p.cat) || 'Divers').normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3) || 'DIV').toUpperCase();
 function catSuggest() { return [...new Set([...db.products.map(x => x.cat).filter(Boolean), ...CAT_IDEAS])]; }
-function render() { setTimeout(countUp, 0); appBadge(); try { promoTick(); } catch (e) {} document.documentElement.classList.remove('easyh');
+function render() { setTimeout(countUp, 0); setTimeout(() => { try { vitBanner(); } catch (e) {} }, 0); appBadge(); try { promoTick(); } catch (e) {} document.documentElement.classList.remove('easyh');
   setDir(); applyLayout(); _rz = isWide(); document.documentElement.classList.add('in'); document.documentElement.classList.toggle('facile', F('facile'));
   document.documentElement.className = document.documentElement.className.replace(/\bv-\S+/g, '').trim(); document.documentElement.classList.add('v-' + view);
   const pc = pendingCount();
@@ -1519,7 +1524,8 @@ VIEWS.vendre = function () {
 VIEWS.vendre0 = VIEWS.vendre;
 VIEWS.vendre = function () {
   if (RESTO() && !cart.addTo && !ui.comptoir && !cart.items.length && !cart.ret && !cart.corr && !cart.vOrder && !cart.tab) { view = 'tables'; return render(); }
-  VIEWS.vendre0(); if (!RESTO() || !main()) return;
+  VIEWS.vendre0(); if (main() && !isOwner() && meVit() && vitOrders().length && !cart.items.length) { const c = document.createElement('div'); c.innerHTML = vitHomeCard(); if (c.firstElementChild) main().prepend(c.firstElementChild); }
+  if (!RESTO() || !main()) return;
   const b = document.createElement('div'); b.innerHTML = cart.addTo ? `<div class="card row tabban"><div class="ico acc">${ic('table')}</div><div class="grow"><b>${esc(cart.addTo)}</b><div class="mut">Touchez les plats et boissons, puis « Envoyer à la table »</div></div><button class="btn ghost sm" style="flex:none" onclick="tabAddCancel()">Annuler</button></div>`
     : `<div class="card row tabban"><div class="ico">${ic('cart')}</div><div class="grow"><b>Vente au comptoir</b><div class="mut">Payée tout de suite, sans table</div></div><button class="btn ghost sm" style="flex:none" onclick="cart=newCart();go('tables')">Tables</button></div>`;
   if (main().querySelector('.pgrid,.search,.btn.acc')) main().prepend(b.firstElementChild);
@@ -2600,9 +2606,17 @@ function dayReport() {
   if (low.length) t += `\n📦 À racheter : ${low.slice(0, 8).map(p => p.name).join(', ')}\n`;
   return t;
 }
+function empVitSet(id, k, val) { const e = emp(id); e[k] = val; log('Vitrine', `${e.name} : ${k === 'vit' ? (val ? 'reçoit les commandes en ligne' : 'ne reçoit plus les commandes en ligne') : (val ? 'commandes seulement pendant son service' : 'commandes à toute heure')}`); save(); empProfile(id); }
+function empVitCard(e) {
+  if (!F('vitrine') || e.role === 'inv') return '';
+  return `<h3>Commandes de la vitrine</h3><div class="card list" style="padding:2px 16px">
+    <label class="it" style="cursor:pointer"><div class="ico">${ic('globe')}</div><div class="grow"><b>Reçoit les commandes en ligne</b><div class="mut">Sonnerie et notification à chaque commande, comme vous</div></div><span class="sw"><input type="checkbox" ${e.vit ? 'checked' : ''} onchange="empVitSet('${e.id}','vit',this.checked)"><span></span></span></label>
+    ${e.vit ? `<label class="it" style="cursor:pointer"><div class="grow"><b>Seulement pendant son service</b><div class="mut">Quand sa caisse est ouverte ou qu'elle a badgé</div></div><span class="sw"><input type="checkbox" ${e.vitShift ? 'checked' : ''} onchange="empVitSet('${e.id}','vitShift',this.checked)"><span></span></span></label>` : ''}</div>
+    ${e.vit ? '<div class="mut" style="margin:-4px 2px 10px;font-size:13px">Sur son téléphone : elle ouvre « Commandes en ligne » et touche « Activer » pour être prévenue même appli fermée.</div>' : ''}`;
+}
 function empProfile(id) {
   const e = emp(id), r = empRisk(id), sh = db.shifts.filter(s => s.user === id).slice(0, 10);
-  modal(esc(e.name), `
+  modal(esc(e.name), `${empVitCard(e)}
     <div class="g2"><div class="kpi"><div class="k">Ventes (30 j)</div><div class="kv num">${money(r.ca)}</div><div class="mut">${r.n} ventes · ${r.shifts} postes</div></div>
       <div class="kpi" style="${r.missing ? 'background:var(--badl)' : ''}"><div class="k">Manques de caisse</div><div class="kv num" style="color:${r.missing ? 'var(--bad)' : 'var(--ok)'}">${nf(-r.missing)}</div><div class="mut">Surplus : ${nf(r.surplus)}</div></div>
       <div class="kpi"><div class="k">Ventes annulées</div><div class="kv">${r.canc}</div></div><div class="kpi"><div class="k">Articles sans scan</div><div class="kv">${r.manualPct} %</div></div></div>
@@ -3428,7 +3442,7 @@ function pushCard() {
 const vapidBytes = k => { const s = atob(k.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.length + 3) % 4)); return Uint8Array.from(s, c => c.charCodeAt(0)); };
 async function pushEnable() {
   try {
-    const base = { shop: SYNC.cfg.shop, key: SYNC.cfg.key, device: SYNC.cfg.device };
+    const base = { shop: SYNC.cfg.shop, key: SYNC.cfg.key, device: SYNC.cfg.device, user: (me && me.id) || 'owner' };
     if (NATIVE && NATIVE.push) { const token = await NATIVE.push.register(); await api('/api/push/subscribe', { ...base, fcm: token }); }
     else {
       const perm = await Notification.requestPermission(); if (perm !== 'granted') return toast('Notifications refusées : autorisez-les dans les réglages du téléphone');
@@ -3441,7 +3455,7 @@ async function pushEnable() {
     log('Notifications activées'); save(); render(); toast('Notifications activées'); pushTest(true);
   } catch (e) { toast(e.status === 403 ? 'Boutique non reconnue par le serveur' : 'Activation impossible : ' + (e.message || 'réessayez')); }
 }
-async function pushTest(silent) { try { const j = await api('/api/push/test', { shop: SYNC.cfg.shop, key: SYNC.cfg.key }); if (!silent) toast(j.sent ? 'Essai envoyé' : 'Aucun téléphone abonné'); } catch (e) { if (!silent) toast('Pas de connexion'); } }
+async function pushTest(silent) { try { const j = await api('/api/push/test', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, device: SYNC.cfg.device, user: (me && me.id) || 'owner' }); if (!silent) toast(j.sent ? 'Essai envoyé' : 'Aucun téléphone abonné'); } catch (e) { if (!silent) toast('Pas de connexion'); } }
 async function pushOff() {
   try { await api('/api/push/unsubscribe', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, device: SYNC.cfg.device }); } catch (e) {}
   try { const reg = await navigator.serviceWorker?.getRegistration(); const s = await reg?.pushManager.getSubscription(); await s?.unsubscribe(); } catch (e) {}
@@ -3996,9 +4010,10 @@ VIEWS.tour = function () { view = NAV.pop() || 'home'; tourReplay(); };
 VIEWS.plus = function () {
   if (!isOwner()) return go('vendre');
   const items = [['tour', 'spark', 'Revoir la visite guidée', 'Les principaux boutons expliqués en quelques étapes'], ['parrain', 'gift', 'Parrainer une boutique', (r => r && r.on && r.days ? `${r.days} jours offerts pour vous et pour elle` : 'Votre code à donner aux commerçantes')(refInfo())], ['ca', 'trend', 'Chiffre d\'affaires', 'Par jour, semaine, mois ou année, comparé à la période d\'avant'], ['mode', 'spark', 'Mode de l\'appli', 'Ultra simple, Essentiel ou Complet, pour vous et chaque vendeuse'], ['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('livraison') && ['livraisons', 'truck', 'Livraisons', 'Commandes à livrer, livreurs, argent à récupérer'], ['vitrine', 'globe', 'Vitrine en ligne', F('vitrine') && vitCfg().on ? 'Votre catalogue sur internet, les commandes des clients' : 'Votre boutique sur internet en 1 geste'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('payLinks') && ['liens', 'send', 'Liens de paiement', 'Faire payer un client à distance, par WhatsApp'], F('fidelite') && ['fidelite', 'star', 'Fidélité et promos', 'Carte de fidélité, codes promo, meilleurs clients'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['inventaires', 'box', 'Inventaires', 'Comptages du stock, inventaire surprise, écarts'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
-  const G = [['Argent', ['ca', 'parrain', 'ventes', 'livraisons', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['mode', 'boutiques', 'materiel', 'fonctions', 'reglages', 'tour']]];
+  const G = [['Argent', ['ca', 'parrain', 'ventes', 'livraisons', 'commandes', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['mode', 'boutiques', 'materiel', 'fonctions', 'reglages', 'tour']]];
+  if (F('vitrine')) items.push(['commandes', 'globe', 'Commandes en ligne' + (vitOrders().length ? ` (${vitOrders().length})` : ''), 'Commandes de la vitrine, qui les reçoit, prise en charge']);
   const byK = {}; items.filter(Boolean).forEach(x => byK[x[0]] = x);
-  const simple = new Set(['ca', 'parrain', 'ventes', 'livraisons', 'vitrine', 'inventaires', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages', 'tour']), full = !!ui.plusAll;
+  const simple = new Set(['ca', 'parrain', 'ventes', 'livraisons', 'commandes', 'vitrine', 'inventaires', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages', 'tour']), full = !!ui.plusAll;
   const row = ([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`;
   main().innerHTML = `<h1>Plus</h1>
     <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
@@ -4126,8 +4141,8 @@ function vitFromSync(j) {
   const before = new Set((SYNC.vord || []).map(o => o.id)), L = Array.isArray(j.vorders) ? j.vorders : []; SYNC.vord = L;
   restoWebIn(L);
   const fresh = L.filter(o => o.mode !== 'table' && !before.has(o.id) && !(SYNC.cfg.vseen || []).includes(o.id));
-  if (fresh.length) { SYNC.cfg.vseen = [...(SYNC.cfg.vseen || []), ...fresh.map(o => o.id)].slice(-200); if (isOwner()) { beep(); const m = fresh.length > 1 ? `${fresh.length} nouvelles commandes en ligne` : `Nouvelle commande en ligne : ${fresh[0].name} · ${money(fresh[0].total)}`; toast(m); sayV(l => fresh.length > 1 ? vs(l, 'webN', { k: fresh.length }) : vs(l, 'web1', { a: fresh[0].name, n: nSay(fresh[0].total) })); } softRender(); }
-  vitFlush();
+  if (fresh.length) { SYNC.cfg.vseen = [...(SYNC.cfg.vseen || []), ...fresh.map(o => o.id)].slice(-200); if (meVit()) { vitRing(true); beep(); const m = fresh.length > 1 ? `${fresh.length} nouvelles commandes en ligne` : `Nouvelle commande en ligne : ${fresh[0].name} · ${money(fresh[0].total)}`; toast(m); sayV(l => fresh.length > 1 ? vs(l, 'webN', { k: fresh.length }) : vs(l, 'web1', { a: fresh[0].name, n: nSay(fresh[0].total) })); } softRender(); }
+  vitFlush(); vitBanner();
 }
 async function vitFlush() { // confirmations en attente (téléphone hors ligne au moment d'accepter)
   const Q = (SYNC.cfg && SYNC.cfg.vack) || []; if (!Q.length || navigator.onLine === false) return;
@@ -4135,9 +4150,61 @@ async function vitFlush() { // confirmations en attente (téléphone hors ligne 
   saveSyncState();
 }
 function vitAck(id, st, why, sale, fee) { if (!SYNC.cfg) return; SYNC.cfg.vack = [...(SYNC.cfg.vack || []), { id, st, why: why || '', sale: sale ? String(sale) : '', ...(fee !== undefined ? { fee } : {}) }]; if (st !== 'liv') SYNC.vord = (SYNC.vord || []).filter(o => o.id !== id); saveSyncState(); vitFlush(); }
+/* ===== Commandes de la vitrine : équipe, prise en charge, sonnerie, suivi rapide ===== */
+const hasOpenShift = id => db.shifts.some(x => x.user === id && x.status === 'ouvert');
+function meVit() { if (!me || !F('vitrine')) return false; if (isOwner()) return true; const e = emp(me.id); return !!(e && e.vit && e.active !== false && (!e.vitShift || hasOpenShift(me.id))); }
+const vitTeamNames = () => db.employees.filter(e => e.vit && e.active !== false).map(e => e.name);
+function vitClaimRow(o) {
+  if (o.claim) { const mine = o.claim.user === me.id; return `<div class="row" style="margin-top:10px;gap:8px;background:${mine ? 'var(--okl)' : 'var(--line)'};border-radius:12px;padding:8px 10px"><span class="grow"><b>${mine ? 'Vous vous en occupez' : 'Prise par ' + esc(o.claim.name)}</b> <span class="mut">· ${fmtTime(o.claim.at)}</span></span>${mine || isOwner() ? `<button class="btn ghost sm" onclick="vitClaim('${o.id}',1)">${mine ? 'Laisser' : 'Libérer'}</button>` : ''}</div>`; }
+  const age = Math.max(0, Math.round((Date.now() - Date.parse(o.date)) / 6e4));
+  return `<button class="btn full" style="margin-top:10px;background:var(--ink);color:var(--bg)" onclick="vitClaim('${o.id}')">${ic('check', 's')} Je m'en occupe</button><div class="mut" style="text-align:center;font-size:12.5px;margin-top:4px;${age >= 3 ? 'color:var(--bad);font-weight:700' : ''}">Le client attend depuis ${age ? age + ' min' : 'à l\'instant'}</div>`;
+}
+async function vitClaim(id, release) {
+  if (!SYNC.cfg) return; const o = (SYNC.vord || []).find(x => x.id === id);
+  try { const j = await api('/api/vitrine/claim', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, id, user: me.id, name: userName(me.id), ...(release ? { release: 1 } : {}) }); if (o && j.order) Object.assign(o, j.order); if (!release) { delete (o || {}).claim; if (o) o.claim = j.order.claim; log('Commande en ligne prise en charge', `${(o || {}).no || ''}`); save(); toast('Commande pour vous : préparez-la puis acceptez-la'); } }
+  catch (e) { if (e.status === 409) { if (o && e.data && e.data.order) Object.assign(o, e.data.order); toast((e.data && e.data.error) || 'Déjà prise'); } else toast('Pas de connexion : réessayez'); }
+  vitBanner(); render();
+}
+// Sonnerie : tant qu'une commande n'est prise par personne, le téléphone sonne toutes les 20 secondes (appli ouverte)
+let vitRingT = 0;
+function vitRing(now) {
+  const L = meVit() ? vitOrders().filter(o => !o.claim) : []; if (!L.length || document.visibilityState === 'hidden') return;
+  if (!now && Date.now() - vitRingT < 19e3) return; vitRingT = Date.now();
+  try { beep(); setTimeout(beep, 260); setTimeout(beep, 520); navigator.vibrate && navigator.vibrate([200, 90, 200, 90, 320]); } catch (e) {}
+}
+function vitBanner() {
+  let b = document.getElementById('vitban'); const L = meVit() ? vitOrders() : [], free = L.filter(o => !o.claim);
+  if (!free.length || view === 'commandes') { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'vitban'; b.onclick = () => go('commandes'); document.body.appendChild(b); }
+  b.innerHTML = `${ic('globe', 's')} <b>${free.length} commande${free.length > 1 ? 's' : ''} en ligne</b> <span>· ${esc(free[0].name)} · ${money(free[0].total)}</span> ${ic('chev', 's')}`;
+}
+// Suivi rapide : toutes les 7 secondes, appli ouverte, pour le patron et l'équipe vitrine
+let vitPollBusy = false;
+async function vitPoll() {
+  if (vitPollBusy || !SYNC.cfg || !SYNC.cfg.shop || !meVit() || document.visibilityState === 'hidden' || navigator.onLine === false) return;
+  vitPollBusy = true;
+  try { const j = await api('/api/vitrine/pending', { shop: SYNC.cfg.shop, key: SYNC.cfg.key }); const before = JSON.stringify((SYNC.vord || []).map(o => [o.id, o.claim && o.claim.user])); vitFromSync({ vslug: SYNC.cfg.vslug, vurl: SYNC.cfg.vurl, vstats: SYNC.vstats, vorders: j.vorders }); if (JSON.stringify((SYNC.vord || []).map(o => [o.id, o.claim && o.claim.user])) !== before && ['commandes', 'livraisons', 'home', 'vitrine', 'tables'].includes(view) && !document.getElementById('ov')) render(); }
+  catch (e) {} finally { vitPollBusy = false; }
+  vitRing();
+}
+setInterval(vitPoll, 7000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(vitPoll, 300); });
+// Le téléphone indique au serveur qui est connecté, pour envoyer les commandes à la bonne personne
+function pushWho() { try { if (!SYNC.cfg || !SYNC.cfg.shop || !me || localStorage.getItem(PUSH_K()) !== '1') return; api('/api/push/user', { shop: SYNC.cfg.shop, key: SYNC.cfg.key, device: SYNC.cfg.device, user: me.id }).catch(() => {}); } catch (e) {} }
+const pushOnHere = () => { try { return localStorage.getItem(PUSH_K()) === '1'; } catch (e) { return false; } };
+VIEWS.commandes = function () {
+  if (!meVit()) return go(isOwner() ? 'vitrine' : 'vendre');
+  const L = vitOrders(), mine = L.filter(o => o.claim && o.claim.user === me.id), team = vitTeamNames();
+  main().innerHTML = `<h1>Commandes en ligne</h1>
+    ${!pushOnHere() ? `<div class="card row"><div class="ico acc">${ic('bell')}</div><div class="grow"><b>Être prévenu même appli fermée</b><div class="mut">Une notification arrive sur ce téléphone à chaque commande.</div></div><button class="btn acc sm" style="flex:none" onclick="pushEnable()">Activer</button></div>` : ''}
+    <div class="hero"><div class="lbl">À traiter</div><div class="big num">${L.length}</div><div class="row2"><div>Personne dessus<b>${L.filter(o => !o.claim).length}</b></div><div>Pour vous<b>${mine.length}</b></div><div>Équipe vitrine<b>${team.length ? team.length + 1 : 1}</b></div></div></div>
+    ${L.length ? vitOrdersBlock() : emptyBox('card', 'Aucune commande en attente. Elles s\'affichent ici dès qu\'un client commande sur la vitrine, avec une sonnerie.')}
+    ${isOwner() ? `<div class="card row" style="margin-top:12px"><div class="ico">${ic('bell')}</div><div class="grow"><b>Si personne ne la prend</b><div class="mut">L'équipe est rappelée au bout de 2 min, puis vous êtes alerté.</div></div><select style="width:auto;flex:none" onchange="vitSet('escMin',+this.value);syncNow()">${[3, 5, 10, 15].map(n => `<option value="${n}" ${(+vitCfg().escMin || 5) === n ? 'selected' : ''}>après ${n} min</option>`).join('')}</select></div>` : ''}
+    ${isOwner() ? `<div class="card row" style="margin-top:12px"><div class="ico">${ic('user')}</div><div class="grow"><b>Qui reçoit les commandes ?</b><div class="mut">Vous${team.length ? ', ' + esc(team.join(', ')) : ' seulement'}. Choisissez dans Équipe → une vendeuse → « Reçoit les commandes de la vitrine ».</div></div><button class="btn ghost sm" style="flex:none" onclick="go('equipe')">Équipe</button></div>` : ''}`;
+};
 function vitHomeCard() {
-  if (!F('vitrine') || !isOwner()) return ''; const L = vitOrders(); if (!L.length) return '';
-  return `<div class="card row tap" style="cursor:pointer;background:var(--dk);color:#fff" onclick="go('livraisons')"><div class="ico acc">${ic('globe')}</div><div class="grow"><b>${L.length} commande${L.length > 1 ? 's' : ''} en ligne à confirmer</b><div style="opacity:.7">${esc(L[0].name)} · ${money(L[0].total)}${L.length > 1 ? ' · …' : ''}</div></div>${ic('chev', 's')}</div>`;
+  if (!F('vitrine') || !meVit()) return ''; const L = vitOrders(); if (!L.length) return '';
+  return `<div class="card row tap" style="cursor:pointer;background:var(--dk);color:#fff" onclick="go('commandes')"><div class="ico acc">${ic('globe')}</div><div class="grow"><b>${L.length} commande${L.length > 1 ? 's' : ''} en ligne à confirmer</b><div style="opacity:.7">${esc(L[0].name)} · ${money(L[0].total)}${L.length > 1 ? ' · …' : ''}</div></div>${ic('chev', 's')}</div>`;
 }
 function vitOrdersBlock() {
   if (!F('vitrine')) return ''; const L = vitOrders(); if (!L.length) return '';
@@ -4148,7 +4215,8 @@ function vitOrdersBlock() {
       <div style="margin-top:10px">${o.items.map(i => `<div class="row" style="justify-content:space-between;padding:3px 0"><span>${nq(i.qty)} × ${esc(i.name)}</span><span class="num mut">${nf(i.price * i.qty)}</span></div>`).join('')}</div>
       ${o.note ? `<div class="mut" style="margin-top:6px">« ${esc(o.note)} »</div>` : ''}
       <div class="row wrap" style="gap:6px;margin-top:8px"><span class="pill">${o.pay === 'wave' ? 'Paiera par Wave' : 'Paiera à la livraison'}</span>${miss.length ? '<span class="pill bad">Produit supprimé</span>' : low.length ? `<span class="pill warn">Stock insuffisant : ${esc(low[0].name)}</span>` : '<span class="pill ok">En stock</span>'}</div>
-      <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn acc sm grow" onclick="vitAccept('${o.id}')">${ic('check', 's')} Accepter</button><button class="btn soft sm" onclick="vitRefuse('${o.id}')">Refuser</button><a class="btn ghost sm" target="_blank" rel="noopener" href="${waLink(o.tel, `Bonjour ${o.name}, ici ${db.settings.shopName}. Nous avons bien reçu votre commande ${o.no} (${money(o.total)}).`)}">${ic('send', 's')} WhatsApp</a></div></div>`;
+      ${vitClaimRow(o)}
+      <div class="row wrap" style="gap:8px;margin-top:12px;${o.claim && o.claim.user !== me.id && !isOwner() ? 'opacity:.45;pointer-events:none' : ''}"><button class="btn acc sm grow" onclick="vitAccept('${o.id}')">${ic('check', 's')} Accepter</button><button class="btn soft sm" onclick="vitRefuse('${o.id}')">Refuser</button><a class="btn ghost sm" target="_blank" rel="noopener" href="${waLink(o.tel, `Bonjour ${o.name}, ici ${db.settings.shopName}. Nous avons bien reçu votre commande ${o.no} (${money(o.total)}).`)}">${ic('send', 's')} WhatsApp</a></div></div>`;
   }).join('');
 }
 function vitAccept(id) {
@@ -4194,7 +4262,7 @@ async function vitQuick() {
 function vitSet(k, val) { db.settings.vitrine = Object.assign(vitCfg(), { [k]: val }); if (k === 'on') { log(val ? 'Vitrine en ligne activée' : 'Vitrine en ligne retirée'); if (val) ogSoon(); } save(); }
 function vitSave() {
   const g = id => (document.getElementById(id) || {}).value || '';
-  db.settings.vitrine = vitZonesSave(Object.assign(vitCfg(), { tagline: g('vt_tag').trim(), city: g('vt_city').trim(), delay: g('vt_delay').trim(), zones: g('vt_zones').trim(), about: g('vt_about').trim(), wa: g('vt_wa').trim(), minOrder: Math.max(0, rm(+String(g('vt_min')).replace(',', '.') || 0)), slug: g('vt_slug').trim() }));
+  db.settings.vitrine = vitZonesSave(Object.assign(vitCfg(), { tagline: g('vt_tag').trim(), city: g('vt_city').trim(), delay: g('vt_delay').trim(), zones: g('vt_zones').trim(), about: g('vt_about').trim(), quote: g('vt_quote').trim(), quoteBy: g('vt_qby').trim(), wa: g('vt_wa').trim(), minOrder: Math.max(0, rm(+String(g('vt_min')).replace(',', '.') || 0)), slug: g('vt_slug').trim() }));
   log('Vitrine modifiée'); save(); toast('Vitrine enregistrée'); ogSoon(); setTimeout(() => { syncNow().then(() => { if (view === 'vitrine') VIEWS.vitrine(); }); }, 50);
 }
 function vitHide(pid, hide) { const h = new Set(vitCfg().hide || []); hide ? h.add(pid) : h.delete(pid); vitSet('hide', [...h]); VIEWS.vitrine(); }
@@ -4264,7 +4332,14 @@ async function vitImg(inp, kind) {
   } catch (e) { toast('Image illisible'); } finally { URL.revokeObjectURL(u); }
 }
 function vitImgDel(kind) { vitSet(kind, ''); VIEWS.vitrine(); ogSoon(); }
-function vitTheme(t) { if (!vitStyleOk()) return upsellVit('Le modèle Arche, votre couleur, votre logo et votre photo'); vitSet('theme', t === 'arche' ? 'arche' : ''); VIEWS.vitrine(); toast(t === 'arche' ? 'Modèle Arche choisi' : 'Modèle Classique choisi'); }
+const vitModels = () => RESTO() ? [['prestige', 'Prestige', 'Carte élégante, claire ou noir et or'], ['classic', 'Classique', 'Le menu d’origine, photos en avant']]
+  : [['prestige', 'Prestige', 'Clair, élégant, haut de gamme'], ['nuit', 'Prestige nuit', 'Noir et or, très chic'], ['classic', 'Classique', 'Sombre, pour toutes les boutiques'], ['arche', 'Arche', 'Arches et mosaïque', 1]];
+function vitModel() { const c = vitCfg(); return !RESTO() && c.theme === 'arche' ? 'arche' : ['classic', 'nuit'].includes(c.skin) && !(RESTO() && c.skin === 'nuit') ? c.skin : 'prestige'; }
+function vitTheme(t) {
+  if (t === 'arche' && !vitStyleOk()) return upsellVit('Le modèle Arche, votre couleur, votre logo et votre photo');
+  db.settings.vitrine = Object.assign(vitCfg(), { theme: t === 'arche' ? 'arche' : '', skin: ['classic', 'nuit'].includes(t) ? t : t === 'arche' ? (vitCfg().skin || '') : '' }); save();
+  syncSoon && syncSoon(); VIEWS.vitrine(); toast('Modèle ' + ((vitModels().find(m => m[0] === t) || [])[1] || '') + ' choisi');
+}
 function vitColor(c) { if (!vitStyleOk()) return upsellVit('Votre couleur, votre logo et votre photo de couverture'); vitSet('color', c); VIEWS.vitrine(); ogSoon(); }
 /* ================= FILM D'OUVERTURE ET VIDÉO POUR LES STATUTS (Vitrine Pro) =================
    La vitrine montre un court film fait avec les photos des produits. Ici, la même mise en scène devient une vraie vidéo
@@ -4336,9 +4411,9 @@ function vitStyleCard() {
   const c = vitCfg(), ok = vitStyleOk(), col = c.color || VCOL[0][0], th = id => id && PH.t[id] || '';
   const lock = ok ? '' : ` onclick="upsellVit('Votre couleur, votre logo et votre photo de couverture')" style="cursor:pointer"`;
   return `<h3>Style de la vitrine${ok ? '' : ` <span class="pill" style="font-size:11px;vertical-align:middle;background:var(--dk);color:#c9b48a">Vitrine Pro</span>`}</h3>
+    <div class="card" style="margin-bottom:10px"><label class="f" style="margin-top:0">Modèle${RESTO() ? ' du menu' : ''}</label>
+      <div class="vth">${vitModels().map(([k, n, d, pro]) => `<button class="${vitModel() === k ? 'on' : ''}" onclick="event.stopPropagation();vitTheme('${k}')"><i class="vtp ${k}" style="--c:${col}"><b></b><b></b><b></b><b></b></i><strong>${n}${pro && !ok ? ' 🔒' : ''}</strong><small>${d}</small></button>`).join('')}</div></div>
     <div class="card"${lock}><div style="${ok ? '' : 'opacity:.5;pointer-events:none'}">
-      ${RESTO() ? `<div class="mut" style="margin-bottom:4px"><b style="color:var(--ink)">Modèle Menu</b> : choisi tout seul en mode restaurant.</div>` : `<label class="f" style="margin-top:0">Modèle</label>
-      <div class="vth">${[['', 'Classique', 'Pour toutes les boutiques, même sans photos'], ['arche', 'Arche', 'Le plus élégant, avec de belles photos']].map(([k, n, d]) => `<button class="${(c.theme || '') === k ? 'on' : ''}" onclick="event.stopPropagation();vitTheme('${k}')"><i class="vtp ${k || 'cl'}" style="--c:${col}"><b></b><b></b><b></b><b></b></i><strong>${n}</strong><small>${d}</small></button>`).join('')}</div>`}
       <label class="f">Votre couleur</label>
       <div class="vsw">${VCOL.map(([h, n]) => `<button class="${h === col ? 'on' : ''}" style="--c:${h}" title="${n}" aria-label="${n}" onclick="event.stopPropagation();vitColor('${h}')"></button>`).join('')}</div>
       <div class="g2" style="margin-top:14px">
@@ -4502,6 +4577,8 @@ VIEWS.vitrine = function () {
       <div class="g2"><div><label class="f">Ville</label><input id="vt_city" value="${esc(c.city || '')}" placeholder="Ex : Abidjan"></div><div><label class="f">Délai de livraison</label><input id="vt_delay" value="${esc(c.delay || '')}" placeholder="Ex : Livré en 24 h"></div></div>
       ${vitZonesCard(c)}
       <label class="f">À propos de la boutique</label><textarea id="vt_about" rows="3" placeholder="Quelques mots sur vous et vos produits">${esc(c.about || '')}</textarea>
+      <div class="g2"><div style="grid-column:span 2"><label class="f">Phrase signature <span class="mut" style="font-weight:600">(facultatif, style Prestige)</span></label><input id="vt_quote" maxlength="220" value="${esc(c.quote || '')}" placeholder="${RESTO() ? 'Ex : Ici, on cuisine comme à la maison, au feu de bois.' : 'Ex : Chaque pièce est choisie à la main, pour durer.'}"></div></div>
+      <label class="f">Signée par</label><input id="vt_qby" maxlength="60" value="${esc(c.quoteBy || '')}" placeholder="${RESTO() ? 'Ex : Tantie Rose, cheffe' : 'Ex : Awa, fondatrice'}">
       <div class="g2"><div><label class="f">WhatsApp de la boutique</label><input id="vt_wa" inputmode="tel" value="${esc(c.wa || '')}" placeholder="Ex : 2250708123456"></div><div><label class="f">Commande minimum</label><input id="vt_min" class="num" inputmode="numeric" value="${c.minOrder || ''}" placeholder="Aucune"></div></div>
       <label class="f">Adresse du lien</label><input id="vt_slug" value="${esc(c.slug || '')}" placeholder="${esc(SYNC.cfg.vslug || db.settings.shopName)}">
       <div class="mut" style="margin-top:6px">Lettres et chiffres. Si le nom est déjà pris, BoutikTak ajoute un numéro.</div>
@@ -5042,7 +5119,7 @@ function tablesSet() {
 }
 function tablesSave() { const L = [...new Set(v('tbl').split('\n').map(x => x.trim().slice(0, 24)).filter(Boolean))].slice(0, 80); if (!L.length) return toast('Ajoutez au moins une table'); db.settings.tables = L; log('Tables modifiées', L.length + ' tables'); save(); closeModal(); VIEWS.tables(); }
 function restoMenuCard() {
-  const c = vitCfg(), M = c.modes || {}, h = c.hours || {}, md = c.mdark || 'dark', pd = c.pdj && prod(c.pdj), nOut = db.products.filter(outToday).length;
+  const c = vitCfg(), M = c.modes || {}, h = c.hours || {}, md = c.mdark || (c.skin === 'classic' ? 'dark' : 'light'), pd = c.pdj && prod(c.pdj), nOut = db.products.filter(outToday).length;
   const sw = (k, t, d, val) => `<label class="it" style="cursor:pointer"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${val ? 'checked' : ''} onchange="vitSet('modes',Object.assign({},vitCfg().modes||{},{${k}:this.checked}));syncSoon&&syncSoon()"><span></span></span></label>`;
   return `<h3>Menu du restaurant</h3><div class="card">
     <div class="mut" style="margin-bottom:10px">En mode restaurant, votre vitrine devient un menu : rubriques, plat du jour, choix des accompagnements, commande depuis la table.</div>
@@ -5830,7 +5907,7 @@ async function bioCheck(id = 'owner') {
 }
 async function bioLogin(id = 'owner') {
   if (!(await bioCheck(id))) return;
-  me = id === 'owner' ? { id: 'owner', role: 'owner' } : { id, role: 'emp' }; log('Connexion', 'visage / empreinte'); save(); cart = newCart(); view = isOwner() ? 'home' : 'vendre'; render(); if (!isOwner()) geoNotice(me.id);
+  me = id === 'owner' ? { id: 'owner', role: 'owner' } : { id, role: 'emp' }; log('Connexion', 'visage / empreinte'); save(); pushWho(); cart = newCart(); view = isOwner() ? 'home' : 'vendre'; render(); if (!isOwner()) geoNotice(me.id);
 }
 async function bioOff(id = 'owner') { if (!(await ask('Désactiver la connexion par visage ou empreinte sur ce téléphone ?', { ok: 'Désactiver' }))) return; try { localStorage.removeItem(BIO_K(id)); } catch (e) {} log('Connexion biométrique désactivée', userName(id)); save(); render(); }
 

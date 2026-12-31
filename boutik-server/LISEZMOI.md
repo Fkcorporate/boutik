@@ -180,3 +180,18 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 ## Encaisser les abonnements
 - Console → Réglages → « Où vos clients vous paient » : lien Wave Business, numéros Orange / MTN / Moov, virement. Affiché dans l'appli (Android, web) avec une référence BTK-xxxxxx et le montant. Après réception, Console → boutique → « Enregistrer un paiement ».
 - Console → Réglages → Abonnements : activer/désactiver l'abonnement payant pour tout le monde, durée de l'essai et du délai de grâce (prioritaires sur TRIAL_DAYS / GRACE_DAYS). Fiche boutique : « Offrir » (gratuit, jamais bloquée), « Suspendre », « Offrir des jours d'essai », « Enregistrer un paiement ».
+
+## Commandes de la vitrine : notifications et équipe (déc. 2026)
+- **Qui reçoit** : le patron, plus chaque vendeuse cochée dans Équipe → sa fiche → « Reçoit les commandes en ligne » (option « seulement pendant son service »). Les autres alertes (manques de caisse, ventes à perte…) ne vont plus que sur les téléphones du patron.
+- **Rapide** : appli ouverte, les téléphones de l'équipe vitrine vérifient les commandes toutes les 7 s (route `/api/vitrine/pending`) ; appli fermée, notification push qui reste affichée et vibre (tag `vo-…`).
+- **Prise en charge** : « Je m'en occupe » (route `/api/vitrine/claim`) ; les autres voient « Prise par … ».
+- **Sans réponse** : rappel à l'équipe après 2 min, alerte au patron après le délai choisi (3, 5, 10 ou 15 min) dans Plus → Commandes en ligne.
+- Nouvel écran **Commandes en ligne** (`/app/#commandes`), ouvert directement depuis la notification.
+
+## Vitrine « Prestige » (déc. 2026)
+
+- Nouveau style par défaut de la vitrine, pour les boutiques et les restaurants : fond ivoire, grande typographie serif, filets dorés, bandeau défilant (délai, paiement, ville), mise en scène des photos à l'accueil, catalogue aéré.
+- Boutique : 4 modèles dans Vitrine › Style : **Prestige** (clair, par défaut), **Prestige nuit** (noir et or), **Classique** (l'ancien style sombre), **Arche** (Vitrine Pro).
+- Restaurant : **Prestige** (carte élégante, rubriques numérotées, pointillés jusqu'au prix) ou **Classique**. Le bouton soleil/lune passe en Noir & Or. Par défaut, le menu Prestige s'ouvre en clair.
+- Nouveaux champs dans Présentation : **Phrase signature** et **Signée par** (citation affichée au-dessus de « La boutique » / « Le restaurant »). Les horaires du restaurant s'affichent dans le bloc « Le restaurant ».
+- Côté serveur : `vitPublic` renvoie `skin` (`prestige`, `nuit`, `classic`), `quote`, `quoteBy`. Cache du service worker : `boutik-v82`.
