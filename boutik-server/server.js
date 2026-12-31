@@ -694,6 +694,20 @@ function vitPromo(c, code, total) {
   const dec = curOf(st).dec, off = rmD(p.type === 'pct' ? total * Math.min(90, +p.value || 0) / 100 : Math.min(total, +p.value || 0), dec);
   return { code: C, off, type: p.type === 'pct' ? 'pct' : 'amt', value: +p.value || 0, min: +p.min || 0, label: p.type === 'pct' ? `-${p.value} %` : `-${fmtM(p.value, st.currency || 'FCFA')}` };
 }
+// Page d'accueil personnalisée de la vitrine (photos du commerçant ou visuels de la bibliothèque « lib:motif:n »)
+function vitHome(v, okPic, gOf) {
+  const h = v.home; if (!h || typeof h !== 'object' || !h.on) return null;
+  const T = (x, n) => String(x || '').trim().slice(0, n), P = x => /^lib:[a-z]{2,8}:\d{1,2}$/.test(String(x || '')) ? String(x) : okPic(x), L = (a, n) => (Array.isArray(a) ? a : []).map(P).filter(Boolean).slice(0, n);
+  const o = x => (x && typeof x === 'object') ? x : {}, he = o(h.hero), pk = o(h.picks), st = o(h.story), ga = o(h.gallery), inf = o(h.info), so = o(h.social), cp = {};
+  Object.entries(o(h.catPics)).slice(0, 30).forEach(([k, x]) => { const q = P(x); if (q) cp[T(k, 60)] = q; });
+  return { on: 1, hero: { pics: L(he.pics, 5), kick: T(he.kick, 60), title: T(he.title, 60), sub: T(he.sub, 200), btn: T(he.btn, 40) }, univ: h.univ !== false, catPics: cp,
+    picks: { kick: T(pk.kick, 50), title: T(pk.title, 60), ids: [...new Set((Array.isArray(pk.ids) ? pk.ids : []).map(x => gOf[x] || x).filter(x => Object.values(gOf).includes(x)))].slice(0, 10) },
+    story: { pic: P(st.pic) || '', kick: T(st.kick, 50), title: T(st.title, 90), text: T(st.text, 900), sign: T(st.sign, 60) },
+    gallery: { kick: T(ga.kick, 50), title: T(ga.title, 70), pics: L(ga.pics, 6) },
+    info: { addr: T(inf.addr, 200), map: T(inf.map, 300), hours: T(inf.hours, 300), phone: T(inf.phone, 30) },
+    social: { ig: T(so.ig, 60).replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/[^\w.@]/g, ''), tt: T(so.tt, 60).replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/, '').replace(/[^\w.@]/g, ''), fb: T(so.fb, 120) } };
+}
+const homePics = h => h ? [...h.hero.pics, ...h.gallery.pics, h.story.pic, ...Object.values(h.catPics)].filter(x => x && !String(x).startsWith('lib:')) : [];
 function vitPublic(c) {
   const { s, st, v } = c, resto = (st.features || {}).resto === true, sub = subState(s), w = st.wave || {}, okPic = x => /^[a-z0-9]{4,40}$/i.test(String(x || '')) ? String(x) : '', sty = sub.ent.includes('vitStyle');
   const E = k => sub.ent.includes(k), items = sub.blocked ? [] : vitItems(s, v).slice(0, sub.lim.vitItems < 0 ? 5000 : sub.lim.vitItems), gOf = {}; items.forEach(g => g.vars.forEach(x => gOf[x.id] = g.id));
@@ -703,7 +717,7 @@ function vitPublic(c) {
     wa: String(v.wa || '').replace(/[^\d+]/g, '').slice(0, 20), zones: String(v.zones || '').slice(0, 300), delay: String(v.delay || '').slice(0, 80), minOrder: Math.max(0, +v.minOrder || 0),
     wave: /^https:\/\/pay\.wave\.com\//.test(w.code || '') ? w.code : '', currency: st.currency || 'FCFA', dec: curOf(st).dec, curCode: curOf(st).code, closed: !!sub.blocked || !!v.pause,
     zl: E('vitZones') ? vitZones(v) : [], free: E('vitZones') ? Math.max(0, +v.free || 0) : 0, other: v.other !== false,
-    theme: resto ? 'menu' : sty && v.theme === 'arche' ? 'arche' : '', skin: ['classic', 'nuit'].includes(v.skin) ? v.skin : 'prestige', quote: String(v.quote || '').slice(0, 220), quoteBy: String(v.quoteBy || '').slice(0, 60), color: sty && /^#[0-9a-f]{6}$/i.test(v.color || '') ? v.color : '', logo: sty ? okPic(v.logo) : '', cover: sty ? okPic(v.cover) : '', og: E('vitOg') ? okPic(v.og) : '',
+    theme: resto ? 'menu' : sty && v.theme === 'arche' ? 'arche' : '', skin: ['classic', 'nuit'].includes(v.skin) ? v.skin : 'prestige', quote: String(v.quote || '').slice(0, 220), home: vitHome(v, okPic, gOf), quoteBy: String(v.quoteBy || '').slice(0, 60), color: sty && /^#[0-9a-f]{6}$/i.test(v.color || '') ? v.color : '', logo: sty ? okPic(v.logo) : '', cover: sty ? okPic(v.cover) : '', og: E('vitOg') ? okPic(v.og) : '',
     pro: sub.ent.includes('vitIllimite'), brand: !sub.ent.includes('sansMention'), waveAuto: shopWaveOn(s), film: E('vitFilm') && v.film !== false, promo: E('vitPromo') && (Array.isArray(st.promos) ? st.promos : []).some(p => p && p.vit && p.active !== false && (!p.until || p.until >= localDay(st))), cols, items, ...(resto ? vitResto(st, v, items) : {}) };
 }
 const restoTablesOf = st => Array.isArray(st.tables) && st.tables.length ? st.tables.map(x => String(x).slice(0, 24)) : Array.from({ length: 8 }, (_, i) => 'Table ' + (i + 1));
@@ -735,7 +749,7 @@ function vitStats(s) {
   const P = {}; for (let i = 6; i >= 0; i--) { const x = D[new Date(Date.now() - i * DAY).toISOString().slice(0, 10)] || {}; for (const g in x.pv || {}) { const a = x.pv[g], t = P[g] || (P[g] = { id: g, n: a[2] || '', v: 0, a: 0 }); t.v += a[0] || 0; t.a += a[1] || 0; if (a[2]) t.n = a[2]; } }
   return { days, src, prods: Object.values(P).sort((a, b) => b.v - a.v).slice(0, 10) };
 }
-const vitPicOk = (c, pic) => { const d = vitPublic(c); return [d.logo, d.cover, d.og].includes(pic) || d.items.some(g => g.vars.some(x => (x.pics || []).includes(pic))); };
+const vitPicOk = (c, pic) => { const d = vitPublic(c); return [d.logo, d.cover, d.og, ...homePics(d.home)].includes(pic) || d.items.some(g => g.vars.some(x => (x.pics || []).includes(pic))); };
 // Domaines personnels (maboutique.com -> boutique) et adresses nom.domaine-des-vitrines
 const DOM_F = path.join(DATA, '_domains.json');
 let DOMS = fs.existsSync(DOM_F) ? JSON.parse(fs.readFileSync(DOM_F, 'utf8')) : {};

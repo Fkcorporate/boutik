@@ -195,3 +195,17 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 - Restaurant : **Prestige** (carte élégante, rubriques numérotées, pointillés jusqu'au prix) ou **Classique**. Le bouton soleil/lune passe en Noir & Or. Par défaut, le menu Prestige s'ouvre en clair.
 - Nouveaux champs dans Présentation : **Phrase signature** et **Signée par** (citation affichée au-dessus de « La boutique » / « Le restaurant »). Les horaires du restaurant s'affichent dans le bloc « Le restaurant ».
 - Côté serveur : `vitPublic` renvoie `skin` (`prestige`, `nuit`, `classic`), `quote`, `quoteBy`. Cache du service worker : `boutik-v82`.
+
+## Page d'accueil « vrai site » (déc. 2026)
+
+- Vitrine › **Page d'accueil** : interrupteur pour l'activer, puis 7 blocs à remplir. Chaque bloc n'apparaît sur la vitrine que s'il est rempli.
+  1. Grande photo d'accueil : jusqu'à 5 photos qui défilent, petit titre, grand titre, phrase, texte du bouton.
+  2. Nos univers : une carte photo par catégorie (photo au choix, sinon celle d'un produit).
+  3. Nos coups de cœur : jusqu'à 10 produits.
+  4. Notre histoire : photo, titre, texte, signature.
+  5. Galerie : jusqu'à 6 photos.
+  6. Infos pratiques : adresse, lien Google Maps, horaires, téléphone.
+  7. Réseaux sociaux : Instagram, TikTok, Facebook.
+- Chaque emplacement photo accepte une photo du téléphone ou un **visuel de la bibliothèque** (21 motifs wax, kente, bogolan, soie, raphia). Les visuels sont dessinés par l'appli (clé `lib:motif:n`), sans fichier ni droits.
+- La vitrine gagne un menu ☰ plein écran, un en-tête transparent sur la grande photo, une section « Nous trouver » et un pied de page. Fonctionne aussi en mode restaurant.
+- Serveur : `vitPublic` renvoie `home` (nettoyé par `vitHome`) ; les photos de la page d'accueil sont autorisées dans `/v/:slug/p/:id.jpg`. Cache du service worker : `boutik-v83`.

@@ -558,6 +558,28 @@ html.nuit .phb{filter:blur(14px) saturate(1.1) brightness(.62)}
 html.nuit .ph.img::after,html.nuit .uph.img::after{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.06),rgba(255,255,255,0) 60%)}
 /* Le compteur reste toujours au-dessus de la photo */
 .pc .q,.utile .uq{z-index:5;box-shadow:0 0 0 3px var(--card),0 4px 10px rgba(0,0,0,.18)}
+.hed .it{display:flex;align-items:center;gap:12px}.hed .it .grow{flex:1}
+.hed h4{font-size:15px;margin:22px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.hed-s{margin:8px 0 6px}.hed-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.hed-h b{font-size:13.5px}
+.hed-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.hed-t{position:relative;flex:none;width:72px;height:90px;border-radius:12px;background:var(--line) center/cover}
+.hed-t .px{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;line-height:1;display:grid;place-items:center}
+.hed-f,.hed-1{position:absolute;left:4px;bottom:4px;font-size:10px;font-weight:800;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:3px 6px}
+.hed-1{background:var(--ink)}
+.hed-add{position:relative;flex:none;width:72px;height:90px;border-radius:12px;border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);cursor:pointer;background:var(--card)}
+.hed-add small{font-size:11px;font-weight:700}.hed-add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.hed-add.on{border-color:var(--ink);color:var(--ink)}
+.hed-sw{width:26px;height:26px;border-radius:7px;background:conic-gradient(#e0632a,#1f2a5c,#d9a43a,#1d6b45,#6d1f3a,#e0632a)}
+.hed-lib{margin-top:8px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.hed-ln{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:8px 0 5px}
+.hed-lr{display:flex;gap:6px;overflow-x:auto}.hed-lr button{flex:none;width:56px;height:70px;border-radius:9px;background:center/cover}
+.hed-pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:300px;overflow:auto}
+.hed-pk button{position:relative;border-radius:12px;border:1.5px solid var(--line);padding:5px;text-align:left;background:var(--card)}
+.hed-pk button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.hed-pk button.on::after{content:"✓";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;display:grid;place-items:center}
+.hed-pk i{display:block;aspect-ratio:1;border-radius:8px;background:var(--line) center/cover}.hed-pk span{display:block;font-size:11px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hed-cv{width:64px;height:78px;border-radius:12px;flex:none;background:var(--line) center/cover;display:grid;place-items:center;color:var(--mut)}
+
 .vth{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vth button{border:1.5px solid var(--line);border-radius:18px;padding:10px;text-align:left;background:var(--card)}
 .vth button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -2797,7 +2819,7 @@ function phDB() { if (PH.ready) return PH.ready; PH.ready = new Promise(ok => { 
 const phKey = id => (SHOPS.active || 'main') + ':' + id;
 async function phPut(id, rec) { const d = await phDB(); if (!d) return; await new Promise(ok => { try { const tx = d.transaction('ph', 'readwrite'); tx.objectStore('ph').put(rec, phKey(id)); tx.oncomplete = ok; tx.onerror = ok; } catch (e) { ok(); } }); }
 async function phGet(id) { const d = await phDB(); if (!d) return null; return new Promise(ok => { try { const q = d.transaction('ph').objectStore('ph').get(phKey(id)); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } }); }
-const allPicIds = () => { const ids = new Set(); db.products.forEach(p => (p.pics || []).forEach(i => ids.add(i))); const vc = (db.settings && db.settings.vitrine) || {}; ['logo', 'cover', 'og'].forEach(k => vc[k] && ids.add(vc[k])); return [...ids]; };
+const allPicIds = () => { const ids = new Set(); db.products.forEach(p => (p.pics || []).forEach(i => ids.add(i))); const vc = (db.settings && db.settings.vitrine) || {}; ['logo', 'cover', 'og'].forEach(k => vc[k] && ids.add(vc[k])); homePicIds(vc.home).forEach(i => ids.add(i)); return [...ids]; };
 // Vignette produit « vitrine » : la photo entière (jamais recadrée), centrée, coins arrondis et ombre douce,
 // posée sur un fond flou tiré de la même photo. Aucune bande vide, aucun produit coupé.
 const phTile = (src, cls) => `<div class="${cls} img"><i class="phb" style="background-image:url(${src})"></i><img class="phf" src="${src}" alt="" loading="lazy" decoding="async"></div>`;
@@ -4407,6 +4429,141 @@ const slugify = t => String(t || 'boutique').toLowerCase().normalize('NFD').repl
 async function vitVideoShare() { if (!VVID) return; try { await navigator.share({ files: [VVID.file], text: `${db.settings.shopName} : commandez ici ${vitURL()}` }); } catch (e) { if (e.name !== 'AbortError') vitVideoSave(); } }
 function vitVideoSave() { if (!VVID) return; const a = document.createElement('a'); a.href = URL.createObjectURL(VVID.blob); a.download = VVID.file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Vidéo enregistrée'); }
 
+/* ===== Bibliothèque de visuels BoutikTak (wax, kente, bogolan, soie, raphia) : dessinés par l'appli, libres de droits ===== */
+const VLIB = {
+  wax: { n: 'Wax', p: [['#1f2a5c', '#e0632a', '#f3d9b0', '#1f2a5c', '#c9452a'], ['#0e4d4a', '#f0b33c', '#f6ead2', '#0e4d4a', '#d96b2b'], ['#6d1f3a', '#f2a7b8', '#f7e8d8', '#6d1f3a', '#d9485f'], ['#16130f', '#c9a96a', '#efe2c4', '#16130f', '#8a6a3a'], ['#2d4a1e', '#e8b04a', '#f4ecd6', '#2d4a1e', '#b5532a'], ['#123a66', '#4fb3d9', '#eaf3f6', '#123a66', '#f2c14e']] },
+  kente: { n: 'Kente', p: [['#d9a43a', '#1d6b45', '#b5321f', '#16130f', '#e8c56a'], ['#7a1f2b', '#e2b04a', '#1b3a5c', '#efe2c4'], ['#16130f', '#c9a96a', '#3b2a1a', '#efe2c4'], ['#1b4f8a', '#f2c14e', '#e4572e', '#f4ecd6']] },
+  bogo: { n: 'Bogolan', p: [['#5b3a22', '#efe0c2'], ['#1b1611', '#c9a96a'], ['#2e3b2a', '#e9dcc0'], ['#7a3b1f', '#f3e3c8']] },
+  soie: { n: 'Soie', p: [['#3a2614', '#c99a58', 'rgba(232,196,132,.55)'], ['#2b1b12', '#a26b3a', 'rgba(240,200,150,.5)'], ['#1a1d2e', '#6a6f9a', 'rgba(200,205,240,.45)'], ['#3d1424', '#b35a73', 'rgba(250,200,215,.45)'], ['#e9dfcf', '#c9b38f', 'rgba(255,250,240,.7)']] },
+  raph: { n: 'Raphia', p: [['#c9a46b', '#8a6330', '#e8cf9b'], ['#6b4a2b', '#3a2614', '#b08a5a']] }
+};
+const VLIB_C = {};
+function vlibGen(key, W, H) {
+  const [m, pi] = String(key).replace(/^lib:/, '').split(':'), M = VLIB[m] || VLIB.wax, P = M.p[+pi || 0] || M.p[0];
+  const ck = key + '@' + W + 'x' + H; if (VLIB_C[ck]) return VLIB_C[ck];
+  let s = 7 + (+pi || 0) * 131 + m.length * 17; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), u = W / 1000;
+  const folds = (n, amp) => { for (let i = 0; i < W; i += 2) { const v = Math.sin(i / W * Math.PI * n + Math.sin(i / (170 * u)) * 1.3) * amp + Math.sin(i / W * Math.PI * n * 2.7) * amp * .4; g.fillStyle = v > 0 ? `rgba(255,240,220,${v})` : `rgba(10,5,0,${-v})`; g.fillRect(i, 0, 2, H); } };
+  const grain = a => { const d = g.getImageData(0, 0, W, H), p = d.data; for (let i = 0; i < p.length; i += 4) { const n = (R() - .5) * a; p[i] += n; p[i + 1] += n; p[i + 2] += n; } g.putImageData(d, 0, 0); };
+  const vig = a => { const r = g.createRadialGradient(W * .5, H * .42, W * .15, W * .5, H * .5, Math.max(W, H) * .75); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, `rgba(0,0,0,${a})`); g.fillStyle = r; g.fillRect(0, 0, W, H); };
+  const light = () => { const r = g.createLinearGradient(0, 0, W, H); r.addColorStop(0, 'rgba(255,235,200,.22)'); r.addColorStop(.5, 'rgba(255,235,200,0)'); r.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = r; g.fillRect(0, 0, W, H); };
+  if (m === 'kente') {
+    const bh = H / 14, cw = W / 6;
+    for (let r = 0; r < 16; r++) for (let k = 0; k < 6; k++) { const x = k * cw; g.fillStyle = P[(r + k) % P.length]; g.fillRect(x, r * bh, cw + 1, bh + 1); g.fillStyle = P[(r + 2) % P.length]; for (let t = 0; t < 6; t++) g.fillRect(x, r * bh + bh * .1 + t * bh * .15, cw, bh * .04);
+      if ((r + k) % 3 < 1) { g.fillStyle = P[(r + 3) % P.length]; const z0 = 26 * u; for (let z = 0; z < cw; z += z0) { g.beginPath(); g.moveTo(x + z, r * bh + bh * .7); g.lineTo(x + z + z0 / 2, r * bh + bh * .45); g.lineTo(x + z + z0, r * bh + bh * .7); g.lineTo(x + z + z0 / 2, r * bh + bh * .95); g.fill(); } } }
+    g.globalAlpha = .08; for (let y = 0; y < H; y += 4) { g.fillStyle = y % 8 ? '#000' : '#fff'; g.fillRect(0, y, W, 2); } g.globalAlpha = 1; folds(4, .22); light(); grain(26); vig(.5);
+  } else if (m === 'bogo') {
+    g.fillStyle = P[0]; g.fillRect(0, 0, W, H); const q = W / 7; g.strokeStyle = P[1]; g.fillStyle = P[1]; g.lineWidth = q * .06;
+    for (let y = 0; y < H; y += q) for (let x = 0; x < W; x += q) { const t = ((x / q | 0) + (y / q | 0)) % 4; g.save(); g.translate(x + q / 2, y + q / 2);
+      if (t === 0) { g.beginPath(); g.moveTo(-q * .3, 0); g.lineTo(q * .3, 0); g.moveTo(0, -q * .3); g.lineTo(0, q * .3); g.stroke(); }
+      else if (t === 1) { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { g.beginPath(); g.arc(i * q * .22, j * q * .22, q * .045, 0, 7); g.fill(); } }
+      else if (t === 2) { g.beginPath(); for (let i = 0; i < 5; i++) g.lineTo(-q * .35 + i * q * .175, i % 2 ? -q * .15 : q * .15); g.stroke(); }
+      else { g.strokeRect(-q * .25, -q * .25, q * .5, q * .5); g.beginPath(); g.arc(0, 0, q * .08, 0, 7); g.fill(); } g.restore(); }
+    folds(6, .18); light(); grain(30); vig(.5);
+  } else if (m === 'soie') {
+    const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, P[0]); gr.addColorStop(1, P[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 46; i++) { const y0 = H * (i / 40) - H * .2; g.beginPath(); g.moveTo(-50, y0); for (let x = -50; x <= W + 50; x += 20 * u) g.lineTo(x, y0 + Math.sin(x / W * 3.2 + i * .37) * H * .09 + Math.sin(x / W * 7 + i) * H * .02); g.lineTo(W + 50, H + 50); g.lineTo(-50, H + 50); g.closePath();
+      const l = g.createLinearGradient(0, y0 - 60 * u, 0, y0 + 140 * u); l.addColorStop(0, `rgba(255,250,235,${.05 + .08 * Math.abs(Math.sin(i * .9))})`); l.addColorStop(.35, P[2]); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.globalAlpha = .32; g.fill(); g.globalAlpha = 1; }
+    grain(14); vig(.4);
+  } else if (m === 'raph') {
+    g.fillStyle = P[0]; g.fillRect(0, 0, W, H); const q = 18 * u; for (let y = 0; y < H; y += q) for (let x = 0; x < W; x += q) { const o = Math.round((x + y) / q) % 2; g.fillStyle = o ? 'rgba(60,40,15,.35)' : 'rgba(255,230,180,.25)'; g.fillRect(x, y, o ? q : q / 2, o ? q / 2 : q); }
+    g.globalAlpha = .5; for (let i = 0; i < 900; i++) { g.strokeStyle = R() > .5 ? P[2] : P[1]; g.lineWidth = (1 + R() * 2) * u; g.beginPath(); const x = R() * W, y = R() * H; g.moveTo(x, y); g.lineTo(x + (R() - .5) * 60 * u, y + (R() - .5) * 8 * u); g.stroke(); } g.globalAlpha = 1; light(); grain(20); vig(.45);
+  } else {
+    g.fillStyle = P[0]; g.fillRect(0, 0, W, H); const z = 200 * u * (1 + ((+pi || 0) % 3) * .1); g.save(); g.translate(W / 2, H / 2); g.rotate(-.18); g.translate(-W, -H);
+    for (let y = 0; y < H * 2; y += z) for (let x = 0; x < W * 2; x += z) { const cx = x + ((y / z) % 2 ? z / 2 : 0), cy = y; for (let r = z * .46, k = 0; r > 4 * u; r -= z * .075, k++) { g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = P[1 + (k % (P.length - 1))]; g.fill(); }
+      g.fillStyle = P[0]; for (let a = 0; a < 6; a++) { g.beginPath(); g.ellipse(cx + Math.cos(a) * z * .5, cy + Math.sin(a) * z * .5, z * .06, z * .15, a, 0, 7); g.fill(); } }
+    g.restore(); folds(5, .2); light(); grain(22); vig(.45);
+  }
+  return (VLIB_C[ck] = c.toDataURL('image/jpeg', .86));
+}
+const vlibAll = () => Object.entries(VLIB).flatMap(([m, x]) => x.p.map((_, i) => `lib:${m}:${i}`));
+
+/* ================= PAGE D'ACCUEIL DE LA VITRINE (éditeur) ================= */
+const homeCfg = () => { const v = vitCfg(); v.home = v.home || {}; return v.home; };
+function homePicIds(h) { return h ? [...((h.hero || {}).pics || []), ...((h.gallery || {}).pics || []), (h.story || {}).pic, ...Object.values(h.catPics || {})].filter(x => x && !String(x).startsWith('lib:')) : []; }
+const homeTh = x => !x ? '' : String(x).startsWith('lib:') ? vlibGen(x, 240, 300) : (PH.t[x] || '');
+let HE = { lib: '' };
+function homeSet(fn) { const v = vitCfg(); v.home = v.home || {}; fn(v.home); db.settings.vitrine = v; save(); syncSoon(); }
+function homeFields() {
+  const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : null; }, set = (o, k, id) => { const x = g(id); if (x !== null) o[k] = x; };
+  homeSet(h => { h.hero = h.hero || {}; h.story = h.story || {}; h.gallery = h.gallery || {}; h.picks = h.picks || {}; h.info = h.info || {}; h.social = h.social || {};
+    set(h.hero, 'kick', 'hm_kick'); set(h.hero, 'title', 'hm_title'); set(h.hero, 'sub', 'hm_sub'); set(h.hero, 'btn', 'hm_btn');
+    set(h.picks, 'title', 'hm_pt'); set(h.story, 'kick', 'hm_sk'); set(h.story, 'title', 'hm_st'); set(h.story, 'text', 'hm_sx'); set(h.story, 'sign', 'hm_sg');
+    set(h.gallery, 'title', 'hm_gt'); set(h.info, 'addr', 'hm_ad'); set(h.info, 'map', 'hm_map'); set(h.info, 'hours', 'hm_hr'); set(h.info, 'phone', 'hm_ph');
+    set(h.social, 'ig', 'hm_ig'); set(h.social, 'tt', 'hm_tt'); set(h.social, 'fb', 'hm_fb'); });
+}
+function homeSlot(slot) { const h = homeCfg(); if (slot === 'hero') return ((h.hero || {}).pics || []); if (slot === 'gal') return ((h.gallery || {}).pics || []); if (slot === 'story') return [(h.story || {}).pic].filter(Boolean); if (slot.startsWith('cat:')) return [(h.catPics || {})[slot.slice(4)]].filter(Boolean); return []; }
+const HMAX = { hero: 5, gal: 6, story: 1 };
+function homePut(slot, id) {
+  homeSet(h => {
+    if (slot === 'hero' || slot === 'gal') { const o = slot === 'hero' ? (h.hero = h.hero || {}) : (h.gallery = h.gallery || {}); o.pics = (o.pics || []).filter(x => x !== id); if (o.pics.length >= HMAX[slot]) o.pics.pop(); o.pics.push(id); }
+    else if (slot === 'story') { h.story = h.story || {}; h.story.pic = id; }
+    else if (slot.startsWith('cat:')) { h.catPics = h.catPics || {}; h.catPics[slot.slice(4)] = id; }
+  });
+}
+function homeDel(slot, i) { homeFields(); homeSet(h => { if (slot === 'hero') h.hero.pics.splice(i, 1); else if (slot === 'gal') h.gallery.pics.splice(i, 1); else if (slot === 'story') h.story.pic = ''; else if (slot.startsWith('cat:')) delete (h.catPics || {})[slot.slice(4)]; }); homeEd(); }
+function homeFirst(slot, i) { homeFields(); homeSet(h => { const o = slot === 'hero' ? h.hero : h.gallery, [x] = o.pics.splice(i, 1); o.pics.unshift(x); }); homeEd(); }
+async function homeImg(inp, slot) {
+  const f = inp.files && inp.files[0]; if (!f) return; homeFields(); const u = URL.createObjectURL(f);
+  try {
+    const im = await loadImg(u), W = Math.min(1600, im.width), H = Math.round(W * Math.min(im.height / im.width, 1.4)), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const k = Math.max(W / im.width, H / im.height), x = c.getContext('2d'); x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+    let b = c.toDataURL('image/jpeg', .84); for (let q = .78; b.length > 1.15e6 && q > .4; q -= .08) b = c.toDataURL('image/jpeg', q);
+    const t = document.createElement('canvas'); t.width = 320; t.height = Math.round(320 * H / W); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+    const id = uid(), rec = { t: t.toDataURL('image/jpeg', .8), b, up: 0 }; PH.t[id] = rec.t; await phPut(id, rec);
+    homePut(slot, id); log('Page d\'accueil : photo ajoutée'); toast('Photo ajoutée'); phSync && setTimeout(() => phSync().catch(() => {}), 300);
+  } catch (e) { toast('Image illisible'); } finally { URL.revokeObjectURL(u); homeEd(); }
+}
+function homeLib(slot) { homeFields(); HE.lib = HE.lib === slot ? '' : slot; homeEd(slot); }
+function homeLibPick(slot, key) { homePut(slot, key); HE.lib = ''; toast('Visuel ajouté'); homeEd(slot); }
+function homePick(id) { homeFields(); homeSet(h => { h.picks = h.picks || {}; const L = h.picks.ids = h.picks.ids || []; const i = L.indexOf(id); if (i >= 0) L.splice(i, 1); else if (L.length < 10) L.push(id); else toast('10 coups de cœur au maximum'); }); homeEd('picks'); }
+function homeOn(on) { homeFields(); homeSet(h => { h.on = on; }); log(on ? 'Page d\'accueil activée' : 'Page d\'accueil désactivée'); homeEd(); }
+function homeUniv(on) { homeFields(); homeSet(h => { h.univ = on; }); homeEd('univ'); }
+function homeSave() { homeFields(); closeModal(); toast('Page d\'accueil enregistrée'); setTimeout(() => { syncNow().catch(() => {}); if (view === 'vitrine') VIEWS.vitrine(); }, 50); }
+function homeSlotHTML(slot, lab, hint) {
+  const L = homeSlot(slot), max = HMAX[slot] || 1, multi = max > 1;
+  return `<div class="hed-s"><div class="hed-h"><b>${lab}</b><span class="mut">${multi ? `${L.length} / ${max}` : ''}</span></div>${hint ? `<div class="mut" style="font-size:12px;margin:-2px 0 8px">${hint}</div>` : ''}
+    <div class="hed-row">${L.map((x, i) => `<div class="hed-t" style="background-image:url(${homeTh(x)})">${multi && i ? `<button class="hed-f" title="Mettre en premier" aria-label="Mettre en premier" onclick="homeFirst('${slot}',${i})">↑ 1<sup>re</sup></button>` : multi && L.length > 1 ? '<span class="hed-1">1<sup>re</sup></span>' : ''}<button class="px" onclick="homeDel('${slot}',${i})">×</button></div>`).join('')}
+      ${L.length < max || !multi ? `<label class="hed-add">${ic('camera')}<small>${L.length && !multi ? 'Changer' : 'Ma photo'}</small><input type="file" accept="image/*" onchange="homeImg(this,'${slot}')"></label>
+      <button class="hed-add lib ${HE.lib === slot ? 'on' : ''}" onclick="homeLib('${slot}')"><i class="hed-sw"></i><small>Visuel</small></button>` : ''}</div>
+    ${HE.lib === slot ? `<div class="hed-lib"><div class="mut" style="font-size:12px;margin-bottom:8px">Motifs BoutikTak, libres de droits. Une vraie photo de vos produits vend toujours mieux : gardez-les pour compléter.</div>${Object.entries(VLIB).map(([m, x]) => `<div class="hed-ln">${x.n}</div><div class="hed-lr">${x.p.map((_, i) => `<button style="background-image:url(${vlibGen(`lib:${m}:${i}`, 120, 150)})" onclick="homeLibPick('${slot}','lib:${m}:${i}')"></button>`).join('')}</div>`).join('')}</div>` : ''}</div>`;
+}
+function homeEd(focus) {
+  const h = homeCfg(), he = h.hero || {}, st = h.story || {}, ga = h.gallery || {}, pk = h.picks || {}, inf = h.info || {}, so = h.social || {}, on = !!h.on;
+  const cats = [...new Set(db.products.filter(p => p.active && p.price > 0).map(p => p.cat || 'Autres'))].slice(0, 12);
+  const L = db.products.filter(p => p.active && p.price > 0 && !(vitCfg().hide || []).includes(p.id)).slice(0, 300), sel = pk.ids || [];
+  const I = (id, lab, val, ph, mx, ta) => `<div><label class="f">${lab}</label>${ta ? `<textarea id="${id}" rows="${ta}" maxlength="${mx}" placeholder="${esc(ph)}">${esc(val || '')}</textarea>` : `<input id="${id}" maxlength="${mx}" value="${esc(val || '')}" placeholder="${esc(ph)}">`}</div>`;
+  const sc = document.querySelector('#ov .sheet'), y = sc ? sc.scrollTop : 0;
+  modal('Page d\'accueil', `<div class="hed">
+    <label class="it" style="cursor:pointer;padding:12px 0"><div class="grow"><b>Activer la page d'accueil</b><div class="mut">Grande photo, univers, histoire, galerie et infos, comme un vrai site.</div></div><span class="sw"><input type="checkbox" ${on ? 'checked' : ''} onchange="homeOn(this.checked)"><span></span></span></label>
+    <div style="${on ? '' : 'opacity:.45;pointer-events:none'}">
+    <h4>1. La grande photo d'accueil</h4>
+    ${homeSlotHTML('hero', 'Photos qui défilent', 'Jusqu\'à 5. Votre boutique, vos clientes, vos plus beaux produits.')}
+    <div class="g2">${I('hm_kick', 'Petit titre', he.kick, vitCfg().city || 'Ex : Abidjan · Cocody', 60)}${I('hm_btn', 'Texte du bouton', he.btn, 'Découvrir la collection', 40)}</div>
+    ${I('hm_title', 'Grand titre', he.title, db.settings.shopName, 60)}${I('hm_sub', 'Phrase sous le titre', he.sub, vitCfg().tagline || 'Ex : Le wax, réinventé, livré chez vous en 2 h.', 200, 2)}
+    <h4>2. Nos univers</h4>
+    <label class="it" style="cursor:pointer;padding:6px 0"><div class="grow"><b>Montrer les catégories en photos</b><div class="mut">Sinon, la photo d'un de vos produits est prise.</div></div><span class="sw"><input type="checkbox" ${h.univ !== false ? 'checked' : ''} onchange="homeUniv(this.checked)"><span></span></span></label>
+    ${h.univ !== false ? cats.map(c => homeSlotHTML('cat:' + c, esc(c))).join('') : ''}
+    <h4>3. Nos coups de cœur</h4>${I('hm_pt', 'Titre', pk.title, 'Nos coups de cœur', 60)}
+    <div class="mut" style="font-size:12px;margin:8px 0">${sel.length} / 10 choisis. Touchez pour ajouter ou retirer.</div>
+    <div class="hed-pk">${L.map(p => `<button class="${sel.includes(p.id) ? 'on' : ''}" onclick="homePick('${p.id}')">${(p.pics || [])[0] && PH.t[p.pics[0]] ? `<i style="background-image:url(${PH.t[p.pics[0]]})"></i>` : '<i></i>'}<span>${esc(p.name)}</span></button>`).join('')}</div>
+    <h4>4. Notre histoire</h4>${homeSlotHTML('story', 'Photo')}
+    <div class="g2">${I('hm_sk', 'Petit titre', st.kick, 'Notre histoire', 50)}${I('hm_sg', 'Signature', st.sign, 'Ex : Awa', 60)}</div>
+    ${I('hm_st', 'Titre', st.title, 'Ex : Née à Cocody, portée partout', 90)}${I('hm_sx', 'Votre histoire', st.text, 'Qui vous êtes, comment vous choisissez vos produits…', 900, 4)}
+    <h4>5. Galerie</h4>${homeSlotHTML('gal', 'Photos', 'Jusqu\'à 6 : la boutique, les coulisses, vos clientes…')}${I('hm_gt', 'Titre', ga.title, 'L\'univers ' + db.settings.shopName, 70)}
+    <h4>6. Infos pratiques</h4>${I('hm_ad', 'Adresse', inf.addr, 'Ex : Riviera 3, rue des Jardins, Cocody', 200, 2)}${I('hm_map', 'Lien Google Maps ou lieu', inf.map, 'Collez le lien de partage Google Maps', 300)}
+    ${I('hm_hr', 'Horaires', inf.hours, 'Ex : Lun – Sam : 9 h – 20 h', 300, 2)}${I('hm_ph', 'Téléphone', inf.phone, 'Ex : 07 07 07 07 07', 30)}
+    <h4>7. Réseaux sociaux</h4><div class="g2">${I('hm_ig', 'Instagram', so.ig, '@maboutique', 60)}${I('hm_tt', 'TikTok', so.tt, '@maboutique', 60)}</div>${I('hm_fb', 'Facebook', so.fb, 'Nom de la page ou lien', 120)}
+    </div>
+    <div class="row" style="gap:10px;margin-top:16px"><button class="btn full xl" onclick="homeSave()">${ic('check')} Enregistrer</button>${SYNC.cfg && SYNC.cfg.vurl ? `<button class="btn ghost xl" onclick="homeFields();syncNow().then(()=>window.open('${SYNC.cfg.vurl}','_blank'))">Voir</button>` : ''}</div></div>`);
+  const sc2 = document.querySelector('#ov .sheet'); if (sc2) sc2.scrollTop = y;
+}
+function homeCard() {
+  const h = homeCfg(), n = homePicIds(h).length + [...((h.hero || {}).pics || []), ...((h.gallery || {}).pics || [])].filter(x => String(x).startsWith('lib:')).length, hp = ((h.hero || {}).pics || [])[0];
+  return `<h3>Page d'accueil</h3><div class="card tap row" style="cursor:pointer;gap:14px" onclick="homeEd()"><div class="hed-cv" style="${hp ? `background-image:url(${homeTh(hp)})` : ''}">${hp ? '' : ic('camera')}</div>
+    <div class="grow"><b>${h.on ? 'Activée' : 'Votre vitrine comme un vrai site'}</b><div class="mut">${h.on ? `${n} photo${n > 1 ? 's' : ''} · grande photo, histoire, galerie, infos` : 'Ajoutez vos photos, votre histoire, vos horaires et vos réseaux.'}</div></div>${ic('store')}</div>`;
+}
+
 function vitStyleCard() {
   const c = vitCfg(), ok = vitStyleOk(), col = c.color || VCOL[0][0], th = id => id && PH.t[id] || '';
   const lock = ok ? '' : ` onclick="upsellVit('Votre couleur, votre logo et votre photo de couverture')" style="cursor:pointer"`;
@@ -4585,6 +4742,7 @@ VIEWS.vitrine = function () {
       ${F('waveQR') && F('momo') ? `<div class="mut" style="margin-top:10px">${db.settings.wave && /^https:\/\/pay\.wave\.com\//.test(db.settings.wave.code || '') ? 'Votre lien Wave sera proposé aux clients après confirmation.' : 'Ajoutez votre lien de paiement Wave (Réglages) pour le proposer aux clients.'}</div>` : ''}
       <button class="btn full xl" style="margin-top:14px" onclick="vitSave()">${ic('check')} Enregistrer</button></div>
     ${RESTO() ? restoMenuCard() : ''}
+    ${homeCard()}
     ${vitStyleCard()}
     ${vitFilmCard()}
     ${on ? vitDirCard() : ''}
