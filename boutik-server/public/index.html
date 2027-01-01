@@ -571,6 +571,13 @@ html.nuit .ph.img::after,html.nuit .uph.img::after{background:radial-gradient(el
 .lk-nuit{background:#0f0d0b;box-shadow:inset 0 0 0 3px #0f0d0b,inset 0 0 0 4px rgba(201,169,106,.6)}.lk-nuit b:nth-child(1){left:50%;top:9px;width:24px;height:30px;margin-left:-12px;border-radius:99px 99px 2px 2px;background:#6a4a2a}.lk-nuit b:nth-child(2){left:50%;bottom:8px;width:50%;margin-left:-25%;height:6px;background:linear-gradient(90deg,#f7e7c4,#c9a96a);border-radius:2px}
 .yglab{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
 .ygrow{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.ygrow .mut{font-size:12.5px}
+.lxg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lxg button{border:1.5px solid var(--line);border-radius:16px;padding:8px;text-align:left;background:var(--card)}
+.lxg button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lxg strong{display:block;font-size:13.5px;margin-top:7px}.lxg small{display:block;font-size:11.5px;color:var(--mut)}
+.lxg i{display:block;height:70px;border-radius:11px;position:relative;overflow:hidden}.lxg i b{position:absolute;display:block}
+.lx-classique{background:#f5f1ea}.lx-classique b:nth-child(1){left:8px;right:8px;top:8px;height:24px;border-radius:8px;background:#ff5a1f}.lx-classique b:nth-child(2){left:8px;top:38px;width:40%;height:24px;border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}.lx-classique b:nth-child(3){right:8px;top:38px;width:40%;height:24px;border-radius:8px;background:#1d9b5f}
+.lx-prestige{background:#f4efe7}.lx-prestige b:nth-child(1){left:8px;right:8px;top:8px;height:26px;border-radius:9px;background:#17140f;box-shadow:inset 0 0 0 2px #17140f,inset 0 0 0 3px rgba(201,169,106,.5)}.lx-prestige b:nth-child(2){left:8px;top:42px;width:44%;height:4px;background:#17140f}.lx-prestige b:nth-child(3){left:8px;top:52px;width:28%;height:10px;border-radius:9px;background:#c9a96a}
 .hed h4{font-size:15px;margin:22px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
 .hed-s{margin:8px 0 6px}.hed-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.hed-h b{font-size:13.5px}
 .hed-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -661,24 +668,28 @@ html.nuit #tour .tbub{background:#221d17}
 .mrepc .mi{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:rgba(216,183,120,.14);color:#d8b778}.mrepc .mt{flex:1;min-width:0}.mrepc small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#d8b778}
 .mrepc b{display:block;font-family:var(--serif);font-weight:400;font-size:24px;margin:3px 0 2px}.mrepc .mt span{display:block;font-size:13px;opacity:.72}
 #vitban{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:11px 16px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;animation:vitpulse 1.6s ease-in-out infinite;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vitban span{opacity:.85;overflow:hidden;text-overflow:ellipsis}
+#vitban span{opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;white-space:nowrap}#vitban b,#vitban svg{flex:none}
 @keyframes vitpulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 0 0 rgba(232,87,42,.45)}50%{box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 0 10px rgba(232,87,42,0)}}
 @media (prefers-reduced-motion:reduce){#vitban{animation:none}}
+body:has(#cartbar:not(:empty)) #vitban{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 /* ===== Caisse « Prestige » : ivoire, serif, filets fins, or ===== */
 html.lux{--bg:#f4efe7;--card:#fbf8f3;--ink:#17140f;--ink2:#3b352c;--mut:#8f8576;--line:#e2d8c8;--line2:#ece4d7;--acc:#17140f;--accl:#ebe3d6;--gold:#a8874f;--ok:#2f6b3e;--okl:#e6efe5;--dk:#17140f;--r:22px;--sh:none}
 html.lux body{background:var(--bg);letter-spacing:.003em}
 html.lux .top{background:rgba(244,239,231,.82)!important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border-bottom:1px solid transparent;padding-top:14px;padding-bottom:14px}
 html.lux .top .av{background:transparent!important;color:var(--ink)!important;font:400 22px/1 var(--serif)!important;box-shadow:inset 0 0 0 1px var(--gold),0 0 0 3px var(--bg),0 0 0 4px var(--line)}
 html.lux .top .t b{font:400 22px/1.05 var(--serif)!important;letter-spacing:-.005em}
-html.lux .top .t span{font:600 9.5px var(--sans)!important;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)!important;margin-top:3px;display:block}
+html.lux .top .t span{font:600 12px var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)!important;margin-top:3px;display:block}
 html.lux .top .ib{background:transparent!important;box-shadow:inset 0 0 0 1px var(--line)!important;color:var(--ink)}
 html.lux main h1{font:400 50px/.95 var(--serif)!important;letter-spacing:-.02em;margin:10px 0 18px}
 html.lux main h3{font:600 10.5px var(--sans)!important;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)!important;margin:26px 0 10px}
 html.lux .card,html.lux .ecard:not(.k-a){background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:22px!important}
-html.lux .ecard .eico,html.lux .ico{background:transparent!important;box-shadow:inset 0 0 0 1px var(--line);color:var(--gold)!important}
-html.lux .ecard .elbl{font:600 10.5px var(--sans)!important;letter-spacing:.24em!important;color:var(--gold)!important}
+html.lux .ecard .eico,html.lux .ico{background-color:transparent!important;box-shadow:inset 0 0 0 1px var(--line);color:var(--gold)!important}
+html.lux .ecard .elbl{font:600 12px var(--sans)!important;letter-spacing:.14em!important;color:var(--gold)!important}
 html.lux .ecard .ebig{font-family:var(--serif)!important;font-weight:400!important;letter-spacing:-.02em}
 html.lux .ecard .espk{background:transparent!important;box-shadow:inset 0 0 0 1px var(--line)}
+html.lux .ecard[style*="color:#fff"]:not(.k-a),html.lux .ecard[style*="color: #fff"]:not(.k-a){background:#17140f!important;border-color:#17140f!important;color:#f4efe7!important}
+html.lux .ecard[style*="color:#fff"] .elbl{color:#c9a96a!important;opacity:1!important}
+html.lux .ecard[style*="color:#fff"] .eico{box-shadow:inset 0 0 0 1px rgba(201,169,106,.35)!important;color:#c9a96a!important;background-color:transparent!important}
 html.lux .ecard.k-a{border:1px solid #17140f!important;border-radius:22px!important;background:#17140f!important;border-color:#17140f!important;color:#f4efe7!important;position:relative;overflow:hidden}
 html.lux .ecard.k-a::after{content:"";position:absolute;inset:8px;border:1px solid rgba(201,169,106,.28);border-radius:16px;pointer-events:none}
 html.lux .ecard.k-a .elbl{color:#c9a96a!important}
@@ -708,15 +719,16 @@ html.lux .pgrid{gap:22px 12px!important}
 html.lux .pc{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;text-align:left}
 html.lux .pc .ph{border-radius:18px!important;overflow:hidden;background:#ebe3d6!important;aspect-ratio:4/5!important;box-shadow:none!important}
 html.lux .pc .ph .phb{display:none}
+html.lux .pc .ph.tag{width:100%!important;height:auto!important;aspect-ratio:4/5!important;border-radius:18px!important;display:grid!important;place-items:center;font:400 44px/1 var(--serif)!important;letter-spacing:.02em;background:radial-gradient(90% 70% at 50% 35%,hsl(var(--th,30) 40% 94%),hsl(var(--th,30) 28% 84%))!important;color:hsl(var(--th,30) 30% 28%)!important;box-shadow:none!important;border:0!important}
 html.lux .pc .ph .phf{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:0!important;box-shadow:none!important;inset:0!important;position:absolute!important;transform:none!important}
 html.lux .pc.on .ph{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)!important}
 html.lux .pc .q{background:var(--ink)!important;color:var(--bg)!important;font:400 17px/1 var(--serif)!important;width:32px;height:32px;box-shadow:0 0 0 3px var(--bg)!important;top:10px!important;right:10px!important}
 html.lux .pc .n,html.lux .pc .nm,html.lux .pc>b,html.lux .pc .t{font:600 11px/1.4 var(--sans)!important;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
 html.lux .pc .pr,html.lux .pc .p{font:400 24px/1.1 var(--serif)!important}
 html.lux .cartbar .btn{height:66px!important;background:rgba(23,20,15,.94)!important;backdrop-filter:blur(18px);color:#f4efe7!important;box-shadow:0 26px 50px -22px rgba(23,20,15,.7)!important;padding:0 10px 0 24px!important;text-transform:none;letter-spacing:0}
-html.lux .cartbar .cb-l small{font:600 9.5px var(--sans)!important;letter-spacing:.22em;text-transform:uppercase;color:#c9a96a!important;opacity:1!important;display:block!important}
+html.lux .cartbar .cb-l small{font:600 12px var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:#c9a96a!important;opacity:1!important;display:block!important}
 html.lux .cartbar .cb-l b{font:400 26px/1.05 var(--serif)!important}
-html.lux .cartbar .cb-r{background:#c9a96a!important;color:#17140f!important;border-radius:999px;height:48px;padding:0 20px;display:inline-flex;align-items:center;gap:6px;font:700 11.5px var(--sans);letter-spacing:.16em;text-transform:uppercase}
+html.lux .cartbar .cb-r{background:#c9a96a!important;color:#17140f!important;border-radius:999px;height:48px;padding:0 20px;display:inline-flex;align-items:center;gap:6px;font:700 13px var(--sans);letter-spacing:.16em;text-transform:uppercase}
 html.lux nav.bot{background:rgba(251,248,243,.86)!important;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 0 0 1px var(--line),0 24px 50px -20px rgba(60,40,20,.35)!important}
 html.lux nav.bot button{color:var(--mut)!important;font-weight:600!important;letter-spacing:.04em}
 html.lux nav.bot button.on{background:var(--ink)!important;color:var(--bg)!important}
@@ -736,7 +748,7 @@ html.lux .seg button{border-radius:999px!important;font-weight:600!important;let
 html.lux .seg button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
 html.lux .tb{border:1px solid var(--line)!important;background:var(--card)!important;border-radius:22px!important;min-height:118px}
 html.lux .tb .tn{font:400 26px/1 var(--serif)!important;letter-spacing:-.01em}
-html.lux .tb .tl{font:600 9.5px var(--sans)!important;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)!important}
+html.lux .tb .tl{font:600 12px var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)!important}
 html.lux .tb .tp{background:transparent!important;box-shadow:inset 0 0 0 1px var(--line)!important;color:var(--ink)!important}
 html.lux .tb.on{background:#17140f!important;border-color:#17140f!important}
 html.lux .tb.on .tl,html.lux .tb.on .tm{color:#c9a96a!important;opacity:1}
@@ -757,6 +769,17 @@ html.lux.nuit .pc .ph{background:#1c1814!important}
 html.lux.nuit .cartbar .btn,html.lux.nuit .cartbar .btn:not(.acc):not(.ghost):not(.soft):not(.ok):not(.bad){color:#f3ece0!important;background:rgba(0,0,0,.9)!important;box-shadow:0 0 0 1px rgba(201,169,106,.3),0 26px 50px -22px #000!important}
 html.lux.nuit .g2>.btn.acc.xl+.btn.xl{box-shadow:inset 0 0 0 1px #c9a96a!important;color:#f3ece0!important;background:transparent!important}
 
+
+/* v90 */
+.sq{margin:16px 2px 0;padding:14px;border-radius:16px;background:rgba(0,0,0,.035)}.sq label.row{margin-top:12px}.login label.row small{display:block;font-size:12.5px;opacity:.65;font-weight:400;margin-top:2px}
+.exactb{margin:12px 0 2px;min-height:52px;font-size:16px}
+.firstp{text-align:center;padding:26px 18px;display:grid;gap:10px;justify-items:center}.firstp>svg{width:42px;height:42px;opacity:.5}.firstp b{font-size:19px}.firstp .btn{width:100%}
+.demob{display:grid;gap:12px;border:1.5px dashed var(--acc)}.demob .btn{width:100%}
+html.lux .elbl,html.lux main>h3,html.lux .hero .lbl,html.lux .yglab,html.lux .ecta,html.lux .t>span{font-size:12px!important;letter-spacing:.12em!important}
+html.lux .pc .n{font-size:12.5px!important;letter-spacing:.04em!important}
+html.lux .chip,html.lux nav.bot button,html.lux .nnew{font-size:12px!important}
+html.lux button small,html.lux .row2>div{font-size:12.5px!important}
+html.lux label.f{font-size:12.5px!important}
 </style>
 </head>
 <body>
@@ -1232,12 +1255,16 @@ function renderSetup() {
     <div class="card" style="color:var(--ink);margin-top:22px">
       <label class="f">Nom de la boutique</label><input id="s_shop" placeholder="Ex : Alimentation Chez Awa">
       <label class="f">Votre prénom (propriétaire)</label><input id="s_owner" placeholder="Ex : Konan">
+      <label class="f">Votre pays</label><select id="s_cty" onchange="setupCty()">${CTY_L.map(([k, f, n]) => `<option value="${k}" ${k === ctyGuess() ? 'selected' : ''}>${f} ${n}</option>`).join('')}</select>
       <div class="g2"><div><label class="f">Votre code secret</label><input id="s_pin" inputmode="numeric" maxlength="6" placeholder="4 ou 6 chiffres" data-int></div>
-      <div><label class="f">Monnaie</label><select id="s_cur">${curOpts(/^Europe\//.test((Intl.DateTimeFormat().resolvedOptions().timeZone) || '') ? 'EUR' : /Douala|Libreville|Brazzaville|Ndjamena|Bangui|Malabo/.test((Intl.DateTimeFormat().resolvedOptions().timeZone) || '') ? 'XAF' : 'XOF')}</select></div></div>
-      <label class="f">Votre numéro WhatsApp (pour recevoir les bilans)</label><input id="s_wa" inputmode="tel" placeholder="Ex : 225 07 00 00 00 00">
+      <div><label class="f">Monnaie</label><select id="s_cur">${curOpts(CTY[ctyGuess()].c)}</select></div></div>
+      <label class="f">Votre numéro WhatsApp (pour recevoir les bilans)</label><input id="s_wa" inputmode="tel" placeholder="${CTY[ctyGuess()].ex}">
       <label class="f">Adresse / téléphone (sur les reçus)</label><input id="s_tel" placeholder="Ex : Abidjan, Yopougon — 07 00 00 00 00">
       ${refField('s_ref')}
-      <label class="row" style="margin:16px 2px"><span class="grow">Ajouter des produits et une vendeuse de démonstration</span><span class="sw"><input type="checkbox" id="s_demo" checked><span></span></span></label>
+      <div class="sq"><b>Votre façon de vendre</b><div class="mut">On active ces fonctions pour vous. Vous pourrez changer plus tard.</div>
+      <label class="row"><span class="grow">Faites-vous crédit à vos clients ?<small>Suivi des dettes et rappels WhatsApp</small></span><span class="sw"><input type="checkbox" id="s_credit"><span></span></span></label>
+      <label class="row"><span class="grow">Livrez-vous des clients ?<small>Commandes WhatsApp, Yango, moto-taxi</small></span><span class="sw"><input type="checkbox" id="s_liv"><span></span></span></label></div>
+      <label class="row" style="margin:16px 2px"><span class="grow">Essayer d'abord avec des exemples<small>Faux produits et vendeuse pour découvrir. Un bouton efface tout ensuite.</small></span><span class="sw"><input type="checkbox" id="s_demo"><span></span></span></label>
       <button class="btn acc full xl" onclick="doSetup()">Créer ma boutique</button>
     </div>
     <div class="card" style="color:var(--ink)"><div class="row"><div class="ico">${ic('phone')}</div><div class="grow"><b>Votre boutique existe déjà ?</b><div class="mut">Connectez ce téléphone en scannant le code du premier téléphone.</div></div></div>
@@ -1248,20 +1275,20 @@ function doSetup() {
   if (!/^\d{4}(\d{2})?$/.test(pin)) return toast('Le code secret doit avoir 4 ou 6 chiffres');
   { const c = refClean(v('s_ref')); try { if (c) localStorage.setItem(REF_K, c); else localStorage.removeItem(REF_K); } catch (e) {} }
   db = blank();
-  db.settings = { shopName: v('s_shop') || 'Ma boutique', ownerName: v('s_owner') || 'Patron', ownerPin: pinHash(pin), curCode: CURS[v('s_cur')] ? v('s_cur') : 'XOF', currency: (CURS[v('s_cur')] || CURS.XOF).s, contact: v('s_tel'), lowDefault: 5, manualAllowed: true, defaultFund: 10000, ownerPhone: v('s_wa'), features: {}, essentiel: true, lang: 'fr', customT: {} };
+  db.settings = { shopName: v('s_shop') || 'Ma boutique', ownerName: v('s_owner') || 'Patron', ownerPin: pinHash(pin), curCode: CURS[v('s_cur')] ? v('s_cur') : 'XOF', currency: (CURS[v('s_cur')] || CURS.XOF).s, pays: (k => ({ country: PM_COUNTRY[k] ? k : 'XX', on: (PM_COUNTRY[k] || [0, []])[1].slice(), custom: [] }))(v('s_cty') || 'CI'), ctry: v('s_cty') || 'CI', contact: v('s_tel'), lowDefault: 5, manualAllowed: true, defaultFund: 10000, ownerPhone: v('s_wa'), features: {}, essentiel: true, lang: 'fr', customT: {} };
   me = { id: 'owner', role: 'owner' };
-  db.settings.defaultFund = demoP(10000); if (document.getElementById('s_demo').checked) seedDemo(); recomputeStock();
-  log('Création de la boutique', db.settings.shopName); save(); view = 'home'; render();
+  db.settings.defaultFund = demoP(10000); if (document.getElementById('s_credit').checked) db.settings.features.credit = true; if (document.getElementById('s_liv').checked) db.settings.features.livraison = true; if (document.getElementById('s_demo').checked) { seedDemo(); db.settings.demo = 1; } recomputeStock();
+  log('Création de la boutique', db.settings.shopName); save(); view = 'home'; render(); bioOffer('owner', 4000);
 }
 // Prix de démonstration convertis depuis le FCFA (taux indicatifs), arrondis comme en boutique
 const DEMO_RATE = { XOF: 1, XAF: 1, EUR: 1 / 655.957, KMF: .75, GNF: 14.5, CDF: 4.6, RWF: 2.3, BIF: 4.7, DJF: .3, NGN: 2.6, GHS: .0244, MAD: .0165, KES: .22 };
 function demoP(x) { const v = x * (DEMO_RATE[curCode()] || 1); if (curCode() === 'XOF' || curCode() === 'XAF') return x; const st = curD().dec ? (v < 10 ? .05 : v < 100 ? .5 : 1) : (v < 100 ? 5 : v < 1000 ? 50 : v < 10000 ? 100 : 500); return Math.max(st, rm(Math.round(v / st) * st)); }
 function seedDemo() {
   [['Riz parfumé 25 kg', 'Alimentation', 15500, 18500, 14], ['Huile Dinor 1 L', 'Alimentation', 1150, 1400, 40], ['Sucre en morceaux 1 kg', 'Alimentation', 750, 900, 30], ['Lait Nido 400 g', 'Alimentation', 2600, 3100, 18], ['Spaghetti 500 g', 'Alimentation', 350, 450, 60], ['Tomate concentrée 70 g', 'Alimentation', 90, 125, 120], ['Cube Maggi (boîte)', 'Alimentation', 1700, 2000, 9], ['Savon Kenzo', 'Hygiène', 250, 350, 48], ['Omo 500 g', 'Hygiène', 800, 1000, 25], ['Papier hygiénique x4', 'Hygiène', 900, 1200, 3], ['Coca-Cola 50 cl', 'Boissons', 350, 500, 72], ['Eau minérale 1,5 L', 'Boissons', 250, 400, 48], ['Jus Bissap 33 cl', 'Boissons', 200, 300, 4], ['Recharge crédit 1000', 'Services', 950, 1000, 100]]
-    .forEach(([name, cat, cost, price, stock]) => { const p = newProduct({ name, cat, cost: demoP(cost), price: demoP(price), stock, min: 5 }); db.products.push(p); move(p.id, stock, 'entrée', 'Stock initial'); });
+    .forEach(([name, cat, cost, price, stock]) => { const p = newProduct({ name, cat, cost: demoP(cost), price: demoP(price), stock, min: 5 }); p.demo = 1; db.products.push(p); move(p.id, stock, 'entrée', 'Stock initial'); });
   const coca = db.products.find(p => p.name.startsWith('Coca')); coca.pack = { name: 'Casier', qty: 24, price: demoP(11000) }; coca.wholesale = demoP(450); coca.minPrice = demoP(450);
-  const riz = newProduct({ name: 'Riz brisé (vrac)', cat: 'Alimentation', cost: demoP(420), price: demoP(500), unit: 'kg', min: 10 }); riz.pack = { name: 'Sac 50 kg', qty: 50, price: demoP(23500) }; riz.wholesale = demoP(470); db.products.push(riz); move(riz.id, 150, 'entrée', 'Stock initial');
-  db.employees.push({ id: uid(), name: 'Awa', pin: pinHash('1111'), active: true, ui: 'ultra' });
+  const riz = newProduct({ name: 'Riz brisé (vrac)', cat: 'Alimentation', cost: demoP(420), price: demoP(500), unit: 'kg', min: 10 }); riz.pack = { name: 'Sac 50 kg', qty: 50, price: demoP(23500) }; riz.wholesale = demoP(470); riz.demo = 1; db.products.push(riz); move(riz.id, 150, 'entrée', 'Stock initial');
+  db.employees.push({ id: uid(), name: 'Awa', pin: pinHash('1111'), active: true, ui: 'ultra', demo: 1 });
 }
 function newProduct(o) { const n = Math.max(0, ...db.products.map(p => +p.code.slice(1) || 0)) + 1; return { id: uid(), code: 'P' + String(n).padStart(4, '0'), name: o.name, cat: o.cat || 'Divers', cost: +o.cost || 0, price: +o.price || 0, stock: +o.stock || 0, min: +o.min || 0, barcode: o.barcode || '', labelSeq: 0, active: true, unit: o.unit || 'pièce', pack: o.pack || null, wholesale: +o.wholesale || 0, minPrice: +o.minPrice || 0, pics: o.pics || [], attrs: o.attrs || null, sub: o.sub || '', exp: o.exp || '', max: +o.max || 0, desc: o.desc || '', born: today() }; }
 
@@ -1299,7 +1326,7 @@ function pinKey(k) {
   if (!ok) { const p = document.getElementById('ppad'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); log('Code erroné', userName(pinUser), pinUser); save(); pinBuf = ''; setTimeout(drawPin, 200); return; }
   me = pinUser === 'owner' ? { id: 'owner', role: 'owner' } : { id: pinUser, role: 'emp' };
   log('Connexion'); save(); cart = newCart();
-  view = isOwner() ? 'home' : 'vendre'; pushWho(); { const hv = location.hash.slice(1); if ((isOwner() || (hv === 'commandes' && meVit())) && hv && VIEWS[hv] && hv !== 'connexion') { view = hv; try { history.replaceState(null, '', location.pathname); } catch (e) {} } } render(); if (!isOwner()) geoNotice(me.id);
+  view = isOwner() ? 'home' : 'vendre'; pushWho(); { const hv = location.hash.slice(1); if ((isOwner() || (hv === 'commandes' && meVit())) && hv && VIEWS[hv] && hv !== 'connexion') { view = hv; try { history.replaceState(null, '', location.pathname); } catch (e) {} } } render(); if (!isOwner()) geoNotice(me.id); bioOffer(me.id);
 }
 async function logout() {
   if (cart.items.length && !(await ask('Le panier en cours sera perdu.', { ok: 'Quitter', danger: true }))) return;
@@ -1325,10 +1352,15 @@ function setTheme(t) {
   document.querySelectorAll('.nightsw').forEach(x => x.checked = THEME === 'nuit');
 }
 const isNight = () => document.documentElement.classList.contains('nuit');
-/* Style de la caisse, au choix de chaque téléphone : Prestige (par défaut) ou Classique */
+/* Style de la caisse, au choix de chaque téléphone : Classique (par défaut) ou Prestige. La console peut imposer l'un des deux. */
 const LUX_K = 'boutik_style';
-function luxOn() { try { return localStorage.getItem(LUX_K) !== 'classique'; } catch (e) { return true; } }
-function setLux(on) { try { localStorage.setItem(LUX_K, on ? 'prestige' : 'classique'); } catch (e) {} const h = document.documentElement; h.classList.add('th-anim'); applyTheme(); setTimeout(() => h.classList.remove('th-anim'), 450); toast(on ? 'Style Prestige' : 'Style Classique'); }
+const STY_K = 'boutik_styles_cfg';
+function styleCfg() { let c = null; try { c = (typeof PUBC !== 'undefined' && PUBC && PUBC.styles) || JSON.parse(localStorage.getItem(STY_K) || 'null'); } catch (e) {} c = c || {}; const cl = c.classique !== false, pr = c.prestige !== false || !cl; return { classique: cl, prestige: pr, def: c.def === 'prestige' && pr ? 'prestige' : cl ? 'classique' : 'prestige' }; }
+function luxOn() { const c = styleCfg(); if (!c.prestige) return false; if (!c.classique) return true; let v = null; try { v = localStorage.getItem(LUX_K); } catch (e) {} return v ? v !== 'classique' : c.def === 'prestige'; }
+function styleSync() { try { const n = JSON.stringify((PUBC && PUBC.styles) || null); if (PUBC && PUBC.styles && n !== localStorage.getItem(STY_K)) { localStorage.setItem(STY_K, n); applyTheme(); if (me && VIEWS[view] && ['plus', 'reglages', 'mode'].includes(view)) VIEWS[view](); } } catch (e) {} }
+function setLux(on) { const sc = styleCfg(); if (!sc.classique || !sc.prestige) return toast('Le style de la caisse est choisi par BoutikTak'); try { localStorage.setItem(LUX_K, on ? 'prestige' : 'classique'); } catch (e) {} const h = document.documentElement; h.classList.add('th-anim'); applyTheme(); setTimeout(() => h.classList.remove('th-anim'), 450); toast(on ? 'Style Prestige' : 'Style Classique'); }
+const luxPick = () => { const sc = styleCfg(); if (!sc.classique || !sc.prestige) return `<div class="lxp"><div class="yglab" style="margin:12px 0 4px">Style de la caisse</div><div class="mut">${sc.prestige ? 'Prestige' : 'Classique'} (choisi pour toutes les boutiques)</div></div>`; return luxPick0(); };
+const luxPick0 = () => `<div class="lxp"><div class="yglab" style="margin:12px 0 8px">Style de la caisse</div><div class="lxg">${[['classique', 'Classique', 'Couleurs vives, gros boutons', 0], ['prestige', 'Prestige', 'Ivoire et or, élégant', 1]].map(([k, n, d, on]) => `<button class="${luxOn() === !!on ? 'on' : ''}" onclick="setLux(${on});VIEWS[view]&&VIEWS[view]()"><i class="lx-${k}"><b></b><b></b><b></b></i><strong>${n}</strong><small>${d}</small></button>`).join('')}</div></div>`;
 const luxSwitch = () => `<label class="it" style="cursor:pointer"><div class="ico">${ic('star')}</div><div class="grow"><b>Style Prestige</b><div class="mut">Ivoire et or, écriture élégante. Désactivez pour le style classique.</div></div><span class="sw"><input type="checkbox" ${luxOn() ? 'checked' : ''} onchange="setLux(this.checked)"><span></span></span></label>`;
 const nightSwitch = () => `<label class="it" style="cursor:pointer"><div class="ico">${ic('moon')}</div><div class="grow"><b>Mode nuit</b><div class="mut">Fond noir et or, reposant le soir</div></div><span class="sw"><input type="checkbox" class="nightsw" ${isNight() ? 'checked' : ''} onchange="setTheme(this.checked ? 'nuit' : 'clair')"><span></span></span></label>`;
 
@@ -1429,7 +1461,7 @@ function render() { setTimeout(countUp, 0); setTimeout(() => { try { vitBanner()
   document.getElementById('app').innerHTML = `
   <div class="top${!tabs.some(t => t[0] === view) ? ' sub' : ''}">${!tabs.some(t => t[0] === view) ? `<button class="ib backb" onclick="backBtn()" aria-label="Retour">${ic('chev', 's')}</button>` : ''}<div class="av ${isOwner() ? '' : 'e'}" style="${isOwner() ? 'background:var(--acc)' : ''}">${esc(initial(me.id))}</div>
     <div class="t" ${isOwner() && SHOPS.list.length > 1 ? `onclick="go('boutiques')" style="cursor:pointer"` : ''}><b>${esc(db.settings.shopName)}${isOwner() && SHOPS.list.length > 1 ? ' ▾' : ''}${SYNC.cfg ? `<span class="sync ${SYNC.state}" id="syncdot" title="Synchronisation"></span>` : ''}</b><span>${esc(userName(me.id))} · ${isOwner() ? 'Propriétaire' : isInv() ? 'Inventaire' : (sh ? 'En poste depuis ' + fmtTime(sh.start) : F('shifts') ? 'Caisse fermée' : RESTO() ? 'En service' : 'Vendeur')}</span></div>
-    ${voxBtn()}${isOwner() ? (n => `<button class="ib" onclick="go('alertes')" title="Alertes" style="position:relative">${ic('bell', 's')}${n ? `<span class="dot" style="position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:800">${n > 99 ? '99+' : n}</span>` : ''}</button>`)(alertCount()) : ''}${isWide() ? `<button class="ib" onclick="toggleLayout()" title="${LAYOUT === 'mobile' ? 'Version ordinateur' : 'Version mobile'}">${ic(LAYOUT === 'mobile' ? 'monitor' : 'mobile', 's')}</button>` : ''}${F('assistant') && !isInv() ? `<button class="ib" onclick="openAssistant()" title="Assistant" style="background:var(--dk);color:#fff">${ic('spark', 's')}</button>` : ''}<button class="ib" onclick="logout()" title="Changer d'utilisateur">${ic('logout', 's')}</button></div>
+    ${voxBtn()}${isOwner() ? (n => `<button class="ib" onclick="go('alertes')" title="Alertes" style="position:relative">${ic('bell', 's')}${n ? `<span class="dot" style="position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:800">${n > 9 ? '9+' : n}</span>` : ''}</button>`)(alertCount()) : ''}${isWide() ? `<button class="ib" onclick="toggleLayout()" title="${LAYOUT === 'mobile' ? 'Version ordinateur' : 'Version mobile'}">${ic(LAYOUT === 'mobile' ? 'monitor' : 'mobile', 's')}</button>` : ''}${F('assistant') && !isInv() ? `<button class="ib" onclick="openAssistant()" title="Assistant" style="background:var(--dk);color:#fff">${ic('spark', 's')}</button>` : ''}<button class="ib" onclick="logout()" title="Changer d'utilisateur">${ic('logout', 's')}</button></div>
   <main id="main"></main><div id="cartbar"></div>
   <nav class="bot">${tabs.map(([k, i, l, n]) => `<button class="${view === k || (k === 'tables' && (view === 'table' || view === 'vendre')) || (k === 'plus' && !tabs.some(t => t[0] === view) && !(RESTO() && (view === 'table' || view === 'vendre'))) ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${T(l)}${n ? `<span class="dot">${n}</span>` : ''}</button>`).join('')}</nav>`;
   (VIEWS[view] || VIEWS.vendre)(); pilView(view);
@@ -1646,7 +1678,7 @@ VIEWS.vendre = function () {
        ${picOf(p) ? phTile(picOf(p), 'ph') : `<div class="ph tag nt" style="--th:${catHue(p)}">${esc(nameTag(p))}</div>`}
        <div class="n">${esc(p.name)}</div>
        <div class="row"><span class="p grow">${nf(p.price)}${UNITS[p.unit] ? `<span class="mut"> /${UNITS[p.unit]}</span>` : ''}</span><span class="mut ${p.stock > 0 && p.stock <= p.min && !p.svc ? 'low' : ''}">${p.svc ? 'Plat' : p.stock <= 0 ? T('Rupture') : p.stock <= p.min ? 'Plus que ' + nq(p.stock) : nq(p.stock) + ' en stock'}</span></div></button>`).join('')}</div>${limBtn('v', list.length, 'VIEWS.vendre()')}`
-      : emptyBox('box', isOwner() ? 'Aucun produit. Ajoutez-en dans Stock.' : 'Aucun produit')}`
+      : (isOwner() && !db.products.some(p => p.active) ? `<div class="card firstp">${ic('box')}<b>Ajoutez votre premier produit</b><div class="mut">Une photo, un nom, un prix : c'est tout.</div><button class="btn acc full xl" onclick="editProduct()">${ic('plus')} Ajouter mon premier produit</button><button class="btn soft full" onclick="editProduct();setTimeout(()=>{const b=document.getElementById('dictBtn');if(b)b.click()},350)">${ic('mic', 's')} Dire le produit à voix haute</button></div>` : emptyBox('box', isOwner() ? 'Aucun produit dans ce rayon.' : 'Aucun produit'))}`
       : `<div class="card row"><div class="ico warn">${ic('lock')}</div><div class="grow"><b>Vente par scan uniquement</b><div class="mut">Le propriétaire exige que chaque article soit scanné.</div></div></div>`}`;
   const inp = document.getElementById('cq');
   if (inp) inp.addEventListener('input', () => { ui.q = inp.value; if (ui.lim) ui.lim.v = 0; const pos = inp.selectionStart; VIEWS.vendre(); const n = document.getElementById('cq'); n.focus(); n.setSelectionRange(pos, pos); });
@@ -1858,9 +1890,9 @@ function setPay(k) {
   document.querySelectorAll('#paySeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   const x = document.getElementById('payExtra'), t = cartTotal();
   if (k === 'cash' && t.total <= 0 && cart.ret) { x.innerHTML = t.total < 0 ? `<div class="card row" style="margin-top:12px;background:#f1ebff"><div class="grow">Rendez <b>${money(-t.total)}</b> au client, pris dans la caisse.</div></div>` : ''; return; }
-  if (k === 'cash') x.innerHTML = `<label class="f">${T('Le client donne')}</label>
+  if (k === 'cash') x.innerHTML = `<button type="button" class="btn soft full exactb" onclick="document.getElementById('given').value=${Math.max(0, t.total)};updChange()">${ic('check', 's')} Compte juste · ${money(Math.max(0, t.total))}</button><label class="f">${T('Le client donne')}</label>
     ${billsNow().length ? `<div class="bills">${billsNow().map(([n, bb, bc, coin]) => `<button type="button" class="bill ${coin ? 'coin' : ''}" style="--bb:${bb};--bc:${bc}" onclick="giveAdd(${n})" aria-label="${coin ? 'Pièce' : 'Billet'} de ${n}"><span class="num">${nf(n)}</span></button>`).join('')}</div>` : ''}
-    <div class="row" style="gap:8px;margin-top:8px"><input id="given" class="num grow" inputmode="numeric" placeholder="Montant reçu (facultatif)" oninput="updChange()" style="font-size:18px"><button type="button" class="btn ghost sm" style="min-height:54px" onclick="document.getElementById('given').value=${Math.max(0, t.total)};updChange()">Exact</button><button type="button" class="btn ghost sm" style="min-height:54px" aria-label="Effacer" onclick="document.getElementById('given').value='';updChange()">${ic('trash', 's')}</button></div>
+    <div class="row" style="gap:8px;margin-top:8px"><input id="given" class="num grow" inputmode="numeric" placeholder="Montant reçu (facultatif)" oninput="updChange()" style="font-size:18px"><button type="button" class="btn ghost sm" style="min-height:54px" aria-label="Effacer" onclick="document.getElementById('given').value='';updChange()">${ic('trash', 's')}</button></div>
     <div id="change"></div>`;
   if (k === 'momo') { const ms = payMethods('momo'), def = waveOn() && ms.some(m => m.name === 'Wave') ? 'Wave' : (ms[0] || {}).name;
     x.innerHTML = `${pmButtons('momo', def)}${waveOn() ? `<button id="waveBtn" class="btn full xl" style="margin-top:12px;background:#1dc8f2;color:#00263a;${def === 'Wave' ? '' : 'display:none'}" onclick="showWave()">${ic('scan')} Montrer le QR Wave au client</button>` : ''}
@@ -2091,7 +2123,7 @@ function shareReceipt(id) {
 }
 function sendReceipt(id, how) {
   const s = db.sales.find(x => x.id === id), txt = how === 'wa' ? receiptText(s) : receiptText(s).replace(/\*/g, ''), raw = v('rtel').replace(/[^\d+]/g, ''), mail = v('rmail').trim();
-  const intl = raw.replace(/^\+/, '').replace(/^00/, ''), wa = intl.length === 10 && /^0/.test(intl) ? '225' + intl : intl;
+  const intl = raw.replace(/^\+/, '').replace(/^00/, ''), wa = waNum(intl);
   if (raw) s.tel = raw; if (mail) s.mail = mail; save();
   const url = how === 'wa' ? `https://wa.me/${wa}?text=${encodeURIComponent(txt)}`
     : how === 'sms' ? `sms:${raw}?&body=${encodeURIComponent(txt)}`
@@ -3075,7 +3107,7 @@ function saveProduct(id) {
   if (id) { const p = prod(id), old = p.price; Object.assign(p, data); log('Produit modifié', name + (old !== p.price ? ` — prix ${nf(old)} → ${nf(p.price)}` : '')); }
   else { const p = newProduct({ ...data, stock: num(v('pst')) }); db.products.push(p); if (p.stock) move(p.id, p.stock, 'entrée', 'Stock initial'); log('Produit créé', `${p.code} ${name}`); id = null; var _np = p; }
   save(); closeModal(); render(); toast('Produit enregistré'); try { catShare(id ? prod(id) : _np); } catch (e) {}
-  if (typeof _np !== 'undefined' && _np && !isDec(_np) && Math.floor(_np.stock) > 0 && !_np.barcode) setTimeout(async () => { const k = Math.floor(_np.stock); if (await ask(`Imprimer ${nf(k)} étiquette${k > 1 ? 's' : ''} pour « ${esc(_np.name)} » ?`, { ok: 'Imprimer', sub: 'Une par article en stock.' })) labelsPicker([_np.id], { [_np.id]: k }); }, 350);
+  if (typeof _np !== 'undefined' && _np && !isDec(_np) && Math.floor(_np.stock) > 0 && !_np.barcode && lblAsk()) setTimeout(async () => { const k = Math.floor(_np.stock); if (await ask(`Imprimer ${nf(k)} étiquette${k > 1 ? 's' : ''} pour « ${esc(_np.name)} » ?`, { ok: 'Imprimer', sub: 'Une par article en stock.' })) labelsPicker([_np.id], { [_np.id]: k }); }, 350);
 }
 async function archiveProduct(id) { const p = prod(id); if (!(await ask(`Supprimer « ${esc(p.name)} » ?`, { ok: 'Supprimer', danger: true, sub: 'L\'historique des ventes est conservé.' }))) return; p.active = false; log('Produit supprimé', p.name); save(); closeModal(); render(); }
 function adjustStock(id) {
@@ -3122,7 +3154,7 @@ async function doReceive() {
     move(id, q, 'entrée', (note || 'Réception') + (lid ? ' — lot ' + p.lots[p.lots.length - 1].no : ''), lid); if (lid) syncExp(p); n += q; });
   log('Réception de marchandise', `${nq(n)} article(s)${sup ? ' — ' + supName(sup) + (amt - paid > 0 ? ' — dette ' + money(amt - paid) : '') : ''}${note ? ' — ' + note : ''}`); save(); closeModal(); render(); toast('Stock mis à jour');
   const qm = {}; Object.entries(recv).forEach(([id, q]) => { const p = prod(id); if (p && q > 0 && !isDec(p)) qm[id] = Math.floor(q); }); const nl = Object.values(qm).reduce((a, x) => a + x, 0);
-  if (nl && (isOwner() || db.settings.empCanReceive)) setTimeout(async () => { if (await ask(`Imprimer ${nf(nl)} étiquette${nl > 1 ? 's' : ''} pour les articles reçus ?`, { ok: 'Imprimer', sub: 'Une étiquette par article : le nombre est déjà rempli.' })) labelsPicker(Object.keys(qm), qm); }, 350);
+  if (nl && lblAsk() && (isOwner() || db.settings.empCanReceive)) setTimeout(async () => { if (await ask(`Imprimer ${nf(nl)} étiquette${nl > 1 ? 's' : ''} pour les articles reçus ?`, { ok: 'Imprimer', sub: 'Une étiquette par article : le nombre est déjà rempli.' })) labelsPicker(Object.keys(qm), qm); }, 350);
 }
 
 /* Recensement par scan */
@@ -3258,6 +3290,7 @@ function labeledOf(p) { const st = Math.max(0, Math.floor(p.stock || 0)); return
 const unlabeledOf = p => isDec(p) ? 0 : Math.max(0, Math.floor(p.stock || 0) - labeledOf(p));
 function labelsFor(id) { closeModal(); labelsPicker([id]); }
 function labelsPicker(pre, qmap) {
+  if (!db.settings.lblUsed) { db.settings.lblUsed = 1; save(); }
   const ps = db.products.filter(p => p.active).sort((a, b) => (unlabeledOf(b) > 0) - (unlabeledOf(a) > 0));
   const defQ = p => isDec(p) ? 0 : qmap ? (qmap[p.id] || 0) : pre ? (pre.includes(p.id) ? Math.max(1, unlabeledOf(p)) : 0) : (p.barcode ? 0 : unlabeledOf(p));
   const tot = ps.reduce((a, p) => a + defQ(p), 0);
@@ -3380,7 +3413,7 @@ function computeAlerts0() {
   reqPending().forEach(r => add('bad', 'Équipe', `${userName(r.user)} demande à badger hors de la boutique`, `${r.why} · ${fmtTime(r.at)} · touchez pour répondre`, `badgeReqShow('${r.id}')`));
   if (c.stockBas) fcList().filter(x => x.f.urgent && x.p.stock > x.p.min).slice(0, 5).forEach(({ p, f }) => add('warn', 'Stock', `${p.name} : ${fcDaysTxt(f.days)} de stock`, `Se vend ${fcRateTxt(f.rate, p)} · ${nq(Math.max(0, p.stock))} en stock. Commandez ${nq(f.q)}.`, `go('reassort')`));
   if (geoOn()) { const d1 = new Date(Date.now() - 864e5).toISOString(); db.log.filter(l => l.date >= d1 && l.action === 'Badge refusé hors boutique').slice(0, 5).forEach(l => add('bad', 'Équipe', 'Badge refusé hors de la boutique', `${l.detail} · ${fmtTime(l.date)}`, `go('controle')`)); }
-  if (c.stockBas) { act.filter(p => p.stock <= 0).forEach(p => add('bad', 'Stock', `Rupture : ${p.name}`, 'Plus aucun article', `editProduct('${p.id}')`)); act.filter(p => p.stock > 0 && p.min > 0 && p.stock <= p.min).forEach(p => add('warn', 'Stock', `Stock bas : ${p.name}`, `Il en reste ${nq(p.stock)} (alerte à ${nq(p.min)})`, `editProduct('${p.id}')`)); }
+  if (c.stockBas) { const R = act.filter(p => p.stock <= 0), L = act.filter(p => p.stock > 0 && p.min > 0 && p.stock <= p.min); if (R.length > 3) add('bad', 'Stock', `${R.length} produits en rupture`, R.slice(0, 4).map(p => p.name).join(', ') + '…', `go('stock')`); else R.forEach(p => add('bad', 'Stock', `Rupture : ${p.name}`, 'Plus aucun article', `editProduct('${p.id}')`)); if (L.length > 3) add('warn', 'Stock', `${L.length} produits presque finis`, L.slice(0, 4).map(p => p.name).join(', ') + '…', `go('reassort')`); else L.forEach(p => add('warn', 'Stock', `Stock bas : ${p.name}`, `Il en reste ${nq(p.stock)} (alerte à ${nq(p.min)})`, `editProduct('${p.id}')`)); }
   if (c.surstock) act.filter(p => p.max > 0 && p.stock > p.max).forEach(p => add('warn', 'Stock', `Surstock : ${p.name}`, `${nq(p.stock)} en stock pour un maximum de ${nq(p.max)} : argent immobilisé`, `editProduct('${p.id}')`));
   if (F('peremption') || F('lots')) act.filter(p => p.exp && p.stock > 0 && daysTo(p.exp) <= EXP_DAYS).forEach(p => { const dd = daysTo(p.exp); add(dd < 0 ? 'bad' : 'warn', 'Stock', `${dd < 0 ? 'Périmé' : 'Périme dans ' + dd + ' j'} : ${p.name}`, `${nq(p.stock)} en stock`, `editProduct('${p.id}')`); });
   if (c.dormant) { const lim = new Date(Date.now() - (+c.dormantJours || 30) * 864e5).toISOString(), sold = new Set(db.moves.filter(m => m.type === 'vente' && m.date >= lim).map(m => m.pid)), first = {}; db.moves.forEach(m => { if (!first[m.pid] || m.date < first[m.pid]) first[m.pid] = m.date; });
@@ -3776,7 +3809,7 @@ async function comptaSend(k) {
   try { const fl = files.map(f => new File([f.data], f.name, { type: f.type })); if (navigator.canShare && navigator.canShare({ files: fl })) { await navigator.share({ files: fl, title: `Dossier ${monthLabel(k)}`, text: msg }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   // Sans partage de fichiers : on télécharge, puis on ouvre WhatsApp ou l'e-mail avec le message (pièces jointes à ajouter).
   for (const f of files) await download(f.name, f.data, f.type);
-  const tel = String(ac.wa || '').replace(/\D/g, ''), wa = tel.length === 10 && tel[0] === '0' ? '225' + tel : tel;
+  const tel = String(ac.wa || '').replace(/\D/g, ''), wa = waNum(tel);
   modal('Envoyer au comptable', `<div class="mut" style="margin-bottom:10px">Les deux fichiers sont téléchargés sur cet appareil. Ouvrez WhatsApp ou l'e-mail, puis joignez-les au message.</div>
     <div class="list card" style="padding:4px 16px"><a class="it tap" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}"><div class="ico ok">${ic('send')}</div><div class="grow"><b>WhatsApp</b><div class="mut">${wa ? '+' + wa : 'Choisir le contact'}</div></div>${ic('chev', 's')}</a>
     <a class="it tap" href="mailto:${esc(ac.mail || '')}?subject=${encodeURIComponent(`Dossier comptable ${monthLabel(k)} — ${shop}`)}&body=${encodeURIComponent(msg)}"><div class="ico">${ic('inbox')}</div><div class="grow"><b>E-mail</b><div class="mut">${esc(ac.mail || 'Choisir le destinataire')}</div></div>${ic('chev', 's')}</a></div>`);
@@ -4156,7 +4189,7 @@ VIEWS.plus = function () {
   main().innerHTML = `<h1>Plus</h1>
     <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
     ${G.map(([t, ks]) => { const L = ks.map(k => byK[k]).filter(x => x && (full || simple.has(x[0]))); return L.length ? `<h3>${t}</h3><div class="card list" style="padding:2px 16px">${L.map(row).join('')}</div>` : ''; }).join('')}
-    <h3>Affichage</h3><div class="card list" style="padding:2px 16px">${luxSwitch()}${nightSwitch()}${voxSwitch()}${facileSwitch()}${numSwitch()}</div>
+    <h3>Affichage</h3><div class="card list" style="padding:2px 16px"><div class="it" style="display:block;padding-bottom:12px">${luxPick()}</div>${nightSwitch()}${voxSwitch()}${facileSwitch()}${numSwitch()}</div>
     <h3>Assistance</h3><div class="card list" style="padding:2px 16px">${helpRow()}</div>`;
 };
 
@@ -4164,6 +4197,7 @@ VIEWS.plus = function () {
 const LIV_BY = ['Yango', 'Glovo', 'Moto-taxi', 'Livreur de la boutique', 'Autre'];
 
 /* ===== Coursiers Yango (actif quand le serveur a la clé YANGO_TOKEN) ===== */
+const geoLink = g => `https://maps.google.com/?q=${g.lat},${g.lon}`;
 const ygCfg = () => db.settings.yango || {};
 function ygParse(t) { t = String(t || ''); const m = t.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/) || t.match(/[?&](?:q|ll|query)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i) || t.match(/(-?\d{1,2}\.\d{3,})\s*[,; ]\s*(-?\d{1,3}\.\d{3,})/); return m ? { lat: +m[1], lon: +m[2] } : null; }
 function ygHere() { return new Promise((ok, ko) => { if (!navigator.geolocation) return ko(new Error('Position indisponible')); navigator.geolocation.getCurrentPosition(p => ok({ lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6) }), e => ko(e), { enableHighAccuracy: true, timeout: 15000 }); }); }
@@ -4259,7 +4293,7 @@ function livWa(id, who) {
   const t = who === 'c'
     ? `Bonjour ${L.client},\nvotre commande chez *${db.settings.shopName}* ${L.st === 'route' ? 'est en route 🛵' : L.st === 'livree' ? 'a été livrée ✅ Merci !' : 'est bien enregistrée'}.\n\n${arts}\n*Total : ${money(s.total)}*${fc ? `\nLivraison : ${money(L.frais)} (à payer au livreur)` : ''}\n${s.pay === 'livraison' ? 'Paiement à la livraison.' : 'Déjà payé (' + payLabel(s) + ').'}\nAdresse : ${L.adr}\nLivreur : ${livWho(s)}${L.byTel ? ' · ' + L.byTel : ''}${db.settings.contact ? '\n' + db.settings.contact : ''}`
     : `Livraison *${db.settings.shopName}* · commande n°${s.no}\nClient : ${L.client} · ${L.tel}\nAdresse : ${L.adr}\n\n${arts}\n\n${toPay ? `*À encaisser chez le client : ${money(toPay + (fc ? L.frais : 0))}*${fc ? `\n(dont ${money(L.frais)} de livraison pour vous)` : ''}\nÀ reverser à la boutique : *${money(toPay)}*` : `Déjà payé par le client.${fc ? `\nEncaissez seulement vos frais : ${money(L.frais)}.` : ''}`}`;
-  window.open(waLink(who === 'c' ? L.tel : L.byTel, t + (who === 'c' && s.web ? vitTrackTxt(s.web) : '')), '_blank');
+  window.open(waLink(who === 'c' ? L.tel : L.byTel, t + (who === 'c' && s.web ? vitTrackTxt(s.web) : '') + (who !== 'c' && L.geo ? `\n📍 Position du client : ${geoLink(L.geo)}` : '')), '_blank');
 }
 async function livStep(id, st) {
   const s = db.sales.find(x => x.id === id); if (!s || !s.liv || s.cancelled) return;
@@ -4308,7 +4342,7 @@ function livCard(s) {
     : st === 'route' ? `<button class="btn ok sm grow" onclick="livStep('${s.id}','livree')">${ic('check', 's')} Livrée</button>`
     : due ? `<button class="btn ok sm grow" onclick="livPaidSheet('${s.id}')">${ic('cash', 's')} Argent reçu</button>` : '';
   return `<div class="card"><div class="row" style="align-items:flex-start"><div class="av" style="background:${hue(L.client)}">${esc((L.client[0] || '?').toUpperCase())}</div>
-    <div class="grow"><b>${esc(L.client)}</b> <span class="pill ${LIV_ST[st][1]}">${LIV_ST[st][0]}</span>${s.web ? ' <span class="pill acc">Vitrine</span>' : ''}<div class="mut">${esc(L.adr)}</div><div class="mut">n°${s.no} · ${fmtDate(s.date)} · ${esc(livWho(s))}</div></div><b class="num" style="font-size:18px">${nf(s.total)}</b></div>
+    <div class="grow"><b>${esc(L.client)}</b> <span class="pill ${LIV_ST[st][1]}">${LIV_ST[st][0]}</span>${s.web ? ' <span class="pill acc">Vitrine</span>' : ''}<div class="mut">${esc(L.adr)}${L.geo ? ` · <a target="_blank" rel="noopener" href="${geoLink(L.geo)}" style="color:var(--ink);font-weight:700">📍 Voir sur la carte</a>` : ''}</div><div class="mut">n°${s.no} · ${fmtDate(s.date)} · ${esc(livWho(s))}</div></div><b class="num" style="font-size:18px">${nf(s.total)}</b></div>
     <div class="mut" style="margin-top:8px;cursor:pointer" onclick="showReceipt(db.sales.find(x=>x.id==='${s.id}'))">${s.items.filter(i => i.qty > 0).map(i => qtyTxt(i) + ' × ' + esc(i.name)).join(' · ')}</div>
     <div class="row wrap" style="gap:6px;margin-top:8px">${s.cancelled ? '' : s.pay === 'livraison' ? (due ? `<span class="pill warn">À encaisser ${nf(due)}</span>` : `<span class="pill ok">Argent reçu</span>`) : `<span class="pill ok">Payé · ${esc(payLabel(s))}</span>`}${L.frais ? `<span class="pill">Livraison ${nf(L.frais)} · ${fc ? 'client' : 'boutique'}</span>` : ''}${isOwner() && !s.cancelled ? `<span class="pill ${benef >= 0 ? '' : 'bad'}">Bénéfice ${nf(benef)}</span>` : ''}</div>
     ${s.cancelled ? `<div class="mut" style="margin-top:8px;color:var(--bad)">${esc(s.cancelReason || '')}</div>`
@@ -4414,7 +4448,7 @@ function vitOrdersBlock() {
   return `<h3 style="display:flex;align-items:center;gap:8px">${ic('globe', 's')} Commandes en ligne à confirmer</h3>` + L.map(o => {
     const miss = o.items.filter(i => !prod(i.pid)), low = o.items.filter(i => prod(i.pid) && prod(i.pid).stock < i.qty);
     return `<div class="card" style="border:1.5px solid var(--acc)"><div class="row" style="align-items:flex-start"><div class="av" style="background:${hue(o.name)}">${esc((o.name[0] || '?').toUpperCase())}</div>
-      <div class="grow"><b>${esc(o.name)}</b> <span class="pill acc">${esc(o.no)}</span><div class="mut">${o.mode === 'emp' || o.mode === 'place' ? `<b>${o.mode === 'emp' ? 'À emporter' : 'Sur place'}</b>` : `${o.zone ? `<b>${esc(o.zone)}</b> · ` : ''}${esc(o.adr)}`}</div><div class="mut">${esc(o.tel)} · ${fmtDate(o.date)}</div></div><div style="text-align:right"><b class="num" style="font-size:18px">${nf(o.total)}</b>${o.zone ? `<div class="mut" style="font-size:12px">${o.fee === null || o.fee === undefined ? '+ livraison à confirmer' : o.fee ? '+ ' + nf(o.fee) + ' livraison' : 'livraison offerte'}</div>` : ''}</div></div>
+      <div class="grow"><b>${esc(o.name)}</b> <span class="pill acc">${esc(o.no)}</span><div class="mut">${o.mode === 'emp' || o.mode === 'place' ? `<b>${o.mode === 'emp' ? 'À emporter' : 'Sur place'}</b>` : `${o.zone ? `<b>${esc(o.zone)}</b> · ` : ''}${esc(o.adr)}${o.geo ? ` · <a target="_blank" rel="noopener" href="${geoLink(o.geo)}" style="color:var(--ink);font-weight:700">📍 Carte</a>` : ''}`}</div><div class="mut">${esc(o.tel)} · ${fmtDate(o.date)}</div></div><div style="text-align:right"><b class="num" style="font-size:18px">${nf(o.total)}</b>${o.zone ? `<div class="mut" style="font-size:12px">${o.fee === null || o.fee === undefined ? '+ livraison à confirmer' : o.fee ? '+ ' + nf(o.fee) + ' livraison' : 'livraison offerte'}</div>` : ''}</div></div>
       <div style="margin-top:10px">${o.items.map(i => `<div class="row" style="justify-content:space-between;padding:3px 0"><span>${nq(i.qty)} × ${esc(i.name)}</span><span class="num mut">${nf(i.price * i.qty)}</span></div>`).join('')}</div>
       ${o.note ? `<div class="mut" style="margin-top:6px">« ${esc(o.note)} »</div>` : ''}
       <div class="row wrap" style="gap:6px;margin-top:8px"><span class="pill">${o.pay === 'wave' ? 'Paiera par Wave' : 'Paiera à la livraison'}</span>${miss.length ? '<span class="pill bad">Produit supprimé</span>' : low.length ? `<span class="pill warn">Stock insuffisant : ${esc(low[0].name)}</span>` : '<span class="pill ok">En stock</span>'}</div>
@@ -4703,16 +4737,17 @@ function homeLook(k) { homeFields(); homeSet(h => { h.look = k; }); toast('Style
 function homeOn(on) { homeFields(); homeSet(h => { h.on = on; }); log(on ? 'Page d\'accueil activée' : 'Page d\'accueil désactivée'); homeEd(); }
 function homeUniv(on) { homeFields(); homeSet(h => { h.univ = on; }); homeEd('univ'); }
 function homeSave() { homeFields(); closeModal(); toast('Page d\'accueil enregistrée'); setTimeout(() => { syncNow().catch(() => {}); if (view === 'vitrine') VIEWS.vitrine(); }, 50); }
+const HDEF = () => RESTO() ? 'lib:raph:0' : 'lib:soie:0';
 function homeSlotHTML(slot, lab, hint) {
   const L = homeSlot(slot), max = HMAX[slot] || 1, multi = max > 1;
   return `<div class="hed-s"><div class="hed-h"><b>${lab}</b><span class="mut">${multi ? `${L.length} / ${max}` : ''}</span></div>${hint ? `<div class="mut" style="font-size:12px;margin:-2px 0 8px">${hint}</div>` : ''}
-    <div class="hed-row">${L.map((x, i) => `<div class="hed-t" style="background-image:url(${homeTh(x)})">${multi && i ? `<button class="hed-f" title="Mettre en premier" aria-label="Mettre en premier" onclick="homeFirst('${slot}',${i})">↑ 1<sup>re</sup></button>` : multi && L.length > 1 ? '<span class="hed-1">1<sup>re</sup></span>' : ''}<button class="px" onclick="homeDel('${slot}',${i})">×</button></div>`).join('')}
+    <div class="hed-row">${slot === 'hero' && !L.length ? `<div class="hed-t" style="background-image:url(${homeTh(HDEF())})"><span class="hed-1">Standard</span></div>` : ''}${L.map((x, i) => `<div class="hed-t" style="background-image:url(${homeTh(x)})">${multi && i ? `<button class="hed-f" title="Mettre en premier" aria-label="Mettre en premier" onclick="homeFirst('${slot}',${i})">↑ 1<sup>re</sup></button>` : multi && L.length > 1 ? '<span class="hed-1">1<sup>re</sup></span>' : ''}<button class="px" onclick="homeDel('${slot}',${i})">×</button></div>`).join('')}
       ${L.length < max || !multi ? `<label class="hed-add">${ic('camera')}<small>${L.length && !multi ? 'Changer' : 'Ma photo'}</small><input type="file" accept="image/*" onchange="homeImg(this,'${slot}')"></label>
       <button class="hed-add lib ${HE.lib === slot ? 'on' : ''}" onclick="homeLib('${slot}')"><i class="hed-sw"></i><small>Visuel</small></button>` : ''}</div>
     ${HE.lib === slot ? `<div class="hed-lib"><div class="mut" style="font-size:12px;margin-bottom:8px">Motifs BoutikTak, libres de droits. Une vraie photo de vos produits vend toujours mieux : gardez-les pour compléter.</div>${Object.entries(VLIB).map(([m, x]) => `<div class="hed-ln">${x.n}</div><div class="hed-lr">${x.p.map((_, i) => `<button style="background-image:url(${vlibGen(`lib:${m}:${i}`, 120, 150)})" onclick="homeLibPick('${slot}','lib:${m}:${i}')"></button>`).join('')}</div>`).join('')}</div>` : ''}</div>`;
 }
 function homeEd(focus) {
-  const h = homeCfg(), he = h.hero || {}, st = h.story || {}, ga = h.gallery || {}, pk = h.picks || {}, inf = h.info || {}, so = h.social || {}, on = !!h.on;
+  const h = homeCfg(), he = h.hero || {}, st = h.story || {}, ga = h.gallery || {}, pk = h.picks || {}, inf = h.info || {}, so = h.social || {}, on = h.on !== false;
   const cats = [...new Set(db.products.filter(p => p.active && p.price > 0).map(p => p.cat || 'Autres'))].slice(0, 12);
   const L = db.products.filter(p => p.active && p.price > 0 && !(vitCfg().hide || []).includes(p.id)).slice(0, 300), sel = pk.ids || [];
   const I = (id, lab, val, ph, mx, ta) => `<div><label class="f">${lab}</label>${ta ? `<textarea id="${id}" rows="${ta}" maxlength="${mx}" placeholder="${esc(ph)}">${esc(val || '')}</textarea>` : `<input id="${id}" maxlength="${mx}" value="${esc(val || '')}" placeholder="${esc(ph)}">`}</div>`;
@@ -4722,7 +4757,7 @@ function homeEd(focus) {
     <div style="${on ? '' : 'opacity:.45;pointer-events:none'}">
     <h4>Style de la page</h4><div class="hed-lk">${HLOOKS.map(([k, n, t]) => `<button class="${(h.look || 'prestige') === k ? 'on' : ''}" onclick="homeLook('${k}')"><i class="lk-${k}"><b></b><b></b><b></b></i><strong>${n}</strong><small>${t}</small></button>`).join('')}</div>
     <h4>1. La grande photo d'accueil</h4>
-    ${homeSlotHTML('hero', 'Photos qui défilent', 'Jusqu\'à 5. Votre boutique, vos clientes, vos plus beaux produits.')}
+    ${homeSlotHTML('hero', 'Photos qui défilent', (he.pics || []).length ? 'Jusqu\'à 5. Votre boutique, vos clientes, vos plus beaux produits.' : 'Pour l\'instant, un visuel standard s\'affiche. Touchez « Visuel » pour en choisir un autre, ou « Ma photo » pour mettre la vôtre.')}
     <div class="g2">${I('hm_kick', 'Petit titre', he.kick, vitCfg().city || 'Ex : Abidjan · Cocody', 60)}${I('hm_btn', 'Texte du bouton', he.btn, 'Découvrir la collection', 40)}</div>
     ${I('hm_title', 'Grand titre', he.title, db.settings.shopName, 60)}${I('hm_sub', 'Phrase sous le titre', he.sub, vitCfg().tagline || 'Ex : Le wax, réinventé, livré chez vous en 2 h.', 200, 2)}
     <h4>2. Nos univers</h4>
@@ -4742,12 +4777,12 @@ function homeEd(focus) {
     <div class="row" style="gap:10px;margin-top:16px"><button class="btn full xl" onclick="homeSave()">${ic('check')} Enregistrer</button>${SYNC.cfg && SYNC.cfg.vurl ? `<button class="btn ghost xl" onclick="homeFields();syncNow().then(()=>window.open('${SYNC.cfg.vurl}','_blank'))">Voir</button>` : ''}</div></div>`);
   const sc2 = document.querySelector('#ov .sheet'); if (sc2) sc2.scrollTop = y;
 }
-function homeQuick(on) { homeSet(h => { h.on = on; }); log(on ? 'Page d\'accueil activée' : 'Page d\'accueil désactivée'); toast(on ? 'Page d\'accueil activée' : 'Page d\'accueil désactivée'); syncNow().catch(() => {}); VIEWS.vitrine(); if (on && !((homeCfg().hero || {}).pics || []).length) homeEd(); }
+function homeQuick(on) { homeSet(h => { h.on = on; }); if (on) return (syncNow().catch(() => {}), VIEWS.vitrine(), toast('Page d\'accueil activée')); log(on ? 'Page d\'accueil activée' : 'Page d\'accueil désactivée'); toast(on ? 'Page d\'accueil activée' : 'Page d\'accueil désactivée'); syncNow().catch(() => {}); VIEWS.vitrine(); if (on && !((homeCfg().hero || {}).pics || []).length) homeEd(); }
 function homeCard() {
   const h = homeCfg(), n = homePicIds(h).length + [...((h.hero || {}).pics || []), ...((h.gallery || {}).pics || [])].filter(x => String(x).startsWith('lib:')).length, hp = ((h.hero || {}).pics || [])[0];
   return `<h3>Page d'accueil</h3><div class="card"><div class="row" style="cursor:pointer;gap:14px" onclick="homeEd()"><div class="hed-cv" style="${hp ? `background-image:url(${homeTh(hp)})` : ''}">${hp ? '' : ic('camera')}</div>
-    <div class="grow"><b>Votre vitrine comme un vrai site</b><div class="mut">${h.on ? `Activée · ${n} photo${n > 1 ? 's' : ''}` : 'Grande photo plein écran, histoire, galerie, horaires et réseaux.'}</div></div></div>
-    <label class="it" style="cursor:pointer;display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div class="grow" style="flex:1"><b>Activer la page d'accueil</b></div><span class="sw"><input type="checkbox" ${h.on ? 'checked' : ''} onchange="homeQuick(this.checked)"><span></span></span></label>
+    <div class="grow"><b>Votre vitrine comme un vrai site</b><div class="mut">${h.on !== false ? `Activée · ${n} photo${n > 1 ? 's' : ''}` : 'Grande photo plein écran, histoire, galerie, horaires et réseaux.'}</div></div></div>
+    <label class="it" style="cursor:pointer;display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div class="grow" style="flex:1"><b>Activer la page d'accueil</b></div><span class="sw"><input type="checkbox" ${h.on !== false ? 'checked' : ''} onchange="homeQuick(this.checked)"><span></span></span></label>
     <button class="btn full" style="margin-top:12px" onclick="homeEd()">${ic('camera')} Personnaliser : photos et textes</button></div>`;
 }
 
@@ -5075,7 +5110,7 @@ VIEWS.reglages = function () {
       <button class="btn full" style="margin-top:14px" onclick="saveSettings()">Enregistrer</button></div>
     <h3>Sécurité</h3>${bioCard()}
     ${ygCard()}
-    <h3>Apparence (ce téléphone)</h3><div class="card list" style="padding:4px 16px">${luxSwitch()}${nightSwitch()}</div>
+    <h3>Apparence (ce téléphone)</h3><div class="card" style="padding:4px 16px 14px">${luxPick()}</div><div class="card list" style="padding:4px 16px">${nightSwitch()}</div>
     <h3>Moyens de paiement</h3>${payCard()}
     ${F('waveQR') && F('momo') ? `<h3>Paiement Wave</h3>${waveCard()}` : ''}
     ${isOwner() ? `<h3>Paiements à distance</h3>${payNumsCard()}${waveAutoCard()}` : ''}
@@ -5229,7 +5264,7 @@ function onlineCard() {
 let PUBC = null;
 const serverURL = () => (SYNC.cfg && SYNC.cfg.url) || defaultServer();
 let PUBC_T = 0;
-async function pubCfg() { if (PUBC && Date.now() - PUBC_T < 3e5) return PUBC; PUBC_T = Date.now(); const u = serverURL(); if (!u) return null; try { const r = await fetch(u + '/api/public'); if (r.ok) { PUBC = await r.json(); if (PUBC.langs && JSON.stringify(PUBC.langs) !== JSON.stringify(VLANG)) { VLANG = PUBC.langs; try { localStorage.setItem('boutik_vlang', JSON.stringify(VLANG)); } catch (e) {} if (me && curLang() !== 'fr' && document.querySelector('.top')) render(); } } } catch (e) {} return PUBC; }
+async function pubCfg() { if (PUBC && Date.now() - PUBC_T < 3e5) return PUBC; PUBC_T = Date.now(); const u = serverURL(); if (!u) return null; try { const r = await fetch(u + '/api/public'); if (r.ok) { PUBC = await r.json(); styleSync(); if (PUBC.langs && JSON.stringify(PUBC.langs) !== JSON.stringify(VLANG)) { VLANG = PUBC.langs; try { localStorage.setItem('boutik_vlang', JSON.stringify(VLANG)); } catch (e) {} if (me && curLang() !== 'fr' && document.querySelector('.top')) render(); } } } catch (e) {} return PUBC; }
 const IOS_APP = () => !!(NATIVE && NATIVE.platform === 'ios');
 function subCard() {
   if ((SYNC.cfg.sub || {}).free) return `<div class="card row"><div class="ico" style="background:var(--okl);color:var(--ok)">${ic('check')}</div><div class="grow"><b>Abonnement offert</b><div class="mut">Aucun paiement à prévoir.</div></div></div>`;
@@ -5910,14 +5945,14 @@ async function ultraProdSave() {
 }
 // Choisir le mode : pour soi, et pour chaque vendeuse
 VIEWS.mode = function () {
-  if (!isOwner()) { main().innerHTML = `<h1>Mon appli</h1><div class="card list" style="padding:4px 16px">${modeRow(me.id)}${voxSwitch()}${luxSwitch()}${nightSwitch()}</div>`; return; }
+  if (!isOwner()) { main().innerHTML = `<h1>Mon appli</h1><div class="card list" style="padding:4px 16px">${modeRow(me.id)}${voxSwitch()}<div class="it" style="display:block;padding-bottom:12px">${luxPick()}</div>${nightSwitch()}</div>`; return; }
   const cur = db.settings.ownerUi === 'ultra' ? 'ultra' : ESS() ? 'ess' : 'full';
   const opt = (k, t, d, i) => `<button class="umode ${cur === k ? 'on' : ''}" onclick="modeSet('${k}')"><span class="ico">${ic(i)}</span><span class="grow"><b>${t}</b><span class="mut">${d}</span></span><span class="uradio"></span></button>`;
   main().innerHTML = `<h1>Comment voulez-vous votre appli ?</h1><div class="mut" style="margin:-6px 0 14px">Changez quand vous voulez. Rien n'est effacé.</div>
     ${opt('ultra', 'Ultra simple', 'Photos et gros chiffres : vendre, encaisser, voir sa journée. Lu à voix haute.', 'check')}
     ${opt('ess', 'Essentiel', 'L\'appli normale, allégée. Vous ajoutez les fonctions une par une.', 'grid')}
     ${opt('full', 'Complet', 'Toutes les fonctions : crédit, livraison, vitrine, inventaire, rapports…', 'grid')}
-    <h3>Sur ce téléphone</h3><div class="card list" style="padding:4px 16px">${voxSwitch()}${luxSwitch()}${nightSwitch()}</div>
+    <h3>Sur ce téléphone</h3><div class="card list" style="padding:4px 16px">${voxSwitch()}<div class="it" style="display:block;padding-bottom:12px">${luxPick()}</div>${nightSwitch()}</div>
     <div class="card" style="background:var(--warnl);border:0;margin-top:12px"><b>Sécurité gardée</b> dans les 3 modes : codes, contrôle de la caisse, journal.</div>
     ${db.employees.some(e => e.role !== 'inv') ? `<h3>Vos vendeuses</h3><div class="card list" style="padding:4px 16px">${db.employees.filter(e => e.role !== 'inv').map(e => modeRow(e.id)).join('')}</div>` : ''}`;
 };
@@ -5928,7 +5963,7 @@ function modeSet(k) { db.settings.ownerUi = k === 'ultra' ? 'ultra' : ''; if (k 
 
 /* ================= PAIEMENTS À DISTANCE : Wave automatique, liens de paiement WhatsApp ================= */
 // Numéro WhatsApp : 10 chiffres en Côte d'Ivoire → indicatif 225 ajouté
-const waNum = tel => { let d = String(tel || '').replace(/\D/g, ''); if (d.length === 10 && (payCfg().country || 'CI') === 'CI') d = '225' + d; return d; };
+const waNum = tel => { let d = String(tel || '').replace(/\D/g, '').replace(/^00/, ''); const c = dialOf(); if (!c.d || !c.len || (d.startsWith(c.d) && d.length > c.len)) return d; if (!c.keep0 && d[0] === '0') d = d.slice(1); return d.length === c.len ? c.d + d : d; };
 const openPay = u => { if (NATIVE) { window.open(u, '_blank'); toast('Payez dans Wave puis revenez dans BoutikTak'); } else location.href = u; };
 // --- Abonnement BoutikTak payé par Wave (si le fournisseur l'a activé dans la console)
 async function subPayWave(b) {
@@ -6229,8 +6264,19 @@ function bioEmpCard() { // dans « Ma caisse » de la vendeuse
   return `<h3>${T('Connexion rapide')}</h3><div class="card"><div class="row"><div class="ico ${on ? 'ok' : 'acc'}">${ic('finger')}</div><div class="grow"><b>${T('Visage ou empreinte')}</b><div class="mut">${on ? 'Activé sur ce téléphone.' : 'Entrez sans taper votre code.'}</div></div></div>
     ${on ? `<button class="btn soft full" style="margin-top:12px" onclick="bioOff('${me.id}')">Désactiver</button>` : `${bioWarn('votre')}<button class="btn acc full" style="margin-top:12px" onclick="bioOn('${me.id}')">${ic('finger', 's')} Activer sur ce téléphone</button>`}</div>`;
 }
-async function bioOn(id = 'owner') {
-  if (id === 'owner' ? !(await ownerAuth('Activer la connexion par visage ou empreinte')) : (!me || me.id !== id)) return;
+const BIO_NO = id => kf('bio_no_' + id);
+async function bioOffer(id, wait = 1500) {
+  await new Promise(r => setTimeout(r, wait));
+  try { if (!BIO_OK || !me || me.id !== id || bioSaved(id) || (id !== 'owner' && !bioEmpOk())) return; const n = JSON.parse(localStorage.getItem(BIO_NO(id)) || 'null'); if (n && (n.never || Date.now() < n.until)) return; } catch (e) { return; }
+  if (document.getElementById('dlg') || document.getElementById('ov')) return;
+  const apple = /iPhone|iPad|Mac/i.test(navigator.userAgent), what = apple ? 'Face ID' : 'votre visage ou votre empreinte';
+  const yes = await ask(`Entrer avec ${what} la prochaine fois ?`, { ok: 'Oui, activer', cancel: 'Plus tard', sub: `Plus besoin de taper votre code. À activer seulement si ce téléphone est le vôtre : toute personne dont ${apple ? 'le visage' : 'l\'empreinte'} est enregistré${apple ? '' : 'e'} dans ce téléphone pourrait entrer. Votre code reste valable.` });
+  if (yes) return bioOn(id, true);
+  const k = (JSON.parse(localStorage.getItem(BIO_NO(id)) || 'null') || {}).k || 0;
+  try { localStorage.setItem(BIO_NO(id), JSON.stringify({ k: k + 1, never: k + 1 >= 3, until: Date.now() + 7 * 864e5 })); } catch (e) {}
+}
+async function bioOn(id = 'owner', fresh) {
+  if (id === 'owner' ? !(fresh || (await ownerAuth('Activer la connexion par visage ou empreinte'))) : (!me || me.id !== id)) return;
   const label = id === 'owner' ? (db.settings.ownerName || 'Propriétaire') : userName(id);
   if (NATIVE && NATIVE.bio) { if (!(await NATIVE.bio.auth('Activer la connexion de ' + label))) return toast('Activation annulée'); localStorage.setItem(BIO_K(id), JSON.stringify({ native: true, date: now() })); log('Connexion biométrique activée', label + ' · sur ce téléphone'); save(); render(); return toast('Activé : vous entrerez avec votre visage ou votre empreinte'); }
   try {
@@ -6349,6 +6395,154 @@ function insights() {
   return out.slice(0, 6);
 }
 
+/* ===== Base de connaissances de l'assistant : répond à toute question sur l'utilisation de BoutikTak =====
+   k = mots-clés (synonymes, fautes courantes), t = titre, a = réponse, go = écran à ouvrir, own = réservé au patron, f = fonction liée */
+const KB = [
+  // --- Démarrer
+  { k: 'commencer debut demarrer premier pas guide visite tuto tutoriel apprendre decouvrir', t: 'Bien démarrer', a: 'Trois gestes suffisent : 1) ajoutez un produit (photo, nom, prix), 2) faites une vente dans <b>Caisse</b>, 3) le soir, envoyez-vous le <b>bilan sur WhatsApp</b> depuis l\'Accueil. La carte « Pour commencer » de l\'Accueil vous guide pas à pas.', go: 'demarrage', own: 1 },
+  { k: 'visite guidee revoir boutons explication ecran', t: 'Visite guidée', a: 'Dans <b>Plus → Revoir la visite guidée</b> : les principaux boutons expliqués en quelques étapes.', go: 'tour', own: 1 },
+  { k: 'exemple demo demonstration essai faux produit awa effacer exemples commencer pour de vrai', t: 'Mode essai (exemples)', a: 'Si vous avez créé la boutique avec des exemples, un bandeau « Mode essai » apparaît sur l\'Accueil. Touchez <b>Commencer pour de vrai</b> : les faux produits, la vendeuse Awa et les ventes d\'essai sont effacés, vos réglages restent.', own: 1 },
+  { k: 'pays monnaie devise fcfa cfa euro franc changer monnaie', t: 'Pays et monnaie', a: 'Le pays choisi à la création règle la monnaie, l\'indicatif WhatsApp et les Mobile Money. Pour changer la monnaie : <b>Plus → Paramètres & sauvegarde</b>, champ « Monnaie ». Pour les Mobile Money : <b>Moyens de paiement</b> dans les Paramètres.', go: 'reglages', own: 1 },
+  { k: 'installer telecharger icone ecran accueil telephone application play store apple store raccourci', t: 'Installer l\'appli', a: 'Sur Android (Chrome) : touchez « Installer l\'appli sur ce téléphone » sur l\'écran de connexion, ou le menu ⋮ → « Ajouter à l\'écran d\'accueil ». Sur iPhone (Safari) : bouton Partager → « Sur l\'écran d\'accueil ». L\'appli s\'ouvre ensuite comme une vraie application.' },
+  { k: 'internet hors ligne sans connexion reseau offline coupure donnees', t: 'Sans internet', a: 'BoutikTak marche <b>sans internet</b> : ventes, stock et caisse sont enregistrés sur le téléphone. Dès que le réseau revient, tout s\'envoie tout seul vers les autres téléphones de la boutique. Il faut internet seulement pour la vitrine, les liens de paiement, l\'IA et la dictée vocale.' },
+  { k: 'securite donnees perdre perdu vole telephone casse nouveau telephone recuperer', t: 'Sécurité des données', a: 'Si la boutique est <b>en ligne</b> (Paramètres → Suivi à distance), vos données sont aussi sur le serveur : sur un nouveau téléphone, touchez « Rejoindre ma boutique » et scannez le QR d\'un autre téléphone. Sinon, faites une <b>sauvegarde</b> chaque semaine dans Paramètres → Sauvegarde & export.', go: 'reglages', own: 1 },
+  { k: 'nom boutique changer renommer adresse telephone recu prenom whatsapp bilan modifier infos', t: 'Nom, adresse, WhatsApp', a: 'Dans <b>Plus → Paramètres & sauvegarde</b> : nom de la boutique, votre prénom, votre WhatsApp (pour les bilans), l\'adresse et le téléphone imprimés sur les reçus, puis « Enregistrer ».', go: 'reglages', own: 1 },
+  { k: 'ncc contribuable mention recu bas ticket message echange 7 jours logo recu', t: 'Personnaliser le reçu', a: 'Dans <b>Paramètres</b> : « N° contribuable (NCC) » et « Mention en bas du reçu » (ex. échange sous 7 jours). Le <b>logo sur le reçu</b> se règle dans la partie Imprimante Bluetooth.', go: 'reglages', own: 1 },
+  // --- Connexion et codes
+  { k: 'code oublie oublier perdu code secret pin mot de passe bloque', t: 'Code oublié', a: 'Une vendeuse qui a oublié son code : le patron lui en donne un nouveau dans <b>Plus → Équipe & droits</b>. Le patron qui a oublié le sien : entrez avec le <b>visage ou l\'empreinte</b> si c\'est activé, puis changez le code dans Paramètres. Sinon, touchez « Besoin d\'aide ? » sur l\'écran de connexion pour écrire à l\'assistance.' },
+  { k: 'changer code secret nouveau code modifier pin', t: 'Changer un code', a: 'Votre code : <b>Paramètres → Nouveau code secret</b> (6 chiffres recommandés). Celui d\'une vendeuse : <b>Équipe & droits</b>, sur sa fiche.', go: 'reglages', own: 1 },
+  { k: 'face id visage empreinte doigt biometrie reconnaissance faciale touch id entrer sans code connexion rapide', t: 'Visage ou empreinte', a: 'Après votre connexion, l\'appli propose « Entrer avec votre visage la prochaine fois ? ». Sinon : <b>Paramètres → Sécurité → Activer sur ce téléphone</b> (patron), ou <b>Ma caisse</b> pour une vendeuse. À faire seulement sur <b>son propre</b> téléphone. Le code reste valable en secours.', go: 'reglages' },
+  { k: 'deconnecter deconnexion quitter sortir changer utilisateur fermer session', t: 'Se déconnecter', a: 'Touchez le bouton de sortie en haut à droite (flèche). L\'écran « Qui travaille ? » revient : chacun entre avec son code, et chaque action est enregistrée à son nom.' },
+  // --- Produits et stock
+  { k: 'ajouter produit article nouveau creer marchandise enregistrer photo prix', t: 'Ajouter un produit', a: 'Dans <b>Stock → + Produit</b> (ou « Ajouter mon premier produit » si la caisse est vide) : photo, nom, prix d\'achat, prix de vente, stock de départ. Vous pouvez aussi <b>dire le produit</b> à voix haute (« Savon noir, 1 500, j\'en ai 20 ») ou scanner son code-barres.', go: 'stock', own: 1 },
+  { k: 'modifier prix changer prix produit corriger fiche produit', t: 'Modifier un produit', a: 'Dans <b>Stock</b>, touchez le produit : changez le prix, la photo, le stock minimum ou la catégorie, puis enregistrez. Le changement de prix est noté dans le journal.', go: 'stock', own: 1 },
+  { k: 'supprimer produit effacer article retirer enlever', t: 'Supprimer un produit', a: 'Dans <b>Stock</b>, ouvrez le produit puis « Supprimer ». L\'historique des ventes est conservé.', go: 'stock', own: 1 },
+  { k: 'categorie rayon classer ranger famille trier produits', t: 'Catégories', a: 'Chaque produit a une catégorie (Cosmétiques, Alimentation, Boissons…), choisie dans sa fiche. Les catégories s\'affichent en haut de la caisse pour trouver vite un article.', go: 'stock', own: 1 },
+  { k: 'reception arrivage entree stock reapprovisionner recu marchandise livraison fournisseur ajouter quantite', t: 'Recevoir de la marchandise', a: 'Dans <b>Stock → Réception</b>, notez les quantités reçues (ou photographiez la facture du grossiste si la fonction « Facture fournisseur en photo » est active). Le stock augmente et l\'achat est noté.', go: 'stock', own: 1 },
+  { k: 'stock bas rupture fini manque alerte seuil minimum racheter', t: 'Stock bas et ruptures', a: 'Chaque produit a un <b>stock minimum</b> dans sa fiche. En dessous, il apparaît en « Stock bas » et dans la cloche. La liste de ce qu\'il faut racheter est dans <b>Réassort</b>.', go: 'reassort', own: 1 },
+  { k: 'reassort quoi acheter commande grossiste prevoir combien commander', t: 'Réassort', a: 'L\'écran <b>Réassort</b> calcule, d\'après vos ventes, les produits qui vont manquer et combien en commander.', go: 'reassort', own: 1 },
+  { k: 'valeur stock combien vaut marchandise argent immobilise', t: 'Valeur du stock', a: 'En haut de l\'écran <b>Stock</b> : valeur au prix d\'achat et au prix de vente. Demandez-moi aussi « Combien vaut mon stock ? ».', go: 'stock', own: 1 },
+  { k: 'inventaire comptage compter stock recenser ecart inventaire surprise', t: 'Inventaire', a: 'Dans <b>Plus → Inventaires</b> (ou Stock → Recenser) : comptez ou filmez les rayons, BoutikTak compare avec le stock prévu et montre les écarts. L\'inventaire surprise peut être confié à une vendeuse.', go: 'inventaires', own: 1 },
+  { k: 'code barre codebarre scanner scan douchette lire etiquette camera', t: 'Scanner', a: 'Dans la caisse, touchez <b>Scanner les articles</b> et visez les codes-barres ou les étiquettes BoutikTak, plusieurs à la fois. Si la caméra ne s\'ouvre pas, autorisez-la dans les réglages du téléphone.', go: 'vendre' },
+  { k: 'photo produit image prendre photo galerie', t: 'Photos des produits', a: 'Dans la fiche du produit, touchez l\'appareil photo. La photo aide les vendeuses à reconnaître l\'article dans la caisse et s\'affiche sur la vitrine.', go: 'stock', own: 1, f: 'photos' },
+  { k: 'dicter voix dire produit micro parler vocal', t: 'Dire le produit', a: 'Dans le formulaire d\'un nouveau produit, touchez <b>Dire le produit</b> et parlez : « Savon noir, 1 500, j\'en ai 20 ». Le nom, le prix et le stock se remplissent. La dictée demande internet.', go: 'stock', own: 1 },
+  { k: 'importer import liste excel csv fichier produits en masse plusieurs produits', t: 'Importer une liste', a: 'Dans <b>Stock → Importer une liste</b> : un fichier Excel ou CSV avec nom, prix et stock.', go: 'stock', own: 1 },
+  // --- Vente et caisse
+  { k: 'vendre vente encaisser faire vente panier client payer caisse', t: 'Faire une vente', a: 'Dans <b>Caisse</b>, touchez les produits (ou scannez), puis <b>Encaisser</b>. Choisissez Espèces, Mobile Money ou Crédit, touchez les billets donnés par le client : la monnaie à rendre s\'affiche. Puis <b>Valider</b>.', go: 'vendre' },
+  { k: 'monnaie rendre rendu compte juste exact billet donne client', t: 'Rendre la monnaie', a: 'À l\'encaissement, touchez les billets que le client vous donne (ou « Compte juste » s\'il donne le montant exact) : BoutikTak affiche la monnaie à rendre.', go: 'vendre' },
+  { k: 'recu ticket envoyer recu whatsapp sms client facture', t: 'Reçu', a: 'Après la vente, touchez <b>Envoyer le reçu</b> : WhatsApp, SMS ou e-mail. Le reçu a un code vérifiable. Avec une imprimante Bluetooth, il peut s\'imprimer à chaque vente.', go: 'vendre' },
+  { k: 'quantite plusieurs meme article augmenter diminuer panier enlever article retirer panier', t: 'Quantités dans le panier', a: 'Touchez un produit plusieurs fois pour augmenter la quantité. Dans « Encaisser », les boutons − et + changent la quantité ; « Vider » efface le panier.', go: 'vendre' },
+  { k: 'mobile money orange money mtn moov wave djamo momo paiement telephone', t: 'Mobile Money', a: 'À l\'encaissement, choisissez <b>Mobile Money</b> puis l\'opérateur. La liste se règle dans <b>Paramètres → Moyens de paiement</b> selon votre pays. Vérifiez ensuite les paiements avec vos SMS dans « Vérifier le Mobile Money ».', go: 'reglages', f: 'momo' },
+  { k: 'paiement mixte moitie especes moitie wave deux moyens', t: 'Paiement mixte', a: 'À l\'encaissement, choisissez « Mixte » : une partie en espèces, le reste par Wave, Orange… sur la même vente.', go: 'vendre', f: 'mixte' },
+  { k: 'credit dette client paie plus tard doit argent cahier dettes rembourser acompte echeance', t: 'Vente à crédit', a: 'À l\'encaissement, choisissez <b>Crédit</b> : nom et téléphone du client, acompte éventuel et échéances. Les dettes et les rappels WhatsApp sont dans <b>Plus → Crédits clients</b>. Si le bouton Crédit n\'apparaît pas, activez « Vente à crédit » dans Fonctions.', go: 'credits', f: 'credit' },
+  { k: 'relance rappel client doit whatsapp relancer dette retard', t: 'Relancer un client', a: 'Dans <b>Crédits clients</b>, touchez le client puis « Relancer » : un message WhatsApp poli avec le montant est prêt à envoyer.', go: 'credits', own: 1, f: 'credit' },
+  { k: 'remise reduction rabais baisser total', t: 'Remise', a: 'Dans « Encaisser », ouvrez les options puis <b>Remise</b>. Le code du patron est demandé ; la remise apparaît dans le contrôle.', go: 'vendre', f: 'remise' },
+  { k: 'marchander negocier prix minimum discuter prix', t: 'Marchandage', a: 'Dans « Encaisser », <b>Négocier un prix</b> : la vendeuse peut descendre jusqu\'au prix minimum fixé dans la fiche produit ; en dessous, il faut le code du patron.', go: 'vendre', f: 'nego' },
+  { k: 'annuler vente erreur supprimer vente tromper', t: 'Annuler une vente', a: 'Ouvrez la vente dans <b>Toutes les ventes</b> (ou « Mes ventes » pour une vendeuse) et demandez l\'annulation. Le stock est remis. Une vendeuse doit avoir l\'accord du patron, qui valide dans Contrôle.', go: 'ventes' },
+  { k: 'retour echange rembourser client rapporte article', t: 'Retour ou échange', a: 'Ouvrez la vente puis <b>Retour ou échange</b> : les articles rendus reviennent dans le stock, et vous remboursez ou échangez.', go: 'ventes', f: 'retours' },
+  { k: 'gros grossiste prix de gros revendeur', t: 'Prix de gros', a: 'Réglez le prix de gros dans la fiche produit. À l\'encaissement, cochez <b>Client grossiste</b>.', go: 'stock', f: 'gros' },
+  { k: 'carton casier sac kilo detail paquet conditionnement vrac litre metre', t: 'Carton, sac, kilo', a: 'Dans la fiche produit : « Se vend au kilo » si besoin, puis <b>Carton, prix de gros, marchandage</b> : nom (Casier), contenu (24), prix du carton. À la caisse, on choisit l\'unité ou le carton.', go: 'stock', f: 'carton' },
+  { k: 'taille couleur variante vetement chaussure pointure modele', t: 'Tailles et couleurs', a: 'Activez « Tailles et couleurs » dans Fonctions, puis <b>Stock → Modèle tailles / couleurs</b> : chaque taille et couleur a son stock et ses étiquettes.', go: 'stock', f: 'variantes' },
+  { k: 'peremption date limite expire perime dlc', t: 'Dates de péremption', a: 'Activez « Dates de péremption » dans Fonctions, puis indiquez la date la plus proche dans chaque fiche produit. Une alerte arrive avant la date.', go: 'fonctions', f: 'peremption' },
+  { k: 'restaurant maquis table addition plat boisson serveur cuisine menu', t: 'Restaurant et maquis', a: 'Activez « Maquis et restaurant » dans Fonctions : la caisse devient un plan des tables. On ajoute plats et boissons pendant le repas, puis on encaisse tout ou une partie. Les plats peuvent être sans stock.', go: 'fonctions', f: 'resto' },
+  { k: 'qr table commander table client scanne menu plat du jour epuise horaires', t: 'QR des tables et menu', a: 'En mode restaurant, la vitrine sert de menu : plat du jour, plats épuisés, horaires, et des <b>QR à poser sur les tables</b> pour que les clients commandent.', go: 'vitrine', own: 1, f: 'resto' },
+  // --- Caisse et contrôle des vendeuses
+  { k: 'ouvrir caisse fond de caisse debut journee badger arrivee prise de poste', t: 'Ouvrir la caisse', a: 'La vendeuse va dans <b>Ma caisse → Ouvrir ma caisse</b> et compte l\'argent déjà dans le tiroir (fond de caisse). Ses ventes sont rattachées à son poste.', go: 'poste' },
+  { k: 'fermer caisse fin journee cloturer compter argent soir sortie', t: 'Fermer la caisse', a: 'Dans <b>Ma caisse → Fermer ma caisse</b>, la vendeuse compte billets et pièces. Le patron voit ensuite dans <b>Contrôle</b> s\'il manque ou s\'il y a trop d\'argent.', go: 'poste' },
+  { k: 'comptage aveugle vendeuse vendeur voit voir pas montant attendu combien doit avoir caisse', t: 'Comptage à l\'aveugle', a: 'La vendeuse compte sa caisse sans voir combien elle devrait avoir : elle ne peut pas ajuster. Activé dans Fonctions.', go: 'fonctions', own: 1, f: 'blind' },
+  { k: 'controle verifier manque vol ecart suspect caisse vendeuse triche', t: 'Contrôle', a: 'L\'onglet <b>Contrôle</b> montre les caisses fermées, les manques, les annulations, les remises et les ventes suspectes. Demandez-moi « Y a-t-il des vols ? » pour un résumé.', go: 'controle', own: 1 },
+  { k: 'vendeuse vendeur employe ajouter equipe caissiere recruter nouvelle', t: 'Ajouter une vendeuse', a: 'Dans <b>Plus → Équipe & droits</b> : prénom et code à 4 ou 6 chiffres. Vous choisissez ce qu\'elle peut faire. Elle ne voit ni vos marges ni vos prix d\'achat.', go: 'equipe', own: 1 },
+  { k: 'droits permission autoriser interdire vendeuse peut voir acces', t: 'Droits des vendeuses', a: 'Dans <b>Équipe & droits</b>, sur la fiche de chaque vendeuse : ce qu\'elle peut faire (remises, réception de stock, retours…) et son mode d\'affichage.', go: 'equipe', own: 1 },
+  { k: 'presence presences badge retard retards heure arrivee pointage vendeuse vendeur ponctuel', t: 'Présences', a: 'Dans <b>Plus → Présences</b> : qui a badgé, à quelle heure, les retards.', go: 'presences', own: 1, f: 'shifts' },
+  { k: 'position gps localisation vendeuse vendeur loin boutique geolocalisation trouve', t: 'Position des vendeuses', a: 'La fonction « Position des vendeurs » enregistre où est le téléphone à l\'ouverture, aux ventes et à la fermeture, et signale ce qui se fait loin de la boutique. La vendeuse en est prévenue.', go: 'fonctions', own: 1, f: 'geo' },
+  { k: 'objectif prime challenge motiver chiffre du jour vendeuse', t: 'Objectifs', a: 'Dans <b>Plus → Objectifs</b> : chiffre du jour, ventes par vendeuse, produit à pousser, prime en option. Chaque vendeuse voit sa progression.', go: 'objectifs', own: 1, f: 'objectifs' },
+  { k: 'journal historique qui a fait quoi action trace activite surveiller', t: 'Journal d\'activité', a: 'Dans <b>Plus → Journal d\'activité</b> : chaque action, qui l\'a faite et quand.', go: 'journal', own: 1 },
+  // --- Argent et bilans
+  { k: 'bilan soir journee whatsapp rapport jour recevoir resultat', t: 'Bilan du jour', a: 'Sur l\'<b>Accueil</b>, touchez « Bilan sur WhatsApp » : ventes, espèces, Mobile Money, marge, dépenses et bénéfice du jour, prêts à envoyer à votre numéro.', go: 'home', own: 1 },
+  { k: 'chiffre affaires ca semaine mois annee comparer evolution courbe', t: 'Chiffre d\'affaires', a: 'Dans <b>Plus → Chiffre d\'affaires</b> : par jour, semaine, mois ou année, comparé à la période d\'avant.', go: 'ca', own: 1 },
+  { k: 'benefice marge gagner profit rentable combien je gagne', t: 'Bénéfice et marge', a: 'Le bénéfice = ventes − prix d\'achat des articles vendus − dépenses. Il s\'affiche sur l\'Accueil et dans le bilan. Pour qu\'il soit juste, renseignez le <b>prix d\'achat</b> de chaque produit.', go: 'home', own: 1 },
+  { k: 'depense loyer transport electricite charge facture sortie argent', t: 'Dépenses', a: 'Dans <b>Plus → Dépenses</b> : notez loyer, transport, électricité… Elles sont déduites du bénéfice.', go: 'depenses', own: 1, f: 'depenses' },
+  { k: 'fournisseur grossiste dette fournisseur achat a credit payer fournisseur', t: 'Fournisseurs', a: 'Dans <b>Plus → Fournisseurs</b> : vos achats, ce que vous devez et les paiements.', go: 'fournisseurs', own: 1, f: 'fournisseurs' },
+  { k: 'facture photo ia grossiste photographier remplir automatique', t: 'Facture en photo (IA)', a: 'À la réception du stock, photographiez la facture du grossiste : produits et quantités se remplissent tout seuls. Internet nécessaire.', go: 'stock', own: 1, f: 'factureIA' },
+  { k: 'comptable compta dossier mois excel pdf impots declaration expert', t: 'Dossier comptable', a: 'Dans <b>Plus → Dossier comptable</b> : choisissez le mois, puis Excel ou rapport PDF, et envoyez-le au comptable.', go: 'compta', own: 1 },
+  { k: 'toutes ventes liste ventes historique ventes filtrer', t: 'Toutes les ventes', a: 'Dans <b>Plus → Toutes les ventes</b> : filtrez par jour, par vendeuse ou par anomalie, et ouvrez une vente pour la voir en détail.', go: 'ventes', own: 1 },
+  { k: 'verifier mobile money sms recu paiement pas recu', t: 'Vérifier le Mobile Money', a: 'Dans <b>Plus → Vérifier le Mobile Money</b>, comparez les ventes MoMo avec les SMS reçus et marquez chaque paiement reçu ou non.', go: 'momo', own: 1, f: 'momoCheck' },
+  { k: 'lien paiement distance payer a distance client loin envoyer lien', t: 'Liens de paiement', a: 'Dans <b>Plus → Liens de paiement</b> : le client reçoit un lien WhatsApp et paie à distance (Wave, Orange, MTN, Moov).', go: 'liens', own: 1, f: 'payLinks' },
+  { k: 'wave qr marchand code qr paiement', t: 'Paiement Wave par QR', a: 'Activez « Paiement Wave par QR code » dans Fonctions, puis <b>Paramètres → Paiement Wave</b>. À l\'encaissement, le QR s\'affiche avec le montant.', go: 'reglages', own: 1, f: 'waveQR' },
+  { k: 'fidelite carte fidele cadeau code promo client regulier point', t: 'Fidélité et promos', a: 'Dans <b>Plus → Fidélité et promos</b> : carte de fidélité par numéro de téléphone (cadeau au Nᵉ achat) et codes promo en caisse et sur la vitrine.', go: 'fidelite', own: 1, f: 'fidelite' },
+  // --- Vitrine en ligne
+  { k: 'vitrine site internet boutique en ligne catalogue lien tiktok facebook instagram vendre en ligne', t: 'Vitrine en ligne', a: 'Dans <b>Plus → Vitrine en ligne</b>, activez-la en un geste : vos produits en stock sont visibles sur internet. Touchez <b>Partager sur WhatsApp</b> pour envoyer le lien.', go: 'vitrine', own: 1, f: 'vitrine' },
+  { k: 'commande en ligne client commande vitrine recevoir commande notification', t: 'Commandes en ligne', a: 'Les commandes de la vitrine arrivent en quelques secondes : bandeau en bas de l\'écran et notification. Ouvrez <b>Commandes en ligne</b>, prenez-la en charge, confirmez au client sur WhatsApp, puis encaissez.', go: 'commandes', f: 'vitrine' },
+  { k: 'caissiere caissieres vendeuse recoit recevoir commandes attribuer vitrine plusieurs caissiers qui recoit', t: 'Qui reçoit les commandes', a: 'Dans la Vitrine, rubrique <b>Qui reçoit les commandes ?</b>, choisissez les vendeuses. Celle qui prend la commande en premier la garde ; si personne ne répond, le patron est prévenu.', go: 'vitrine', own: 1, f: 'vitrine' },
+  { k: 'suivi commande client suivre compte client creer compte statut', t: 'Suivi de commande', a: 'Le client n\'a pas de compte à créer : après sa commande, il reçoit un <b>lien de suivi</b> qui montre où en est la commande (reçue, prête, en livraison).', go: 'commandes', f: 'vitrine' },
+  { k: 'page accueil site photo personnaliser style prestige atelier galerie nuit visuel', t: 'Page d\'accueil du site', a: 'Dans la Vitrine, carte <b>Page d\'accueil</b> : choisissez un style (Prestige, Atelier, Galerie, Nuit), ajoutez vos photos ou prenez un visuel de la bibliothèque, et écrivez votre histoire.', go: 'vitrine', own: 1, f: 'vitrine' },
+  { k: 'pause vitrine fermer vitrine arreter commandes vacances', t: 'Mettre la vitrine en pause', a: 'Dans la Vitrine, touchez <b>Mettre en pause</b> : les clients voient le catalogue mais ne peuvent plus commander.', go: 'vitrine', own: 1, f: 'vitrine' },
+  { k: 'livraison livrer livreur moto taxi glovo course argent livreur', t: 'Livraisons', a: 'Cochez <b>À livrer</b> à l\'encaissement : adresse ou position du client, livreur, frais. Suivez les courses et l\'argent que le livreur doit reverser dans <b>Plus → Livraisons</b>.', go: 'livraisons', f: 'livraison' },
+  { k: 'yango coursier commander coursier course yango', t: 'Coursier Yango', a: 'Sur une commande à livrer, touchez <b>Coursier Yango</b> : prix estimé, puis commande du coursier et suivi. Il faut que votre fournisseur ait activé Yango sur le serveur.', go: 'livraisons', own: 1, f: 'livraison' },
+  { k: 'position client gps adresse client localisation carte maps', t: 'Position du client', a: 'Sur la vitrine, le client peut donner son adresse <b>ou</b> partager sa position. Dans la commande, touchez « Voir sur la carte ».', go: 'commandes', f: 'vitrine' },
+  // --- Affichage
+  { k: 'style caisse prestige classique ivoire or couleurs apparence design joli', t: 'Style de la caisse', a: 'Dans <b>Plus → Affichage</b>, choisissez <b>Classique</b> (couleurs vives, gros boutons) ou <b>Prestige</b> (ivoire et or). Le choix vaut pour ce téléphone.', go: 'plus' },
+  { k: 'mode nuit sombre noir soir ecran fonce', t: 'Mode nuit', a: 'Dans <b>Plus → Affichage → Mode nuit</b> : fond noir et or, reposant le soir.', go: 'plus' },
+  { k: 'mode facile gros chiffres lire lit peu analphabete grandes images lecture voix vendeuse sait pas lire ecrire', t: 'Mode facile', a: 'Dans <b>Plus → Affichage → Mode facile</b> : grandes images, gros chiffres, billets à toucher et lecture à voix haute, pour les vendeuses qui lisent peu.', go: 'plus' },
+  { k: 'mode ultra simple essentiel complet trop de choses simplifier', t: 'Mode de l\'appli', a: 'Dans <b>Plus → Mode de l\'appli</b> : Ultra simple, Essentiel ou Complet, pour vous et pour chaque vendeuse.', go: 'mode', own: 1 },
+  { k: 'fonction activer desactiver option ajouter fonction cacher', t: 'Activer une fonction', a: 'Dans <b>Plus → Fonctions de l\'appli</b> : activez seulement ce dont vous avez besoin (crédit, livraison, vitrine, restaurant…), d\'un geste.', go: 'fonctions', own: 1 },
+  { k: 'voix parler annonce total vocal lire ecran', t: 'Voix', a: 'Dans <b>Plus → Affichage → Voix</b> : le téléphone dit le total, la monnaie à rendre et lit l\'écran.', go: 'plus' },
+  { k: 'langue dioula wolof bambara haoussa lingala swahili anglais arabe traduire', t: 'Langues', a: 'La langue de la boutique se règle dans <b>Fonctions de l\'appli</b>, celle d\'une vendeuse dans <b>Équipe & droits</b>.', go: 'fonctions', own: 1 },
+  { k: 'ordinateur pc grand ecran tablette version web', t: 'Sur ordinateur', a: 'Ouvrez la même adresse sur un ordinateur : BoutikTak s\'affiche en grand avec le menu à gauche. Le bouton écran en haut passe en version mobile.' },
+  // --- Matériel, comptes
+  { k: 'imprimante bluetooth ticket imprimer recu 58 mm 80 mm', t: 'Imprimante Bluetooth', a: 'Activez « Imprimante Bluetooth » dans Fonctions, puis <b>Paramètres → Imprimante → Connecter</b> et faites une page de test (Chrome sur Android).', go: 'reglages', own: 1, f: 'printer' },
+  { k: 'etiquette imprimer etiquettes qr prix coller', t: 'Étiquettes', a: 'Dans <b>Stock → Étiquettes</b>, choisissez le nombre par produit puis imprimez (A4 ou imprimante Bluetooth). Les étiquettes se scannent ensuite à la caisse.', go: 'stock', own: 1 },
+  { k: 'acheter imprimante materiel rouleau papier douchette', t: 'Acheter du matériel', a: 'Dans <b>Plus → Imprimantes et étiquettes</b> : le matériel proposé par votre fournisseur, avec les prix.', go: 'materiel', own: 1 },
+  { k: 'plusieurs deux boutiques deuxieme boutique autre magasin succursale', t: 'Plusieurs boutiques', a: 'Activez « Plusieurs boutiques » dans Fonctions : vous suivez toutes vos boutiques depuis ce téléphone, dans <b>Mes boutiques</b>.', go: 'fonctions', own: 1, f: 'multi' },
+  { k: 'autre telephone connecter rejoindre deuxieme telephone synchroniser distance suivre de loin', t: 'Connecter un autre téléphone', a: 'Dans <b>Paramètres → Suivi à distance</b>, mettez la boutique en ligne puis « Connecter un autre téléphone » : un QR s\'affiche. Sur l\'autre téléphone, « Rejoindre ma boutique » et scannez.', go: 'reglages', own: 1 },
+  { k: 'sauvegarde sauvegarder export excel restaurer backup', t: 'Sauvegarde', a: 'Dans <b>Paramètres → Sauvegarde & export</b> : Ventes Excel, Stock Excel, Sauvegarder et Restaurer. Faites-le chaque semaine.', go: 'reglages', own: 1 },
+  { k: 'abonnement prix tarif payer boutiktak combien coute gratuit essai offert', t: 'Abonnement', a: 'Votre abonnement est dans <b>Paramètres → Mon abonnement BoutikTak</b> : formule, date de fin et comment payer.', go: 'reglages', own: 1 },
+  { k: 'parrainer parrainage parrain jours offerts inviter copine amie recommander', t: 'Parrainage', a: 'Dans <b>Plus → Parrainer une boutique</b> : donnez votre code à une commerçante, vous recevez des jours offerts toutes les deux.', go: 'parrain', own: 1 },
+  { k: 'supprimer compte effacer boutique tout effacer donnees', t: 'Supprimer ou tout effacer', a: 'Dans <b>Paramètres</b> : « Effacer toutes les données » (ce téléphone) ou « Supprimer mon compte BoutikTak » (définitif, avec votre code).', go: 'reglages', own: 1 },
+  { k: 'aide assistance contacter support probleme bug whatsapp service client', t: 'Contacter l\'assistance', a: 'Touchez <b>Besoin d\'aide ?</b> (Plus → Assistance, ou écran de connexion) : un message WhatsApp à l\'assistance BoutikTak s\'ouvre avec le nom de votre boutique.', fn: () => helpOpen() },
+  { k: 'notification alerte cloche prevenu son telephone', t: 'Alertes et notifications', a: 'Touchez la <b>cloche</b> en haut : ce qui demande votre attention, vos règles et « Activer les notifications » pour être prévenu même appli fermée.', go: 'alertes', own: 1 },
+  { k: 'assistant question ia intelligence artificielle demander', t: 'L\'assistant', a: 'Posez-moi vos questions sur vos ventes, votre stock, vos vendeuses ou sur l\'utilisation de l\'appli, à l\'écrit ou au micro. Je réponds sans internet ; avec l\'« Assistant IA en ligne », je réponds aussi aux questions libres.' },
+];
+const KB_STOP = new Set('donner mettre voir savoir avoir aller pouvoir vouloir devoir marche marcher utiliser le la les un une des de du d l a au aux et ou en dans sur pour par avec sans ce cet cette ces mon ma mes ton ta tes son sa ses notre nos votre vos je j tu il elle on nous vous ils elles me m te t se s y est sont etre ai as avons avez ont fais faire peux peut pouvez puis veux voudrais veut faut comment quoi quel quelle quels quelles que qui qu est ca cela si ne n pas plus tres bien aussi alors donc mais comme appli application boutiktak boutik outil svp stp merci bonjour il y possible moyen ici la-bas c'.split(' '));
+const kbStem = w => w.length > 4 ? w.replace(/(ements|ement|ations|ation|ees|ee|es|er|ez|s|e)$/, '') : w;
+const kbTok = s => norm(s).split(' ').filter(w => w.length > 1 && !KB_STOP.has(w)).map(kbStem);
+const kbEq = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && Math.abs(a.length - b.length) <= 1 && (a.startsWith(b) || b.startsWith(a)));
+let KB_ALL = null;
+function kbAll() {
+  if (KB_ALL) return KB_ALL;
+  const have = new Set(KB.filter(e => e.f).map(e => e.f));
+  const auto = FEATS.filter(x => !have.has(x[0])).map(([f, , t, d]) => ({ k: t + ' ' + d, t, a: d + '.', f, auto: 1 }));
+  KB_ALL = KB.concat(auto).map(e => ({ ...e, tk: [...new Set(kbTok(e.k + ' ' + e.t))], tt: kbTok(e.t) }));
+  KB_ALL.df = {}; KB_ALL.forEach(e => e.tk.forEach(w => KB_ALL.df[w] = (KB_ALL.df[w] || 0) + 1));
+  return KB_ALL;
+}
+function kbFind(raw, n = 3) {
+  const q = [...new Set(kbTok(norm(raw).replace(/\bou (est|sont|se trouve) (ma|mon|mes|la|le) (vendeu|employ|caissi)/, 'localisation $3')))]; if (!q.length) return [];
+  const own = isOwner();
+  return kbAll().filter(e => own || !e.own).map(e => {
+    let m = 0, tm = 0, w8 = 0; q.forEach(w => { const k = e.tk.find(k => kbEq(w, k)); if (k) { m++; w8 += 1 / (1 + Math.log(KB_ALL.df[k] || 1)); } if (e.tt.some(k => kbEq(w, k))) tm++; });
+    return { e, m, s: w8 * 2 + tm * .5 + (m / q.length) };
+  }).filter(x => x.m > 0).sort((a, b) => b.s - a.s).slice(0, n).map(x => ({ ...x, r: x.m / q.length }));
+}
+function kbAnswer(x) {
+  const e = x.e, own = isOwner(), acts = [];
+  let st = '';
+  if (e.f && FEATS.some(f => f[0] === e.f)) st = F(e.f) ? ' <span class="pill ok">active</span>' : (own ? ' <span class="pill warn">pas encore activée</span>' : '');
+  if (e.f && !F(e.f) && own && FEATS.some(f => f[0] === e.f) && allowed(e.f)) acts.push(act('Activer maintenant', () => { setFeat(e.f, true); if (e.go && VIEWS[e.go]) go(e.go); else render(); }));
+  if (e.go && VIEWS[e.go] && (!e.own || own) && (!e.f || F(e.f))) acts.push(act('Ouvrir', () => go(e.go)));
+  if (e.fn) acts.push(act('Ouvrir', e.fn));
+  return { text: `${B(e.t)}${st}<br>${e.auto && own ? e.a + ' Cette fonction se règle dans Plus → Fonctions de l\'appli.' : e.a}`, actions: acts };
+}
+function kbConfident(L) { return L.length && (L[0].m >= 2 || L[0].r >= .5) && !(L[1] && L[1].s === L[0].s && L[0].m < 2); }
+function kbMaybe(raw) {
+  const L = kbFind(raw, 3); if (!L.length) return null;
+  return { text: `Je ne suis pas sûr d'avoir compris. Vous parlez peut-être de :`, actions: L.map(x => act(x.e.t, () => { openAssistant(); askSend(x.e.t); })) };
+}
+function kbAllFeatures() {
+  const G = {}; FEATS.filter(x => allowed(x[0])).forEach(([k, g, t]) => (G[g] = G[g] || []).push((F(k) ? '✓ ' : '') + t));
+  return { text: `${B('Tout ce que fait BoutikTak')}<br>Caisse, stock, reçus, bilan WhatsApp, contrôle des vendeuses, vitrine en ligne, et ces fonctions (✓ = active chez vous) :${Object.entries(G).map(([g, L]) => `<br><b>${g}</b>${li(L)}`).join('')}`, actions: isOwner() ? [act('Fonctions de l\'appli', () => go('fonctions'))] : [] };
+}
+
 function answer(raw) {
   const q = norm(raw); ASK.acts = ASK.acts.slice(-60);
   const own = isOwner(), how = has(q, /\bcomment\b|\bou (se trouve|est|sont)\b|\baide\b|\bexpliqu|\bje fais comment\b|\bpour (faire|mettre|ajouter)\b/);
@@ -6356,8 +6550,12 @@ function answer(raw) {
   if (!q) return null;
   if (has(q, /^(bonjour|bonsoir|salut|hello|coucou|cc|yo|hi)\b/) && q.split(' ').length <= 3) return { text: `Bonjour ${esc(userName(me.id))} ! Posez-moi une question sur ${own ? 'vos ventes, votre stock, vos vendeurs' : 'les prix, le stock'} ou sur l'utilisation de l'appli.` };
   if (has(q, /que (peux|sais) tu|tu fais quoi|aide moi|^aide$|qui es tu/)) return { text: `Je réponds par exemple à :${li(own ? ['« Combien j\'ai vendu aujourd\'hui / ce mois ? »', '« Qu\'est-ce que je dois racheter ? »', '« Y a-t-il des vols ou des manques ? »', '« Combien a vendu Awa ? »', '« Qui me doit de l\'argent ? »', '« Des conseils pour gagner plus ? »', '« Comment imprimer des étiquettes ? »'] : ['« Combien coûte le riz ? »', '« Il reste combien d\'huile ? »', '« Comment fermer ma caisse ? »', '« Comment vendre à crédit ? »'])}` };
+  if (has(q, /tout ce que|toutes les fonction|liste des fonction|fonctionnalit|que fait (l appli|boutiktak|l application)|a quoi sert (l appli|boutiktak)/)) return kbAllFeatures();
   // Mode d'emploi
-  if (how || !dataWord) { const h = HOWTO.find(([re]) => re.test(q)); if (h) return { text: `${B(h[1])}<br>${h[2]()}`, actions: h[3]() }; }
+  const KBL = kbFind(raw), kbStrong = KBL.length && KBL[0].m >= 2 && KBL[0].r >= .5;
+  const dataStrong = has(q, /combien (j|ai|de|d|ma|mon|mes|on)\b|aujourd hui|\bhier\b|ce mois|cette semaine|cette annee|qui me doit|a racheter|rupture|meilleur|plus vendu|benefice|ventes? (d|du|de)\b|mes ventes|j ai vendu|\bmanques?\b|\bprix (de|du|d)\b|en stock/) || (has(q, /\bvol(e|es|ent|s)?\b/) && !has(q, /telephone|portable/));
+  if (!dataStrong && (kbStrong || kbConfident(KBL))) return kbAnswer(KBL[0]);
+  if (how || !dataWord) { const h = HOWTO.find(([re]) => re.test(q)); if (h) return { text: `${B(h[1])}<br>${h[2]()}`, actions: h[3]() }; if (kbConfident(KBL) && !dataStrong) return kbAnswer(KBL[0]); }
   const p = findProduct(q);
   // Questions sur un produit (tout le monde)
   if (p && !has(q, /vendu|vente/)) {
@@ -6368,7 +6566,7 @@ function answer(raw) {
     if (has(q, /mes ventes|j ai vendu|combien de ventes/)) { const s = salesStats(rangeFor(q)[0], now(), me.id); return { text: `Vous avez fait ${B(s.n + ' vente(s)')} ${rangeFor(q)[2]}.`, actions: [act('Mes ventes', () => go('ventes'))] }; }
     if (has(q, /benefice|marge|prix d achat|attendu|caisse.*combien|combien.*caisse|tous les vendeurs|chiffre|vol|manque|ecart|qui me doit|credit.*total|fournisseur|depense|valeur/)) return { text: 'Cette information est réservée au patron.' };
     const h = HOWTO.find(([re]) => re.test(q)); if (h) return { text: `${B(h[1])}<br>${h[2]()}`, actions: h[3]() };
-    return null;
+    return kbConfident(KBL) ? kbAnswer(KBL[0]) : null;
   }
   // ===== Données du propriétaire =====
   const [from, to, lab] = rangeFor(q), e = findEmp(q);
@@ -6398,7 +6596,7 @@ function answer(raw) {
   if (has(q, /benefice|marge|gagne/)) { const s = salesStats(from, to), dep = db.expenses.filter(x => !x.deleted && x.date >= from && x.date <= to).reduce((a, x) => a + x.amount, 0); return { text: `${B('Bénéfice ' + lab)}<br>Ventes ${money(s.ca)} − achats ${money(s.ca - s.marge)} = marge ${B(money(s.marge))}<br>− dépenses ${money(dep)} = ${B('bénéfice net ' + money(s.marge - dep))}` }; }
   if (has(q, /vend|vente|chiffre|ca |encaiss|recette|combien/)) { const s = salesStats(from, to); return { text: `${B('Ventes ' + lab)} : ${s.n} vente(s), ${B(money(s.ca))}<br>Espèces ${money(s.by.cash)} · Mobile Money ${money(s.by.momo)} · Crédit ${money(s.by.credit)}<br>Marge : ${money(s.marge)}`, actions: [act('Toutes les ventes', () => go('ventes'))] }; }
   const h = HOWTO.find(([re]) => re.test(q)); if (h) return { text: `${B(h[1])}<br>${h[2]()}`, actions: h[3]() };
-  return null;
+  return kbConfident(KBL) ? kbAnswer(KBL[0]) : null;
 }
 
 function aiContext() {
@@ -6417,14 +6615,14 @@ async function aiAvailable() {
   return ASK.ai;
 }
 async function askAI(question) {
-  const r = await fetch(SYNC.cfg.url + '/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop: SYNC.cfg.shop, key: SYNC.cfg.key, role: isOwner() ? 'proprietaire' : 'vendeur', question, context: aiContext() }) });
+  const r = await fetch(SYNC.cfg.url + '/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop: SYNC.cfg.shop, key: SYNC.cfg.key, role: isOwner() ? 'proprietaire' : 'vendeur', question, context: Object.assign({ aide_mode_emploi: kbFind(question, 5).map(x => x.e.t + ' : ' + x.e.a.replace(/<[^>]+>/g, '')) }, aiContext()) }) });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'indisponible');
   return esc(j.text || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 }
 
 function assistantSuggestions() {
   const p = db.products.find(x => x.active);
-  return isOwner() ? ['Ventes d\'aujourd\'hui', 'Qu\'est-ce que je dois racheter ?', 'Y a-t-il des vols ?', 'Des conseils pour gagner plus ?', 'Qui me doit de l\'argent ?', 'Bénéfice du mois', 'Comment imprimer des étiquettes ?']
+  return isOwner() ? ['Ventes d\'aujourd\'hui', 'Qu\'est-ce que je dois racheter ?', 'Y a-t-il des vols ?', 'Des conseils pour gagner plus ?', 'Qui me doit de l\'argent ?', 'Bénéfice du mois', 'Comment imprimer des étiquettes ?', 'Tout ce que fait l\'appli']
     : [p ? `Prix de ${p.name}` : 'Prix d\'un produit', 'Comment fermer ma caisse ?', 'Comment vendre à crédit ?', 'Comment scanner ?', 'Mes ventes d\'aujourd\'hui'];
 }
 function openAssistant() { if (isInv()) return;
@@ -6452,6 +6650,7 @@ async function askSend(text) {
     try { a = { text: await askAI(q) }; } catch (e) { a = { text: 'L\'assistant en ligne ne répond pas pour l\'instant. ' + esc(e.message || '') }; }
     ASK.msgs.pop(); ASK.busy = false;
   }
+  if (!a) a = kbMaybe(q);
   if (!a) a = { text: `Je n'ai pas compris. Essayez par exemple :${li(assistantSuggestions().slice(0, 4).map(s => '« ' + esc(s) + ' »'))}` };
   ASK.msgs.push({ me: false, html: a.text, actions: a.actions || [] }); if (ASK.msgs.length > 40) ASK.msgs.splice(0, ASK.msgs.length - 40);
   drawAsk();
@@ -6486,6 +6685,23 @@ bootNative().then(async () => {
   start();
   syncNow();
 });
+
+/* ===== v90 : pays, démo, étiquettes ===== */
+const CTY = { CI: { f: '🇨🇮', n: "Côte d'Ivoire", c: 'XOF', d: '225', len: 10, keep0: 1, ex: 'Ex : 07 00 00 00 00' }, SN: { f: '🇸🇳', n: 'Sénégal', c: 'XOF', d: '221', len: 9, ex: 'Ex : 77 000 00 00' }, ML: { f: '🇲🇱', n: 'Mali', c: 'XOF', d: '223', len: 8, ex: 'Ex : 70 00 00 00' }, BF: { f: '🇧🇫', n: 'Burkina Faso', c: 'XOF', d: '226', len: 8, ex: 'Ex : 70 00 00 00' }, NE: { f: '🇳🇪', n: 'Niger', c: 'XOF', d: '227', len: 8, ex: 'Ex : 90 00 00 00' }, BJ: { f: '🇧🇯', n: 'Bénin', c: 'XOF', d: '229', len: 10, keep0: 1, ex: 'Ex : 01 97 00 00 00' }, TG: { f: '🇹🇬', n: 'Togo', c: 'XOF', d: '228', len: 8, ex: 'Ex : 90 00 00 00' }, CM: { f: '🇨🇲', n: 'Cameroun', c: 'XAF', d: '237', len: 9, ex: 'Ex : 6 70 00 00 00' }, GA: { f: '🇬🇦', n: 'Gabon', c: 'XAF', d: '241', len: 0, ex: 'Avec l\'indicatif, ex : 241 …' }, CG: { f: '🇨🇬', n: 'Congo', c: 'XAF', d: '242', len: 9, keep0: 1, ex: 'Ex : 06 000 00 00' }, GN: { f: '🇬🇳', n: 'Guinée', c: 'GNF', d: '224', len: 9, ex: 'Ex : 620 00 00 00' }, CD: { f: '🇨🇩', n: 'RD Congo', c: 'CDF', d: '243', len: 9, ex: 'Ex : 081 000 0000' }, FR: { f: '🇫🇷', n: 'France', c: 'EUR', d: '33', len: 9, ex: 'Ex : 06 00 00 00 00' }, XX: { f: '🌍', n: 'Autre pays', c: 'XOF', d: '', len: 0, ex: 'Avec l\'indicatif, ex : 225 07 00 00 00 00' } };
+const CTY_L = Object.entries(CTY).map(([k, o]) => [k, o.f, o.n]);
+function ctyGuess() { const z = (Intl.DateTimeFormat().resolvedOptions().timeZone) || ''; const m = { Abidjan: 'CI', Dakar: 'SN', Bamako: 'ML', Ouagadougou: 'BF', Niamey: 'NE', 'Porto-Novo': 'BJ', Lome: 'TG', Douala: 'CM', Libreville: 'GA', Brazzaville: 'CG', Conakry: 'GN', Kinshasa: 'CD', Lubumbashi: 'CD' }; const k = Object.keys(m).find(x => z.endsWith('/' + x)); return k ? m[k] : 'CI'; }
+function setupCty() { const o = CTY[v('s_cty')] || CTY.CI; const c = document.getElementById('s_cur'); if (c) c.value = o.c; const w = document.getElementById('s_wa'); if (w) w.placeholder = o.ex; }
+function dialOf() { const st = (typeof db !== 'undefined' && db && db.settings) || {}; return CTY[st.ctry] || CTY[(st.pays && st.pays.country)] || CTY.CI; }
+const lblAsk = () => !!(F('printer') || (db.settings && db.settings.lblUsed));
+async function demoClear() {
+  if (!(await ask('Effacer les exemples et commencer pour de vrai ?', { ok: 'Tout effacer', danger: true, sub: 'Les produits, la vendeuse et les ventes d\'essai disparaissent. Vos réglages restent.' }))) return;
+  const P = new Set(db.products.filter(p => p.demo).map(p => p.id));
+  db.products.forEach(p => { if (p.demo) p.active = false; }); db.employees.forEach(e => { if (e.demo) e.active = false; });
+  db.sales.forEach(s => { if (!s.cancelled && s.items.some(i => P.has(i.pid))) { s.cancelled = true; s.cancelWhy = 'Vente d\'essai'; } });
+  delete db.settings.demo; log('Exemples effacés', P.size + ' produits'); recomputeStock(); save(); toast('C\'est parti ! Ajoutez votre premier produit.'); go('vendre');
+}
+VIEWS.home1 = VIEWS.home; VIEWS.home = function () { VIEWS.home1(); if (!isOwner() || view !== 'home' || !main() || !db.settings.demo) return; const b = document.createElement('div'); b.className = 'card demob'; b.innerHTML = `<div class="grow"><b>Mode essai</b><div class="mut">Les produits et la vendeuse Awa sont des exemples.</div></div><button class="btn acc" onclick="demoClear()">Commencer pour de vrai</button>`; main().prepend(b); };
+VIEWS.home.full = () => { ui.fullHome = 1; VIEWS.home(); };
 </script>
 </body>
 </html>

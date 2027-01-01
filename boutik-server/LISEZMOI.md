@@ -238,3 +238,49 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 - Le client voit « Coursier Yango · … » sur sa page de suivi.
 - Routes : `POST /api/yango/status|price|order|info|cancel` (authentifiées par la clé de la boutique). Méthodes Yango utilisées : `check-price`, `claims/create`, `claims/info`, `claims/accept`, `claims/cancel-info`, `claims/cancel`. À valider avec Yango Côte d'Ivoire au moment de l'ouverture (classe de véhicule, encaissement à la livraison, facturation).
 - Cache du service worker : `boutik-v87`.
+
+## Ajustements (janv. 2027)
+
+- Caisse : choix visuel « Style de la caisse » (Classique / Prestige) dans Plus › Affichage et dans Réglages › Apparence, réglé par téléphone.
+- Caisse Prestige : les photos des produits s'affichent de nouveau dans les bulles (Stock, listes).
+- Vitrine : à la commande, le client donne son adresse **ou** partage sa position (l'un ou l'autre suffit). Dans l'appli, « 📍 Voir sur la carte » sur la commande et la livraison ; la position part aussi dans le message WhatsApp au livreur.
+- Page d'accueil activée par défaut (désactivable) : visuel standard tant que le commerçant n'a pas mis ses photos (soie pour une boutique, raphia pour un restaurant) ; dans « Explorer », les rayons sans photo ont un émoji selon leur nom (🥫 Alimentation, 🥤 Boissons, 🧴 Hygiène, 👗 Vêtements…) sur fond coloré.
+- Cache du service worker : `boutik-v88`.
+
+## Corrections issues du test terrain (janv. 2027)
+
+- Serveur : pages et scripts envoyés compressés (gzip) : l'appli passe de 972 Ko à 325 Ko au premier chargement (10,6 s → 3,8 s en 3G lente), la vitrine de 269 Ko à 98 Ko.
+- Caisse Prestige : la carte « Pour commencer » était illisible (texte blanc sur fond ivoire) ; corrigé.
+- Le bandeau « commandes en ligne » ne cache plus le bouton « Encaisser » : il se place au-dessus du panier. Texte du bandeau qui se chevauchait : corrigé.
+- Caisse Prestige : les produits sans photo ont une grande tuile colorée avec leurs initiales.
+- Cache du service worker : `boutik-v89`.
+
+## Facilité de prise en main (v90)
+
+- Création de boutique : choix du **pays** (drapeau). Il fixe la monnaie, l'indicatif WhatsApp et les Mobile Money proposés. Le fuseau horaire sert seulement à présélectionner le pays.
+- Deux questions à la création : « Faites-vous crédit ? » et « Livrez-vous ? ». Un oui active la fonction directement.
+- Exemples décochés par défaut, renommés « Essayer d'abord avec des exemples ». En mode essai, un bandeau « Commencer pour de vrai » efface les produits, la vendeuse et les ventes d'essai (les réglages restent).
+- La question « Imprimer les étiquettes ? » ne s'affiche que si une imprimante est configurée ou si des étiquettes ont déjà été imprimées.
+- Encaisser : bouton « Compte juste · montant » en haut, toujours visible sur petit écran.
+- Caisse vide : gros bouton « Ajouter mon premier produit » et « Dire le produit à voix haute ».
+- Alertes : au-delà de 3 ruptures (ou stocks bas), une seule alerte groupée. Badge plafonné à « 9+ ».
+- Style Prestige : plus aucun texte sous 12 px.
+- Numéros WhatsApp : indicatif ajouté selon le pays de la boutique (225, 221, 237…).
+- Cache du service worker : `boutik-v90`.
+
+## Face ID et assistant complet (v91)
+
+- Après une connexion par code, l'appli propose « Entrer avec Face ID (ou votre visage / votre empreinte) la prochaine fois ? ». « Plus tard » : reposé 7 jours après ; au bout de 3 refus, plus jamais. Proposé aussi aux vendeuses si la propriétaire l'autorise. Juste après la création de la boutique, pas besoin de retaper le code.
+- Assistant : mode d'emploi intégré de plus de 90 sujets (toutes les fonctions, la vitrine, Yango, Face ID, codes oubliés, sauvegarde, abonnement…), compris même avec des phrases simples ou des fautes. Chaque réponse dit si la fonction est active et propose « Activer maintenant » ou « Ouvrir ».
+- « Tout ce que fait l'appli » : liste de toutes les fonctions, avec celles déjà actives.
+- Question pas comprise : l'assistant propose les 3 sujets les plus proches.
+- Avec l'Assistant IA en ligne, le passage du mode d'emploi qui correspond à la question est envoyé avec elle, pour que l'IA donne les vrais chemins de l'appli.
+- Cache du service worker : `boutik-v91`.
+
+## Ergonomie de la caisse réglée par la console (v92)
+
+- Par défaut, un nouveau téléphone utilise le style **Classique** (l'ancien). Un téléphone qui avait choisi Prestige le garde.
+- Console éditeur → Réglages → **Ergonomie de la caisse** (réservé à l'accès « config », donc au super admin) : cocher Classique et/ou Prestige, et choisir le style par défaut.
+- Si un seul style est coché, il est imposé à toutes les boutiques : le choix disparaît de l'appli et affiche « choisi pour toutes les boutiques ». Au moins un style reste toujours coché.
+- L'appli lit ce réglage au démarrage (dans /api/public) et le garde pour marcher sans internet.
+- Cache du service worker : `boutik-v92`.

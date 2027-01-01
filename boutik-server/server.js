@@ -25,6 +25,7 @@ const AI_DAILY = +process.env.AI_DAILY_LIMIT || 60;
 const AI_SYSTEM = r => `Tu es l'assistant de BoutikTak, une application de caisse et de stock pour petits commerces en Afrique. Tu parles à ${r === 'vendeur' ? 'un vendeur de la boutique' : 'le propriétaire de la boutique'}.
 Règles : réponds en français simple, en phrases courtes (6 lignes au plus), avec les montants dans la monnaie indiquée. Utilise uniquement les données fournies ; si l'information n'y est pas, dis-le simplement. N'invente aucun chiffre.
 ${r === 'vendeur' ? "Ne parle jamais de marges, de prix d'achat, de bénéfice, de l'argent attendu dans la caisse ni des autres vendeurs." : 'Tu peux donner des conseils de gestion concrets et prudents (stock, prix, crédit, contrôle des vendeurs). Pas de conseil juridique ou fiscal définitif.'}
+Pour une question sur l'utilisation de l'appli, appuie-toi sur le champ aide_mode_emploi (le mode d'emploi officiel) : donne le chemin exact des écrans, n'invente aucun bouton ni aucune fonction.
 Pour une question sans rapport avec la boutique ou l'appli, réponds poliment que tu aides seulement pour la boutique.`;
 fs.mkdirSync(DATA, { recursive: true });
 
@@ -391,7 +392,8 @@ function tariff(s) {
 // Monnaies affichées sur le site : valeur de 1 000 FCFA dans chaque monnaie (réglable dans la console)
 const SITECUR_DEF = { XOF: 1000, XAF: 1000, EUR: 1.52449, GNF: 14500, CDF: 4600, RWF: 2300, BIF: 4700, DJF: 300, KMF: 750 };
 const siteCur = () => { const c = CFG.siteCur || {}, on = Array.isArray(c.on) ? c.on.filter(k => SITECUR_DEF[k]) : Object.keys(SITECUR_DEF), r = {}; Object.keys(SITECUR_DEF).forEach(k => r[k] = +(c.rates || {})[k] > 0 ? +(c.rates || {})[k] : SITECUR_DEF[k]); r.XOF = 1000; return { on: on.includes('XOF') ? on : ['XOF', ...on], rates: r }; };
-const publicCfg = () => ({ siteCur: siteCur(), plans: plans(), addons: addons(), content: content(), vitFree: content().vitFree, vitDomain: CFG.vitDomain || '', packs: (CFG.packs || []).filter(x => x.active && x.price > 0).map(({ id, name, desc, price, tier, months }) => ({ id, name, desc, price, tier, months })), payTo: CFG.payTo || {}, langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: trialDays(), playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, supportWa: CFG.supportWa || '', email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
+const stylesCfg = () => { const s = CFG.styles || {}, c = s.classique !== false, p = s.prestige !== false || !c; return { classique: c, prestige: p, def: s.def === 'prestige' && p ? 'prestige' : c ? 'classique' : 'prestige' }; };
+const publicCfg = () => ({ styles: stylesCfg(), siteCur: siteCur(), plans: plans(), addons: addons(), content: content(), vitFree: content().vitFree, vitDomain: CFG.vitDomain || '', packs: (CFG.packs || []).filter(x => x.active && x.price > 0).map(({ id, name, desc, price, tier, months }) => ({ id, name, desc, price, tier, months })), payTo: CFG.payTo || {}, langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: trialDays(), playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, supportWa: CFG.supportWa || '', email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
   promo: (CFG.promos || []).some(p => promoValid(p.code)), waveSub: waveSubOn(), hardware: (CFG.hardware || []).filter(h => h.active).map(({ id, name, price, desc, img }) => ({ id, name, price, desc, img })) });
 
 
@@ -711,7 +713,7 @@ function ygInfoOut(j) { const pi = j.performer_info || {}, pr = j.pricing || {};
 
 // Page d'accueil personnalisée de la vitrine (photos du commerçant ou visuels de la bibliothèque « lib:motif:n »)
 function vitHome(v, okPic, gOf) {
-  const h = v.home; if (!h || typeof h !== 'object' || !h.on) return null;
+  const h = (v.home && typeof v.home === 'object') ? v.home : {}; if (h.on === false) return null; // activée par défaut, avec visuel standard
   const T = (x, n) => String(x || '').trim().slice(0, n), P = x => /^lib:[a-z]{2,8}:\d{1,2}$/.test(String(x || '')) ? String(x) : okPic(x), L = (a, n) => (Array.isArray(a) ? a : []).map(P).filter(Boolean).slice(0, n);
   const o = x => (x && typeof x === 'object') ? x : {}, he = o(h.hero), pk = o(h.picks), st = o(h.story), ga = o(h.gallery), inf = o(h.info), so = o(h.social), cp = {};
   Object.entries(o(h.catPics)).slice(0, 30).forEach(([k, x]) => { const q = P(x); if (q) cp[T(k, 60)] = q; });
@@ -792,6 +794,9 @@ function vitUrl(req, s) {
   return origin(req) + '/v/' + s.vslug;
 }
 
+// Compression gzip des pages et scripts (3 fois moins de données sur les forfaits mobiles)
+const GZ = new Map(), wantsGz = req => /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+function gzFile(f) { const m = fs.statSync(f).mtimeMs, c = GZ.get(f); if (c && c.m === m) return c.b; const b = zlib.gzipSync(fs.readFileSync(f), { level: 9 }); GZ.set(f, { m, b }); return b; }
 const STATIC = {
   '/': ['site.html', 'text/html; charset=utf-8'], '/confidentialite': ['confidentialite.html', 'text/html; charset=utf-8'], '/suppression-compte': ['suppression.html', 'text/html; charset=utf-8'],
   '/app': ['index.html', 'text/html; charset=utf-8'], '/app/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'],
@@ -1134,6 +1139,7 @@ http.createServer(async (req, res) => {
         if (b.waveSub && typeof b.waveSub === 'object') { const w = Object.assign({}, CFG.waveSub || {}); w.on = !!b.waveSub.on; const k = String(b.waveSub.key || '').trim(), sc = String(b.waveSub.secret || '').trim();
           if (k) { if (!/^wave_[a-z]{2}_(prod|test|dev)_[\w-]{8,}$/i.test(k) && !/^[\w-]{20,}$/.test(k)) return json(res, 400, { error: 'Clé Wave invalide (elle commence par wave_ci_prod_…)' }); w.key = seal(k); w.last4 = last4(k); }
           if (sc) w.secret = seal(sc); if (b.waveSub.clear) { delete w.key; delete w.secret; delete w.last4; w.on = false; } CFG.waveSub = w; }
+        if (b.styles && typeof b.styles === 'object') { let c = !!b.styles.classique; const p = !!b.styles.prestige; if (!c && !p) c = true; CFG.styles = { classique: c, prestige: p, def: b.styles.def === 'prestige' ? 'prestige' : 'classique' }; }
         if (b.billing !== undefined) CFG.billing = !!b.billing;
         if (b.trialDays !== undefined) CFG.trialDays = Math.min(365, Math.max(0, Math.round(+b.trialDays || 0)));
         if (b.graceDays !== undefined && b.graceDays !== '') CFG.graceDays = Math.min(90, Math.max(0, Math.round(+b.graceDays || 0)));
@@ -1206,7 +1212,7 @@ http.createServer(async (req, res) => {
       const it = d && (d.og ? { pic: d.og } : d.items.find(g => g.pic));
       h = h.replace(/__OG_TITLE__/g, ex(d ? d.name : 'Boutique introuvable')).replace(/__OG_DESC__/g, ex(d ? (d.tagline || `${d.items.length} produits · commande en ligne, livraison ${d.city ? 'à ' + d.city : 'rapide'}`) : 'Cette vitrine n\'existe pas ou n\'est plus en ligne.'))
         .replace(/__OG_IMG__/g, it ? `${origin(req)}/v/${d.slug}/p/${it.pic}.jpg?b=1` : `${origin(req)}/icon-512.png`).replace(/__SLUG__/g, d ? d.slug : '').replace(/__BRAND__/g, d && d.brand ? '1' : '');
-      res.writeHead(c ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' }); return res.end(req.method === 'HEAD' ? '' : h);
+      const hz = req.method !== 'HEAD' && wantsGz(req) ? zlib.gzipSync(h) : null; res.writeHead(c ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', Vary: 'Accept-Encoding', ...(hz ? { 'Content-Encoding': 'gzip' } : {}) }); return res.end(req.method === 'HEAD' ? '' : (hz || h));
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && (vm = p.match(/^\/p\/([a-f0-9]{10})\/?$/))) {
       const sid0 = PREQ.get(vm[1]), s0 = sid0 && getShop(sid0), q = s0 && (s0.preq || {})[vm[1]], d = q ? preqPublic(s0, q) : null, ex = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1264,7 +1270,8 @@ http.createServer(async (req, res) => {
       if (d.resto && mode !== 'table' && !d.modes[mode]) return json(res, 400, { error: 'Ce mode de commande n\'est pas proposé.' });
       if (mode === 'table') { if (!table) return json(res, 400, { error: 'Table inconnue : scannez de nouveau le QR code posé sur la table.' }); if (limited('vtab:' + c.id + ':' + table, 30, 36e5)) return json(res, 429, { error: 'Beaucoup de commandes pour cette table : appelez la serveuse.' }); name = name || table; adr = table; }
       else if (mode !== 'liv') { adr = mode === 'emp' ? 'À emporter' : 'Sur place'; if (name.length < 2 || tel.replace(/\D/g, '').length < 8) return json(res, 400, { error: 'Indiquez votre nom et votre numéro.' }); }
-      else if (name.length < 2 || tel.replace(/\D/g, '').length < 8 || adr.length < 3) return json(res, 400, { error: 'Indiquez votre nom, votre numéro et votre quartier.' });
+      else if (name.length < 2 || tel.replace(/\D/g, '').length < 8 || (adr.length < 3 && !ygPt(b.geo))) return json(res, 400, { error: 'Indiquez votre nom, votre numéro et votre quartier (ou partagez votre position).' });
+      if (adr.length < 3 && ygPt(b.geo)) adr = 'Position GPS partagée';
       const V = {}; d.items.forEach(g => g.vars.forEach(x => V[x.id] = { ...x, g }));
       const items = []; for (const l of (Array.isArray(b.items) ? b.items : []).slice(0, 40)) {
         const x = V[String(l && l.id || '')], q = Math.floor(+(l && l.qty) || 0); if (q < 1) continue;
@@ -1445,6 +1452,7 @@ http.createServer(async (req, res) => {
         headers['Content-Length'] = size;
       }
       if (req.method === 'HEAD') { if (!headers['Content-Length']) headers['Content-Length'] = fs.statSync(f).size; res.writeHead(200, headers); return res.end(); }
+      if (/^(text\/|application\/(javascript|json|manifest))|svg/.test(st[1]) && wantsGz(req)) { const z = gzFile(f); res.writeHead(200, Object.assign(headers, { 'Content-Encoding': 'gzip', 'Content-Length': z.length, Vary: 'Accept-Encoding' })); return res.end(z); }
       res.writeHead(200, headers); return fs.createReadStream(f).pipe(res);
     }
     json(res, 404, { error: 'introuvable' });

@@ -1029,6 +1029,10 @@ html.v3 .pr3 b{color:#f3ece0}
 @media(min-width:900px){html.v3 .hsp{margin:60px;height:640px!important}html.v3 .hun button{aspect-ratio:3/4.4!important}}
 
 .geob.on{border-color:var(--ok)!important;color:var(--ok)!important}
+html.pre.hm .hun .hph{background:radial-gradient(90% 70% at 50% 35%,hsl(var(--h) 45% 94%),hsl(var(--h) 30% 84%))!important;display:grid;place-items:center}
+html.pre.hm .hun .hem{font-style:normal;font-size:74px;line-height:1;margin-top:-34px;filter:drop-shadow(0 14px 18px rgba(60,40,20,.22))}
+html.v1 .hun .hph{position:static!important;width:78px!important;height:86px!important;order:2;margin-left:auto;border-radius:2px}html.v1 .hun .hem{font-size:40px;margin:0}
+html.v2 .hun .hph{position:static!important;aspect-ratio:1;height:auto!important;box-shadow:0 0 0 8px #fff,0 0 0 9px #e6e6e2}html.v2 .hun .hem{margin:0}
 </style>
 </head>
 <body>
@@ -1210,10 +1214,13 @@ function preNav(h) {
     <div class="pnf">${wa ? `<a class="bk" target="_blank" rel="noopener" href="${wa}">Écrire sur WhatsApp</a>` : ''}<div class="soc">${preSoc(so)}</div></div>`;
 }
 function preSoc(so) { const L = [['ig', 'Instagram', u => 'https://instagram.com/' + u.replace(/^@/, '')], ['tt', 'TikTok', u => 'https://tiktok.com/@' + u.replace(/^@/, '')], ['fb', 'Facebook', u => /^https?:/.test(u) ? u : 'https://facebook.com/' + u]]; return L.filter(([k]) => so[k]).map(([k, n, f]) => `<a target="_blank" rel="noopener" href="${esc(f(so[k]))}">${n}</a>`).join(''); }
+const CAT_EMO = [[/aliment|épicer|epicer|riz|céréal|conserve/i, '🥫'], [/boisson|jus|eau|soda|bière|biere|vin/i, '🥤'], [/hygi|savon|beaut|cosm|soin|parfum|maquill/i, '🧴'], [/v[eê]tement|habit|robe|mode|pagne|wax|textile|tenue/i, '👗'], [/chauss|basket|sandale|escarpin/i, '👟'], [/sac|maroquin/i, '👜'], [/bijou|collier|montre|access/i, '💍'], [/perruque|cheveu|m[eè]che|coiff/i, '💇🏾‍♀️'], [/t[ée]l[ée]phon|recharge|cr[ée]dit|[ée]lectro|informat/i, '📱'], [/plat|grillad|cuisine|repas|menu/i, '🍲'], [/entr[ée]e/i, '🥗'], [/dessert|g[aâ]teau|p[aâ]tiss|glace/i, '🍰'], [/pain|boulang|viennois/i, '🥖'], [/fruit|l[ée]gume|march/i, '🥭'], [/viande|poisson|boucher/i, '🍖'], [/b[ée]b[ée]|enfant|jouet/i, '🧸'], [/maison|m[ée]nage|d[ée]co|cuisine/i, '🏠'], [/auto|voiture|moto|pi[èe]ce/i, '🚗'], [/pharma|sant[ée]|m[ée]dic/i, '💊'], [/livre|papet|[ée]cole|fourniture/i, '📚'], [/sport|fitness/i, '⚽']];
+const catEmo = c => (CAT_EMO.find(([r]) => r.test(c || '')) || [0, '🛍️'])[1];
+const catHue = c => { let x = 0; for (const ch of String(c || '')) x = (x * 31 + ch.charCodeAt(0)) % 360; return x; };
 function preHome(W, h, resto) {
   clearInterval(H_T); H_T = 0;
-  const hp = ((h.hero || {}).pics || []).filter(Boolean).slice(0, 5), hero = h.hero || {}, city = D.city || '', wa = D.wa ? $('twa').href : '';
-  const cats = [...new Set(D.items.map(g => g.cat))], cpic = c => ((h.catPics || {})[c]) || (D.items.find(g => g.cat === c && g.pic) || {}).pic, catP = c => (h.catPics || {})[c] ? pic(h.catPics[c], 1) : pic(cpic(c), 1);
+  const hp0 = ((h.hero || {}).pics || []).filter(Boolean).slice(0, 5), hp = hp0.length ? hp0 : [resto ? 'lib:raph:0' : 'lib:soie:0'], hero = h.hero || {}, city = D.city || '', wa = D.wa ? $('twa').href : '';
+  const cats = [...new Set(D.items.map(g => g.cat))], cpic0 = c => ((h.catPics || {})[c]) || (D.items.find(g => g.cat === c && g.pic) || {}).pic, cpic = c => cpic0(c), catP = c => (h.catPics || {})[c] ? pic(h.catPics[c], 1) : pic(cpic(c), 1);
   const picks = ((h.picks || {}).ids || []).map(id => D.items.find(g => g.id === id)).filter(Boolean), st = h.story || {}, ga = ((h.gallery || {}).pics || []).filter(Boolean).slice(0, 8), inf = h.info || {};
   const title = hero.title || D.name, sub = hero.sub || D.tagline || '';
   const out = [];
@@ -1222,7 +1229,7 @@ function preHome(W, h, resto) {
       <div class="cta"><a class="bk" onclick="hmGo('cat')">${esc(hero.btn || (resto ? 'Voir le menu' : 'Découvrir la collection'))}</a>${wa ? `<a class="ln" target="_blank" rel="noopener" href="${wa}">WhatsApp</a>` : ''}</div></div>
     ${hp.length > 1 ? `<div class="hx"><b id="hxn">01</b><span>/ ${String(hp.length).padStart(2, '0')}</span><div>${hp.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>` : ''}</section>`);
   out.push('<div class="pr3 hpr"></div>');
-  if (!resto && h.univ !== false && cats.length > 1) out.push(`<section class="hb2"><div class="hhd"><div class="k">Nos univers</div><h2>Explorer</h2></div><div class="hun">${cats.slice(0, 8).map(c => `<button onclick="setCat('${esc(c).replace(/'/g, '&#39;')}',1)">${cpic(c) ? `<img loading="lazy" alt="" src="${catP(c)}">` : '<i class="hph"></i>'}<span><b>${esc(c)}</b><em>Voir →</em></span></button>`).join('')}</div></section>`);
+  if (!resto && h.univ !== false && cats.length > 1) out.push(`<section class="hb2"><div class="hhd"><div class="k">Nos univers</div><h2>Explorer</h2></div><div class="hun">${cats.slice(0, 8).map(c => `<button onclick="setCat('${esc(c).replace(/'/g, '&#39;')}',1)">${cpic(c) ? `<img loading="lazy" alt="" src="${catP(c)}">` : `<i class="hph" style="--h:${catHue(c)}"><em class="hem">${catEmo(c)}</em></i>`}<span><b>${esc(c)}</b><em>Voir →</em></span></button>`).join('')}</div></section>`);
   if (!resto && picks.length) out.push(`<section class="hb2"><div class="hhd"><div class="k">${esc((h.picks || {}).kick || 'Sélection')}</div><h2>${esc((h.picks || {}).title || 'Nos coups de cœur')}</h2></div><div class="hpk">${picks.slice(0, 10).map(card).join('')}</div></section>`);
   if (st.title || st.text) out.push(`<section class="hst" id="hstory">${st.pic ? `<div class="hsp"><img loading="lazy" alt="" src="${pic(st.pic, 1)}"></div>` : ''}<div class="hstx"><div class="k">${esc(st.kick || 'Notre histoire')}</div>${st.title ? `<h2>${esc(st.title)}</h2>` : ''}${st.text ? `<p>${esc(st.text).replace(/\n/g, '<br>')}</p>` : ''}${st.sign ? `<div class="sig">${esc(st.sign)}</div>` : ''}</div></section>`);
   if (ga.length >= 2) out.push(`<section class="hb2"><div class="hhd"><div class="k">${esc((h.gallery || {}).kick || 'En images')}</div><h2>${esc((h.gallery || {}).title || "L'univers " + D.name)}</h2></div><div class="hga n${Math.min(ga.length, 6)}">${ga.slice(0, 6).map(p => `<img loading="lazy" alt="" src="${pic(p, 1)}">`).join('')}</div>${(h.social || {}).ig ? `<a class="hig" target="_blank" rel="noopener" href="https://instagram.com/${esc(String(h.social.ig).replace(/^@/, ''))}">Suivez-nous sur Instagram · @${esc(String(h.social.ig).replace(/^@/, ''))}</a>` : ''}</section>`);
@@ -1417,7 +1424,7 @@ function menuCart(keep) {
       : `${promoHTML(tot)}${liv ? zoneHTML(tot) : ''}${under ? `<div class="err">Commande minimum : ${money(D.minOrder)}</div>` : ''}
       <label class="f">Votre nom</label><input class="in" id="fn" autocomplete="name" value="${esc(f.name || '')}" placeholder="Ex : Aïcha Koné">
       <label class="f">Téléphone (WhatsApp)</label><input class="in" id="ft" type="tel" inputmode="tel" autocomplete="tel" value="${esc(f.tel || '')}" placeholder="Ex : 07 08 12 34 56">
-      ${liv ? `<label class="f">Quartier, adresse, repère</label><input class="in" id="fa" autocomplete="street-address" value="${esc(f.adr || '')}" placeholder="Ex : Yopougon Selmer, près de la pharmacie">` : ''}${liv ? `<button type="button" class="btn ghost full geob" id="geob" style="margin-top:8px" onclick="geoAsk()">📍 ${GEO ? 'Position partagée ✓' : 'Partager ma position (livraison plus rapide)'}</button>` : ''}
+      ${liv ? `<label class="f">Adresse ou repère <span style="font-weight:500;color:var(--mut)">· ou partagez votre position</span></label><input class="in" id="fa" autocomplete="street-address" value="${esc(f.adr || '')}" placeholder="Ex : Yopougon Selmer, près de la pharmacie">` : ''}${liv ? `<button type="button" class="btn ghost full geob" id="geob" style="margin-top:8px" onclick="geoAsk()">📍 ${GEO ? 'Position partagée ✓' : 'Partager ma position (livraison plus rapide)'}</button>` : ''}
       <label class="f">Message (facultatif)</label><textarea class="in" id="fx" placeholder="${MODE === 'emp' ? 'Heure de passage…' : MODE === 'place' ? 'Heure d\'arrivée, nombre de personnes…' : 'Heure de livraison, précision…'}">${esc(f.note || '')}</textarea>
       <label class="f">Paiement</label><div class="pays"><button class="pay ${f.pay !== 'wave' || !(D.wave || D.waveAuto) ? 'on' : ''}" data-k="livraison" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.hand}<b>${liv ? 'À la livraison' : 'Sur place'}</b><small>${liv ? 'Espèces ou Mobile Money au livreur' : 'Espèces ou Mobile Money'}</small></button>
       ${D.wave || D.waveAuto ? `<button class="pay ${f.pay === 'wave' ? 'on' : ''}" data-k="wave" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.wave}<b>Wave</b><small>Après confirmation du restaurant</small></button>` : ''}</div>`}
@@ -1429,7 +1436,7 @@ function menuCart(keep) {
 async function mSend() {
   const T = mTable(), liv = MODE === 'liv' && !T, val = id => ($(id) ? $(id).value.trim() : ''), name = val('fn'), tel = val('ft'), adr = val('fa'), note = val('fx'), pay = T ? 'livraison' : (document.querySelector('.pay.on') || {}).dataset?.k || 'livraison';
   const err = t => { if (!$('ferr')) return toast(t); $('ferr').innerHTML = `<div class="err">${esc(t)}</div>`; $('ferr').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-  if (!T) { if (liv && (D.zl || []).length && !ZONE) return err('Choisissez votre quartier.'); if (name.length < 2) return err('Indiquez votre nom.'); if (tel.replace(/\D/g, '').length < 8) return err('Indiquez un numéro de téléphone valide.'); if (liv && adr.length < 3) return err('Indiquez votre quartier ou votre adresse.'); jset(KC, Object.assign(jget(KC, {}), { name, tel, ...(liv ? { adr } : {}) })); }
+  if (!T) { if (liv && (D.zl || []).length && !ZONE) return err('Choisissez votre quartier.'); if (name.length < 2) return err('Indiquez votre nom.'); if (tel.replace(/\D/g, '').length < 8) return err('Indiquez un numéro de téléphone valide.'); if (liv && adr.length < 3 && !GEO) return err('Indiquez votre adresse ou partagez votre position.'); jset(KC, Object.assign(jget(KC, {}), { name, tel, ...(liv ? { adr } : {}) })); }
   const b = $('fgo'); b.disabled = true; b.textContent = 'Envoi…';
   try {
     const r = await fetch(`/api/v/${SLUG}/order`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: T ? 'table' : MODE, table: T, name, tel, adr, note, pay, zone: liv ? ZONE : '', promo: !T && PROMO && promoOff(cartTot()) ? PROMO.code : undefined, items: CART.map(l => ({ id: l.id, qty: l.qty, o: l.o || [], nt: l.nt || '' })), geo: liv && GEO ? GEO : undefined }) });
@@ -1576,7 +1583,7 @@ function openCart(keep) {
     ${under ? `<div class="err">Commande minimum : ${money(D.minOrder)}</div>` : ''}
     <label class="f">Votre nom</label><input class="in" id="fn" autocomplete="name" value="${esc(f.name || '')}" placeholder="Ex : Aïcha Koné">
     <label class="f">Téléphone (WhatsApp)</label><input class="in" id="ft" type="tel" inputmode="tel" autocomplete="tel" value="${esc(f.tel || '')}" placeholder="Ex : 07 08 12 34 56">
-    <label class="f">Quartier, adresse, repère</label><input class="in" id="fa" autocomplete="street-address" value="${esc(f.adr || '')}" placeholder="Ex : Cocody Angré, près de la pharmacie"><button type="button" class="btn ghost full geob" id="geob" style="margin-top:8px" onclick="geoAsk()">📍 ${GEO ? 'Position partagée ✓' : 'Partager ma position (livraison plus rapide)'}</button>
+    <label class="f">Adresse ou repère <span style="font-weight:500;color:var(--mut)">· ou partagez votre position</span></label><input class="in" id="fa" autocomplete="street-address" value="${esc(f.adr || '')}" placeholder="Ex : Cocody Angré, près de la pharmacie"><button type="button" class="btn ghost full geob" id="geob" style="margin-top:8px" onclick="geoAsk()">📍 ${GEO ? 'Position partagée ✓' : 'Partager ma position (livraison plus rapide)'}</button>
     <label class="f">Message (facultatif)</label><textarea class="in" id="fx" placeholder="Heure de livraison, précision…">${esc(f.note || '')}</textarea>
     <label class="f">Paiement</label><div class="pays">
       <button class="pay ${f.pay !== 'wave' || !(D.wave || D.waveAuto) ? 'on' : ''}" data-k="livraison" onclick="document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('on',b===this))">${I.hand}<b>À la livraison</b><small>Espèces ou Mobile Money au livreur</small></button>
@@ -1589,7 +1596,7 @@ async function send() {
   const name = $('fn').value.trim(), tel = $('ft').value.trim(), adr = $('fa').value.trim(), note = $('fx').value.trim(), pay = (document.querySelector('.pay.on') || {}).dataset?.k || 'livraison';
   const err = t => { if (!$('ferr')) return toast(t); $('ferr').innerHTML = `<div class="err">${esc(t)}</div>`; $('ferr').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   if ((D.zl || []).length && !ZONE) return err('Choisissez votre quartier.');
-  if (name.length < 2) return err('Indiquez votre nom.'); if (tel.replace(/\D/g, '').length < 8) return err('Indiquez un numéro de téléphone valide.'); if (adr.length < 3) return err('Indiquez votre quartier ou votre adresse.');
+  if (name.length < 2) return err('Indiquez votre nom.'); if (tel.replace(/\D/g, '').length < 8) return err('Indiquez un numéro de téléphone valide.'); if (adr.length < 3 && !GEO) return err('Indiquez votre adresse ou partagez votre position.');
   jset(KC, { name, tel, adr }); const b = $('fgo'); b.disabled = true; b.textContent = 'Envoi…';
   try {
     const r = await fetch(`/api/v/${SLUG}/order`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, tel, adr, note, pay, zone: ZONE, promo: PROMO && promoOff(cartTot()) ? PROMO.code : undefined, items: CART.map(l => ({ id: l.id, qty: l.qty })), geo: GEO || undefined }) });
