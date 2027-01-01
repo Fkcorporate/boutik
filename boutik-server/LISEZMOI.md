@@ -284,3 +284,9 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 - Si un seul style est coché, il est imposé à toutes les boutiques : le choix disparaît de l'appli et affiche « choisi pour toutes les boutiques ». Au moins un style reste toujours coché.
 - L'appli lit ce réglage au démarrage (dans /api/public) et le garde pour marcher sans internet.
 - Cache du service worker : `boutik-v92`.
+
+## Visage ou empreinte plus facile à trouver (v93)
+
+- Nouvelle rubrique **Plus › Sécurité › Visage ou empreinte**, qui indique si c'est activé sur ce téléphone.
+- Dans Paramètres, la carte Sécurité est maintenant tout en haut (avant, elle était tout en bas, sous le formulaire de la boutique).
+- Cache du service worker : `boutik-v93`.

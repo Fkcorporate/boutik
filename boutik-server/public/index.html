@@ -4189,6 +4189,7 @@ VIEWS.plus = function () {
   main().innerHTML = `<h1>Plus</h1>
     <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
     ${G.map(([t, ks]) => { const L = ks.map(k => byK[k]).filter(x => x && (full || simple.has(x[0]))); return L.length ? `<h3>${t}</h3><div class="card list" style="padding:2px 16px">${L.map(row).join('')}</div>` : ''; }).join('')}
+    <h3>Sécurité</h3><div class="card list" style="padding:2px 16px"><div class="it tap" onclick="go('reglages')"><div class="ico ${bioSaved('owner') ? 'ok' : ''}">${ic('finger')}</div><div class="grow"><b>Visage ou empreinte</b><div class="mut">${bioSaved('owner') ? 'Activé sur ce téléphone' : BIO_OK ? 'Entrer sans taper votre code' : 'Pas disponible sur ce téléphone'}</div></div>${ic('chev', 's')}</div></div>
     <h3>Affichage</h3><div class="card list" style="padding:2px 16px"><div class="it" style="display:block;padding-bottom:12px">${luxPick()}</div>${nightSwitch()}${voxSwitch()}${facileSwitch()}${numSwitch()}</div>
     <h3>Assistance</h3><div class="card list" style="padding:2px 16px">${helpRow()}</div>`;
 };
@@ -5101,6 +5102,7 @@ VIEWS.reglages = function () {
   if (!isOwner()) return go('vendre');
   const s = db.settings;
   main().innerHTML = `<h1>Paramètres</h1>
+    <h3 id="secu">Sécurité · visage ou empreinte</h3>${bioCard()}
     <div class="card"><label class="f" style="margin-top:0">Nom de la boutique</label><input id="gs" value="${esc(s.shopName)}"><label class="f">Votre prénom</label><input id="go" value="${esc(s.ownerName)}">
       <label class="f">Votre WhatsApp (bilans)</label><input id="gw" inputmode="tel" value="${esc(s.ownerPhone || '')}" placeholder="Ex : 225 07 00 00 00 00">
       <label class="f">Adresse / téléphone (reçus)</label><input id="gt" value="${esc(s.contact)}">
@@ -5108,7 +5110,6 @@ VIEWS.reglages = function () {
       <div class="g2"><div><label class="f">Monnaie</label><select id="gc">${curOpts(curCode())}</select></div><div><label class="f">Alerte stock bas</label><input id="gl" inputmode="numeric" value="${s.lowDefault}"></div></div>
       <label class="f">Nouveau code secret (vide = inchangé)</label><input id="gp" data-int inputmode="numeric" maxlength="6" placeholder="4 ou 6 chiffres — 6 recommandé">
       <button class="btn full" style="margin-top:14px" onclick="saveSettings()">Enregistrer</button></div>
-    <h3>Sécurité</h3>${bioCard()}
     ${ygCard()}
     <h3>Apparence (ce téléphone)</h3><div class="card" style="padding:4px 16px 14px">${luxPick()}</div><div class="card list" style="padding:4px 16px">${nightSwitch()}</div>
     <h3>Moyens de paiement</h3>${payCard()}
@@ -6411,7 +6412,7 @@ const KB = [
   // --- Connexion et codes
   { k: 'code oublie oublier perdu code secret pin mot de passe bloque', t: 'Code oublié', a: 'Une vendeuse qui a oublié son code : le patron lui en donne un nouveau dans <b>Plus → Équipe & droits</b>. Le patron qui a oublié le sien : entrez avec le <b>visage ou l\'empreinte</b> si c\'est activé, puis changez le code dans Paramètres. Sinon, touchez « Besoin d\'aide ? » sur l\'écran de connexion pour écrire à l\'assistance.' },
   { k: 'changer code secret nouveau code modifier pin', t: 'Changer un code', a: 'Votre code : <b>Paramètres → Nouveau code secret</b> (6 chiffres recommandés). Celui d\'une vendeuse : <b>Équipe & droits</b>, sur sa fiche.', go: 'reglages', own: 1 },
-  { k: 'face id visage empreinte doigt biometrie reconnaissance faciale touch id entrer sans code connexion rapide', t: 'Visage ou empreinte', a: 'Après votre connexion, l\'appli propose « Entrer avec votre visage la prochaine fois ? ». Sinon : <b>Paramètres → Sécurité → Activer sur ce téléphone</b> (patron), ou <b>Ma caisse</b> pour une vendeuse. À faire seulement sur <b>son propre</b> téléphone. Le code reste valable en secours.', go: 'reglages' },
+  { k: 'face id visage empreinte doigt biometrie reconnaissance faciale touch id entrer sans code connexion rapide', t: 'Visage ou empreinte', a: 'Après votre connexion, l\'appli propose « Entrer avec votre visage la prochaine fois ? ». Sinon : <b>Plus → Sécurité → Visage ou empreinte</b>, puis « Activer sur ce téléphone » (patron), ou <b>Ma caisse</b> pour une vendeuse. À faire seulement sur <b>son propre</b> téléphone. Le code reste valable en secours.', go: 'reglages' },
   { k: 'deconnecter deconnexion quitter sortir changer utilisateur fermer session', t: 'Se déconnecter', a: 'Touchez le bouton de sortie en haut à droite (flèche). L\'écran « Qui travaille ? » revient : chacun entre avec son code, et chaque action est enregistrée à son nom.' },
   // --- Produits et stock
   { k: 'ajouter produit article nouveau creer marchandise enregistrer photo prix', t: 'Ajouter un produit', a: 'Dans <b>Stock → + Produit</b> (ou « Ajouter mon premier produit » si la caisse est vide) : photo, nom, prix d\'achat, prix de vente, stock de départ. Vous pouvez aussi <b>dire le produit</b> à voix haute (« Savon noir, 1 500, j\'en ai 20 ») ou scanner son code-barres.', go: 'stock', own: 1 },
