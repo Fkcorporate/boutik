@@ -771,6 +771,7 @@ html.lux.nuit .g2>.btn.acc.xl+.btn.xl{box-shadow:inset 0 0 0 1px #c9a96a!importa
 
 
 .bqg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}.bqg>div{background:rgba(0,0,0,.035);border-radius:12px;padding:9px 11px}.bqg span{display:block;font-size:12px;opacity:.65}.bqg b{font-size:16px}.bqg b.bad{color:var(--bad)}.bqg b.warn{color:var(--warn)}
+.invav{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.invav.l{width:68px;height:68px}.invr{margin-top:10px;display:grid;gap:4px;font-size:14px;color:var(--mut)}.invr b{color:#c98a12}.invst{display:flex;gap:6px;justify-content:center;margin:8px 0}.invst button{font-size:38px;background:none;border:0;color:#d8cfbf;cursor:pointer;padding:0 4px}.invst button.on{color:#e0a11b}
 /* v90 */
 .sq{margin:16px 2px 0;padding:14px;border-radius:16px;background:rgba(0,0,0,.035)}.sq label.row{margin-top:12px}.login label.row small{display:block;font-size:12.5px;opacity:.65;font-weight:400;margin-top:2px}
 .exactb{margin:12px 0 2px;min-height:52px;font-size:16px}
@@ -1296,7 +1297,7 @@ function newProduct(o) { const n = Math.max(0, ...db.products.map(p => +p.code.s
 let pinBuf = '', pinUser = null;
 function renderLogin() {
   me = null; pinBuf = ''; pinUser = null; try { closeModal(); cart = newCart(); } catch (e) {} document.documentElement.classList.remove('in'); applyLayout(); try { setDir(); } catch (e) {}
-  const emps = db.employees.filter(e => e.active);
+  const emps = db.employees.filter(e => e.active && !empExpired(e));
   document.getElementById('app').innerHTML = `<div class="login">
     <div class="row"><div class="av" style="background:var(--acc)">${ic('store', 's')}</div><b style="font-size:17px">${esc(db.settings.shopName)}</b></div>
     <h1>${T('Qui travaille ?')}</h1><div style="opacity:.6">Chacun son code : chaque action est enregistrée à son nom.</div>
@@ -4183,11 +4184,11 @@ function vitDirSet(k, val) { const v = vitCfg(), d = Object.assign({ ville: 'Abi
 VIEWS.tour = function () { view = NAV.pop() || 'home'; tourReplay(); };
 VIEWS.plus = function () {
   if (!isOwner()) return go('vendre');
-  const items = [['tour', 'spark', 'Revoir la visite guidée', 'Les principaux boutons expliqués en quelques étapes'], ['parrain', 'gift', 'Parrainer une boutique', (r => r && r.on && r.days ? `${r.days} jours offerts pour vous et pour elle` : 'Votre code à donner aux commerçantes')(refInfo())], ['ca', 'trend', 'Chiffre d\'affaires', 'Par jour, semaine, mois ou année, comparé à la période d\'avant'], ['mode', 'spark', 'Mode de l\'appli', 'Ultra simple, Essentiel ou Complet, pour vous et chaque vendeuse'], ['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('livraison') && ['livraisons', 'truck', 'Livraisons', 'Commandes à livrer, livreurs, argent à récupérer'], ['vitrine', 'globe', 'Vitrine en ligne', F('vitrine') && vitCfg().on ? 'Votre catalogue sur internet, les commandes des clients' : 'Votre boutique sur internet en 1 geste'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('payLinks') && ['liens', 'send', 'Liens de paiement', 'Faire payer un client à distance, par WhatsApp'], F('fidelite') && ['fidelite', 'star', 'Fidélité et promos', 'Carte de fidélité, codes promo, meilleurs clients'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['inventaires', 'box', 'Inventaires', 'Comptages du stock, inventaire surprise, écarts'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
-  const G = [['Argent', ['ca', 'parrain', 'ventes', 'livraisons', 'commandes', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['mode', 'boutiques', 'materiel', 'fonctions', 'reglages', 'tour']]];
+  const items = [['tour', 'spark', 'Revoir la visite guidée', 'Les principaux boutons expliqués en quelques étapes'], ['parrain', 'gift', 'Parrainer une boutique', (r => r && r.on && r.days ? `${r.days} jours offerts pour vous et pour elle` : 'Votre code à donner aux commerçantes')(refInfo())], ['ca', 'trend', 'Chiffre d\'affaires', 'Par jour, semaine, mois ou année, comparé à la période d\'avant'], ['mode', 'spark', 'Mode de l\'appli', 'Ultra simple, Essentiel ou Complet, pour vous et chaque vendeuse'], ['fonctions', 'sliders', 'Fonctions de l\'appli', 'Activez seulement ce dont vous avez besoin'], (F('multi') || SHOPS.list.length > 1) && ['boutiques', 'store', 'Mes boutiques', 'Toutes vos boutiques d\'un coup d\'œil'], ['ventes', 'receipt', 'Toutes les ventes', 'Filtrer par jour, vendeur, anomalies'], F('livraison') && ['livraisons', 'truck', 'Livraisons', 'Commandes à livrer, livreurs, argent à récupérer'], ['vitrine', 'globe', 'Vitrine en ligne', F('vitrine') && vitCfg().on ? 'Votre catalogue sur internet, les commandes des clients' : 'Votre boutique sur internet en 1 geste'], F('momoCheck') && F('momo') && ['momo', 'phone', 'Vérifier le Mobile Money', 'Comparer les ventes avec vos SMS'], F('payLinks') && ['liens', 'send', 'Liens de paiement', 'Faire payer un client à distance, par WhatsApp'], F('fidelite') && ['fidelite', 'star', 'Fidélité et promos', 'Carte de fidélité, codes promo, meilleurs clients'], F('credit') && ['credits', 'card', 'Crédits clients', 'Qui doit combien, rappels WhatsApp'], F('fournisseurs') && ['fournisseurs', 'inbox', 'Fournisseurs', 'Achats, dettes, paiements'], F('depenses') && ['depenses', 'money', 'Dépenses', 'Loyer, transport, électricité…'], ['equipe', 'users', 'Équipe & droits', 'Vendeurs, codes, ce qu\'ils peuvent faire'], F('shifts') && ['presences', 'clock', 'Présences', 'Qui a badgé, à quelle heure, retards'], F('objectifs') && ['objectifs', 'trend', 'Objectifs', 'Chiffre, ventes, produit à pousser, primes'], ['inventaires', 'box', 'Inventaires', 'Comptages du stock, inventaire surprise, écarts'], ['annuaire', 'users', 'Inventoristes vérifiés', 'Faites compter votre stock par une personne extérieure, notée par les boutiques'], ['journal', 'history', 'Journal d\'activité', 'Chaque action, qui, quand'], ['alertes', 'bell', 'Alertes', 'Ce qui demande votre attention, et notifications'], ['compta', 'receipt', 'Dossier comptable', 'Excel et rapport PDF du mois, envoi au comptable'], ['materiel', 'print', 'Imprimantes et étiquettes', 'Commander le matériel pour imprimer vos étiquettes'], ['reglages', 'sliders', 'Paramètres & sauvegarde', 'Boutique, code secret, export Excel']];
+  const G = [['Argent', ['ca', 'parrain', 'ventes', 'livraisons', 'commandes', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'annuaire', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['mode', 'boutiques', 'materiel', 'fonctions', 'reglages', 'tour']]];
   if (F('vitrine')) items.push(['commandes', 'globe', 'Commandes en ligne' + (vitOrders().length ? ` (${vitOrders().length})` : ''), 'Commandes de la vitrine, qui les reçoit, prise en charge']);
   const byK = {}; items.filter(Boolean).forEach(x => byK[x[0]] = x);
-  const simple = new Set([...(SHOPS.list.length > 1 || F('multi') ? ['boutiques'] : []), 'ca', 'parrain', 'ventes', 'livraisons', 'commandes', 'vitrine', 'inventaires', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages', 'tour']), full = !!ui.plusAll;
+  const simple = new Set([...(SHOPS.list.length > 1 || F('multi') ? ['boutiques'] : []), 'ca', 'parrain', 'ventes', 'livraisons', 'commandes', 'vitrine', 'inventaires', 'annuaire', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages', 'tour']), full = !!ui.plusAll;
   const row = ([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`;
   main().innerHTML = `<h1>Plus</h1>
     <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
@@ -6455,6 +6456,7 @@ const KB = [
   // --- Caisse et contrôle des vendeuses
   { k: 'transfert transferer envoyer stock autre boutique deplacer marchandise entre boutiques', t: 'Transfert de stock', a: 'Dans <b>Mes boutiques → Transférer du stock</b> : choisissez la boutique qui reçoit et les quantités. Le stock baisse ici et monte là-bas, et c\'est noté dans le journal des deux boutiques.', go: 'boutiques', own: 1, f: 'multi' },
   { k: 'passation relais collegue prendre suite changer vendeuse equipe soir matin reprendre caisse', t: 'Passer la caisse à une collègue', a: 'En partant, la vendeuse touche la flèche de sortie puis <b>Une collègue prend la suite</b>. La collègue, en ouvrant sa caisse, compte le tiroir : la première caisse est clôturée avec ce montant et la nouvelle commence avec.', go: 'poste' },
+  { k: 'inventoriste externe exterieur annuaire verifie compter stock personne confiance mission avis note recruter', t: 'Inventoristes vérifiés', a: 'Dans <b>Plus → Inventoristes vérifiés</b> : choisissez une personne vérifiée par BoutikTak dans votre ville, regardez ses avis et demandez une mission. S\'il accepte, un accès Inventaire valable ce jour-là est créé : il compte à l\'aveugle, sans voir l\'argent ni les prix. Après la mission, donnez-lui une note.', go: 'annuaire', own: 1 },
   { k: 'ouvrir caisse fond de caisse debut journee badger arrivee prise de poste', t: 'Ouvrir la caisse', a: 'La vendeuse va dans <b>Ma caisse → Ouvrir ma caisse</b> et compte l\'argent déjà dans le tiroir (fond de caisse). Ses ventes sont rattachées à son poste.', go: 'poste' },
   { k: 'fermer caisse fin journee cloturer compter argent soir sortie', t: 'Fermer la caisse', a: 'Dans <b>Ma caisse → Fermer ma caisse</b>, la vendeuse compte billets et pièces. Le patron voit ensuite dans <b>Contrôle</b> s\'il manque ou s\'il y a trop d\'argent.', go: 'poste' },
   { k: 'comptage aveugle vendeuse vendeur voit voir pas montant attendu combien doit avoir caisse', t: 'Comptage à l\'aveugle', a: 'La vendeuse compte sa caisse sans voir combien elle devrait avoir : elle ne peut pas ajuster. Activé dans Fonctions.', go: 'fonctions', own: 1, f: 'blind' },
@@ -6712,7 +6714,7 @@ VIEWS.home1 = VIEWS.home; VIEWS.home = function () { VIEWS.home1(); if (!isOwner
 VIEWS.home.full = () => { ui.fullHome = 1; VIEWS.home(); };
 
 /* ===== v94 : vendeuses qui se partagent un téléphone, plusieurs boutiques fluides ===== */
-const empRole = e => e && e.g === 'f' ? 'Vendeuse' : 'Vendeur';
+const empRole = e => e && e.role === 'inv' ? (e.mission ? 'Mission du jour' : 'Inventaire') : e && e.g === 'f' ? 'Vendeuse' : 'Vendeur';
 function empG(id) { const e = emp(id); e.g = e.g === 'f' ? 'm' : 'f'; log('Fiche modifiée', `${e.name} : ${empRole(e)}`); save(); render(); }
 function DEVID() { let d = null; try { d = localStorage.getItem('boutik_dev'); if (!d) { d = uid(); localStorage.setItem('boutik_dev', d); } } catch (e) { d = 'dev'; } return d; }
 // Caisse d'une collègue restée ouverte sur ce téléphone (même tiroir)
@@ -6861,6 +6863,100 @@ async function doTransfer() {
   closeModal(); render();
   toast(sent || !jget(kf(SK, to)) ? `Stock envoyé à ${toName}` : `Stock envoyé. ${toName} le recevra dès que vous l'ouvrirez avec internet`);
 }
+
+/* ===== v95 : inventoristes vérifiés (annuaire, missions, accès temporaire, avis) ===== */
+async function invApi(path, body) {
+  if (!SYNC.cfg) throw new Error('Mettez d\'abord la boutique en ligne');
+  try { return await api('/api/inv/' + path, Object.assign({ shop: SYNC.cfg.shop, key: SYNC.cfg.key }, body || {})); }
+  catch (e) { throw new Error((e.data && e.data.error) || 'Connexion impossible, réessayez'); }
+}
+const INVS = { list: null, missions: null, local: true, err: '' };
+const invStar = n => n ? `★ ${String(n).replace('.', ',')}` : '';
+const invMStat = { 'demandée': ['warn', 'En attente de réponse'], 'acceptée': ['ok', 'Acceptée'], 'refusée': ['bad', 'Refusée'], 'annulée': ['', 'Annulée'], 'terminée': ['ok', 'Terminée'] };
+const invDayEnd = d => new Date(d + 'T23:59:59').toISOString();
+const invEmp = m => db.employees.find(e => e.mission === m.id);
+function empExpired(e) { return !!(e && e.exp && new Date(e.exp) < new Date()); }
+async function invEnsure(m) {
+  if (m.status !== 'acceptée') { const e = invEmp(m); if (e && e.active && ['terminée', 'annulée', 'refusée'].includes(m.status)) { e.active = false; save(); } return; }
+  let e = invEmp(m);
+  if (e && m.hasCode) return;
+  let code; do { code = String(Math.floor(100000 + Math.random() * 900000)); } while (pinUsed(code));
+  if (!e) { e = { id: uid(), name: m.invName + ' · inventaire', pin: pinHash(code), active: true, role: 'inv', mission: m.id, exp: invDayEnd(m.date), ext: 1 }; db.employees.push(e); log('Accès inventaire créé', `${m.invName} pour le ${fmtDay(m.date)}`); }
+  else e.pin = pinHash(code);
+  save();
+  try { await invApi('code', { id: m.id, code }); m.hasCode = true; } catch (x) {}
+}
+async function invLoad(quiet) {
+  try {
+    const [a, b] = await Promise.all([invApi('list', { ville: db.settings.invVille || '' }), invApi('missions')]);
+    INVS.list = a.list; INVS.local = a.local; INVS.missions = b.list; INVS.err = '';
+    for (const m of b.list) await invEnsure(m);
+    db.settings.invPend = b.list.some(m => m.status === 'demandée') ? 1 : 0; saveLocal();
+  } catch (e) { INVS.err = e.message; }
+  if (!quiet && view === 'annuaire') VIEWS.annuaire();
+}
+VIEWS.annuaire = function () {
+  if (!isOwner()) return go('vendre');
+  if (!SYNC.cfg) { main().innerHTML = `<h1>Inventoristes vérifiés</h1><div class="card">${emptyBox('users', 'Mettez la boutique en ligne pour voir les inventoristes vérifiés de votre ville.')}<button class="btn acc full" style="margin-top:12px" onclick="go('reglages')">Mettre en ligne</button></div>`; return; }
+  if (INVS.list === null && !INVS.err) { main().innerHTML = `<h1>Inventoristes vérifiés</h1><div class="card mut">Chargement…</div>`; invLoad(); return; }
+  const M = INVS.missions || [], cur = M.filter(m => ['demandée', 'acceptée'].includes(m.status)), todo = M.filter(m => m.status === 'terminée' && !m.reviewed), old = M.filter(m => !cur.includes(m) && !todo.includes(m)).slice(0, 6);
+  const mRow = m => { const [c, l] = invMStat[m.status] || ['', m.status], e = invEmp(m);
+    return `<div class="it" style="display:block"><div class="row">${m.invPhoto ? `<img src="${m.invPhoto}" class="invav" alt="">` : `<div class="ico">${ic('users')}</div>`}<div class="grow"><b>${esc(m.invName)}</b><div class="mut">${fmtDay(m.date)}${m.heure ? ' à ' + esc(m.heure) : ''}</div></div><span class="pill ${c}">${l}</span></div>
+      ${m.status === 'acceptée' ? `<div class="mut" style="margin:8px 0 0">Son accès Inventaire est prêt : le jour de la mission, il touche son prénom sur l'écran « Qui travaille ? » et tape le code reçu dans son espace. L'accès s'arrête le soir même.</div>` : ''}
+      <div class="row wrap" style="gap:8px;margin-top:10px">${m.invPhone && ['demandée', 'acceptée'].includes(m.status) ? `<a class="btn ok sm" target="_blank" rel="noopener" href="${waLink(m.invPhone, invWaMsg(m))}">${ic('send', 's')} WhatsApp</a>` : ''}
+      ${m.status === 'acceptée' ? `<button class="btn acc sm" onclick="invDone('${m.id}')">${ic('check', 's')} Mission terminée</button>` : ''}
+      ${['demandée', 'acceptée'].includes(m.status) ? `<button class="btn ghost sm" onclick="invCancel('${m.id}')">Annuler</button>` : ''}
+      ${m.status === 'terminée' && !m.reviewed ? `<button class="btn acc sm" onclick="invReview('${m.id}')">${ic('star', 's')} Donner un avis</button>` : ''}
+      ${e && m.status === 'acceptée' ? `<button class="btn ghost sm" onclick="go('inventaires')">Voir les comptages</button>` : ''}</div></div>`; };
+  const L = INVS.list || [];
+  main().innerHTML = `<h1>Inventoristes vérifiés</h1>
+    <p class="mut" style="margin-top:-6px">Une personne extérieure compte votre stock à l'aveugle : elle ne voit ni l'argent, ni les prix, ni les ventes. Chaque profil est vérifié par l'équipe BoutikTak (appel vidéo avec pièce d'identité).</p>
+    ${INVS.err ? `<div class="card row"><div class="ico bad">${ic('alert')}</div><div class="grow">${esc(INVS.err)}</div><button class="btn soft sm" onclick="INVS.list=null;INVS.err='';VIEWS.annuaire()">Réessayer</button></div>` : ''}
+    ${todo.length ? `<h3>Avis à donner</h3><div class="card list" style="padding:2px 16px">${todo.map(mRow).join('')}</div>` : ''}
+    ${cur.length ? `<h3>Missions en cours</h3><div class="card list" style="padding:2px 16px">${cur.map(mRow).join('')}</div>` : ''}
+    <h3>Annuaire</h3><div class="row" style="gap:8px;margin-bottom:10px"><input id="invV" placeholder="Votre ville (ex : Abidjan)" value="${esc(db.settings.invVille || '')}" class="grow"><button class="btn soft" onclick="db.settings.invVille=v('invV').trim();save();INVS.list=null;VIEWS.annuaire()">${ic('search', 's')}</button></div>
+    ${L.length && !INVS.local && db.settings.invVille ? `<div class="mut" style="margin-bottom:8px">Personne de vérifié à ${esc(db.settings.invVille)} pour l'instant : voici les autres villes.</div>` : ''}
+    ${L.map(x => `<div class="card invc"><div class="row" style="align-items:flex-start">${x.photo ? `<img src="${x.photo}" class="invav l" alt="">` : ''}<div class="grow"><b style="font-size:17px">${esc(x.name)}</b> <span class="pill ok">${ic('check', 's')} Vérifié</span>
+      <div class="mut">${esc(x.quartier)}, ${esc(x.ville)}</div><div style="margin-top:4px"><b>${x.nrev ? invStar(x.stars) : 'Nouveau'}</b> <span class="mut">${x.nrev ? `(${x.nrev} avis) · ` : ''}${x.missions} mission${x.missions > 1 ? 's' : ''}${x.exp ? ' · ' + esc(x.exp) : ''}</span></div></div></div>
+      ${x.bio ? `<div class="mut" style="margin-top:8px">« ${esc(x.bio)} »</div>` : ''}
+      ${x.reviews.length ? `<div class="invr">${x.reviews.map(r => `<div><b>${'★'.repeat(r.stars)}</b> ${esc(r.text || '')}</div>`).join('')}</div>` : ''}
+      <button class="btn acc full" style="margin-top:12px" onclick="invAsk('${x.id}')">${ic('clock', 's')} Demander une mission</button></div>`).join('') || (INVS.list ? `<div class="card">${emptyBox('users', 'Aucun inventoriste vérifié pour l\'instant.')}</div>` : '')}
+    <div class="card row" style="margin-top:14px"><div class="ico">${ic('send')}</div><div class="grow"><b>Vous connaissez quelqu'un de sérieux ?</b><div class="mut">Envoyez-lui le lien d'inscription : son profil sera vérifié avant d'apparaître.</div></div><a class="btn soft sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Deviens inventoriste vérifié BoutikTak : ' + SYNC.cfg.url + '/inventoriste')}">Partager</a></div>
+    ${old.length ? `<h3>Historique</h3><div class="card list" style="padding:2px 16px">${old.map(mRow).join('')}</div>` : ''}`;
+};
+const invWaMsg = m => `Bonjour ${m.invName.split(' ')[0]}, je suis ${db.settings.ownerName} de la boutique ${db.settings.shopName}. Je vous ai envoyé sur BoutikTak une demande d'inventaire pour le ${fmtDay(m.date)}${m.heure ? ' à ' + m.heure : ''}. Répondez depuis votre espace inventoriste. Merci !`;
+function invAsk(id) {
+  const x = (INVS.list || []).find(y => y.id === id); if (!x) return;
+  const d = new Date(Date.now() + 864e5), iso = d.toISOString().slice(0, 10), min = new Date().toISOString().slice(0, 10);
+  modal(`Mission avec ${esc(x.name)}`, `<div class="g2"><div><label class="f" style="margin-top:0">Date</label><input type="date" id="imD" min="${min}" value="${iso}"></div><div><label class="f" style="margin-top:0">Heure</label><input type="time" id="imH" value="08:00"></div></div>
+    <label class="f">Adresse de la boutique</label><input id="imP" value="${esc(db.settings.invPlace || db.settings.contact || '')}" placeholder="Ex : Adjamé, marché Gouro, à côté de la pharmacie">
+    <label class="f">Message</label><textarea id="imM" rows="3" placeholder="Ex : environ 300 articles, surtout cosmétiques. Venez avant l'ouverture.">${''}</textarea>
+    <div class="card row"><div class="ico">${ic('shield')}</div><div class="grow mut">S'il accepte, BoutikTak crée un accès Inventaire valable seulement ce jour-là. Il compte sans voir l'argent ni les prix. Le prix de la mission se règle entre vous, par Mobile Money.</div></div>
+    <button class="btn acc full xl" onclick="invSend('${x.id}')">${ic('send')} Envoyer la demande</button>`);
+}
+async function invSend(id) {
+  const date = v('imD'); if (!date) return toast('Date ?');
+  db.settings.invPlace = v('imP').trim(); save();
+  try {
+    const j = await invApi('request', { inv: id, date, heure: v('imH'), place: v('imP'), msg: v('imM'), shopName: db.settings.shopName });
+    const m = j.mission; log('Mission d\'inventaire demandée', `${m.invName} · ${fmtDay(m.date)}`); save(); closeModal();
+    modal('Demande envoyée', `<div class="card row"><div class="ico ok">${ic('check')}</div><div class="grow"><b>${esc(m.invName)} a reçu votre demande</b><div class="mut">Elle apparaît dans son espace inventoriste. Prévenez-le aussi sur WhatsApp pour qu'il réponde vite.</div></div></div>
+      ${m.invPhone ? `<a class="btn ok full xl" target="_blank" rel="noopener" href="${waLink(m.invPhone, invWaMsg(m))}" onclick="setTimeout(closeModal,400)">${ic('send')} Prévenir sur WhatsApp</a>` : ''}<button class="btn ghost full" style="margin-top:10px" onclick="closeModal()">Plus tard</button>`);
+    INVS.list = null; invLoad();
+  } catch (e) { toast(e.message); }
+}
+async function invCancel(id) { if (!(await ask('Annuler cette mission ?', { ok: 'Annuler la mission', danger: true, sub: 'L\'accès Inventaire est supprimé.' }))) return; try { await invApi('cancel', { id }); const m = (INVS.missions || []).find(x => x.id === id); if (m) { m.status = 'annulée'; await invEnsure(m); } log('Mission d\'inventaire annulée', m ? m.invName : ''); save(); invLoad(); } catch (e) { toast(e.message); } }
+async function invDone(id) { if (!(await ask('La mission est terminée ?', { ok: 'Oui, terminée', sub: 'L\'accès Inventaire est fermé. Vous pourrez donner un avis.' }))) return; try { await invApi('done', { id }); const m = (INVS.missions || []).find(x => x.id === id); if (m) { m.status = 'terminée'; await invEnsure(m); } log('Mission d\'inventaire terminée', m ? m.invName : ''); save(); await invLoad(1); invReview(id); } catch (e) { toast(e.message); } }
+function invReview(id) {
+  const m = (INVS.missions || []).find(x => x.id === id); if (!m) return; ui.invSt = 0;
+  modal(`Votre avis sur ${esc(m.invName)}`, `<p class="mut" style="margin-top:0">Votre note aide les autres boutiques à choisir. Soyez juste : ponctualité, sérieux, comptage.</p>
+    <div class="invst" id="invSt">${[1, 2, 3, 4, 5].map(n => `<button type="button" onclick="ui.invSt=${n};document.querySelectorAll('#invSt button').forEach((b,i)=>b.classList.toggle('on',i<${n}))">★</button>`).join('')}</div>
+    <label class="f">Commentaire</label><textarea id="invTx" rows="3" maxlength="300" placeholder="Ex : à l'heure, très soigneux, a trouvé deux cartons oubliés."></textarea>
+    <button class="btn acc full xl" style="margin-top:12px" onclick="invRevSend('${id}')">${ic('check')} Publier l'avis</button>`);
+}
+async function invRevSend(id) { if (!ui.invSt) return toast('Touchez les étoiles pour noter'); try { await invApi('review', { id, stars: ui.invSt, text: v('invTx') }); closeModal(); toast('Merci pour votre avis'); INVS.list = null; invLoad(); } catch (e) { toast(e.message); } }
+// Vérifie de temps en temps les réponses des inventoristes (uniquement si une demande attend)
+setInterval(() => { try { if (me && isOwner() && SYNC.cfg && db.settings && db.settings.invPend && view !== 'annuaire') { const before = (INVS.missions || []).filter(m => m.status === 'acceptée').length; invLoad(1).then(() => { const n = (INVS.missions || []).filter(m => m.status === 'acceptée').length; if (n > before) toast('Un inventoriste a accepté votre mission'); }); } } catch (e) {} }, 180000);
 </script>
 </body>
 </html>

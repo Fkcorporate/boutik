@@ -393,7 +393,7 @@ function tariff(s) {
 const SITECUR_DEF = { XOF: 1000, XAF: 1000, EUR: 1.52449, GNF: 14500, CDF: 4600, RWF: 2300, BIF: 4700, DJF: 300, KMF: 750 };
 const siteCur = () => { const c = CFG.siteCur || {}, on = Array.isArray(c.on) ? c.on.filter(k => SITECUR_DEF[k]) : Object.keys(SITECUR_DEF), r = {}; Object.keys(SITECUR_DEF).forEach(k => r[k] = +(c.rates || {})[k] > 0 ? +(c.rates || {})[k] : SITECUR_DEF[k]); r.XOF = 1000; return { on: on.includes('XOF') ? on : ['XOF', ...on], rates: r }; };
 const stylesCfg = () => { const s = CFG.styles || {}, c = s.classique !== false, p = s.prestige !== false || !c; return { classique: c, prestige: p, def: s.def === 'prestige' && p ? 'prestige' : c ? 'classique' : 'prestige' }; };
-const publicCfg = () => ({ styles: stylesCfg(), siteCur: siteCur(), plans: plans(), addons: addons(), content: content(), vitFree: content().vitFree, vitDomain: CFG.vitDomain || '', packs: (CFG.packs || []).filter(x => x.active && x.price > 0).map(({ id, name, desc, price, tier, months }) => ({ id, name, desc, price, tier, months })), payTo: CFG.payTo || {}, langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: trialDays(), playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, supportWa: CFG.supportWa || '', email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
+const publicCfg = () => ({ invVerif: invReq(), styles: stylesCfg(), siteCur: siteCur(), plans: plans(), addons: addons(), content: content(), vitFree: content().vitFree, vitDomain: CFG.vitDomain || '', packs: (CFG.packs || []).filter(x => x.active && x.price > 0).map(({ id, name, desc, price, tier, months }) => ({ id, name, desc, price, tier, months })), payTo: CFG.payTo || {}, langs: CFG.langs || {}, vapid: VAPID.pub, fcm: !!FCM, priceList: CFG.priceList, price: CFG.price, priceYear: CFG.priceYear, currency: CFG.currency, trialDays: trialDays(), playUrl: CFG.playUrl, appStoreUrl: CFG.appStoreUrl, whatsapp: CFG.whatsapp, supportWa: CFG.supportWa || '', email: CFG.email, editor: CFG.editor, support: SUPPORT, ai: !!AI_KEY,
   promo: (CFG.promos || []).some(p => promoValid(p.code)), waveSub: waveSubOn(), hardware: (CFG.hardware || []).filter(h => h.active).map(({ id, name, price, desc, img }) => ({ id, name, price, desc, img })) });
 
 
@@ -436,7 +436,7 @@ function pilotReport(id, s) {
 const BK_DIR = path.join(DATA, '_sauvegardes');
 function backupNow() {
   try { fs.mkdirSync(BK_DIR, { recursive: true }); persist(); } catch (e) {}
-  const files = {}, walk = (dir, rel) => { for (const n of fs.readdirSync(dir)) { if (n === '_sauvegardes' || n.startsWith('.')) continue; const f = path.join(dir, n), r = rel ? rel + '/' + n : n, st = fs.statSync(f); if (st.isDirectory()) walk(f, r); else if (st.size < 50e6) files[r] = fs.readFileSync(f).toString('base64'); } };
+  const files = {}, walk = (dir, rel) => { for (const n of fs.readdirSync(dir)) { if (n === '_sauvegardes' || n === '_invdocs' || n.startsWith('.')) continue; /* pièces d'identité : jamais dans les sauvegardes */ const f = path.join(dir, n), r = rel ? rel + '/' + n : n, st = fs.statSync(f); if (st.isDirectory()) walk(f, r); else if (st.size < 50e6) files[r] = fs.readFileSync(f).toString('base64'); } };
   walk(DATA, '');
   const name = 'boutiktak-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json.gz', out = path.join(BK_DIR, name);
   fs.writeFileSync(out + '.tmp', zlib.gzipSync(JSON.stringify({ v: 1, at: nowIso(), files }))); fs.renameSync(out + '.tmp', out);
@@ -798,7 +798,7 @@ function vitUrl(req, s) {
 const GZ = new Map(), wantsGz = req => /\bgzip\b/.test(req.headers['accept-encoding'] || '');
 function gzFile(f) { const m = fs.statSync(f).mtimeMs, c = GZ.get(f); if (c && c.m === m) return c.b; const b = zlib.gzipSync(fs.readFileSync(f), { level: 9 }); GZ.set(f, { m, b }); return b; }
 const STATIC = {
-  '/': ['site.html', 'text/html; charset=utf-8'], '/confidentialite': ['confidentialite.html', 'text/html; charset=utf-8'], '/suppression-compte': ['suppression.html', 'text/html; charset=utf-8'],
+  '/': ['site.html', 'text/html; charset=utf-8'], '/confidentialite': ['confidentialite.html', 'text/html; charset=utf-8'], '/inventoriste': ['inventoriste.html', 'text/html; charset=utf-8'], '/suppression-compte': ['suppression.html', 'text/html; charset=utf-8'],
   '/app': ['index.html', 'text/html; charset=utf-8'], '/app/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'], '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'], '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/boutik.mp4': ['boutik.mp4', 'video/mp4'], '/boutik-poster.jpg': ['boutik-poster.jpg', 'image/jpeg']
@@ -808,6 +808,148 @@ try { const MT = { '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.webp': 'image/we
   fs.readdirSync(path.join(PUB, 'media')).forEach(n => { const t = MT[path.extname(n).toLowerCase()]; if (t && /^[a-z0-9._-]+$/i.test(n)) STATIC['/media/' + n] = ['media/' + n, t]; }); } catch (e) {}
 // Polices intégrées (l'appli reste belle sans internet)
 ['manrope-latin-wght-normal.woff2', 'manrope-latin-ext-wght-normal.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-ext-400-normal.woff2'].forEach(f => { STATIC['/fonts/' + f] = STATIC['/app/fonts/' + f] = ['fonts/' + f, 'font/woff2']; });
+
+/* ===== Inventoristes vérifiés (annuaire + missions) =====
+   Les inventoristes s'inscrivent sur /inventoriste. L'équipe BoutikTak vérifie chaque profil dans la console
+   (aucune pièce d'identité n'est stockée : seulement « vérifié, par qui, quand, comment »).
+   Une boutique en ligne voit l'annuaire de sa ville, demande une mission ; l'inventoriste accepte depuis son espace ;
+   l'appli de la boutique crée alors un accès Inventaire valable le jour de la mission. Après la mission : avis. */
+const INV_F = path.join(DATA, '_inventoristes.json');
+let INV = (() => { try { return JSON.parse(fs.readFileSync(INV_F, 'utf8')); } catch (e) { return { list: [], missions: [] }; } })();
+INV.list = INV.list || []; INV.missions = INV.missions || [];
+const INV_DOCS = path.join(DATA, '_invdocs'); try { fs.mkdirSync(INV_DOCS, { recursive: true }); } catch (e) {}
+const invReq = () => { const c = CFG.invVerif || {}; return { id: c.id === true, video: c.video === true, keep: [0, 3, 6, 12].includes(+c.keep) ? +c.keep : 0 }; }; /* désactivé par défaut ; keep = mois de conservation après décision (0 = suppression immédiate) */
+const INV_CH = new Map(); // codes à dire dans la vidéo : id → { code, exp }
+const INV_MIME = { front: 'image/jpeg', back: 'image/jpeg' };
+function invDocPut(id, k, buf) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', SEC, iv), e = Buffer.concat([c.update(buf), c.final()]); fs.writeFileSync(path.join(INV_DOCS, id + '.' + k), Buffer.concat([iv, c.getAuthTag(), e])); }
+function invDocGet(id, k) { try { const b = fs.readFileSync(path.join(INV_DOCS, id + '.' + k)), d = crypto.createDecipheriv('aes-256-gcm', SEC, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); return Buffer.concat([d.update(b.subarray(28)), d.final()]); } catch (e) { return null; } }
+function invDocsDel(x, why) { ['front', 'back', 'video'].forEach(k => { try { const f = path.join(INV_DOCS, x.id + '.' + k); if (fs.existsSync(f)) { const n = fs.statSync(f).size; fs.writeFileSync(f, crypto.randomBytes(Math.min(n, 1 << 20))); fs.unlinkSync(f); } } catch (e) {} }); if (x.docs) { x.docsDeleted = nowIso(); x.docsWhy = why; delete x.docs; } }
+const invData = (u, re, max) => { const m = /^data:([a-z]+\/[a-z0-9.+-]+)(;[^,]*)?;base64,([A-Za-z0-9+/=]+)$/.exec(String(u || '')); if (!m || !re.test(m[1])) return null; const b = Buffer.from(m[3], 'base64'); return b.length > 1000 && b.length <= max ? { mime: m[1], buf: b } : null; };
+// Sans décision sous 30 jours : pièce et vidéo effacées quand même
+function invPurge() { const K = invReq().keep, now = Date.now(); let ch = false; INV.list.forEach(x => { if (!x.docs) return; const dec = x.docs.decided ? new Date(x.docs.decided).getTime() : 0, old = dec ? now - dec > K * 30.5 * 864e5 : now - new Date(x.docs.at).getTime() > Math.max(30, K * 30.5) * 864e5; if (old) { invDocsDel(x, dec ? `conservation de ${K} mois écoulée` : 'aucune décision sous 30 jours'); ch = true; } }); if (ch) invSave(); }
+setTimeout(invPurge, 20000); setInterval(invPurge, 6 * 36e5);
+const invSave = () => { try { fs.writeFileSync(INV_F + '.tmp', JSON.stringify(INV)); fs.renameSync(INV_F + '.tmp', INV_F); } catch (e) {} };
+const invTok = t => crypto.createHash('sha256').update('inv:' + String(t || '')).digest('hex');
+const invId = () => crypto.randomBytes(6).toString('hex');
+const invTxt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').trim().slice(0, n);
+const invDigits = x => String(x || '').replace(/\D/g, '').slice(0, 15);
+const invNorm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const invByTok = t => t && INV.list.find(x => x.tok === invTok(t));
+const invStars = x => { const r = x.reviews || []; return r.length ? Math.round(r.reduce((a, y) => a + y.stars, 0) / r.length * 10) / 10 : 0; };
+const invDone = x => INV.missions.filter(m => m.inv === x.id && m.status === 'terminée').length;
+const invShort = n => { const p = String(n || '').trim().split(/\s+/); return p[0] + (p[1] ? ' ' + p[1][0].toUpperCase() + '.' : ''); };
+const invToday = () => { const d = new Date(Date.now() + 0); return d.toISOString().slice(0, 10); };
+function invCard(x) { return { id: x.id, name: invShort(x.name), ville: x.ville, quartier: x.quartier, photo: x.photo || '', bio: x.bio || '', exp: x.exp || '', since: (x.verifiedAt || x.created || '').slice(0, 10), missions: invDone(x), stars: invStars(x), nrev: (x.reviews || []).length, reviews: (x.reviews || []).slice(-3).reverse().map(r => ({ stars: r.stars, text: r.text, at: (r.at || '').slice(0, 10) })) }; }
+function invShopOf(b) { const s = getShop(String(b.shop || '')); return s && same(s.key, b.key) ? s : null; }
+function invShopName(s) { try { return (stats(s).shopName || s.name || 'Boutique'); } catch (e) { return s.name || 'Boutique'; } }
+function invMissionOut(m, forShop) {
+  const x = INV.list.find(y => y.id === m.inv) || {}, o = { id: m.id, date: m.date, heure: m.heure, msg: m.msg, status: m.status, at: m.at, answeredAt: m.answeredAt, doneAt: m.doneAt, reviewed: !!m.review };
+  if (forShop) Object.assign(o, { inv: m.inv, invName: invShort(x.name), invPhoto: x.photo || '', invPhone: x.phone || '', hasCode: !!m.code, stars: invStars(x) });
+  return o;
+}
+async function invRoute(req, res, p) {
+  const ip = ipOf(req);
+  if (req.method === 'POST' && p === '/api/inv/challenge') {
+    if (limited('invch:' + ip, 30, 36e5)) return json(res, 429, { error: 'Trop d\'essais, réessayez plus tard' });
+    const id = crypto.randomBytes(8).toString('hex'), code = String(crypto.randomInt(100, 1000)).split('').join(' ');
+    INV_CH.set(id, { code, exp: Date.now() + 20 * 6e4 }); for (const [k, v] of INV_CH) if (v.exp < Date.now()) INV_CH.delete(k);
+    return json(res, 200, { id, code });
+  }
+  if (req.method === 'POST' && p === '/api/inv/register') {
+    if (limited('invreg:' + ip, 5, 36e5)) return json(res, 429, { error: 'Trop d\'inscriptions depuis cette connexion. Réessayez dans une heure.' });
+    let b; try { b = await readBody(req, 9e6); } catch (e) { return json(res, 413, { error: 'Fichiers trop lourds : reprenez les photos ou la vidéo' }); }
+    const name = invTxt(b.name, 60), phone = invDigits(b.phone), momo = invDigits(b.momo), ville = invTxt(b.ville, 40), quartier = invTxt(b.quartier, 60);
+    if (name.split(/\s+/).length < 2) return json(res, 400, { error: 'Indiquez votre prénom et votre nom' });
+    if (phone.length < 8) return json(res, 400, { error: 'Numéro de téléphone invalide' });
+    if (momo.length < 8) return json(res, 400, { error: 'Numéro Mobile Money invalide' });
+    if (!ville || !quartier) return json(res, 400, { error: 'Ville et quartier ?' });
+    if (!b.consent) return json(res, 400, { error: 'Vous devez accepter les conditions' });
+    const photo = typeof b.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.photo) && b.photo.length < 150000 ? b.photo : '';
+    if (!photo) return json(res, 400, { error: 'Ajoutez une photo de votre visage' });
+    if (INV.list.some(x => x.phone === phone && x.status !== 'refusé')) return json(res, 409, { error: 'Ce numéro a déjà un profil. Ouvrez votre espace avec le lien reçu à l\'inscription, ou contactez BoutikTak.' });
+    const front = invData(b.idFront, /^image\/(jpeg|png|webp)$/, 2e6), back = invData(b.idBack, /^image\/(jpeg|png|webp)$/, 2e6), video = invData(b.video, /^video\/(webm|mp4|quicktime|3gpp)$/, 6e6);
+    const RQ = invReq();
+    if (RQ.id && (!front || !back)) return json(res, 400, { error: 'Ajoutez les photos du recto et du verso de votre pièce d\'identité' });
+    if (RQ.video && !video) return json(res, 400, { error: 'Enregistrez la vidéo selfie' });
+    const ch = video ? INV_CH.get(String(b.cid || '')) : null; if (video && (!ch || ch.exp < Date.now())) return json(res, 400, { error: 'Le code de la vidéo a expiré : refaites la vidéo' }); if (ch) INV_CH.delete(String(b.cid));
+    const t = crypto.randomBytes(18).toString('hex');
+    const x = { id: invId(), name, phone, momo, momoOp: invTxt(b.momoOp, 20), ville, quartier, bio: invTxt(b.bio, 300), exp: invTxt(b.exp, 40), photo, status: 'en attente', created: nowIso(), tok: invTok(t), reviews: [], ip };
+    if (front || back || video) { if (front) invDocPut(x.id, 'front', front.buf); if (back) invDocPut(x.id, 'back', back.buf); if (video) invDocPut(x.id, 'video', video.buf);
+      x.docs = { at: nowIso(), code: ch ? ch.code : '', idType: front ? invTxt(b.idType, 30) : '', front: front ? front.mime : '', back: back ? back.mime : '', video: video ? video.mime : '', size: [front, back, video].reduce((a, y) => a + (y ? y.buf.length : 0), 0) }; }
+    INV.list.push(x); invSave(); return json(res, 200, { ok: true, token: t, id: x.id });
+  }
+  if (req.method === 'POST' && p === '/api/inv/me') {
+    const b = await readBody(req, 1e4), x = invByTok(b.t); if (!x) return json(res, 404, { error: 'Espace introuvable' });
+    const L = INV.missions.filter(m => m.inv === x.id).sort((a, c) => (c.at || '').localeCompare(a.at || '')).slice(0, 40).map(m => {
+      const s = getShop(m.shop), st = s ? shopPrefs(s).st : {}, o = invMissionOut(m); o.shopName = m.shopName; o.shopPlace = m.shopPlace || '';
+      if (m.status === 'acceptée') { o.shopPhone = invDigits(st.ownerPhone || ''); if (m.code && Math.abs(new Date(m.date) - new Date(invToday())) <= 864e5) o.code = unseal(m.code); }
+      return o; });
+    return json(res, 200, { me: { id: x.id, name: x.name, ville: x.ville, quartier: x.quartier, photo: x.photo, status: x.status, note: x.status === 'refusé' || x.status === 'suspendu' ? (x.pubNote || '') : '', stars: invStars(x), nrev: (x.reviews || []).length, missions: invDone(x) }, missions: L });
+  }
+  if (req.method === 'POST' && p === '/api/inv/answer') {
+    const b = await readBody(req, 1e4), x = invByTok(b.t); if (!x) return json(res, 404, { error: 'Espace introuvable' });
+    if (x.status !== 'vérifié') return json(res, 403, { error: 'Votre profil n\'est pas encore vérifié' });
+    const m = INV.missions.find(y => y.id === String(b.id || '') && y.inv === x.id); if (!m || m.status !== 'demandée') return json(res, 400, { error: 'Cette demande n\'est plus en attente' });
+    m.status = b.accept ? 'acceptée' : 'refusée'; m.answeredAt = nowIso(); invSave(); return json(res, 200, { ok: true });
+  }
+  // ---- côté boutique (clé de synchronisation)
+  if (req.method === 'POST' && /^\/api\/inv\/(list|request|missions|code|done|review|cancel)$/.test(p)) {
+    const b = await readBody(req, 2e4), s = invShopOf(b); if (!s) return json(res, 403, { error: 'Mettez d\'abord la boutique en ligne' });
+    const sid = String(b.shop), act = p.split('/').pop();
+    if (act === 'list') {
+      const V = INV.list.filter(x => x.status === 'vérifié'), q = invNorm(b.ville), here = q ? V.filter(x => invNorm(x.ville).includes(q) || q.includes(invNorm(x.ville))) : V;
+      const L = (here.length ? here : V).map(invCard).sort((a, c) => c.stars - a.stars || c.missions - a.missions);
+      return json(res, 200, { list: L, local: !!here.length });
+    }
+    if (act === 'request') {
+      if (limited('invreq:' + sid, 20, 864e5)) return json(res, 429, { error: 'Trop de demandes aujourd\'hui' });
+      const x = INV.list.find(y => y.id === String(b.inv || '') && y.status === 'vérifié'); if (!x) return json(res, 404, { error: 'Inventoriste introuvable' });
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : ''; if (!date || date < invToday()) return json(res, 400, { error: 'Choisissez une date à venir' });
+      if (INV.missions.filter(m => m.shop === sid && ['demandée', 'acceptée'].includes(m.status)).length >= 5) return json(res, 400, { error: 'Vous avez déjà 5 missions en cours' });
+      const m = { id: invId(), inv: x.id, shop: sid, shopName: invTxt(b.shopName || invShopName(s), 60), shopPlace: invTxt(b.place, 80), date, heure: invTxt(b.heure, 10), msg: invTxt(b.msg, 300), status: 'demandée', at: nowIso() };
+      INV.missions.push(m); invSave(); return json(res, 200, { ok: true, mission: invMissionOut(m, true) });
+    }
+    const m = INV.missions.find(y => y.id === String(b.id || '') && y.shop === sid);
+    if (act === 'missions') return json(res, 200, { list: INV.missions.filter(y => y.shop === sid).sort((a, c) => (c.at || '').localeCompare(a.at || '')).slice(0, 30).map(y => invMissionOut(y, true)) });
+    if (!m) return json(res, 404, { error: 'Mission introuvable' });
+    if (act === 'code') { if (m.status !== 'acceptée') return json(res, 400, { error: 'Mission pas acceptée' }); const c = String(b.code || ''); if (!/^\d{6}$/.test(c)) return json(res, 400, { error: 'Code invalide' }); m.code = seal(c); invSave(); return json(res, 200, { ok: true }); }
+    if (act === 'cancel') { if (!['demandée', 'acceptée'].includes(m.status)) return json(res, 400, { error: 'Impossible' }); m.status = 'annulée'; delete m.code; invSave(); return json(res, 200, { ok: true }); }
+    if (act === 'done') { if (m.status !== 'acceptée') return json(res, 400, { error: 'Mission pas acceptée' }); m.status = 'terminée'; m.doneAt = nowIso(); delete m.code; invSave(); return json(res, 200, { ok: true }); }
+    if (act === 'review') {
+      if (m.status !== 'terminée') return json(res, 400, { error: 'Terminez d\'abord la mission' }); if (m.review) return json(res, 400, { error: 'Avis déjà donné' });
+      const stars = Math.min(5, Math.max(1, Math.round(+b.stars || 0))); if (!stars) return json(res, 400, { error: 'Note ?' });
+      const x = INV.list.find(y => y.id === m.inv); if (!x) return json(res, 404, { error: 'Inventoriste introuvable' });
+      const r = { stars, text: invTxt(b.text, 300), at: nowIso(), mission: m.id, shop: sid, shopName: m.shopName }; (x.reviews = x.reviews || []).push(r); m.review = stars; invSave(); return json(res, 200, { ok: true });
+    }
+  }
+  return null;
+}
+async function invAdmin(req, res, p, who, deny) {
+  if (req.method === 'GET' && p === '/api/admin/inv') {
+    if (!can(who, 'shops')) return deny();
+    return json(res, 200, { list: INV.list.slice().sort((a, c) => (a.status === 'en attente' ? 0 : 1) - (c.status === 'en attente' ? 0 : 1) || (c.created || '').localeCompare(a.created || '')).map(x => ({ id: x.id, name: x.name, phone: x.phone, momo: x.momo, momoOp: x.momoOp, ville: x.ville, quartier: x.quartier, bio: x.bio, exp: x.exp, photo: x.photo, status: x.status, created: x.created, docs: x.docs ? { at: x.docs.at, code: x.docs.code, idType: x.docs.idType, front: !!x.docs.front, back: !!x.docs.back, video: !!x.docs.video, decided: x.docs.decided || '' } : null, docsDeleted: x.docsDeleted || '', docsWhy: x.docsWhy || '', check: x.check || '', pubNote: x.pubNote || '', verifiedBy: x.verifiedBy || '', verifiedAt: x.verifiedAt || '', stars: invStars(x), nrev: (x.reviews || []).length, reviews: (x.reviews || []).slice(-5).reverse(), missions: invDone(x), open: INV.missions.filter(m => m.inv === x.id && ['demandée', 'acceptée'].includes(m.status)).length })) });
+  }
+  if (req.method === 'GET' && p === '/api/admin/inv/doc') {
+    if (!can(who, 'shops')) return deny();
+    const u = new URL(req.url, 'http://x'), x = INV.list.find(y => y.id === u.searchParams.get('id')), k = u.searchParams.get('k');
+    if (!x || !x.docs || !['front', 'back', 'video'].includes(k) || !x.docs[k]) return json(res, 404, { error: 'Document supprimé ou introuvable' });
+    const buf = invDocGet(x.id, k); if (!buf) return json(res, 404, { error: 'Document illisible' });
+    if (k === 'front') audit(who, 'Pièce d\'identité consultée', x.name, '');
+    res.writeHead(200, { 'Content-Type': x.docs[k] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Length': buf.length }); res.end(buf); return true;
+  }
+  if (req.method === 'POST' && p === '/api/admin/inv/set') {
+    if (!can(who, 'shops')) return deny();
+    const b = await readBody(req, 1e4), x = INV.list.find(y => y.id === String(b.id || '')); if (!x) return json(res, 404, { error: 'Profil introuvable' });
+    const st = ['vérifié', 'refusé', 'suspendu', 'en attente'].includes(b.status) ? b.status : x.status;
+    if (st === 'vérifié' && !invTxt(b.check, 200)) return json(res, 400, { error: 'Notez comment l\'identité a été vérifiée (ex : CNI vue en appel vidéo, 4 derniers chiffres)' });
+    x.status = st; if (b.check !== undefined) x.check = invTxt(b.check, 200); if (b.pubNote !== undefined) x.pubNote = invTxt(b.pubNote, 200);
+    if (st === 'vérifié') { x.verifiedBy = who.name || who.login; x.verifiedAt = nowIso(); }
+    if (st === 'vérifié' || st === 'refusé') { if (invReq().keep && x.docs) x.docs.decided = nowIso(); else invDocsDel(x, 'décision : ' + st); }
+    if (st !== 'vérifié') INV.missions.filter(m => m.inv === x.id && m.status === 'demandée').forEach(m => { m.status = 'annulée'; });
+    invSave(); audit(who, 'Inventoriste : ' + st, x.name, x.check || ''); return json(res, 200, { ok: true });
+  }
+  return null;
+}
 
 http.createServer(async (req, res) => {
   try {
@@ -819,8 +961,9 @@ http.createServer(async (req, res) => {
       return json(res, w ? 200 : 503, { ok: w, up: Math.round(process.uptime()), shops: allShopIds().length, backupH: age, disk: !(process.env.RENDER && !process.env.DATA_DIR) }); }
     if (p.startsWith(ADMIN_PATH + '/api/')) p = '/api/admin/' + p.slice(ADMIN_PATH.length + 5);
     const og = req.headers.origin; CORS = null;
-    if (og && APP_ORIGINS.has(og) && /^\/api\/(ping|register|sync|public|assistant|promo|count|delete|delete-request|push\/subscribe|push\/unsubscribe|push\/test|pair\/start|pair\/claim|vitrine\/ack|sub\/pay|sub\/pay\/check|wave\/merchant|preq|preq\/close)$/.test(p)) CORS = { 'Access-Control-Allow-Origin': og, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
+    if (og && APP_ORIGINS.has(og) && /^\/api\/(ping|register|sync|public|assistant|promo|count|delete|delete-request|push\/subscribe|push\/unsubscribe|push\/test|pair\/start|pair\/claim|vitrine\/ack|sub\/pay|sub\/pay\/check|wave\/merchant|preq|preq\/close|inv\/[a-z]+)$/.test(p)) CORS = { 'Access-Control-Allow-Origin': og, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
     if (req.method === 'OPTIONS') { res.writeHead(CORS ? 204 : 403, CORS || {}); return res.end(); }
+    if (p.startsWith('/api/inv/')) { const r = await invRoute(req, res, p); if (r !== null) return; }
     if (req.method === 'GET' && p === '/api/public') return json(res, 200, publicCfg());
     if (req.method === 'GET' && p === '/api/ping') return json(res, 200, { ok: true, app: 'boutik' });
 
@@ -1057,6 +1200,7 @@ http.createServer(async (req, res) => {
       const who = adminWho(req);
       if (!who) return json(res, 401, { error: 'Session expirée' });
       const deny = () => json(res, 403, { error: 'Votre rôle ne permet pas cette action' });
+      if (p.startsWith('/api/admin/inv')) { const r = await invAdmin(req, res, p, who, deny); if (r !== null) return; }
       if (req.method === 'POST' && p === '/api/admin/logout') { sessions.delete((req.headers.authorization || '').replace(/^Bearer /, '')); return json(res, 200, { ok: true }); }
       if (req.method === 'GET' && p === '/api/admin/me') return json(res, 200, { name: who.name, login: who.login, role: who.role, roleLabel: ROLES[who.role].label, can: ROLES[who.role].can });
       // Sécurité du compte : double vérification et connexions récentes
@@ -1139,6 +1283,7 @@ http.createServer(async (req, res) => {
         if (b.waveSub && typeof b.waveSub === 'object') { const w = Object.assign({}, CFG.waveSub || {}); w.on = !!b.waveSub.on; const k = String(b.waveSub.key || '').trim(), sc = String(b.waveSub.secret || '').trim();
           if (k) { if (!/^wave_[a-z]{2}_(prod|test|dev)_[\w-]{8,}$/i.test(k) && !/^[\w-]{20,}$/.test(k)) return json(res, 400, { error: 'Clé Wave invalide (elle commence par wave_ci_prod_…)' }); w.key = seal(k); w.last4 = last4(k); }
           if (sc) w.secret = seal(sc); if (b.waveSub.clear) { delete w.key; delete w.secret; delete w.last4; w.on = false; } CFG.waveSub = w; }
+        if (b.invVerif && typeof b.invVerif === 'object') CFG.invVerif = { id: !!b.invVerif.id, video: !!b.invVerif.video, keep: [0, 3, 6, 12].includes(+b.invVerif.keep) ? +b.invVerif.keep : 0 };
         if (b.styles && typeof b.styles === 'object') { let c = !!b.styles.classique; const p = !!b.styles.prestige; if (!c && !p) c = true; CFG.styles = { classique: c, prestige: p, def: b.styles.def === 'prestige' ? 'prestige' : 'classique' }; }
         if (b.billing !== undefined) CFG.billing = !!b.billing;
         if (b.trialDays !== undefined) CFG.trialDays = Math.min(365, Math.max(0, Math.round(+b.trialDays || 0)));

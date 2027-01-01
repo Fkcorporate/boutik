@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Devenir inventoriste BoutikTak</title>
+<meta name="description" content="Comptez le stock des boutiques de votre ville et soyez payé par Mobile Money. Profil vérifié par BoutikTak.">
+<meta name="theme-color" content="#17140f">
+<link rel="icon" href="/icon.svg">
+<style>
+@font-face{font-family:Manrope;src:url(/fonts/manrope-latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Serif;src:url(/fonts/instrument-serif-latin-400-normal.woff2) format('woff2');font-display:swap}
+:root{--ink:#17140f;--mut:#6f675c;--bg:#f6f1e8;--card:#fffdf8;--line:#e6ddcd;--acc:#c8461c;--ok:#1f7a4d;--warn:#a86a00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.w{max-width:560px;margin:0 auto;padding:22px 18px 60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}.brand i{width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:normal}
+h1{font:400 40px/1.05 Serif,Georgia,serif;margin:22px 0 10px;letter-spacing:-.01em}h2{font:400 26px/1.1 Serif,Georgia,serif;margin:26px 0 10px}
+.mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.pts{display:grid;gap:10px;margin:16px 0}.pts>div{display:flex;gap:12px;align-items:flex-start}.pts b{display:block}.pts span.n{flex:none;width:30px;height:30px;border-radius:50%;background:#efe6d6;display:grid;place-items:center;font-weight:800;font-size:14px}
+label.f{display:block;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);min-height:50px}textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:16px;font:700 16px Manrope,sans-serif;cursor:pointer;background:var(--ink);color:#fff;text-decoration:none;margin-top:12px}
+.btn.acc{background:var(--acc)}.btn.soft{background:#efe6d6;color:var(--ink)}.btn.ok{background:var(--ok)}.btn[disabled]{opacity:.5}
+.chk{display:flex;gap:12px;align-items:flex-start;margin:14px 0;font-size:14.5px;cursor:pointer}.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--acc)}
+.ph{display:flex;align-items:center;gap:14px}.ph img,.ph .e{width:86px;height:86px;border-radius:50%;object-fit:cover;background:#efe6d6;display:grid;place-items:center;font-size:30px;flex:none}
+.pill{display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:700;background:#efe6d6}.pill.ok{background:#dcefe4;color:var(--ok)}.pill.warn{background:#f6e7c8;color:var(--warn)}.pill.bad{background:#f5d9d6;color:var(--bad)}
+.m{border-top:1px solid var(--line);padding:14px 0}.m:first-child{border-top:0}.code{font:800 40px/1 Manrope;letter-spacing:.18em;text-align:center;padding:14px;border-radius:16px;background:#17140f;color:#f4d9a8;margin:10px 0}
+.idb{display:block;cursor:pointer;border:1.5px dashed var(--line);border-radius:16px;min-height:120px;background:#fff;overflow:hidden;position:relative}.idb span{display:grid;place-items:center;gap:2px;padding:18px;text-align:center;font-size:26px}.idb span b{font-size:15px}.idb img{width:100%;height:120px;object-fit:cover;display:block}.idb.ok{border:2px solid var(--ok)}
+#vidBox video{width:100%;border-radius:16px;background:#000;margin-top:10px;max-height:360px;object-fit:cover}.vcode{font:800 44px/1 Manrope;letter-spacing:.2em;text-align:center;margin:12px 0 4px}.rec{position:relative}.rec .cd{position:absolute;top:18px;right:14px;background:var(--bad);color:#fff;border-radius:99px;padding:4px 12px;font-weight:800}
+.err{color:var(--bad);font-weight:600;margin-top:10px;min-height:1px}.link{word-break:break-all;font-size:14px;background:#efe6d6;border-radius:12px;padding:10px 12px;margin-top:8px}
+small{font-size:13px}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const TK = 'boutik_inv_t';
+let T = new URLSearchParams(location.search).get('t') || (() => { try { return localStorage.getItem(TK); } catch (e) { return null; } })(), PHOTO = '';
+if (T) { try { localStorage.setItem(TK, T); } catch (e) {} if (location.search) history.replaceState(null, '', location.pathname); }
+async function api(path, body) { const r = await fetch('/api/inv/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status); return j; }
+const VILLES = ['Abidjan', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Daloa', 'Korhogo', 'Dakar', 'Bamako', 'Ouagadougou', 'Lomé', 'Cotonou', 'Douala', 'Yaoundé', 'Conakry', 'Niamey', 'Libreville'];
+const fmtD = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return d; } };
+const spaceUrl = () => location.origin + location.pathname + '?t=' + T;
+
+function form() {
+  $('app').innerHTML = `<div class="brand"><i>B</i>BoutikTak</div>
+  <h1>Devenez inventoriste vérifié</h1>
+  <p class="mut">Des boutiques de votre ville cherchent une personne de confiance pour compter leur stock. Vous comptez avec l'appli BoutikTak, la patronne vous paie, et chaque mission réussie vous apporte un avis.</p>
+  <div class="pts">
+    <div><span class="n">1</span><div><b>Vous créez votre profil</b><span class="mut">Photo, quartier, numéro Mobile Money.</span></div></div>
+    <div><span class="n">2</span><div><b>Nous vérifions votre identité</b><span class="mut">${RQ.id || RQ.video ? `${[RQ.id ? 'photo de votre pièce d\'identité' : '', RQ.video ? 'courte vidéo selfie' : ''].filter(Boolean).join(' et ').replace(/^./, c => c.toUpperCase())}, regardées par notre équipe.` : 'Un court appel vidéo WhatsApp avec notre équipe, pièce d\'identité en main.'}</span></div></div>
+    <div><span class="n">3</span><div><b>Les boutiques vous choisissent</b><span class="mut">Vous acceptez ou refusez chaque mission depuis votre espace.</span></div></div>
+  </div>
+  <div class="card">
+    <div class="ph"><div class="e" id="phv">📷</div><div><b>Photo de votre visage</b><div class="mut" style="font-size:14px">De face, bien éclairée, sans lunettes de soleil.</div><label class="btn soft" style="margin-top:8px;min-height:44px">Prendre la photo<input type="file" accept="image/*" capture="user" id="phf" style="display:none" onchange="pic(this)"></label></div></div>
+    ${RQ.id ? `<h2 style="margin-top:22px">Votre pièce d'identité</h2>
+    <select id="it"><option>Carte nationale d'identité</option><option>Passeport</option><option>Permis de conduire</option><option>Carte consulaire</option><option>Carte de séjour</option></select>
+    <div class="g2" style="margin-top:10px"><label class="idb" id="idF"><input type="file" accept="image/*" capture="environment" style="display:none" onchange="idPic(this,'F')"><span>📄<b>Recto</b><small class="mut">Prendre la photo</small></span></label><label class="idb" id="idB"><input type="file" accept="image/*" capture="environment" style="display:none" onchange="idPic(this,'B')"><span>📄<b>Verso</b><small class="mut">Prendre la photo</small></span></label></div>
+    <div class="mut" style="font-size:13.5px;margin-top:6px">À plat, bien lisible, sans reflet. Les 4 coins visibles.</div>` : ''}
+    ${RQ.video ? `<h2 style="margin-top:22px">Vidéo selfie de 5 secondes</h2>
+    <div class="mut" style="font-size:14.5px">Un code s'affiche : vous le dites à voix haute en tournant la tête. Cela prouve que c'est bien vous, en ce moment.</div>
+    <div id="vidBox"><button class="btn soft" type="button" onclick="vidOpen()">🎥 Enregistrer ma vidéo</button></div>` : ''}
+    <h2 style="margin-top:22px">Vos informations</h2>
+    <label class="f">Prénom et nom</label><input id="n" autocomplete="name" placeholder="Ex : Yao Koffi">
+    <label class="f">Téléphone WhatsApp</label><input id="t" inputmode="tel" autocomplete="tel" placeholder="Ex : 07 00 00 00 00">
+    <div class="g2"><div><label class="f">Numéro Mobile Money</label><input id="mm" inputmode="tel" placeholder="Pour être payé"></div><div><label class="f">Opérateur</label><select id="op"><option>Wave</option><option>Orange Money</option><option>MTN MoMo</option><option>Moov Money</option><option>Free Money</option><option>Autre</option></select></div></div>
+    <div class="g2"><div><label class="f">Ville</label><select id="v" onchange="$('vo').style.display=this.value==='Autre'?'block':'none'">${VILLES.map(x => `<option>${x}</option>`).join('')}<option>Autre</option></select><input id="vo" placeholder="Votre ville" style="display:none;margin-top:8px"></div><div><label class="f">Quartier</label><input id="q" placeholder="Ex : Cocody Angré"></div></div>
+    <label class="f">Expérience</label><select id="x"><option value="">Première fois</option><option>Moins d'un an</option><option>1 à 3 ans</option><option>Plus de 3 ans</option></select>
+    <label class="f">Quelques mots sur vous</label><textarea id="b" maxlength="300" placeholder="Ex : ancien magasinier en supermarché, disponible le week-end."></textarea>
+    <label class="chk"><input type="checkbox" id="c1"><span>${RQ.id || RQ.video ? `J'accepte que l'équipe BoutikTak vérifie mon identité avec ${[RQ.id ? 'la photo de ma pièce' : '', RQ.video ? 'ma vidéo selfie' : ''].filter(Boolean).join(' et ')}. Ces fichiers sont chiffrés et vus seulement par l'équipe BoutikTak. ${RQ.keep ? `Ils sont gardés ${RQ.keep} mois après la vérification (pour pouvoir les remettre à la police en cas de vol), puis supprimés.` : 'Ils sont supprimés dès la vérification faite (au plus tard 30 jours).'} Seuls le résultat, le type de pièce et ses 4 derniers chiffres restent ensuite.` : 'J\'accepte que l\'équipe BoutikTak vérifie mon identité par un court appel vidéo. Ma pièce d\'identité n\'est ni photographiée ni enregistrée : seuls le résultat de la vérification et sa date sont gardés.'}</span></label>
+    <label class="chk"><input type="checkbox" id="c2"><span>J'accepte que les boutiques voient mon prénom, l'initiale de mon nom, ma photo, mon quartier et mes avis, et que celles qui me demandent une mission voient mon numéro. Je peux demander la suppression de mon profil à tout moment.</span></label>
+    <button class="btn acc" id="go" onclick="send()">Créer mon profil</button><div class="err" id="er"></div>
+  </div>
+  ${T ? '' : `<p class="mut" style="text-align:center"><small>Déjà inscrit ? Ouvrez le lien de votre espace reçu à l'inscription.</small></p>`}`;
+}
+function pic(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { const S = 360, c = document.createElement('canvas'), r = Math.max(S / img.width, S / img.height), w = img.width * r, h = img.height * r; c.width = c.height = S; c.getContext('2d').drawImage(img, (S - w) / 2, (S - h) / 2, w, h); PHOTO = c.toDataURL('image/jpeg', .82); URL.revokeObjectURL(u); $('phv').outerHTML = `<img id="phv" src="${PHOTO}" alt="">`; };
+  img.src = u;
+}
+const ID = { F: '', B: '' }; let VID = '', CH = null, STREAM = null, REC = null;
+function toJpeg(f, max, q) { return new Promise((ok, ko) => { const img = new Image(), u = URL.createObjectURL(f); img.onload = () => { const r = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', q)); }; img.onerror = ko; img.src = u; }); }
+async function idPic(inp, k) { const f = inp.files && inp.files[0]; if (!f) return; try { ID[k] = await toJpeg(f, 1600, .8); const l = $('id' + k); l.classList.add('ok'); l.querySelector('span').outerHTML = `<span style="padding:0"><img src="${ID[k]}" alt=""></span>`; } catch (e) { alert('Photo illisible, reprenez-la'); } }
+const blobUrl = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+async function vidOpen() {
+  const box = $('vidBox'); box.innerHTML = '<div class="mut" style="margin-top:10px">Préparation…</div>';
+  try { CH = await api('challenge', {}); } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div><button class="btn soft" type="button" onclick="vidOpen()">Réessayer</button>`; return; }
+  let ok = false; try { if (window.MediaRecorder && navigator.mediaDevices) { STREAM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: true }); ok = true; } } catch (e) {}
+  if (!ok) { box.innerHTML = `<div class="card" style="text-align:center"><div class="mut">Dites à voix haute ce code en tournant la tête :</div><div class="vcode">${esc(CH.code)}</div><label class="btn acc">🎥 Filmer avec l'appareil<input type="file" accept="video/*" capture="user" style="display:none" onchange="vidFile(this)"></label><div class="mut" style="font-size:13px;margin-top:6px">5 secondes suffisent.</div></div>`; return; }
+  box.innerHTML = `<div class="rec"><video id="vp" autoplay playsinline muted></video><span class="cd" id="cd" style="display:none">5</span></div><div class="mut" style="text-align:center;margin-top:8px">Quand vous êtes prêt, dites ce code à voix haute, puis tournez la tête à gauche et à droite :</div><div class="vcode">${esc(CH.code)}</div><button class="btn acc" type="button" id="vgo" onclick="vidRec()">● Commencer (5 secondes)</button>`;
+  $('vp').srcObject = STREAM;
+}
+function vidRec() {
+  const types = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'], t = types.find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) || '';
+  const ch = []; REC = new MediaRecorder(STREAM, Object.assign({ videoBitsPerSecond: 700000 }, t ? { mimeType: t } : {}));
+  REC.ondataavailable = e => e.data && e.data.size && ch.push(e.data);
+  REC.onstop = async () => { STREAM.getTracks().forEach(x => x.stop()); const bl = new Blob(ch, { type: (REC.mimeType || t || 'video/webm').split(';')[0] }); if (bl.size > 5.5e6) { $('vidBox').innerHTML = '<div class="err">Vidéo trop lourde, recommencez plus court.</div><button class="btn soft" type="button" onclick="vidOpen()">Refaire</button>'; return; } VID = await blobUrl(bl); vidDone(URL.createObjectURL(bl)); };
+  $('vgo').disabled = true; $('cd').style.display = 'block'; let n = 5; REC.start(); const iv = setInterval(() => { n--; if ($('cd')) $('cd').textContent = n; if (n <= 0) { clearInterval(iv); REC.stop(); } }, 1000);
+}
+async function vidFile(inp) { const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 5.5e6) return alert('Vidéo trop lourde : 5 secondes suffisent'); VID = await blobUrl(f); vidDone(URL.createObjectURL(f)); }
+function vidDone(u) { $('vidBox').innerHTML = `<video src="${u}" controls playsinline></video><div class="row" style="display:flex;gap:10px"><span class="pill ok" style="margin-top:10px">✓ Vidéo prête (code ${esc(CH.code)})</span></div><button class="btn soft" type="button" onclick="VID='';vidOpen()">Refaire la vidéo</button>`; }
+async function send() {
+  const er = $('er'); er.textContent = '';
+  if (!PHOTO) return er.textContent = 'Ajoutez une photo de votre visage';
+  if (RQ.id && (!ID.F || !ID.B)) return er.textContent = 'Ajoutez le recto et le verso de votre pièce d\'identité';
+  if (RQ.video && (!VID || !CH)) return er.textContent = 'Enregistrez la vidéo selfie';
+  if (!$('c1').checked || !$('c2').checked) return er.textContent = 'Cochez les deux cases pour continuer';
+  const b = $('go'); b.disabled = true; b.textContent = 'Envoi…';
+  try {
+    const j = await api('register', { name: $('n').value, phone: $('t').value, momo: $('mm').value, momoOp: $('op').value, ville: $('v').value === 'Autre' ? $('vo').value : $('v').value, quartier: $('q').value, exp: $('x').value, bio: $('b').value, photo: PHOTO, idType: RQ.id ? $('it').value : '', idFront: RQ.id ? ID.F : '', idBack: RQ.id ? ID.B : '', video: RQ.video ? VID : '', cid: RQ.video && CH ? CH.id : '', consent: true });
+    T = j.token; try { localStorage.setItem(TK, T); } catch (e) {} space(true);
+  } catch (e) { er.textContent = e.message; b.disabled = false; b.textContent = 'Créer mon profil'; }
+}
+let LAST = null;
+async function space(first) {
+  let j; try { j = await api('me', { t: T }); } catch (e) { if (/introuvable/.test(e.message)) { try { localStorage.removeItem(TK); } catch (x) {} T = null; return form(); } $('app').innerHTML = `<div class="card">Connexion impossible. <button class="btn soft" onclick="space()">Réessayer</button></div>`; return; }
+  LAST = j; const me = j.me, st = { 'en attente': ['warn', 'Vérification en attente'], 'vérifié': ['ok', 'Vérifié par BoutikTak'], 'refusé': ['bad', 'Profil refusé'], 'suspendu': ['bad', 'Profil suspendu'] }[me.status] || ['', me.status];
+  const M = j.missions, open = M.filter(m => m.status === 'demandée'), acc = M.filter(m => m.status === 'acceptée'), old = M.filter(m => !['demandée', 'acceptée'].includes(m.status));
+  $('app').innerHTML = `<div class="brand"><i>B</i>BoutikTak · Mon espace inventoriste</div>
+    ${first ? `<div class="card" style="border-color:var(--acc)"><b>Gardez ce lien : c'est la clé de votre espace</b><div class="link">${esc(spaceUrl())}</div><button class="btn soft" onclick="navigator.clipboard&&navigator.clipboard.writeText(spaceUrl());this.textContent='Lien copié'">Copier le lien</button><a class="btn ok" target="_blank" href="https://wa.me/?text=${encodeURIComponent('Mon espace inventoriste BoutikTak : ' + spaceUrl())}">M'envoyer le lien sur WhatsApp</a><div class="mut" style="margin-top:8px;font-size:14px">Astuce : ajoutez cette page à l'écran d'accueil de votre téléphone.</div></div>` : ''}
+    <div class="card"><div class="ph">${me.photo ? `<img src="${me.photo}" alt="">` : '<div class="e">👤</div>'}<div><b style="font-size:19px">${esc(me.name)}</b><div class="mut">${esc(me.quartier)}, ${esc(me.ville)}</div><span class="pill ${st[0]}" style="margin-top:6px">${st[1]}</span></div></div>
+      ${me.status === 'en attente' ? `<p class="mut" style="margin-bottom:0">${RQ.id || RQ.video ? 'Notre équipe regarde vos documents, en général sous 48 heures. Elle peut aussi vous appeler sur WhatsApp.' : 'Notre équipe va vous appeler sur WhatsApp pour un court appel vidéo, pièce d\'identité en main.'} Dès que votre profil est vérifié, les boutiques de votre ville peuvent vous choisir.</p>` : ''}
+      ${me.note ? `<p class="mut" style="margin-bottom:0">${esc(me.note)}</p>` : ''}
+      ${me.status === 'vérifié' ? `<div class="mut" style="margin-top:10px">${me.missions} mission${me.missions > 1 ? 's' : ''} · ${me.nrev ? '★ ' + String(me.stars).replace('.', ',') + ' (' + me.nrev + ' avis)' : 'pas encore d\'avis'}</div>` : ''}</div>
+    ${open.length ? `<h2>Nouvelles demandes</h2><div class="card">${open.map(m => `<div class="m"><b>${esc(m.shopName)}</b><div class="mut">${esc(m.shopPlace || '')}</div><div style="margin:6px 0"><b>${fmtD(m.date)}</b>${m.heure ? ' à ' + esc(m.heure) : ''}</div>${m.msg ? `<div class="mut">« ${esc(m.msg)} »</div>` : ''}<div class="g2"><button class="btn ok" onclick="answer('${m.id}',1)">Accepter</button><button class="btn soft" onclick="answer('${m.id}',0)">Refuser</button></div></div>`).join('')}</div>` : ''}
+    ${acc.length ? `<h2>Missions acceptées</h2><div class="card">${acc.map(m => `<div class="m"><b>${esc(m.shopName)}</b><div class="mut">${esc(m.shopPlace || '')}</div><div style="margin:6px 0"><b>${fmtD(m.date)}</b>${m.heure ? ' à ' + esc(m.heure) : ''}</div>
+      ${m.code ? `<div class="mut">Votre code d'accès pour cette mission, à taper sur le téléphone de la boutique :</div><div class="code">${esc(m.code)}</div><div class="mut" style="font-size:14px">Sur l'écran « Qui travaille ? », touchez votre prénom puis tapez ce code. Il ne marche que le jour de la mission.</div>` : `<div class="mut">Le code d'accès apparaîtra ici le jour de la mission.</div>`}
+      ${m.shopPhone ? `<a class="btn soft" target="_blank" href="https://wa.me/${m.shopPhone}?text=${encodeURIComponent('Bonjour, je suis l\'inventoriste BoutikTak pour la mission du ' + fmtD(m.date) + '.')}">Écrire à la boutique</a>` : ''}</div>`).join('')}</div>` : ''}
+    ${!open.length && !acc.length && me.status === 'vérifié' ? `<div class="card mut">Aucune demande pour l'instant. Cette page se met à jour toute seule.</div>` : ''}
+    ${old.length ? `<h2>Historique</h2><div class="card">${old.map(m => `<div class="m"><b>${esc(m.shopName)}</b> <span class="pill ${m.status === 'terminée' ? 'ok' : ''}">${esc(m.status)}</span><div class="mut">${fmtD(m.date)}</div></div>`).join('')}</div>` : ''}
+    <p class="mut" style="text-align:center;margin-top:30px"><small>Pour modifier ou supprimer votre profil, écrivez à BoutikTak.</small></p>`;
+}
+async function answer(id, ok) { if (!confirm(ok ? 'Accepter cette mission ? Vous vous engagez à venir.' : 'Refuser cette mission ?')) return; try { await api('answer', { t: T, id, accept: !!ok }); space(); } catch (e) { alert(e.message); } }
+let RQ = { id: false, video: false, keep: 0 };
+fetch('/api/public').then(r => r.json()).then(j => { if (j && j.invVerif) RQ = Object.assign(RQ, j.invVerif); }).catch(() => {}).finally(() => { T ? space() : form(); });
+setInterval(() => { if (T && document.visibilityState === 'visible' && !document.querySelector('input:focus')) space(); }, 60000);
+</script>
+</body>
+</html>

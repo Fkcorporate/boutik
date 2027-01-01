@@ -306,3 +306,36 @@ Plusieurs boutiques
 - Tableau comparatif (aujourd'hui, 7 jours, ce mois) : ventes, bénéfice, manques, ruptures, valeur du stock, meilleure boutique en tête.
 - **Transfert de stock** : Mes boutiques → Transférer du stock. Le stock baisse dans la boutique ouverte et monte dans l'autre (produit créé s'il n'existe pas), avec une ligne dans le journal des deux boutiques. Si l'autre boutique est en ligne, le transfert lui est envoyé tout de suite ; sinon, dès qu'on l'ouvre avec internet.
 - Cache du service worker : `boutik-v94`.
+
+## Inventoristes vérifiés (v95)
+
+Parcours
+1. **Inscription** : page publique `/inventoriste` (photo du visage, nom, WhatsApp, Mobile Money, ville, quartier, expérience, deux consentements). L'inventoriste reçoit le lien de son espace personnel (à garder ; bouton « M'envoyer le lien sur WhatsApp »).
+2. **Vérification** : console éditeur → **Inventoristes**. Appel vidéo WhatsApp, pièce d'identité en main. La pièce n'est ni photographiée ni enregistrée : le champ « Vérification » (obligatoire pour vérifier) garde seulement le type et les 4 derniers chiffres. Actions : Vérifier, Refuser, Suspendre, Remettre en attente (message facultatif affiché à l'inventoriste). Chaque action va dans le journal de la console.
+3. **Annuaire** : appli → Plus → **Inventoristes vérifiés** (boutique en ligne obligatoire). Profils vérifiés de la ville (photo, prénom + initiale, quartier, note, avis, missions), les autres villes si personne sur place. Le numéro n'est donné qu'à la boutique qui fait une demande.
+4. **Mission** : date, heure, adresse, message. Bouton « Prévenir sur WhatsApp ». L'inventoriste accepte ou refuse depuis son espace. S'il accepte, l'appli crée un accès Inventaire (« Mission du jour ») avec un code à 6 chiffres affiché dans son espace le jour de la mission. L'accès disparaît de l'écran de connexion après minuit.
+5. **Fin** : « Mission terminée » ferme l'accès, puis avis 1 à 5 étoiles + commentaire, visible dans l'annuaire.
+
+Sécurité et limites
+- Inscriptions : 5 par heure et par connexion, un profil par numéro. Demandes : 20 par jour et 5 missions en cours par boutique.
+- Données dans `_inventoristes.json` (dossier DATA_DIR). Le code d'accès est chiffré sur le serveur et effacé à la fin de la mission.
+- Le paiement de la mission se règle entre la boutique et l'inventoriste (pas encore dans l'appli).
+- À faire avant le lancement : mentionner l'annuaire dans la politique de confidentialité, et vérifier les obligations de déclaration auprès de l'ARTCI.
+- Cache du service worker : `boutik-v95`.
+
+## Inventoristes : pièce d'identité et vidéo selfie (v96)
+
+- À l'inscription : type de pièce, photo du **recto** et du **verso**, puis **vidéo selfie de 5 secondes**. Le serveur donne un code à 3 chiffres (valable 20 minutes) que la personne dit à voix haute en tournant la tête : cela prouve qu'elle est réelle et filmée au moment de l'inscription. Sans caméra utilisable dans le navigateur, l'appareil photo du téléphone prend le relais, avec le même code.
+- Les fichiers sont chiffrés (AES-256-GCM) dans `DATA_DIR/_invdocs` et ne sont **jamais** copiés dans les sauvegardes automatiques.
+- Console → Inventoristes → « Afficher la pièce et la vidéo » : recto, verso, vidéo et code à entendre. Chaque consultation est notée dans le journal de la console.
+- **Suppression** : dès que l'équipe clique « Vérifier » ou « Refuser », la pièce et la vidéo sont effacées (fichiers écrasés puis supprimés). Sans décision, elles sont effacées 30 jours après l'envoi. Il reste seulement la note de vérification (type de pièce, 4 derniers chiffres, par qui, quand).
+- Limites : 5 Mo par vidéo, 2 Mo par photo (les photos sont réduites à 1 600 px sur le téléphone).
+- Cache du service worker : `boutik-v96`.
+
+## Sécurité de l'inscription réglable dans la console (v97)
+
+- Console → Inventoristes → **Sécurité de l'inscription** : deux interrupteurs, « Exiger la pièce d'identité » et « Exiger la vidéo selfie ». **Désactivés par défaut** : la page d'inscription n'affiche alors ni la pièce ni la vidéo, et la vérification se fait par appel vidéo WhatsApp.
+- **Conservation** : « Après la décision, garder la pièce et la vidéo » — non (suppression immédiate, par défaut), 3, 6 ou 12 mois. Pendant cette durée, les fichiers restent chiffrés et consultables dans la console (chaque consultation est journalisée), puis sont supprimés automatiquement. Sans décision, suppression au bout de 30 jours (ou de la durée choisie si elle est plus longue).
+- Les textes de la page d'inscription (étape 2, consentement, message d'attente) suivent ces réglages.
+- Cache du service worker : `boutik-v97`.
+- Site public (`/`) : nouvelle section « Inventoristes vérifiés » avant la fin de page (boutons « Devenir inventoriste » → `/inventoriste` et « Trouver un inventoriste » → l'appli) et lien « Devenir inventoriste » en bas de page. Le texte final ne parle plus de produits de démonstration automatiques.
