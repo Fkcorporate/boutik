@@ -290,3 +290,19 @@ Même clé `ANTHROPIC_API_KEY` que l'assistant. Le commerçant active « Comptag
 - Nouvelle rubrique **Plus › Sécurité › Visage ou empreinte**, qui indique si c'est activé sur ce téléphone.
 - Dans Paramètres, la carte Sécurité est maintenant tout en haut (avant, elle était tout en bas, sous le formulaire de la boutique).
 - Cache du service worker : `boutik-v93`.
+
+## Vendeuses sur un même téléphone et plusieurs boutiques (v94)
+
+Vendeuses
+- En se déconnectant avec sa caisse ouverte, la vendeuse choisit : « Fermer ma caisse », « Une collègue prend la suite » ou « Pause, je reviens ».
+- **Passation** : si une caisse d'une collègue est restée ouverte sur ce téléphone, « Ouvrir ma caisse » propose de la reprendre. La nouvelle vendeuse compte le tiroir ; la caisse précédente est clôturée avec ce montant (écart calculé) et la nouvelle commence avec. Noté « Passation de caisse Mariam → Fatou » dans le journal. Chaque caisse retient le téléphone où elle a été ouverte.
+- L'écran est vidé à chaque changement de personne (reçu, panier, fenêtres).
+- Fiche vendeuse : « Vendeuse » ou « Vendeur » (au choix à la création, modifiable dans Équipe).
+
+Plusieurs boutiques
+- Toucher le nom de la boutique en haut de l'écran ouvre « Changer de boutique » ; la propriétaire passe d'une boutique à l'autre sans retaper son code.
+- « Mes boutiques » apparaît en Mode simple dès que la fonction est active ou qu'il y a deux boutiques.
+- Nouvelle boutique : seul le nom est demandé. Prénom, code, pays, monnaie, WhatsApp, fonctions, moyens de paiement et style sont repris ; option « Copier mes produits » (prix et photos, stock à zéro). Adresse, position, vitrine, tables, promos et objectifs ne sont pas copiés. La nouvelle boutique n'est pas en ligne tant qu'on ne la met pas en ligne.
+- Tableau comparatif (aujourd'hui, 7 jours, ce mois) : ventes, bénéfice, manques, ruptures, valeur du stock, meilleure boutique en tête.
+- **Transfert de stock** : Mes boutiques → Transférer du stock. Le stock baisse dans la boutique ouverte et monte dans l'autre (produit créé s'il n'existe pas), avec une ligne dans le journal des deux boutiques. Si l'autre boutique est en ligne, le transfert lui est envoyé tout de suite ; sinon, dès qu'on l'ouvre avec internet.
+- Cache du service worker : `boutik-v94`.

@@ -770,6 +770,7 @@ html.lux.nuit .cartbar .btn,html.lux.nuit .cartbar .btn:not(.acc):not(.ghost):no
 html.lux.nuit .g2>.btn.acc.xl+.btn.xl{box-shadow:inset 0 0 0 1px #c9a96a!important;color:#f3ece0!important;background:transparent!important}
 
 
+.bqg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}.bqg>div{background:rgba(0,0,0,.035);border-radius:12px;padding:9px 11px}.bqg span{display:block;font-size:12px;opacity:.65}.bqg b{font-size:16px}.bqg b.bad{color:var(--bad)}.bqg b.warn{color:var(--warn)}
 /* v90 */
 .sq{margin:16px 2px 0;padding:14px;border-radius:16px;background:rgba(0,0,0,.035)}.sq label.row{margin-top:12px}.login label.row small{display:block;font-size:12.5px;opacity:.65;font-weight:400;margin-top:2px}
 .exactb{margin:12px 0 2px;min-height:52px;font-size:16px}
@@ -1294,14 +1295,14 @@ function newProduct(o) { const n = Math.max(0, ...db.products.map(p => +p.code.s
 
 let pinBuf = '', pinUser = null;
 function renderLogin() {
-  me = null; pinBuf = ''; pinUser = null; document.documentElement.classList.remove('in'); applyLayout(); try { setDir(); } catch (e) {}
+  me = null; pinBuf = ''; pinUser = null; try { closeModal(); cart = newCart(); } catch (e) {} document.documentElement.classList.remove('in'); applyLayout(); try { setDir(); } catch (e) {}
   const emps = db.employees.filter(e => e.active);
   document.getElementById('app').innerHTML = `<div class="login">
     <div class="row"><div class="av" style="background:var(--acc)">${ic('store', 's')}</div><b style="font-size:17px">${esc(db.settings.shopName)}</b></div>
     <h1>${T('Qui travaille ?')}</h1><div style="opacity:.6">Chacun son code : chaque action est enregistrée à son nom.</div>
     <div id="pinzone"><div class="users">
       <button class="ub own" onclick="askPin('owner')"><div class="av">${esc(initial('owner'))}</div><b>${esc(db.settings.ownerName)}</b><small>${bioReady('owner') ? ic('finger', 's') + ' ' : ''}Propriétaire</small></button>
-      ${emps.map(e => `<button class="ub" onclick="askPin('${e.id}')"><div class="av">${esc(e.name[0].toUpperCase())}</div><b>${esc(e.name)}</b><small>${bioReady(e.id) ? ic('finger', 's') + ' ' : ''}${openShift(e.id) ? '● En poste' : 'Vendeur'}</small></button>`).join('')}
+      ${emps.map(e => `<button class="ub" onclick="askPin('${e.id}')"><div class="av">${esc(e.name[0].toUpperCase())}</div><b>${esc(e.name)}</b><small>${bioReady(e.id) ? ic('finger', 's') + ' ' : ''}${openShift(e.id) ? '● En poste' : empRole(e)}</small></button>`).join('')}
     </div>${(() => { const L = [['owner', db.settings.ownerName], ...emps.map(e => [e.id, e.name])].filter(([id]) => bioReady(id)); return L.length ? `<div class="biol">${L.map(([id, n]) => `<button class="btn acc" onclick="pinUser='${id}';bioLogin('${id}')">${ic('finger')} ${L.length > 1 ? esc(n) + ' · ' : ''}Entrer avec mon visage ou mon empreinte</button>`).join('')}</div>` : ''; })()}</div>${SHOPS.list.length > 1 ? `<button class="btn soft full" style="margin-top:18px" onclick="shopPicker()">${ic('store', 's')} Changer de boutique</button>` : ''}${installBtn()}
     <button class="helpb" onclick="helpOpen()">${ic('send', 's')} Besoin d'aide ?</button></div>`;
 }
@@ -1330,6 +1331,7 @@ function pinKey(k) {
 }
 async function logout() {
   if (cart.items.length && !(await ask('Le panier en cours sera perdu.', { ok: 'Quitter', danger: true }))) return;
+  if (me && !isOwner() && F('shifts') && openShift(me.id)) return logoutShift();
   log('Déconnexion'); save(); renderLogin();
 }
 
@@ -1460,7 +1462,7 @@ function render() { setTimeout(countUp, 0); setTimeout(() => { try { vitBanner()
   const sh = !isOwner() && openShift(me.id);
   document.getElementById('app').innerHTML = `
   <div class="top${!tabs.some(t => t[0] === view) ? ' sub' : ''}">${!tabs.some(t => t[0] === view) ? `<button class="ib backb" onclick="backBtn()" aria-label="Retour">${ic('chev', 's')}</button>` : ''}<div class="av ${isOwner() ? '' : 'e'}" style="${isOwner() ? 'background:var(--acc)' : ''}">${esc(initial(me.id))}</div>
-    <div class="t" ${isOwner() && SHOPS.list.length > 1 ? `onclick="go('boutiques')" style="cursor:pointer"` : ''}><b>${esc(db.settings.shopName)}${isOwner() && SHOPS.list.length > 1 ? ' ▾' : ''}${SYNC.cfg ? `<span class="sync ${SYNC.state}" id="syncdot" title="Synchronisation"></span>` : ''}</b><span>${esc(userName(me.id))} · ${isOwner() ? 'Propriétaire' : isInv() ? 'Inventaire' : (sh ? 'En poste depuis ' + fmtTime(sh.start) : F('shifts') ? 'Caisse fermée' : RESTO() ? 'En service' : 'Vendeur')}</span></div>
+    <div class="t" ${isOwner() && SHOPS.list.length > 1 ? `onclick="shopPicker()" style="cursor:pointer"` : ''}><b>${esc(db.settings.shopName)}${isOwner() && SHOPS.list.length > 1 ? ' ▾' : ''}${SYNC.cfg ? `<span class="sync ${SYNC.state}" id="syncdot" title="Synchronisation"></span>` : ''}</b><span>${esc(userName(me.id))} · ${isOwner() ? 'Propriétaire' : isInv() ? 'Inventaire' : (sh ? 'En poste depuis ' + fmtTime(sh.start) : F('shifts') ? 'Caisse fermée' : RESTO() ? 'En service' : empRole(emp(me.id)))}</span></div>
     ${voxBtn()}${isOwner() ? (n => `<button class="ib" onclick="go('alertes')" title="Alertes" style="position:relative">${ic('bell', 's')}${n ? `<span class="dot" style="position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:800">${n > 9 ? '9+' : n}</span>` : ''}</button>`)(alertCount()) : ''}${isWide() ? `<button class="ib" onclick="toggleLayout()" title="${LAYOUT === 'mobile' ? 'Version ordinateur' : 'Version mobile'}">${ic(LAYOUT === 'mobile' ? 'monitor' : 'mobile', 's')}</button>` : ''}${F('assistant') && !isInv() ? `<button class="ib" onclick="openAssistant()" title="Assistant" style="background:var(--dk);color:#fff">${ic('spark', 's')}</button>` : ''}<button class="ib" onclick="logout()" title="Changer d'utilisateur">${ic('logout', 's')}</button></div>
   <main id="main"></main><div id="cartbar"></div>
   <nav class="bot">${tabs.map(([k, i, l, n]) => `<button class="${view === k || (k === 'tables' && (view === 'table' || view === 'vendre')) || (k === 'plus' && !tabs.some(t => t[0] === view) && !(RESTO() && (view === 'table' || view === 'vendre'))) ? 'on' : ''}" onclick="go('${k}')">${ic(i)}${T(l)}${n ? `<span class="dot">${n}</span>` : ''}</button>`).join('')}</nav>`;
@@ -2174,7 +2176,8 @@ async function flagSale(id) {
 }
 
 /* ================= POSTE DU VENDEUR (ouverture / fermeture à l'aveugle) ================= */
-function openShiftSheet() {
+function openShiftSheet(skip) {
+  { const o = !skip && otherOpen(); if (o) return takeoverSheet(o); }
   const last = db.shifts.find(x => x.status !== 'ouvert' && x.end), f0 = db.settings.defaultFund || 0, ref = last && last.keep !== undefined ? last.keep : f0;
   modal(T('Ouvrir ma caisse'), `<p class="mut" style="margin-top:0">Comptez les billets et pièces déjà dans le tiroir avant la première vente.</p>
     <div id="fq"><div class="card" style="text-align:center;padding:18px"><div class="mut">Il doit y avoir dans le tiroir</div><div class="num" style="font-family:var(--serif);font-size:44px;line-height:1.1">${money(ref)}</div></div>
@@ -2240,7 +2243,7 @@ const REQ_SEEN = new Set();
 setInterval(() => { try { if (!me || !isOwner() || document.getElementById('ov') || document.getElementById('dlg') || document.getElementById('auth')) return; const r = reqPending().find(x => !REQ_SEEN.has(x.id)); if (r) { REQ_SEEN.add(r.id); beep(); badgeReqShow(r.id); } } catch (e) {} }, 2500);
 function doOpenShift0(fv, g, forced) {
   const f = +(fv !== undefined ? fv : v('fund')) || 0;
-  const s = { id: uid(), user: me.id, start: now(), fund: f, status: 'ouvert' }; const lt = lateOf(s.start); if (lt) s.late = lt; if (forced) s.geoForced = forced;
+  const s = { id: uid(), user: me.id, start: now(), fund: f, status: 'ouvert', dev: DEVID() }; const lt = lateOf(s.start); if (lt) s.late = lt; if (forced) s.geoForced = forced;
   const last = db.shifts.find(x => x.status !== 'ouvert' && x.end), ref = last && last.keep !== undefined ? last.keep : (db.settings.defaultFund || 0); if (f !== ref) s.fundDiff = f - ref;
   db.shifts.unshift(s); log('Ouverture de caisse', `Fond ${money(f)}${f !== ref ? ` (attendu ${money(ref)})` : ''}`); save(); closeModal(); view = 'vendre'; render(); toast(alertCfg().badge ? `Arrivée badgée à ${hmOf(s.start)}. Bon travail !` : 'Bon travail ! Votre poste est ouvert'); if (g) { s.geoOpen = g; save(); } else geoCapture(s, 'geoOpen');
 }
@@ -4184,7 +4187,7 @@ VIEWS.plus = function () {
   const G = [['Argent', ['ca', 'parrain', 'ventes', 'livraisons', 'commandes', 'vitrine', 'liens', 'momo', 'credits', 'fournisseurs', 'depenses', 'compta']], ['Équipe', ['equipe', 'inventaires', 'presences', 'objectifs', 'journal', 'alertes']], ['Boutique', ['mode', 'boutiques', 'materiel', 'fonctions', 'reglages', 'tour']]];
   if (F('vitrine')) items.push(['commandes', 'globe', 'Commandes en ligne' + (vitOrders().length ? ` (${vitOrders().length})` : ''), 'Commandes de la vitrine, qui les reçoit, prise en charge']);
   const byK = {}; items.filter(Boolean).forEach(x => byK[x[0]] = x);
-  const simple = new Set(['ca', 'parrain', 'ventes', 'livraisons', 'commandes', 'vitrine', 'inventaires', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages', 'tour']), full = !!ui.plusAll;
+  const simple = new Set([...(SHOPS.list.length > 1 || F('multi') ? ['boutiques'] : []), 'ca', 'parrain', 'ventes', 'livraisons', 'commandes', 'vitrine', 'inventaires', 'credits', 'depenses', 'equipe', 'presences', 'objectifs', 'alertes', 'reglages', 'tour']), full = !!ui.plusAll;
   const row = ([k, i, l, d]) => `<div class="it tap" onclick="go('${k}')"><div class="ico">${ic(i)}</div><div class="grow"><b>${l}</b><div class="mut">${d}</div></div>${ic('chev', 's')}</div>`;
   main().innerHTML = `<h1>Plus</h1>
     <div class="seg" style="margin-bottom:6px"><button class="${full ? '' : 'on'}" onclick="ui.plusAll=0;VIEWS.plus()">Mode simple</button><button class="${full ? 'on' : ''}" onclick="ui.plusAll=1;VIEWS.plus()">Mode complet</button></div>
@@ -5070,8 +5073,8 @@ VIEWS.equipe = function () {
   const sw = (k, t, d) => `<label class="it" style="cursor:pointer"><div class="grow"><b>${t}</b><div class="mut">${d}</div></div><span class="sw"><input type="checkbox" ${s[k] ? 'checked' : ''} onchange="db.settings['${k}']=this.checked;log('Droit modifié','${t} : '+(this.checked?'oui':'non'));save()"><span></span></span></label>`;
   main().innerHTML = `<h1>Équipe & droits</h1>${geoCard()}${geoOn() ? '<h3>Vendeurs</h3>' : ''}
     <div class="card list" style="padding:4px 16px">${db.employees.map(e => `<div class="it wrap"><div class="av e">${esc(e.name[0].toUpperCase())}</div><div class="grow tap" onclick="empProfile('${e.id}')" style="cursor:pointer"><b>${esc(e.name)}</b> ${e.role === 'inv' ? '<span class="pill acc">Inventaire</span>' : ''} ${e.ui === 'ultra' ? '<span class="pill ok">Ultra simple</span>' : ''} ${e.active ? '' : '<span class="pill">Désactivé</span>'}<div class="mut">${e.role === 'inv' ? 'Voir ses inventaires' : 'Voir son suivi'}</div></div>
-      <div class="row empctl" style="gap:8px;width:100%;padding-left:52px"><select class="grow" style="width:auto;min-height:44px;padding:6px 8px;font-size:14px" onchange="emp('${e.id}').lang=this.value;save()"><option value="">Langue boutique</option><option value="fr" ${e.lang === 'fr' ? 'selected' : ''}>Français</option>${Object.entries(LANGS).map(([k, x]) => `<option value="${k}" ${e.lang === k ? 'selected' : ''}>${x.name}</option>`).join('')}${s.customName ? `<option value="custom" ${e.lang === 'custom' ? 'selected' : ''}>${esc(s.customName)}</option>` : ''}</select><button class="btn ghost sm" onclick="resetPin('${e.id}')">Code</button><button class="btn sm ${e.active ? 'soft' : 'ok'}" onclick="toggleEmp('${e.id}')">${e.active ? 'Bloquer' : 'Activer'}</button></div></div>`).join('') || emptyBox('users', 'Aucun vendeur')}</div>
-    <div class="card"><div class="g2"><div><label class="f" style="margin-top:0">Prénom</label><input id="en"></div><div><label class="f" style="margin-top:0">Code (4 ou 6 chiffres)</label><input id="ep" data-int inputmode="numeric" maxlength="4"></div></div><label class="f">Rôle</label><div class="seg" id="erole"><button type="button" class="on" data-r="" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Vendeur</button><button type="button" data-r="inv" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${allowed('inventaire') ? '' : ic('lock', 's') + ' '}Inventaire</button></div>
+      <div class="row empctl" style="gap:8px;width:100%;padding-left:52px"><select class="grow" style="width:auto;min-height:44px;padding:6px 8px;font-size:14px" onchange="emp('${e.id}').lang=this.value;save()"><option value="">Langue boutique</option><option value="fr" ${e.lang === 'fr' ? 'selected' : ''}>Français</option>${Object.entries(LANGS).map(([k, x]) => `<option value="${k}" ${e.lang === k ? 'selected' : ''}>${x.name}</option>`).join('')}${s.customName ? `<option value="custom" ${e.lang === 'custom' ? 'selected' : ''}>${esc(s.customName)}</option>` : ''}</select>${e.role === 'inv' ? '' : `<button class="btn ghost sm" onclick="empG('${e.id}')" title="Vendeuse ou vendeur">${empRole(e)}</button>`}<button class="btn ghost sm" onclick="resetPin('${e.id}')">Code</button><button class="btn sm ${e.active ? 'soft' : 'ok'}" onclick="toggleEmp('${e.id}')">${e.active ? 'Bloquer' : 'Activer'}</button></div></div>`).join('') || emptyBox('users', 'Aucun vendeur')}</div>
+    <div class="card"><div class="g2"><div><label class="f" style="margin-top:0">Prénom</label><input id="en"></div><div><label class="f" style="margin-top:0">Code (4 ou 6 chiffres)</label><input id="ep" data-int inputmode="numeric" maxlength="4"></div></div><label class="f">Rôle</label><div class="seg" id="erole"><button type="button" class="on" data-r="" data-g="f" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Vendeuse</button><button type="button" data-r="" data-g="m" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Vendeur</button><button type="button" data-r="inv" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${allowed('inventaire') ? '' : ic('lock', 's') + ' '}Inventaire</button></div>
       <div class="mut" style="margin-top:6px;font-size:13px">Inventaire : compte le stock à l'aveugle, ne vend pas et ne voit ni l'argent ni les prix.</div>
       <label class="row" style="margin-top:12px;cursor:pointer"><span class="grow"><b>Elle préfère les photos et les gros chiffres ?</b><span class="mut" style="display:block">Mode Ultra simple : se change dans Plus → Mode de l'appli</span></span><span class="sw"><input type="checkbox" id="eultra" checked><span></span></span></label>
       <button class="btn full" style="margin-top:12px" onclick="addEmp()">${ic('plus', 's')} Ajouter</button></div>
@@ -5083,7 +5086,7 @@ VIEWS.equipe = function () {
     <div class="card row"><div class="ico">${ic('lock')}</div><div class="grow mut">Toujours protégé par votre code : remises, changement de prix, annulation, dépense payée avec la caisse. Un vendeur ne voit jamais les prix d'achat, les marges, l'argent attendu dans sa caisse, ni les ventes des autres.</div></div>`;
 };
 function addEmp() { const role = document.querySelector('#erole .on')?.dataset.r || ''; if (role === 'inv' && !allowed('inventaire')) return upsellFeat('inventaire');
-  const sb = subNow(), lim = sb && sb.lim ? sb.lim.sellers : -1, nAct = db.employees.filter(e => e.active !== false && e.role !== 'inv').length; if (role !== 'inv' && (!allowed('vendeurs') || (lim >= 0 && nAct >= lim))) return upsellFeat('vendeurs', lim > 0 ? `Votre formule comprend ${lim} vendeur${lim > 1 ? 's' : ''} au plus` : 'Ajouter un vendeur demande une formule avec vendeurs'); const n = v('en'), p = v('ep'); if (!n) return toast('Prénom ?'); if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p)) return toast('Ce code est déjà pris'); db.employees.push(Object.assign({ id: uid(), name: n, pin: pinHash(p), active: true }, role ? { role } : {}, !role && (document.getElementById('eultra') || {}).checked ? { ui: 'ultra' } : {})); log(role === 'inv' ? 'Compte inventaire ajouté' : 'Vendeur ajouté', n); save(); render(); }
+  const sb = subNow(), lim = sb && sb.lim ? sb.lim.sellers : -1, nAct = db.employees.filter(e => e.active !== false && e.role !== 'inv').length; if (role !== 'inv' && (!allowed('vendeurs') || (lim >= 0 && nAct >= lim))) return upsellFeat('vendeurs', lim > 0 ? `Votre formule comprend ${lim} vendeur${lim > 1 ? 's' : ''} au plus` : 'Ajouter un vendeur demande une formule avec vendeurs'); const n = v('en'), p = v('ep'); if (!n) return toast('Prénom ?'); if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p)) return toast('Ce code est déjà pris'); db.employees.push(Object.assign({ id: uid(), name: n, pin: pinHash(p), active: true }, document.querySelector('#erole .on')?.dataset.g ? { g: document.querySelector('#erole .on').dataset.g } : {}, role ? { role } : {}, !role && (document.getElementById('eultra') || {}).checked ? { ui: 'ultra' } : {})); log(role === 'inv' ? 'Compte inventaire ajouté' : 'Vendeur ajouté', n); save(); render(); }
 async function resetPin(id) { const e = emp(id); const p = await ask('Nouveau code pour ' + esc(e.name), { input: 1, num: 1, ok: 'Enregistrer' }); if (p === null) return; if (!/^\d{4}(\d{2})?$/.test(p)) return toast('Code de 4 ou 6 chiffres'); if (pinUsed(p, id)) return toast('Ce code est déjà pris'); e.pin = pinHash(p); log('Code modifié', e.name); save(); toast('Code modifié'); }
 function toggleEmp(id) { const e = emp(id); e.active = !e.active; log(e.active ? 'Vendeur activé' : 'Vendeur bloqué', e.name); save(); render(); }
 
@@ -6199,13 +6202,15 @@ async function testPrint() { const C = prnCols(), logo = db.settings.rcptLogo ? 
 
 /* ================= PLUSIEURS BOUTIQUES ================= */
 async function switchShop(sid) {
+  const wasOwner = !!(me && isOwner()), fromName = db.settings && db.settings.shopName;
   saveLocalNow(); saveSyncState();
   SHOPS.active = sid; saveShops();
   db = load(); await idbFresh(); walApply(); recomputeStock(); setTimeout(phBoot, 0); SYNC.cfg = jget(kf(SK)); SYNC.hashes = hshAll(jget(kf(HK)) || {}); SYNC.state = 'off'; SYNC.last = null;
   me = null; cart = newCart(); view = 'home'; closeModal(); start(); syncNow();
+  if (wasOwner && db.settings) { enterOwner('Depuis ' + (fromName || 'une autre boutique')); toast(db.settings.shopName); }
 }
-function addShop() { saveLocalNow(); saveSyncState(); const sid = uid(); SHOPS.active = sid; saveShops(); db = blank(); SYNC.cfg = null; SYNC.hashes = {}; me = null; renderSetup(); }
-function shopPicker() {
+function addShop0() { saveLocalNow(); saveSyncState(); const sid = uid(); SHOPS.active = sid; saveShops(); db = blank(); SYNC.cfg = null; SYNC.hashes = {}; me = null; renderSetup(); }
+function shopPicker0() {
   modal('Choisir la boutique', `<div class="card list" style="padding:4px 16px">${SHOPS.list.map(x => `<div class="it tap" onclick="switchShop('${x.sid}')"><div class="ico" style="background:${hue(x.name)};color:#fff">${ic('store', 's')}</div><div class="grow"><b>${esc(x.name)}</b></div>${x.sid === SHOPS.active ? '<span class="pill ok">Ouverte</span>' : ic('chev', 's')}</div>`).join('')}</div>`);
 }
 function shopStats(sid) {
@@ -6224,7 +6229,7 @@ async function refreshOtherShops() {
   }
   if (view === 'boutiques') softRender();
 }
-VIEWS.boutiques = function () {
+VIEWS.boutiques0 = function () {
   if (!isOwner()) return go('vendre');
   const st = SHOPS.list.map(x => ({ x, s: shopStats(x.sid) })).filter(y => y.s);
   main().innerHTML = `<h1>Mes boutiques</h1>
@@ -6448,6 +6453,8 @@ const KB = [
   { k: 'restaurant maquis table addition plat boisson serveur cuisine menu', t: 'Restaurant et maquis', a: 'Activez « Maquis et restaurant » dans Fonctions : la caisse devient un plan des tables. On ajoute plats et boissons pendant le repas, puis on encaisse tout ou une partie. Les plats peuvent être sans stock.', go: 'fonctions', f: 'resto' },
   { k: 'qr table commander table client scanne menu plat du jour epuise horaires', t: 'QR des tables et menu', a: 'En mode restaurant, la vitrine sert de menu : plat du jour, plats épuisés, horaires, et des <b>QR à poser sur les tables</b> pour que les clients commandent.', go: 'vitrine', own: 1, f: 'resto' },
   // --- Caisse et contrôle des vendeuses
+  { k: 'transfert transferer envoyer stock autre boutique deplacer marchandise entre boutiques', t: 'Transfert de stock', a: 'Dans <b>Mes boutiques → Transférer du stock</b> : choisissez la boutique qui reçoit et les quantités. Le stock baisse ici et monte là-bas, et c\'est noté dans le journal des deux boutiques.', go: 'boutiques', own: 1, f: 'multi' },
+  { k: 'passation relais collegue prendre suite changer vendeuse equipe soir matin reprendre caisse', t: 'Passer la caisse à une collègue', a: 'En partant, la vendeuse touche la flèche de sortie puis <b>Une collègue prend la suite</b>. La collègue, en ouvrant sa caisse, compte le tiroir : la première caisse est clôturée avec ce montant et la nouvelle commence avec.', go: 'poste' },
   { k: 'ouvrir caisse fond de caisse debut journee badger arrivee prise de poste', t: 'Ouvrir la caisse', a: 'La vendeuse va dans <b>Ma caisse → Ouvrir ma caisse</b> et compte l\'argent déjà dans le tiroir (fond de caisse). Ses ventes sont rattachées à son poste.', go: 'poste' },
   { k: 'fermer caisse fin journee cloturer compter argent soir sortie', t: 'Fermer la caisse', a: 'Dans <b>Ma caisse → Fermer ma caisse</b>, la vendeuse compte billets et pièces. Le patron voit ensuite dans <b>Contrôle</b> s\'il manque ou s\'il y a trop d\'argent.', go: 'poste' },
   { k: 'comptage aveugle vendeuse vendeur voit voir pas montant attendu combien doit avoir caisse', t: 'Comptage à l\'aveugle', a: 'La vendeuse compte sa caisse sans voir combien elle devrait avoir : elle ne peut pas ajuster. Activé dans Fonctions.', go: 'fonctions', own: 1, f: 'blind' },
@@ -6494,7 +6501,7 @@ const KB = [
   { k: 'imprimante bluetooth ticket imprimer recu 58 mm 80 mm', t: 'Imprimante Bluetooth', a: 'Activez « Imprimante Bluetooth » dans Fonctions, puis <b>Paramètres → Imprimante → Connecter</b> et faites une page de test (Chrome sur Android).', go: 'reglages', own: 1, f: 'printer' },
   { k: 'etiquette imprimer etiquettes qr prix coller', t: 'Étiquettes', a: 'Dans <b>Stock → Étiquettes</b>, choisissez le nombre par produit puis imprimez (A4 ou imprimante Bluetooth). Les étiquettes se scannent ensuite à la caisse.', go: 'stock', own: 1 },
   { k: 'acheter imprimante materiel rouleau papier douchette', t: 'Acheter du matériel', a: 'Dans <b>Plus → Imprimantes et étiquettes</b> : le matériel proposé par votre fournisseur, avec les prix.', go: 'materiel', own: 1 },
-  { k: 'plusieurs deux boutiques deuxieme boutique autre magasin succursale', t: 'Plusieurs boutiques', a: 'Activez « Plusieurs boutiques » dans Fonctions : vous suivez toutes vos boutiques depuis ce téléphone, dans <b>Mes boutiques</b>.', go: 'fonctions', own: 1, f: 'multi' },
+  { k: 'plusieurs deux boutiques deuxieme boutique autre magasin succursale', t: 'Plusieurs boutiques', a: 'Activez « Plusieurs boutiques » dans Fonctions, puis <b>Mes boutiques → Ajouter une boutique</b> : seul le nom est demandé, vos réglages sont repris et vous pouvez copier vos produits. Touchez le nom de la boutique en haut de l\'écran pour changer en un geste. Mes boutiques compare ventes, bénéfice, manques et ruptures (aujourd\'hui, 7 jours, mois).', go: 'fonctions', own: 1, f: 'multi' },
   { k: 'autre telephone connecter rejoindre deuxieme telephone synchroniser distance suivre de loin', t: 'Connecter un autre téléphone', a: 'Dans <b>Paramètres → Suivi à distance</b>, mettez la boutique en ligne puis « Connecter un autre téléphone » : un QR s\'affiche. Sur l\'autre téléphone, « Rejoindre ma boutique » et scannez.', go: 'reglages', own: 1 },
   { k: 'sauvegarde sauvegarder export excel restaurer backup', t: 'Sauvegarde', a: 'Dans <b>Paramètres → Sauvegarde & export</b> : Ventes Excel, Stock Excel, Sauvegarder et Restaurer. Faites-le chaque semaine.', go: 'reglages', own: 1 },
   { k: 'abonnement prix tarif payer boutiktak combien coute gratuit essai offert', t: 'Abonnement', a: 'Votre abonnement est dans <b>Paramètres → Mon abonnement BoutikTak</b> : formule, date de fin et comment payer.', go: 'reglages', own: 1 },
@@ -6703,6 +6710,157 @@ async function demoClear() {
 }
 VIEWS.home1 = VIEWS.home; VIEWS.home = function () { VIEWS.home1(); if (!isOwner() || view !== 'home' || !main() || !db.settings.demo) return; const b = document.createElement('div'); b.className = 'card demob'; b.innerHTML = `<div class="grow"><b>Mode essai</b><div class="mut">Les produits et la vendeuse Awa sont des exemples.</div></div><button class="btn acc" onclick="demoClear()">Commencer pour de vrai</button>`; main().prepend(b); };
 VIEWS.home.full = () => { ui.fullHome = 1; VIEWS.home(); };
+
+/* ===== v94 : vendeuses qui se partagent un téléphone, plusieurs boutiques fluides ===== */
+const empRole = e => e && e.g === 'f' ? 'Vendeuse' : 'Vendeur';
+function empG(id) { const e = emp(id); e.g = e.g === 'f' ? 'm' : 'f'; log('Fiche modifiée', `${e.name} : ${empRole(e)}`); save(); render(); }
+function DEVID() { let d = null; try { d = localStorage.getItem('boutik_dev'); if (!d) { d = uid(); localStorage.setItem('boutik_dev', d); } } catch (e) { d = 'dev'; } return d; }
+// Caisse d'une collègue restée ouverte sur ce téléphone (même tiroir)
+const otherOpen = () => db.shifts.find(s => s.status === 'ouvert' && me && s.user !== me.id && (s.dev ? s.dev === DEVID() : !SYNC.cfg));
+function takeoverSheet(o) {
+  const c = shiftCalc(o), blind = F('blind'), nm = esc(userName(o.user));
+  modal(`Reprendre la caisse de ${nm}`, `<p class="mut" style="margin-top:0">${nm} n'a pas fermé sa caisse sur ce téléphone. Comptez le tiroir : sa caisse est clôturée avec ce montant et la vôtre commence avec.</p>
+    ${blind ? '' : `<div class="card" style="text-align:center;padding:18px"><div class="mut">Il doit y avoir dans le tiroir</div><div class="num" style="font-family:var(--serif);font-size:44px;line-height:1.1">${money(c.expected)}</div></div>
+    <button class="btn acc full xl" onclick="doTakeover('${o.id}',${c.expected})">${ic('check')} Il y a bien ${money(c.expected)}</button>`}
+    <label class="f">${blind ? 'Combien y a-t-il dans le tiroir ?' : 'Ce n\'est pas le même montant : combien comptez-vous ?'}</label><input id="tk" inputmode="numeric" style="font-size:22px;font-weight:800">
+    <button class="btn ${blind ? 'acc' : 'ghost'} full xl" style="margin-top:12px" onclick="doTakeover('${o.id}')">${ic('check')} Valider ce montant</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="closeModal();openShiftSheet(1)">Ce n'est pas le même tiroir</button>`);
+}
+function doTakeover(id, val) {
+  const o = db.shifts.find(s => s.id === id); if (!o || o.status !== 'ouvert') return closeModal();
+  const n = val !== undefined ? val : v('tk'); if (n === '' || n === undefined || n === null) return toast('Indiquez le montant compté');
+  const cnt = +n || 0; o.end = now(); o.counted = cnt; const c = shiftCalc(o); o.expected = c.expected; o.diff = cnt - c.expected; o.status = 'fermé'; o.keep = cnt; o.handedTo = me.id;
+  log('Passation de caisse', `${userName(o.user)} → ${userName(me.id)} · tiroir compté ${money(cnt)}${o.diff ? ` · écart ${o.diff > 0 ? '+' : ''}${money(o.diff)}` : ''}`); save(); closeModal();
+  const sp = geoShop(); if (geoOn() && sp && sp.strict) return openShiftSheet(1);
+  doOpenShift0(cnt);
+}
+function logoutShift() {
+  modal('Votre caisse est encore ouverte', `<p class="mut" style="margin-top:0">Que voulez-vous faire ?</p>
+    <button class="btn acc full xl" onclick="closeModal();closeShiftSheet()">${ic('lock')} Fermer ma caisse</button>
+    <button class="btn soft full xl" style="margin-top:10px" onclick="closeModal();log('Caisse laissée à une collègue');save();renderLogin();toast('Votre collègue comptera le tiroir en reprenant la caisse')">${ic('users')} Une collègue prend la suite</button>
+    <button class="btn ghost full" style="margin-top:10px" onclick="closeModal();log('Pause');save();renderLogin()">Pause, je reviens</button>`);
+}
+
+/* ---- Plusieurs boutiques ---- */
+async function shopData(sid) {
+  if (sid === SHOPS.active) return db;
+  let d = jget(kf(KEY, sid));
+  try { const s = await idbGet(kf(KEY, sid)); if (s) { const x = JSON.parse(s); if (x && x.settings && (!d || !d.settings || (x._sv || 0) >= (d._sv || 0))) d = x; } } catch (e) {}
+  return d && d.settings ? d : null;
+}
+async function shopWrite(sid, d) {
+  d._sv = Math.max(Date.now(), (d._sv || 0) + 1); const str = JSON.stringify(d), stub = JSON.stringify({ idb: 1, _sv: d._sv, name: d.settings.shopName });
+  await idbPut(kf(KEY, sid), str).catch(() => {}); try { localStorage.setItem(kf(KEY, sid), str.length < LS_MAX ? str : stub); } catch (e) { try { localStorage.setItem(kf(KEY, sid), stub); } catch (x) {} }
+}
+async function shopPush(sid, recs) {
+  const cfg = jget(kf(SK, sid)); if (!cfg || !recs.length || navigator.onLine === false) return false;
+  try { await api('/api/sync', { shop: cfg.shop, key: cfg.key, device: cfg.device || DEVID(), since: cfg.since || 0, push: recs }, cfg); return true; } catch (e) { return false; }
+}
+async function phCopyTo(ids, sid) {
+  if (!ids || !ids.length) return; const d = await phDB(); if (!d) return;
+  for (const id of ids) { const r = await phGet(id); if (!r) continue; await new Promise(ok => { try { const tx = d.transaction('ph', 'readwrite'); tx.objectStore('ph').put(r, (sid || 'main') + ':' + id); tx.oncomplete = ok; tx.onerror = ok; } catch (e) { ok(); } }); }
+}
+function prodCopy(p, d) {
+  const n = Math.max(0, ...d.products.map(x => +String(x.code || '').slice(1) || 0)) + 1, c = JSON.parse(JSON.stringify(p));
+  delete c.demo; delete c._u; return Object.assign(c, { id: uid(), code: 'P' + String(n).padStart(4, '0'), stock: 0, labelSeq: 0, lk: p.lk || p.id });
+}
+function enterOwner(why) { me = { id: 'owner', role: 'owner' }; log('Connexion', why || ''); save(); cart = newCart(); view = 'home'; document.documentElement.classList.add('in'); pushWho(); render(); }
+function shopPicker() {
+  const L = SHOPS.list;
+  modal('Changer de boutique', `<div class="card list" style="padding:4px 16px">${L.map(x => `<div class="it tap" onclick="${x.sid === SHOPS.active ? 'closeModal()' : `switchShop('${x.sid}')`}"><div class="ico" style="background:${hue(x.name)};color:#fff">${ic('store', 's')}</div><div class="grow"><b>${esc(x.name)}</b></div>${x.sid === SHOPS.active ? '<span class="pill ok">Ouverte</span>' : ic('chev', 's')}</div>`).join('')}</div>
+    ${isOwner() ? `<div class="g2" style="margin-top:12px"><button class="btn soft" onclick="closeModal();go('boutiques')">${ic('trend', 's')} Comparer</button><button class="btn soft" onclick="closeModal();addShop()">${ic('plus', 's')} Ajouter</button></div>` : ''}`);
+}
+const SHOP_OWN = ['shopName', 'shopGeo', 'vitrine', 'stepsDone', 'demo', 'demSkip', 'goals', 'tables', 'promos', 'loyalty', 'forecast', 'demWa', 'contact', 'tel', 'phone', 'yango'];
+function addShop() {
+  if (!me || !isOwner() || !db.settings) return addShop0();
+  const np = db.products.filter(p => p.active && !p.demo).length;
+  modal('Nouvelle boutique', `<label class="f" style="margin-top:0">Nom de la nouvelle boutique</label><input id="nsN" placeholder="Ex : ${esc(db.settings.shopName)} Yopougon">
+    <div class="card" style="margin-top:12px"><b>Repris automatiquement</b><div class="mut" style="margin-top:4px">Votre prénom et votre code, le pays et la monnaie, votre WhatsApp, les fonctions activées, les moyens de paiement et le style.</div></div>
+    ${np ? `<label class="row" style="margin:14px 2px;cursor:pointer"><span class="grow"><b>Copier mes ${np} produits</b><small class="mut" style="display:block">Noms, prix et photos. Le stock démarre à zéro.</small></span><span class="sw"><input type="checkbox" id="nsP" checked><span></span></span></label>` : ''}
+    <button class="btn acc full xl" onclick="doQuickShop()">${ic('plus')} Créer la boutique</button>
+    <button class="btn ghost full" style="margin-top:10px" onclick="closeModal();addShop0()">Autre propriétaire ou boutique qui a déjà son téléphone</button>`);
+  setTimeout(() => { const i = document.getElementById('nsN'); if (i) i.focus(); }, 200);
+}
+async function doQuickShop() {
+  const name = v('nsN').trim(); if (!name) return toast('Nom de la boutique ?');
+  const cp = !!(document.getElementById('nsP') || {}).checked, from = db, fromName = db.settings.shopName;
+  const st = JSON.parse(JSON.stringify(from.settings)); SHOP_OWN.forEach(k => delete st[k]); delete st._u; st.shopName = name; st.features = Object.assign({}, st.features, { multi: true });
+  const nd = blank(); nd.settings = st;
+  const pics = [];
+  if (cp) from.products.filter(p => p.active && !p.demo).forEach(p => { const c = prodCopy(p, nd); nd.products.push(c); (p.pics || []).forEach(i => pics.push(i)); });
+  if (!from.settings.features || !from.settings.features.multi) { from.settings.features = Object.assign({}, from.settings.features, { multi: true }); }
+  log('Boutique ajoutée', name); saveLocalNow(); saveSyncState();
+  const sid = uid(); await phCopyTo(pics, sid);
+  SHOPS.active = sid; saveShops(); db = nd; SYNC.cfg = null; SYNC.hashes = {}; SYNC.state = 'off'; SYNC.last = null;
+  closeModal(); log('Création de la boutique', `${name} (copiée de ${fromName}${cp ? `, ${nd.products.length} produits` : ''})`, 'owner'); save(); touchShopList(); setTimeout(phBoot, 0);
+  enterOwner('Nouvelle boutique'); toast(`${name} est prête`);
+}
+function shopPeriod(d, P) {
+  const t = new Date(), a = P === 'mois' ? new Date(t.getFullYear(), t.getMonth(), 1) : new Date(t.getFullYear(), t.getMonth(), t.getDate() - (P === 'semaine' ? 6 : 0)), A = a.toISOString();
+  const S = (d.sales || []).filter(s => !s.cancelled && s.date >= A), ca = S.reduce((x, s) => x + s.total, 0), cost = S.reduce((x, s) => x + s.items.reduce((y, i) => y + i.qty * (i.cost || 0), 0), 0);
+  const dep = (d.expenses || []).filter(e => !e.deleted && e.date >= A).reduce((x, e) => x + e.amount, 0);
+  const man = (d.shifts || []).filter(s => s.end && s.end >= A && s.diff < 0).reduce((x, s) => x + s.diff, 0);
+  const sk = {}; (d.moves || []).forEach(m => sk[m.pid] = (sk[m.pid] || 0) + m.qty);
+  const act = (d.products || []).filter(p => p.active && !p.svc), rupt = act.filter(p => (sk[p.id] || 0) <= 0).length, val = act.reduce((x, p) => x + Math.max(0, sk[p.id] || 0) * (p.cost || 0), 0);
+  return { ca, n: S.length, net: ca - cost - dep, man, rupt, val, open: (d.shifts || []).filter(s => s.status === 'ouvert').length, nprod: act.length };
+}
+VIEWS.boutiques = function () {
+  if (!isOwner()) return go('vendre');
+  const P = ui.bqP || 'jour';
+  main().innerHTML = `<h1>Mes boutiques</h1><div class="seg" style="margin-bottom:12px">${[['jour', 'Aujourd\'hui'], ['semaine', '7 jours'], ['mois', 'Ce mois']].map(([k, l]) => `<button class="${P === k ? 'on' : ''}" onclick="ui.bqP='${k}';VIEWS.boutiques()">${l}</button>`).join('')}</div><div id="bqBody"><div class="card mut">Calcul…</div></div>`;
+  bqFill(P);
+  if (!VIEWS.boutiques._t || Date.now() - VIEWS.boutiques._t > 30000) { VIEWS.boutiques._t = Date.now(); refreshOtherShops(); }
+};
+async function bqFill(P) {
+  const L = []; for (const x of SHOPS.list) { const d = await shopData(x.sid); if (d) L.push({ x, s: shopPeriod(d, P), online: x.sid === SHOPS.active ? !!SYNC.cfg : !!jget(kf(SK, x.sid)) }); }
+  const el = document.getElementById('bqBody'); if (!el || view !== 'boutiques') return;
+  L.sort((a, b) => b.s.ca - a.s.ca); const T0 = k => L.reduce((a, y) => a + y.s[k], 0), lbl = { jour: 'aujourd\'hui', semaine: 'sur 7 jours', mois: 'ce mois' }[P];
+  el.innerHTML = `<div class="hero"><div class="lbl">Ventes ${lbl}, toutes boutiques</div><div class="big num">${money(T0('ca'))}</div><div class="row2"><div>Bénéfice<b>${money(T0('net'))}</b></div><div>Boutiques<b>${L.length}</b></div><div>Manques<b>${money(-T0('man'))}</b></div></div></div>
+    ${L.map(({ x, s, online }, i) => `<div class="card bqc"><div class="row"><div class="ico" style="background:${hue(x.name)};color:#fff">${ic('store')}</div><div class="grow"><b>${esc(x.name)}</b><div class="mut">${s.n} vente${s.n > 1 ? 's' : ''} · ${s.open ? s.open + ' en poste' : 'personne en poste'}${online ? '' : ' · pas en ligne'}</div></div>${i === 0 && L.length > 1 && s.ca > 0 ? '<span class="pill ok">Meilleure</span>' : ''}</div>
+      <div class="bqg"><div><span>Ventes</span><b>${money(s.ca)}</b></div><div><span>Bénéfice</span><b>${money(s.net)}</b></div><div><span>Manques</span><b class="${s.man < 0 ? 'bad' : ''}">${s.man < 0 ? money(-s.man) : '—'}</b></div><div><span>Ruptures</span><b class="${s.rupt ? 'warn' : ''}">${s.rupt}</b></div></div>
+      <div class="mut" style="font-size:13px;margin:2px 0 10px">Stock : ${money(s.val)} au prix d'achat · ${s.nprod} produits</div>
+      ${x.sid === SHOPS.active ? '<span class="pill">Ouverte sur ce téléphone</span>' : `<button class="btn soft full" onclick="switchShop('${x.sid}')">Ouvrir cette boutique</button>`}</div>`).join('')}
+    ${L.length > 1 ? `<button class="btn acc full xl" onclick="transferSheet()">${ic('truck')} Transférer du stock</button>` : ''}
+    <button class="btn full xl" style="margin-top:10px" onclick="addShop()">${ic('plus')} Ajouter une boutique</button>`;
+}
+let TR = {};
+function transferSheet() {
+  const others = SHOPS.list.filter(x => x.sid !== SHOPS.active); if (!others.length) return toast('Ajoutez d\'abord une deuxième boutique');
+  TR = {}; const to = others.some(o => o.sid === ui.trTo) ? ui.trTo : others[0].sid;
+  modal('Transférer du stock', `<label class="f" style="margin-top:0">De</label><div class="card" style="padding:12px 14px;margin:0"><b>${esc(db.settings.shopName)}</b> <span class="mut">(boutique ouverte)</span></div>
+    <label class="f">Vers</label><select id="trTo" onchange="ui.trTo=this.value">${others.map(o => `<option value="${o.sid}" ${o.sid === to ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>
+    <input id="trQ" placeholder="Chercher un produit" oninput="trList()" style="margin-top:12px"><div id="trL" class="card list" style="padding:2px 14px;margin-top:10px;max-height:44vh;overflow:auto"></div>
+    <div id="trS" class="mut" style="margin-top:8px"></div><button class="btn acc full xl" style="margin-top:10px" onclick="doTransfer()">${ic('truck')} Envoyer</button>`);
+  trList();
+}
+function trList() {
+  const q = norm(v('trQ') || ''), L = db.products.filter(p => p.active && !p.svc && p.stock > 0 && (!q || norm(p.name).includes(q))).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 80);
+  const el = document.getElementById('trL'); if (!el) return;
+  el.innerHTML = L.map(p => `<div class="it"><div class="grow"><b>${esc(p.name)}</b><div class="mut">En stock : ${nq(p.stock)}</div></div><div class="qty"><button onclick="trAdd('${p.id}',-1)">${ic('minus', 's')}</button><input id="trq_${p.id}" inputmode="decimal" value="${TR[p.id] ? nq(TR[p.id]) : ''}" placeholder="0" onchange="trSet('${p.id}',this.value)" style="width:58px;text-align:center;min-height:40px;padding:4px"><button onclick="trAdd('${p.id}',1)">${ic('plus', 's')}</button></div></div>`).join('') || emptyBox('box', 'Aucun produit en stock');
+  trSum();
+}
+function trSet(id, x) { const p = prod(id); TR[id] = Math.max(0, Math.min(p.stock, +String(x).replace(',', '.') || 0)); const i = document.getElementById('trq_' + id); if (i) i.value = TR[id] ? nq(TR[id]) : ''; trSum(); }
+function trAdd(id, d) { trSet(id, (TR[id] || 0) + d); }
+function trSum() { const n = Object.values(TR).filter(q => q > 0).length, el = document.getElementById('trS'); if (el) el.textContent = n ? `${n} produit${n > 1 ? 's' : ''} à envoyer` : ''; }
+async function doTransfer() {
+  const to = v('trTo'), items = Object.entries(TR).filter(([, q]) => q > 0); if (!items.length) return toast('Choisissez au moins un produit');
+  const d = await shopData(to); if (!d) return toast('Cette boutique n\'est pas encore sur ce téléphone');
+  const toName = d.settings.shopName, fromName = db.settings.shopName, lines = items.map(([id, q]) => `${nq(q)} × ${prod(id).name}`);
+  if (!(await ask(`Envoyer vers ${esc(toName)} ?`, { ok: 'Envoyer', sub: lines.join(' · ') }))) return;
+  const tid = uid(), t = now(), push = [], pics = [];
+  for (const [id, q] of items) {
+    const p = prod(id); move(id, -q, 'transfert', `Vers ${toName}`); db.moves[0].tr = tid;
+    const key = p.lk || p.id; let bp = d.products.find(x => x.active !== false && ((x.lk || x.id) === key || x.id === key)) || (p.barcode && d.products.find(x => x.active !== false && x.barcode === p.barcode)) || d.products.find(x => x.active !== false && norm(x.name) === norm(p.name));
+    if (!bp) { bp = prodCopy(p, d); d.products.push(bp); push.push({ c: 'products', r: bp }); (p.pics || []).forEach(i => pics.push(i)); }
+    const m = { id: uid(), date: t, pid: bp.id, qty: q, type: 'transfert', user: 'owner', note: `De ${fromName}`, tr: tid, _u: t }; d.moves.unshift(m); push.push({ c: 'moves', r: m });
+  }
+  const lg = { id: uid(), date: t, user: 'owner', action: 'Stock reçu (transfert)', detail: `De ${fromName} : ${lines.join(', ')}`, _u: t }; d.log = d.log || []; d.log.unshift(lg); push.push({ c: 'log', r: lg });
+  const sk = {}; d.moves.forEach(x => sk[x.pid] = (sk[x.pid] || 0) + x.qty); d.products.forEach(x => x.stock = Math.round((sk[x.id] || 0) * 1000) / 1000);
+  recomputeStock(); log('Transfert de stock', `Vers ${toName} : ${lines.join(', ')}`); save();
+  await phCopyTo(pics, to); await shopWrite(to, d); const sent = await shopPush(to, push);
+  closeModal(); render();
+  toast(sent || !jget(kf(SK, to)) ? `Stock envoyé à ${toName}` : `Stock envoyé. ${toName} le recevra dès que vous l'ouvrirez avec internet`);
+}
 </script>
 </body>
 </html>
