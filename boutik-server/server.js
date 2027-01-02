@@ -668,7 +668,7 @@ function restoOpen(st, v) { const o = hm((v.hours || {}).o), c = hm((v.hours || 
 function vitItems(s, v) { // produits publiés, regroupés par modèle (tailles et couleurs)
   const R = s.recs, stock = {}, born = {}; for (const k in R.moves || {}) { const m = R.moves[k].r; stock[m.pid] = (stock[m.pid] || 0) + (+m.qty || 0); const d = String(m.date || '').slice(0, 10); if (d && (!born[m.pid] || d < born[m.pid])) born[m.pid] = d; }
   const DEC = curOf(R.settings.main.r).dec, hide = new Set(v.hide || []), vf = ((R.settings.main.r.features || {}).variantes) !== false, day = new Date().toISOString().slice(0, 10), d14 = new Date(Date.now() - 14 * DAY).toISOString().slice(0, 10);
-  const P = Object.values(R.products || {}).map(e => e.r).filter(p => p && p.active !== false && !hide.has(p.id) && (+p.price > 0));
+  const P = Object.values(R.products || {}).map(e => e.r).filter(p => p && p.active !== false && !p.ing && !hide.has(p.id) && (+p.price > 0));
   const out = [], byM = {}, okPic = x => /^[a-z0-9]{4,40}$/i.test(String(x || ''));
   for (const p of P) {
     const rst = (R.settings.main.r.features || {}).resto === true, svc = !!p.svc && rst, outD = rst && p.outDay && p.outDay === localDay(R.settings.main.r), q = outD ? 0 : svc ? 99 : Math.max(0, Math.floor(stock[p.id] || 0)), pics = (p.pics || []).filter(okPic).slice(0, 3), was = +p.was > +p.price && (!p.promoEnd || String(p.promoEnd) >= day) ? rmD(+p.was, DEC) : 0;

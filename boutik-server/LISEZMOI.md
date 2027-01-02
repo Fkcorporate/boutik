@@ -339,3 +339,35 @@ Sécurité et limites
 - Les textes de la page d'inscription (étape 2, consentement, message d'attente) suivent ces réglages.
 - Cache du service worker : `boutik-v97`.
 - Site public (`/`) : nouvelle section « Inventoristes vérifiés » avant la fin de page (boutons « Devenir inventoriste » → `/inventoriste` et « Trouver un inventoriste » → l'appli) et lien « Devenir inventoriste » en bas de page. Le texte final ne parle plus de produits de démonstration automatiques.
+
+## Restaurant : bons de cuisine et recettes (v98)
+
+Bons de cuisine
+- En mode « Maquis et restaurant », chaque plat marqué **Part en cuisine** (fiche du plat, activé par défaut pour les plats sans stock) ajouté à une table part en cuisine. Les commandes passées par les QR des tables y arrivent aussi.
+- **Écran cuisine** (Tables → Écran cuisine) : commandes par table, de la plus ancienne à la plus récente, avec le temps d'attente (orange après 15 min, rouge après 25) et un son à chaque nouvelle commande. Le cuisinier touche **Prêt**.
+- Le serveur est prévenu (son + message « Table 3 : plat prêt »), voit « Prêt » sur le plan des tables et dans la table, et touche **Servi**.
+- Option « Imprimer un bon à chaque envoi » sur l'imprimante Bluetooth, et bouton « Réimprimer ».
+- Profil **Cuisine** dans Équipe (ne compte pas dans le nombre de vendeurs) : ce profil ne voit que l'écran cuisine. Sur un autre téléphone, la boutique doit être en ligne ; l'écran se met à jour toutes les 7 secondes.
+
+Recettes
+- Fiche produit → **Cuisine et recette** : « Ingrédient, ne se vend pas » (caché de la caisse et de la vitrine) et, pour un plat, la liste de ce qu'il consomme pour une portion.
+- Le stock des ingrédients baisse à l'encaissement du plat (mouvement « recette »), revient en cas d'annulation ou de retour.
+- L'écran cuisine affiche les ingrédients utilisés aujourd'hui ; l'inventaire montre l'écart entre le stock prévu et le stock réel.
+- Correction : annuler une vente ne donne plus de stock aux plats cuisinés sans stock.
+- Cache du service worker : `boutik-v98`.
+
+## Version ordinateur et tablette (v99)
+
+Ordinateur (écran de 1 000 px et plus)
+- Barre latérale : logo et nom de la boutique, menu, **Raccourcis** (ventes, crédits, commandes, vitrine, livraisons, équipe, dépenses, chiffre d'affaires, boutiques, paramètres selon les fonctions actives), carte de l'utilisateur, « Rechercher », « Version mobile », « Changer d'utilisateur ». Barre d'accent sur l'écran ouvert.
+- **Tableau de bord** sur toute la largeur : 4 indicateurs (ventes du jour avec l'évolution par rapport à hier, bénéfice après dépenses, panier moyen, produits à racheter), graphique des 7 derniers jours avec comparaison à la semaine d'avant, cartes disposées en grille.
+- **Stock en tableau** triable (produit, catégorie, achat, vente, stock, valeur, état), avec photo, code et total ; la recherche et les filtres du stock s'appliquent au tableau.
+- **Recherche Ctrl K** (ou ⌘ K) : produits, écrans, actions, question à l'assistant, au clavier (↑ ↓ Entrée Échap). Dans la Caisse, choisir un produit l'ajoute au panier. « / » place le curseur dans la recherche de la caisse.
+- Caisse : panier fixe à droite plus large, grille de produits plus dense. Tables et écran cuisine en grandes tuiles.
+- Entre 1 000 et 1 280 px (tablette en paysage, petit portable) : **barre latérale compacte** en icônes, pour laisser la place au contenu.
+
+Tablette en portrait (700 à 999 px)
+- Contenu centré sur 820 px, grilles de produits et de tables plus riches, tableau de bord en 2 colonnes avec indicateurs et graphique.
+
+Le téléphone garde exactement la même présentation. Le bouton « Version mobile » force l'affichage téléphone sur un grand écran.
+- Cache du service worker : `boutik-v99`.
